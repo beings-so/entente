@@ -364,6 +364,12 @@ create index if not exists checks_to on checks(to_party, seq desc);
 create index if not exists checks_message on checks(message_id);
 -- The hold reviews one of the first messages an agent sends under a relation.
 alter table checks add column if not exists trust_period boolean not null default false;
+
+-- Parties an operator's demo data created (demo.ts), so it can be removed whole.
+create table if not exists demo_parties (
+  party text primary key,
+  created_at timestamptz not null default now()
+);
 create index if not exists checks_relation on checks(relation_id, created_at);
 
 -- Where each party sits on one person's network canvas. Each person sees a

@@ -97,6 +97,14 @@ export class Network {
     }
     const sides = [...new Set([...controlled, ...viewable])];
     (await this.relations.involving(sides)).forEach(keep);
+    // The demo company (demo.ts) shows everything to its members: that is what it is for.
+    // Elsewhere a person sees only their own relations and their groups'.
+    const demo = (await this.db.query<{ party: string }>('select party from demo_parties')).map((r) => r.party);
+    if (demo.some((k) => viewable.includes(k))) {
+      (await this.relations.involving(demo)).forEach((r) => {
+        if (r.state === 'active') keep(r);
+      });
+    }
     (await this.relations.involving([...controlled], { kinds: ['member_of'], states: ['active', 'proposed'] })).forEach(keep);
 
     const keys = new Set<string>([viewer, ...controlled, ...groupKeys]);
