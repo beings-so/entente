@@ -6,9 +6,9 @@ import { RelationError } from './errors.js';
  * and never a write. A write the relation does not allow on its own is held
  * for the receiving side's person (spec 02, 2.12).
  */
-export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'schedule', 'send', 'change', 'transact'] as const;
+export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const;
 export type Purpose = (typeof PURPOSES)[number];
-export type Effect = 'read' | 'draft' | 'work' | 'inform' | 'commit';
+export type Effect = 'read' | 'draft' | 'work' | 'inform' | 'decide' | 'commit';
 
 export const EFFECT: Record<Purpose, Effect> = {
   ask: 'read',
@@ -16,6 +16,8 @@ export const EFFECT: Record<Purpose, Effect> = {
   propose: 'draft',
   work: 'work',
   notify: 'inform',
+  authorize: 'decide',
+  review: 'decide',
   schedule: 'commit',
   send: 'commit',
   change: 'commit',
@@ -28,15 +30,21 @@ export const PURPOSE_HINTS: Record<Purpose, string> = {
   availability: 'free and busy times',
   propose: 'proposals that bind nobody yet: times, drafts, plans',
   work: 'work handed back to the asker: research, summaries, documents',
-  notify: 'an update that asks for nothing',
+  notify: 'an update that asks for nothing; it takes no answer',
+  authorize: 'ask the other agent to approve or deny something you are about to do (under authorizes)',
+  review: 'hand in work for the other agent to approve or send back (under reviews)',
   schedule: 'book, move or cancel in the calendar (a write)',
   send: 'send e-mail, messages or posts in their name (a write)',
   change: 'create, change or delete documents or data (a write)',
   transact: 'orders, payments, anything with money (a write)',
 };
 
-export const EVERYDAY: Purpose[] = PURPOSES.filter((p) => EFFECT[p] !== 'commit');
+export const EVERYDAY: Purpose[] = PURPOSES.filter((p) => EFFECT[p] !== 'commit' && EFFECT[p] !== 'decide');
 export const WRITES: Purpose[] = PURPOSES.filter((p) => EFFECT[p] === 'commit');
+/** Purposes whose answer is a decision (spec 04, 4.11), and the decisions each takes. */
+export const DECISIONS = { authorize: ['approved', 'denied'], review: ['approved', 'changes_requested'] } as const;
+export type Decision = 'approved' | 'denied' | 'changes_requested';
+export const isDecisionPurpose = (p: unknown): p is keyof typeof DECISIONS => p === 'authorize' || p === 'review';
 export const isPurpose = (x: unknown): x is Purpose => typeof x === 'string' && (PURPOSES as readonly string[]).includes(x);
 export const isWrite = (p: Purpose) => EFFECT[p] === 'commit';
 
@@ -68,6 +76,7 @@ export function parseAskList(input: unknown, field = 'may_ask'): string[] {
   const out = [...new Set(list.map((x) => String(x).trim()))].filter(Boolean);
   for (const p of out) {
     if (p !== '*' && !isPurpose(p)) throw termsError(`Unknown purpose "${p.slice(0, 40)}" in ${field}. Use * or ${PURPOSES.join(', ')}.`);
+    if (isDecisionPurpose(p)) throw termsError(`${p} is not listed in ${field}: it comes with ${p === 'authorize' ? 'an authorizes' : 'a reviews'} relation.`);
   }
   if (!out.length) throw termsError(`${field} names at least one purpose.`);
   return sortPurposes(out);
@@ -99,8 +108,11 @@ export function parseLimit(input: unknown): Limit | undefined {
   return Object.keys(limit).length ? limit : undefined;
 }
 
+/** The kinds whose terms list purposes (spec 02, 2.2); the others carry one fixed purpose. */
+export const LISTING_KINDS = ['consults', 'talks_to', 'delegates'] as const;
+
 /**
- * The terms of a new consults or talks_to (spec 02, 2.3 and 2.11). Without a
+ * The terms of a new consults, talks_to or delegates (spec 02, 2.3 and 2.11). Without a
  * list, the relation allows the everyday purposes (`*`). Every write it names
  * needs a person unless the proposer said otherwise.
  */
@@ -121,14 +133,17 @@ export type Side = 'from' | 'to';
 
 /** What `side` may ask the other side under a relation, before limits. */
 export function askList(kind: string, terms: Terms, side: Side): string[] {
-  if (kind === 'consults') return side === 'from' ? (terms.may_ask ?? []) : [];
+  if (kind === 'consults' || kind === 'delegates') return side === 'from' ? (terms.may_ask ?? []) : [];
   if (kind === 'talks_to') return (side === 'from' ? terms.may_ask_from : terms.may_ask_to) ?? terms.may_ask ?? [];
+  if (kind === 'informs') return side === 'from' ? ['notify'] : [];
+  if (kind === 'reviews') return side === 'from' ? ['review'] : [];
+  if (kind === 'authorizes') return side === 'to' ? ['authorize'] : [];
   return [];
 }
 
-/** Whether a list names a purpose. `*` covers everyday purposes, never a write. */
+/** Whether a list names a purpose. `*` covers everyday purposes, never a write or a decision. */
 export function names(list: string[], p: Purpose): boolean {
-  return list.includes(p) || (!isWrite(p) && list.includes('*'));
+  return list.includes(p) || (EVERYDAY.includes(p) && list.includes('*'));
 }
 
 /** The everyday purposes and writes a list allows, spelled out. */
