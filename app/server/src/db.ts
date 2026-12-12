@@ -295,4 +295,56 @@ create table if not exists mailbox (
   delivered_at timestamptz
 );
 create index if not exists mailbox_agent on mailbox(agent_id, seq);
+
+-- ---- Purposes, held messages and checks (spec 02 2.11-2.12, spec 04 4.3) ----
+
+-- Relations made before purposes allowed every everyday purpose.
+update relations set terms = terms || '{"may_ask": ["*"]}'::jsonb
+  where kind in ('consults', 'talks_to') and not (terms ? 'may_ask');
+
+-- 'owner' while a message of the task waits for a person.
+alter table tasks add column if not exists awaiting text;
+-- delivered, held (waits for a person) or blocked (a person declined it).
+alter table messages add column if not exists status text not null default 'delivered';
+alter table messages add column if not exists purpose text;
+-- The person who decides on a held message (person:usr_…).
+alter table messages add column if not exists hold_for text;
+alter table messages add column if not exists approved_by text;
+alter table messages add column if not exists approved_at timestamptz;
+create index if not exists messages_held on messages(hold_for) where status = 'held';
+
+-- One row per message checked: what it asked for and what the hub decided.
+-- No content, only labels of what screening noticed.
+create table if not exists checks (
+  seq bigserial primary key,
+  id text not null unique,
+  task_id text,
+  message_id text,
+  -- request (from the task's sender) or answer (from the receiver)
+  direction text not null,
+  from_party text not null,
+  to_party text not null,
+  purpose text,
+  -- Writes the content asked for beyond the declared purpose.
+  inferred text[] not null default '{}',
+  -- Writes that needed a person.
+  needs text[] not null default '{}',
+  relation_id text,
+  via text,
+  -- allow, hold or deny
+  decision text not null,
+  code text,
+  reason text,
+  signals jsonb not null default '[]',
+  model jsonb,
+  -- For holds: once, always, declined or delivered.
+  resolution text,
+  resolved_by text,
+  resolved_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists checks_from on checks(from_party, seq desc);
+create index if not exists checks_to on checks(to_party, seq desc);
+create index if not exists checks_message on checks(message_id);
+create index if not exists checks_relation on checks(relation_id, created_at);
 `;
