@@ -14,6 +14,7 @@ import type { Checks } from './checks.js';
 import type { Network } from './network.js';
 import type { Webhooks } from './webhooks.js';
 import type { Routines } from './routines.js';
+import { say } from './i18n.js';
 
 /**
  * The JSON API behind Atrium's pages. Every route needs a signed-in person,
@@ -696,8 +697,8 @@ export function apiRouter(hub: Hub): Router {
     res.json({ ok: true });
   });
 
-  router.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: err.message, ...(err.data ?? {}) });
+  router.use('/api', (err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: say(req, err.message), ...(err.data ?? {}) });
     next(err);
   });
 
