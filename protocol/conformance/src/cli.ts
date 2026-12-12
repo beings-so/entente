@@ -6,6 +6,7 @@
  * exits 1 when a check fails. Tokens in the fixtures are never printed.
  */
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checks } from './checks.js';
 import type { Fixtures } from './context.js';
@@ -46,7 +47,9 @@ if (!values.fixtures) {
   process.exit(2);
 }
 
-const fixtures = JSON.parse(readFileSync(values.fixtures === '-' ? 0 : values.fixtures, 'utf8')) as Fixtures;
+// Under pnpm the script runs in its package folder; a path is relative to where the command was typed.
+const path = values.fixtures === '-' ? 0 : resolve(process.env.INIT_CWD ?? process.cwd(), values.fixtures);
+const fixtures = JSON.parse(readFileSync(path, 'utf8')) as Fixtures;
 for (const name of ['a', 'b', 'c', 'd'] as const) {
   const agent = fixtures.agents?.[name];
   if (!agent?.id || !agent.mcp_url || !agent.token) {
