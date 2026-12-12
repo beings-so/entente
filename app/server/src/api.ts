@@ -12,6 +12,7 @@ import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Network } from './network.js';
 import type { Webhooks } from './webhooks.js';
+import type { Routines } from './routines.js';
 
 /**
  * The JSON API behind Atrium's pages. Every route needs a signed-in person,
@@ -29,6 +30,7 @@ export interface Hub {
   checks: Checks;
   network: Network;
   webhooks: Webhooks;
+  routines: Routines;
   auth: Auth;
 }
 
@@ -39,7 +41,7 @@ const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, auth } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -193,6 +195,38 @@ export function apiRouter(hub: Hub): Router {
       inbox: await messages.inboxSummary(agent.id),
       webhook: await webhooks.get(agent.id),
     });
+  });
+
+  // ---- cloud routines ------------------------------------------------------------------
+
+  router.get('/api/routines', auth.requireUser, async (_req, res) => {
+    res.json({ routines: await routines.listFor(me(res).id), secrets: !!config.secretsKey });
+  });
+
+  router.post('/api/routines', auth.requireUser, async (req, res) => {
+    res.status(201).json({ routine: await routines.create(me(res).id, (req.body ?? {}) as Record<string, unknown>) });
+  });
+
+  router.patch('/api/routines/:id', auth.requireUser, async (req, res) => {
+    res.json({ routine: await routines.update(me(res).id, req.params.id as string, (req.body ?? {}) as Record<string, unknown>) });
+  });
+
+  router.delete('/api/routines/:id', auth.requireUser, async (req, res) => {
+    await routines.remove(me(res).id, req.params.id as string);
+    res.json({ removed: true });
+  });
+
+  router.put('/api/routines/:id/agents/:agentId', auth.requireUser, async (req, res) => {
+    await routines.grant(me(res).id, req.params.id as string, req.params.agentId as string, (req.body ?? {}).per_day);
+    res.json({ ok: true });
+  });
+
+  router.delete('/api/routines/:id/agents/:agentId', auth.requireUser, async (req, res) => {
+    res.json({ removed: await routines.revoke(me(res).id, req.params.id as string, req.params.agentId as string) });
+  });
+
+  router.post('/api/routines/:id/run', auth.requireUser, async (req, res) => {
+    res.status(201).json(await routines.run(req.params.id as string, { userId: me(res).id }, (req.body ?? {}).text));
   });
 
   // ---- an agent's wake webhook ----------------------------------------------------

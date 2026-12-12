@@ -21,6 +21,7 @@ import { Checks } from './checks.js';
 import { Network } from './network.js';
 import { Webhooks, type WebhookOptions } from './webhooks.js';
 import { Sealer } from './secrets.js';
+import { Routines, type RoutineOptions } from './routines.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
@@ -33,6 +34,8 @@ export interface AppOptions {
   screener?: ContentScreener;
   /** Timing of webhook calls (tests shorten it). */
   webhooks?: Pick<WebhookOptions, 'gatherMs' | 'cooldownMs' | 'retryMs' | 'timeoutMs'>;
+  /** Where and how routines are started (tests use a stand-in for the routine API). */
+  routines?: Pick<RoutineOptions, 'baseUrl' | 'fetch' | 'timeoutMs'>;
 }
 
 export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub {
@@ -48,7 +51,8 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   messages.onDeliver = (agentId) => webhooks.nudge(agentId);
-  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, auth };
+  const routines = new Routines(db, parties, { sealer, ...options.routines });
+  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {
