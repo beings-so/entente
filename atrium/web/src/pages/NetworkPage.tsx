@@ -7,11 +7,12 @@ import { Button } from '@/components/arc/button/button';
 import { FloatingButtonGroup } from '@/components/arc/floating-button-group/floating-button-group';
 import { SearchField } from '@/components/arc/search-field/search-field';
 import { Select } from '@/components/arc/select/select';
-import { api, errorText, PLATFORM_LABELS, type Action, type NetEdge, type NetEdgeKind, type NetNode, type NetworkData, type PartyInfo, type Relation } from '@/lib/api';
+import { api, errorText, platformLabel, type Action, type NetEdge, type NetEdgeKind, type NetNode, type NetworkData, type PartyInfo, type Relation, type Role } from '@/lib/api';
+import { formatDate, useT } from '@/lib/i18n';
 import { Link, navigate } from '@/lib/router';
 import { creatable, edgeShapes, findInNetwork, fitView, focusView, MUTUAL_KINDS, NET_SIZE, netLayout, type Creatable, type Point, type View } from '@/lib/network';
 import { AsksDialog, AsksSummary } from './purpose-parts';
-import { KIND_LABELS, partyHref, relationSentence, StateBadge } from './shared';
+import { partyHref, relationSentence, StateBadge } from './shared';
 
 /**
  * The network: the parties around a person and the relations between them, on
@@ -24,43 +25,8 @@ import { KIND_LABELS, partyHref, relationSentence, StateBadge } from './shared';
  * which answers in Needs you, unless the person runs both sides.
  */
 
-const KIND_TEXT: Record<NetEdgeKind, string> = {
-  consults: 'Consults',
-  talks_to: 'Talks to',
-  delegates: 'Delegates to',
-  informs: 'Informs',
-  reviews: 'Hands in for review to',
-  authorizes: 'Authorizes',
-  member_of: 'Member of',
-  owns: 'Owns',
-  part_of: 'Part of',
-  starts: 'Can start',
-};
-const KIND_NOTE: Record<NetEdgeKind, string> = {
-  consults: 'One way: the source may ask the target. The target decides what may be asked.',
-  talks_to: 'Both ways: each side may ask the other, within what each allows.',
-  delegates: 'The source hands tasks to the target, which acts on its behalf. What the target does for it carries the source in its origin.',
-  informs: 'The source keeps the target posted. Updates take no answer.',
-  reviews: 'The source hands in work, and the target approves it or asks for changes.',
-  authorizes: 'The source decides on what the target does: before an action it is unsure about, the target asks, and the source approves or denies. A person is still asked where the hub asks for one.',
-  member_of: 'Belongs to the group. Relations the group holds apply to its active members, but never for writes.',
-  owns: 'The person the agent acts for. It comes with the agent and cannot change here.',
-  part_of: 'The organization the team belongs to.',
-  starts: 'May start this Claude Code routine: an agent with run_routine, a person in Atrium, and for a group each of its members. Only the routine’s owner changes it.',
-};
-const CREATE_NOTE: Record<Creatable, string> = {
-  consults: 'The first may ask the second, one way.',
-  talks_to: 'Each may ask the other.',
-  delegates: 'The first hands tasks to the second, which acts for it.',
-  informs: 'The first keeps the second posted.',
-  reviews: 'The first hands in work for the second to review.',
-  authorizes: 'The second asks the first before it acts.',
-  member_of: 'Your agent joins the group and holds its relations.',
-  starts: 'They may start your routine; for a group, each member may.',
-};
 /** Daily limits for starting a routine, per party that starts it. */
-const ROUTINE_LIMITS = [{ value: 'none', label: 'No daily limit' }, ...[1, 2, 3, 5, 10, 20].map((n) => ({ value: String(n), label: `${n} a day` }))];
-const ACTION_LABELS: Record<Action, string> = { accept: 'Accept', reject: 'Reject', withdraw: 'Withdraw', suspend: 'Suspend', resume: 'Resume', revoke: 'Revoke' };
+const ROUTINE_LIMITS = [1, 2, 3, 5, 10, 20];
 const DERIVED: ReadonlySet<NetEdgeKind> = new Set(['owns', 'part_of']);
 
 type Drag =
@@ -109,6 +75,8 @@ function Face({ node, size = 28 }: { node: NetNode; size?: number }) {
 }
 
 function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Promise<void> }) {
+  const t = useT();
+  const words = t.network;
   const nodes = data.nodes;
   const byRef = useMemo(() => new Map(nodes.map((n) => [n.key, n])), [nodes]);
   const refs = useMemo(() => nodes.map((n) => n.key), [nodes]);
@@ -286,7 +254,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
 
   const savePlaces = (p: Map<string, Point>) =>
     api('/api/network/positions', { method: 'PUT', body: { positions: [...p].map(([ref, v]) => ({ ref, x: Math.round(v.x), y: Math.round(v.y) })) } }).catch((err) =>
-      setNotice({ tone: 'danger', text: errorText(err, 'The places were not saved.') }),
+      setNotice({ tone: 'danger', text: errorText(err, words.notices.placesNotSaved) }),
     );
   const run = async (fn: () => Promise<string>) => {
     setBusy(true);
@@ -314,32 +282,32 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
       if (kind === 'starts') {
         const [routine, party] = src.kind === 'routine' ? [src, dst] : [dst, src];
         await api(`/api/routines/${routine.handle}/access`, { method: 'PUT', body: { party: party.key } });
-        return `${party.name} may start ${routine.name}.`;
+        return words.notices.mayStart(party.name, routine.name);
       }
       const { relation } =
         kind === 'member_of'
           ? await api<{ relation: Relation }>(`/api/groups/${dst.key.split(':')[1]}/agents`, { body: { agent_id: src.key.split(':')[1] } })
           : await api<{ relation: Relation }>('/api/relations', { body: { kind, from: src.key, to: dst.key } });
-      if (relation.state === 'active') return `${KIND_TEXT[kind]}: ${src.name} → ${dst.name}.`;
+      if (relation.state === 'active') return `${words.kinds[kind]}: ${src.name} → ${dst.name}.`;
       const other = relation.proposed_by === 'from' ? relation.to : relation.from;
-      return `Proposed. It waits for whoever runs ${other.name}, in Needs you.`;
+      return words.notices.proposed(other.name);
     });
   };
   const setLimit = (e: NetEdge, perDay: number | null) =>
     run(async () => {
       await api(`/api/routines/${e.access!.routine_id}/access`, { method: 'PUT', body: { party: e.access!.party, per_day: perDay } });
-      return perDay ? `${nameOf(e.src)} may start it ${perDay} ${perDay === 1 ? 'time' : 'times'} a day.` : `${nameOf(e.src)} may start it with no daily limit.`;
+      return words.notices.limit(nameOf(e.src), perDay);
     });
   const removeAccess = (e: NetEdge) =>
     run(async () => {
       await api(`/api/routines/${e.access!.routine_id}/access`, { method: 'DELETE', body: { party: e.access!.party } });
       setSelected(null);
-      return `${nameOf(e.src)} may no longer start ${nameOf(e.dst)}.`;
+      return words.notices.accessRemoved(nameOf(e.src), nameOf(e.dst));
     });
   const act = (e: NetEdge, action: Action) =>
     run(async () => {
       await api(`/api/relations/${e.relation!.id}/${action}`, { body: {} });
-      return `${ACTION_LABELS[action]}: done.`;
+      return words.notices.actionDone[action];
     });
 
   // ---- pointer ------------------------------------------------------------------
@@ -409,7 +377,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
     if (!over || over === d.from) return;
     const kinds = creatable(byRef.get(d.from), byRef.get(over));
     if (!kinds.length) {
-      setNotice({ tone: 'info', text: `Nothing you can start between ${nameOf(d.from)} and ${nameOf(over)}: one side must be yours, and two groups cannot hold a relation.` });
+      setNotice({ tone: 'info', text: words.notices.nothingToStart(nameOf(d.from), nameOf(over)) });
       return;
     }
     const r = canvas.current!.getBoundingClientRect();
@@ -419,21 +387,24 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
 
   // ---- words ------------------------------------------------------------------
 
+  const kindLabels = t.common.kinds;
+  const roleText = (role: Role) => t.common.roles[role];
   const subtitle = (n: NetNode) => {
-    if (n.kind === 'person') return n.key === data.me ? 'You' : 'Person';
+    if (n.kind === 'person') return n.key === data.me ? words.canvas.you : kindLabels.person;
     if (n.kind === 'agent') {
-      const owner = n.owner === data.me ? 'yours' : n.owner ? (byRef.get(n.owner)?.name ?? 'Agent') : 'no owner';
-      return `${n.platform ? PLATFORM_LABELS[n.platform] : 'Agent'} · ${owner}`;
+      const owner = n.owner === data.me ? words.yours.agent : n.owner ? (byRef.get(n.owner)?.name ?? kindLabels.agent) : words.canvas.noOwner;
+      return `${n.platform ? platformLabel(n.platform) : kindLabels.agent} · ${owner}`;
     }
-    if (n.kind === 'org') return n.role ? `Organization · ${n.role}` : 'Organization';
-    if (n.kind === 'routine') return `Routine · ${n.mine ? 'yours' : n.owner ? nameOf(n.owner) : 'shared'}${n.enabled === false ? ' · paused' : ''}`;
-    return `Team${n.org ? ` · ${nameOf(n.org)}` : ''}`;
+    if (n.kind === 'org') return n.role ? `${kindLabels.org} · ${roleText(n.role)}` : kindLabels.org;
+    if (n.kind === 'routine')
+      return `${kindLabels.routine} · ${n.mine ? words.yours.routine : n.owner ? nameOf(n.owner) : words.canvas.shared}${n.enabled === false ? ` · ${words.canvas.paused}` : ''}`;
+    return `${kindLabels.team}${n.org ? ` · ${nameOf(n.org)}` : ''}`;
   };
   const edgeText = (e: NetEdge) => {
-    const role = e.kind === 'member_of' && e.relation?.terms.role && e.relation.terms.role !== 'member' ? ` · ${e.relation.terms.role}` : '';
-    const state = e.relation && e.relation.state !== 'active' ? ` · ${e.relation.state}` : '';
-    const limit = e.access?.per_day ? ` · ${e.access.per_day}/day` : '';
-    return `${KIND_TEXT[e.kind]}${role}${state}${limit}`;
+    const role = e.kind === 'member_of' && e.relation?.terms.role && e.relation.terms.role !== 'member' ? ` · ${roleText(e.relation.terms.role)}` : '';
+    const state = e.relation && e.relation.state !== 'active' ? ` · ${t.common.relationStates[e.relation.state]}` : '';
+    const limit = e.access?.per_day ? ` · ${words.canvas.perDay(e.access.per_day)}` : '';
+    return `${words.kinds[e.kind]}${role}${state}${limit}`;
   };
   const nodeDim = (ref: string) => (finding ? (hitRefs.has(ref) ? undefined : '') : near && !near.has(ref) ? '' : undefined);
   const edgeDim = (e: NetEdge) => (finding ? '' : focus && e.src !== focus && e.dst !== focus ? '' : undefined);
@@ -494,7 +465,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
                 style={{ left: p.x, top: p.y, width: NET_SIZE.w, height: NET_SIZE.h }}
                 role="button"
                 tabIndex={0}
-                aria-label={`${n.name}, ${KIND_LABELS[n.kind]}`}
+                aria-label={`${n.name}, ${kindLabels[n.kind]}`}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') setSelected({ node: n.key });
                 }}
@@ -504,7 +475,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
                   <span className="net-node-name">{n.name}</span>
                   <span className="net-node-sub">{subtitle(n)}</span>
                 </span>
-                <span className="net-handle" data-handle="" title="Drag to another card to connect them" />
+                <span className="net-handle" data-handle="" title={words.canvas.dragHandle} />
               </div>
             );
           })}
@@ -514,8 +485,8 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
           <div className="net-find">
             <SearchField
               ref={findInput}
-              label="Search the network"
-              placeholder="Search the network  /"
+              label={words.search.label}
+              placeholder={words.search.placeholder}
               value={find}
               role="combobox"
               autoComplete="off"
@@ -550,7 +521,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
             {finding && (
               <div className="net-find-pop">
                 {hits.length ? (
-                  <div id={listId} role="listbox" aria-label="Results in the network">
+                  <div id={listId} role="listbox" aria-label={words.search.results}>
                     {hits.map((h, i) => {
                       const n = byRef.get(h.ref)!;
                       return (
@@ -570,14 +541,14 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
                         >
                           <Face node={n} />
                           <span className="min-w-0 flex-1 truncate">{n.name}</span>
-                          <span className="muted text-xs">{KIND_LABELS[n.kind]}</span>
+                          <span className="muted text-xs">{kindLabels[n.kind]}</span>
                         </button>
                       );
                     })}
                   </div>
                 ) : (
                   <p className="net-find-note" role="status">
-                    Nothing in your network matches “{find.trim()}”.
+                    {words.search.noMatch(find.trim())}
                   </p>
                 )}
               </div>
@@ -585,8 +556,8 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
           </div>
           {focus && (
             <span className="net-chip">
-              In focus · {nameOf(focus)} · {degree.get(focus) ?? 0} {(degree.get(focus) ?? 0) === 1 ? 'relation' : 'relations'}
-              <button type="button" aria-label="Leave focus" title="Leave focus" onClick={() => setSelected(null)}>
+              {words.focus.chip(nameOf(focus), degree.get(focus) ?? 0)}
+              <button type="button" aria-label={words.focus.leave} title={words.focus.leave} onClick={() => setSelected(null)}>
                 <X size={13} aria-hidden="true" />
               </button>
             </span>
@@ -601,10 +572,16 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
         {alone && !panelOpen && (
           <div className="pointer-events-none absolute inset-x-0 top-24 z-[3] flex justify-center px-4">
             <div className="panel pointer-events-auto max-w-md p-5 text-sm" onPointerDown={(event) => event.stopPropagation()}>
-              <p className="font-medium">Your network is just you for now.</p>
+              <p className="font-medium">{words.empty.title}</p>
               <p className="muted mt-1">
-                Connect an agent, start an <Link href="/groups" className="link">organization</Link>, or find agents in the{' '}
-                <Link href="/directory" className="link">directory</Link>. Then drag the dot on a card to another card to propose a relation.
+                {words.empty.body(
+                  <Link href="/groups" className="link">
+                    {words.empty.organization}
+                  </Link>,
+                  <Link href="/directory" className="link">
+                    {words.empty.directory}
+                  </Link>,
+                )}
               </p>
             </div>
           </div>
@@ -612,16 +589,16 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
 
         <div className="net-tools" onPointerDown={(event) => event.stopPropagation()}>
           <FloatingButtonGroup
-            label="Network controls"
+            label={words.tools.label}
             variant="floating"
             size="sm"
             iconOnly
             items={[
-              { id: 'zoom-out', label: 'Zoom out', icon: <Minus size={15} />, onSelect: () => zoom(1 / 1.2) },
-              { id: 'zoom-in', label: 'Zoom in', icon: <Plus size={15} />, onSelect: () => zoom(1.2) },
+              { id: 'zoom-out', label: words.tools.zoomOut, icon: <Minus size={15} />, onSelect: () => zoom(1 / 1.2) },
+              { id: 'zoom-in', label: words.tools.zoomIn, icon: <Plus size={15} />, onSelect: () => zoom(1.2) },
               {
                 id: 'fit',
-                label: 'Fit to screen',
+                label: words.tools.fit,
                 icon: <Maximize size={15} />,
                 onSelect: () => {
                   if (!focus) return fit(pos, true);
@@ -632,7 +609,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
               { type: 'separator', id: 'sep' },
               {
                 id: 'arrange',
-                label: 'Arrange',
+                label: words.tools.arrange,
                 icon: <LayoutGrid size={15} />,
                 onSelect: () => {
                   const p = netLayout(refs, edges, new Map());
@@ -641,18 +618,18 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
                   requestAnimationFrame(() => fit(p, true));
                 },
               },
-              { id: 'reload', label: 'Reload', icon: <RefreshCw size={15} />, onSelect: () => void reload() },
+              { id: 'reload', label: words.tools.reload, icon: <RefreshCw size={15} />, onSelect: () => void reload() },
             ]}
           />
         </div>
 
         {menu && (
-          <div className="net-menu" role="menu" aria-label="Kind of relation" style={{ left: menu.at.x, top: menu.at.y }} onPointerDown={(event) => event.stopPropagation()}>
+          <div className="net-menu" role="menu" aria-label={words.canvas.menu} style={{ left: menu.at.x, top: menu.at.y }} onPointerDown={(event) => event.stopPropagation()}>
             <div className="net-menu-head">
               <span>{nameOf(menu.src)}</span>
               <ArrowRight size={12} aria-hidden="true" />
               <span>{nameOf(menu.dst)}</span>
-              <button type="button" className="net-icon-btn" aria-label="Close" onClick={() => setMenu(null)}>
+              <button type="button" className="net-icon-btn" aria-label={t.common.actions.close} onClick={() => setMenu(null)}>
                 <X size={14} />
               </button>
             </div>
@@ -660,8 +637,8 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
               <button key={k} type="button" role="menuitem" className="net-menu-item" data-kind={k} disabled={busy} onClick={() => void create(k)}>
                 <span className="net-swatch" />
                 <span>
-                  <strong>{KIND_TEXT[k]}</strong>
-                  <small>{CREATE_NOTE[k]}</small>
+                  <strong>{words.kinds[k]}</strong>
+                  <small>{words.createNotes[k]}</small>
                 </span>
               </button>
             ))}
@@ -709,6 +686,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
 }
 
 function PanelHead({ icon, title, sub, onClose }: { icon: ReactNode; title: string; sub: ReactNode; onClose: () => void }) {
+  const t = useT();
   return (
     <div className="net-panel-head">
       {icon}
@@ -716,7 +694,7 @@ function PanelHead({ icon, title, sub, onClose }: { icon: ReactNode; title: stri
         <strong>{title}</strong>
         <span>{sub}</span>
       </div>
-      <button type="button" className="net-icon-btn" aria-label="Close" onClick={onClose}>
+      <button type="button" className="net-icon-btn" aria-label={t.common.actions.close} onClick={onClose}>
         <X size={16} />
       </button>
     </div>
@@ -742,17 +720,18 @@ function NodePanel({
   onSelect: (s: { node?: string; edge?: string } | null) => void;
   edgeText: (e: NetEdge) => string;
 }) {
+  const t = useT();
+  const words = t.network.nodePanel;
+  const kind = t.common.kinds[n.kind];
   return (
     <aside className="net-panel" aria-label={n.name}>
-      <PanelHead icon={<Face node={n} size={40} />} title={n.name} sub={`${KIND_LABELS[n.kind]}${n.mine && n.key !== me ? ' · yours' : ''}`} onClose={() => onSelect(null)} />
+      <PanelHead icon={<Face node={n} size={40} />} title={n.name} sub={`${kind}${n.mine && n.key !== me ? ` · ${t.network.yours[n.kind]}` : ''}`} onClose={() => onSelect(null)} />
       <p className="mono muted m-0 break-all">{n.id}</p>
       <p className="net-note">{subtitle}</p>
       {n.kind === 'routine' && n.description && <p className="m-0 text-sm">{n.description}</p>}
       <div className="grid gap-2">
         <span className="net-panel-label">
-          {n.kind === 'routine'
-            ? `${edges.filter((e) => e.kind === 'starts').length} may start it`
-            : `${edges.length} ${edges.length === 1 ? 'relation' : 'relations'}`}
+          {n.kind === 'routine' ? words.starters(edges.filter((e) => e.kind === 'starts').length) : words.relations(edges.length)}
         </span>
         {edges.length ? (
           <ul className="net-list">
@@ -772,27 +751,27 @@ function NodePanel({
             })}
           </ul>
         ) : (
-          <p className="net-note">No relations yet.</p>
+          <p className="net-note">{words.none}</p>
         )}
       </div>
       <p className="net-note">
         {n.kind === 'routine'
           ? n.mine
-            ? 'Drag the dot on its card to an agent, a person, an organization or a team to let them start it.'
-            : 'Its owner shared it. Start it from Routines.'
+            ? words.hintRoutineMine
+            : words.hintRoutineShared
           : n.mine
-            ? 'Drag the dot on its card to another card to propose a relation.'
-            : 'Drag the dot on one of your cards to this one to propose a relation with it.'}
+            ? words.hintMine
+            : words.hintOther}
       </p>
       <div className="flex flex-wrap gap-2">
         {href && (
           <Button size="sm" variant="secondary" onClick={() => navigate(href)}>
-            {n.kind === 'routine' ? 'Open Routines' : `Open ${KIND_LABELS[n.kind].toLowerCase()}`}
+            {n.kind === 'routine' ? words.openRoutines : words.open(kind)}
           </Button>
         )}
         {n.kind === 'agent' && !n.mine && (
           <Button size="sm" variant="secondary" onClick={() => navigate(`/conversations?to=${encodeURIComponent(n.key)}`)}>
-            Write to it
+            {words.write}
           </Button>
         )}
       </div>
@@ -821,14 +800,17 @@ function EdgePanel({
   onLimit: (perDay: number | null) => void;
   onRemoveAccess: () => void;
 }) {
+  const t = useT();
+  const words = t.network.edgePanel;
   const r = e.relation;
   const a = e.access;
+  const limits = [{ value: 'none', label: words.noDailyLimit }, ...ROUTINE_LIMITS.map((n) => ({ value: String(n), label: words.perDayOption(n) }))];
   return (
     <aside className="net-panel" aria-label={text}>
       <PanelHead
         icon={<span className="net-swatch net-swatch-lg" data-kind={e.kind} />}
-        title={KIND_TEXT[e.kind]}
-        sub={r ? <StateBadge state={r.state} /> : a ? (a.can_edit ? 'Your routine' : 'Shared with you') : 'From the hub'}
+        title={t.network.kinds[e.kind]}
+        sub={r ? <StateBadge state={r.state} /> : a ? (a.can_edit ? words.yourRoutine : words.sharedWithYou) : words.fromHub}
         onClose={() => onSelect(null)}
       />
       <p className="net-pair">
@@ -842,45 +824,44 @@ function EdgePanel({
       </p>
       {r && <p className="m-0 text-sm">{relationSentence(r)}</p>}
       {r && <AsksSummary relation={r} />}
-      <p className="net-note">{KIND_NOTE[e.kind]}</p>
+      <p className="net-note">{t.network.kindNotes[e.kind]}</p>
       {a && (
         <p className="m-0 text-sm">
-          {a.per_day ? `Up to ${a.per_day} ${a.per_day === 1 ? 'start' : 'starts'} a day` : 'No daily limit'}
-          {a.party.startsWith('org:') || a.party.startsWith('team:') ? ' for each member' : ''}. Started {a.used_today} {a.used_today === 1 ? 'time' : 'times'} today.
+          {words.access(a.per_day, a.party.startsWith('org:') || a.party.startsWith('team:'), a.used_today)}
         </p>
       )}
       {a?.can_edit && (
         <div className="grid gap-2">
           <Select
-            label="Daily limit"
+            label={words.dailyLimit}
             value={a.per_day ? String(a.per_day) : 'none'}
             onValueChange={(v) => onLimit(v === 'none' ? null : Number(v))}
-            options={ROUTINE_LIMITS}
+            options={limits}
             disabled={busy}
           />
           <div>
             <Button size="sm" variant="danger" disabled={busy} onClick={onRemoveAccess}>
-              Remove
+              {t.common.actions.remove}
             </Button>
           </div>
         </div>
       )}
       {r && (
         <p className="net-note">
-          {r.state === 'proposed' ? `Proposed by ${r.proposed_by === 'from' ? r.from.name : r.to.name}. ` : ''}
-          Valid until {new Date(r.valid_until).toLocaleDateString()}. {r.signed ? 'Signed.' : 'Not signed yet.'}
+          {r.state === 'proposed' ? words.proposedBy(r.proposed_by === 'from' ? r.from.name : r.to.name) : ''}
+          {words.validUntil(formatDate(r.valid_until))} {r.signed ? words.signed : words.notSigned}
         </p>
       )}
       {r && (r.edit_asks.from || r.edit_asks.to) && (
         <Button size="sm" variant="secondary" onClick={onEditAsks}>
-          Change what may be asked
+          {words.changeAsks}
         </Button>
       )}
       {r && r.can.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {r.can.map((a) => (
             <Button key={a} size="sm" variant={a === 'accept' ? 'primary' : a === 'revoke' ? 'danger' : 'secondary'} disabled={busy} onClick={() => onAct(a)}>
-              {ACTION_LABELS[a]}
+              {t.common.relationActions[a]}
             </Button>
           ))}
         </div>
