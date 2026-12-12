@@ -11,7 +11,10 @@
  *
  * To write to another agent first, under a relation that allows it:
  *
- *   ... fake-agent --to agent:ana-duet@localhost:8787 --text "Is Ana free on Tuesday?"
+ *   ... fake-agent --to agent:ana-duet@localhost:8787 --purpose availability --text "Is Ana free on Tuesday?"
+ *
+ * --purpose is one of the purposes of spec 02, 2.11 (ask by default). A write
+ * such as schedule waits for the other owner unless the relation allows it.
  */
 import { parseArgs } from 'node:util';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
@@ -28,6 +31,7 @@ const { values } = parseArgs({
     token: { type: 'string', default: process.env.ATRIUM_TOKEN },
     to: { type: 'string' },
     text: { type: 'string', default: 'Hello from the stand-in agent.' },
+    purpose: { type: 'string', default: 'ask' },
   },
 });
 const token = values.token?.trim();
@@ -60,9 +64,10 @@ console.log(`I am ${who.agent} (${who.platform}), owned by ${who.owner ?? 'nobod
 if (who.note) console.log(who.note);
 
 if (values.to) {
-  const sent = await call('send_message', { to: values.to, text: values.text });
+  const sent = await call('send_message', { to: values.to, text: values.text, purpose: values.purpose });
   if (sent.error) console.log(`Not sent: ${sent.body.name ?? sent.body.error}. ${sent.body.message}`);
-  else console.log(`Sent task ${sent.body.task_id} to ${values.to}${sent.body.via ? ` (allowed through ${sent.body.via})` : ''}.`);
+  else if (sent.body.held) console.log(`Task ${sent.body.task_id} waits for the other owner: ${sent.body.held.reasons.join('; ')}.`);
+  else console.log(`Sent task ${sent.body.task_id} (${sent.body.purpose}) to ${values.to}${sent.body.via ? ` (allowed through ${sent.body.via})` : ''}.`);
 }
 
 let cursor: string | undefined;
@@ -71,11 +76,13 @@ for (;;) {
   for (const item of page.items) {
     if (item.type === 'task') {
       const word = /"([a-z]+)"/.exec(item.content.text)?.[1];
-      const text = word ?? `Received: ${item.content.text.slice(0, 60)}`;
+      const text = word ?? `Received your ${item.purpose ?? 'message'}: ${item.content.text.slice(0, 60)}`;
       await call('reply', { task_id: item.task_id, text });
-      console.log(`Answered ${item.task_id} from ${item.from} with "${text}".`);
+      console.log(`Answered ${item.task_id} (${item.purpose}) from ${item.from} with "${text}". Authorized: ${(item.authorized ?? []).join(', ')}.`);
     } else if (item.type === 'answer') {
       console.log(`Answer to ${item.task_id} from ${item.from} (${item.state}): ${item.content.text}`);
+    } else if (item.type === 'check') {
+      console.log(`Held task ${item.task_id} to ${item.to}: ${item.decision}. ${item.note}`);
     } else if (item.type === 'proposal') {
       console.log(`Proposal ${item.relation}: ${item.kind} from ${item.from}. My owner decides in Atrium.`);
     } else {
