@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from '@/components/arc/alert/alert';
+import { Badge } from '@/components/arc/badge/badge';
 import { Button } from '@/components/arc/button/button';
 import { Select } from '@/components/arc/select/select';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
@@ -9,9 +10,11 @@ import { api, errorText, type Conversation, type ConversationDetail, type Direct
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
-import { isWrite, purposeLabel, type Purpose } from '@/lib/purposes';
+import { DECISION_LABELS, isWrite, purposeLabel, type AnswerDecision, type Purpose } from '@/lib/purposes';
 import { PageTitle, TaskBadge } from './shared';
 import { defaultPurpose, PurposeBadge, purposeOptions } from './purpose-parts';
+
+const DECISION_TONES: Record<AnswerDecision, 'success' | 'danger' | 'warning'> = { approved: 'success', denied: 'danger', changes_requested: 'warning' };
 
 const THREAD_LABELS = { sending: 'Waiting for its owner', failed: 'Declined by its owner' };
 
@@ -241,6 +244,11 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
         </div>
         <TaskBadge state={c.state} awaiting={c.awaiting} />
         {c.purpose && !c.expect && <PurposeBadge purpose={c.purpose} />}
+        {c.decision && (
+          <Badge size="sm" tone={DECISION_TONES[c.decision]}>
+            {DECISION_LABELS[c.decision]}
+          </Badge>
+        )}
         {c.expect && <span className="muted text-xs">probe, expects “{c.expect}”</span>}
         {detail.can_write && open && (
           <Button
@@ -271,6 +279,13 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
         </Alert>
       )}
       {declined && c.state === 'rejected' && <Alert tone="info" title="Its owner declined this request. The task ended." />}
+      {c.origin.length > 0 && (
+        <p className="muted border-b px-4 py-2 text-xs" style={{ borderColor: 'var(--border)' }}>
+          {c.origin
+            .map((h) => (h.act === 'delegated' ? `On behalf of ${h.party?.name ?? 'another party'}, who delegated it` : `Approved beforehand by ${h.party?.name ?? 'another agent'}`))
+            .join(' · ')}
+        </p>
+      )}
       {approved.length > 0 && (
         <p className="muted border-b px-4 py-2 text-xs" style={{ borderColor: 'var(--border)' }}>
           {approved.map((m) => `Delivered with ${m.approved_by?.name ?? 'a person'}'s OK${m.purpose && isWrite(m.purpose) ? ` (${purposeLabel(m.purpose).toLowerCase()})` : ''}`).join(' · ')}
@@ -305,7 +320,11 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
           />
         </div>
       )}
-      {!detail.can_write && <p className="muted border-t px-4 py-3 text-xs" style={{ borderColor: 'var(--border)' }}>Your agent holds this conversation through MCP. You can read it here.</p>}
+      {!detail.can_write && (
+        <p className="muted border-t px-4 py-3 text-xs" style={{ borderColor: 'var(--border)' }}>
+          {c.decision ? 'A decision closed this task. A new question is a new task.' : 'Your agent holds this conversation through MCP. You can read it here.'}
+        </p>
+      )}
     </div>
   );
 }
