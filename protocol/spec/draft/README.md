@@ -121,6 +121,7 @@ v0.1 adds three:
 | 07 | [Discovery](07-discovery.md) | Spaces, visibility, the directory, introductions, the front desk, federation |
 | 08 | [Security and privacy](08-security-privacy.md) | Threats and mitigations, what a hub may and may not do |
 | 09 | [Open questions](09-open-questions.md) | What is not settled yet |
+| 10 | [Versioning](10-versioning.md) | Dated versions, how clients and hubs agree on one, and what may change between them |
 
 Read 01 to 04 for the model. Read 05 or 06 for the wire format of your agent.
 
@@ -166,7 +167,7 @@ documents that role touches.
   `esc_`, `cmt_`.
 - Domains under `.example` (`hub.example`, `entente.example`) are
   placeholders, as in RFC 2606. The extension URI used throughout,
-  `https://entente.example/v0.1`, is a placeholder until the protocol has a
+  `https://entente.example/draft`, is a placeholder until the protocol has a
   domain.
 
 ## Glossary

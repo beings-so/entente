@@ -29,7 +29,7 @@ These are placeholders until a domain is registered:
 
 | Identifier | Placeholder | Becomes |
 |---|---|---|
-| A2A extension URI | `https://entente.example/v0.1` | `https://<domain>/v0.1` |
+| A2A extension URI | `https://entente.example/draft` | `https://<domain>/<version>`, the version as [10.1](10-versioning.md#101-version-identifiers) names it |
 | MCP `_meta` prefix | `example.entente/` | the domain in reverse, as MCP recommends |
 
 Still to do before the first public release: register the domain, and check

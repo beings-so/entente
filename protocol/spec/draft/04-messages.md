@@ -13,7 +13,7 @@ arguments. The envelope is metadata about it.
 
 ```json
 {
-  "v": "0.1",
+  "v": "draft",
   "msg": "msg_01JF9A…",
   "relation": {
     "id": "rel_01JF8Q…",
@@ -39,7 +39,7 @@ arguments. The envelope is metadata about it.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `v` | yes | Entente version. |
+| `v` | yes | Entente version: a date such as `2027-01-15`, or `draft` ([10](10-versioning.md)). |
 | `msg` | yes | Message id. |
 | `relation` | yes, except to a front desk | The relation that allows the message, with the version and digest the sender holds. A message with no relation is **anonymous** and can only reach a front desk ([07](07-discovery.md#76-the-front-desk)). |
 | `from`, `to` | yes | The sending and receiving parties. `to` may be a room. |
@@ -375,6 +375,7 @@ collide.
 | -32073 | `ModeNotAllowed` | The connection mode is not in `terms.modes`. |
 | -32074 | `ProposalRefused` | Too many open proposals, or the sender is blocked. |
 | -32075 | `Undeliverable` | The deadline passed before the receiver picked the message up. |
+| -32076 | `VersionUnsupported` | The receiver speaks none of the Entente versions the sender offered ([10.3](10-versioning.md#103-agreeing-on-a-version)). |
 
 Every error carries `data.relation` (when there is one) and a `data.reason` in
 plain words. Reasons MUST NOT reveal anything about relations the caller is

@@ -22,7 +22,7 @@ An agent that speaks Entente declares it in its Agent Card, under
     "pushNotifications": true,
     "extensions": [
       {
-        "uri": "https://entente.example/v0.1",
+        "uri": "https://entente.example/draft",
         "description": "Serves only callers with an active relation. Accepts relation proposals.",
         "required": true,
         "params": {
@@ -65,7 +65,7 @@ A client that speaks Entente lists the URI in the `A2A-Extensions` HTTP header
 POST /a2a HTTP/1.1
 Host: supplier.com
 A2A-Version: 1.0
-A2A-Extensions: https://entente.example/v0.1
+A2A-Extensions: https://entente.example/draft
 Authorization: Bearer eyJ…
 Content-Type: application/json
 ```
@@ -92,10 +92,10 @@ and the message lists the URI in its `extensions` array:
         { "text": "Please quote 40 chairs, model K2, delivered to São Paulo by March 1." },
         { "data": { "items": [{ "sku": "K2", "qty": 40 }] }, "mediaType": "application/json" }
       ],
-      "extensions": ["https://entente.example/v0.1"],
+      "extensions": ["https://entente.example/draft"],
       "metadata": {
-        "https://entente.example/v0.1": {
-          "v": "0.1",
+        "https://entente.example/draft": {
+          "v": "draft",
           "msg": "msg_01JF9A…",
           "relation": { "id": "rel_01JF8Q…", "version": 3, "digest": "sha256:Zx81…" },
           "from": "agent:purchasing@orion.com",
@@ -133,7 +133,7 @@ extension:
 
    ```json
    "metadata": {
-     "https://entente.example/v0.1": {
+     "https://entente.example/draft": {
        "awaiting": "owner",
        "confirm_by": "person:joao@supplier.com",
        "reason": "amount above 5000 BRL"
