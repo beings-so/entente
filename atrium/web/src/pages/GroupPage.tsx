@@ -60,7 +60,7 @@ export function GroupPage({ id }: { id: string }) {
           <Badge size="sm" color={group.kind === 'org' ? 'violet' : 'teal'}>
             {group.kind === 'org' ? 'Organization' : 'Team'}
           </Badge>
-          <Badge size="sm">you are {role === 'admin' ? 'an' : 'a'} {role}</Badge>
+          <Badge size="sm">you are {role === 'member' ? 'a' : 'an'} {role}</Badge>
           {group.kind === 'org' && group.public_visibility === 'listed' && (
             <Badge size="sm" tone="success" dot>
               listed in the directory
