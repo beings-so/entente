@@ -1,4 +1,3 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
@@ -7,7 +6,7 @@ import type { Db } from './db.js';
 import { RelationError } from './errors.js';
 import type { Parties } from './parties.js';
 import { agentKey } from './parties.js';
-import { newId } from './secrets.js';
+import { newId, secretHint, type Sealer } from './secrets.js';
 
 /**
  * An agent's wake webhook (spec 01, `delivery.wake`: `webhook`). Some agents
@@ -54,8 +53,8 @@ export interface CallResult {
 export interface WebhookOptions {
   /** Private and loopback addresses, and plain http, are allowed (development and tests only). */
   allowPrivate: boolean;
-  /** Key material for secrets at rest. Without it, a webhook can be saved only without a secret. */
-  secretsKey?: string;
+  /** Seals keys at rest. Without it, a webhook can be saved only without a key. */
+  sealer?: Sealer;
   /** How long to gather items before calling, and the least time between two calls to one agent. */
   gatherMs?: number;
   cooldownMs?: number;
@@ -142,27 +141,6 @@ function guardedLookup(allowPrivate: boolean) {
   };
 }
 
-// ---- secrets at rest -------------------------------------------------------------
-
-function cipherKey(material: string): Buffer {
-  return createHash('sha256').update(`atrium-webhook-secrets:${material}`).digest();
-}
-
-function seal(key: Buffer, plain: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  const body = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
-  return ['v1', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), body.toString('base64url')].join('.');
-}
-
-function open(key: Buffer, sealed: string): string {
-  const [v, iv, tag, body] = sealed.split('.');
-  if (v !== 'v1' || !iv || !tag || !body) throw new Error('unreadable secret');
-  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64url'));
-  decipher.setAuthTag(Buffer.from(tag, 'base64url'));
-  return Buffer.concat([decipher.update(Buffer.from(body, 'base64url')), decipher.final()]).toString('utf8');
-}
-
 // ---- the webhooks -------------------------------------------------------------------
 
 interface Pending {
@@ -174,7 +152,7 @@ interface Pending {
 }
 
 export class Webhooks {
-  private readonly key?: Buffer;
+  private readonly sealer?: Sealer;
   private readonly pending = new Map<string, Pending>();
   private readonly gatherMs: number;
   private readonly cooldownMs: number;
@@ -188,7 +166,7 @@ export class Webhooks {
     private readonly mcpUrl: URL,
     private readonly options: WebhookOptions,
   ) {
-    this.key = options.secretsKey ? cipherKey(options.secretsKey) : undefined;
+    this.sealer = options.sealer;
     this.gatherMs = options.gatherMs ?? 2_000;
     this.cooldownMs = options.cooldownMs ?? 30_000;
     this.retryMs = options.retryMs ?? [30_000, 120_000, 600_000];
@@ -233,11 +211,11 @@ export class Webhooks {
       const secret = typeof input.secret === 'string' ? input.secret.trim() : '';
       if (secret) {
         if (secret.length > 4000 || /[\r\n]/.test(secret)) throw new RelationError('invalid_auth', 'That key does not look right.');
-        if (!this.key) throw new RelationError('secrets_unavailable', 'This Atrium cannot store keys yet: its operator must set SECRETS_KEY.', 503);
+        if (!this.sealer) throw new RelationError('secrets_unavailable', 'This Atrium cannot store keys yet: its operator must set SECRETS_KEY.', 503);
         // Grok shows the whole "Authorization: Bearer …" line too; take the key from it.
         const bare = authType === 'bearer' ? secret.replace(/^(authorization:\s*)?bearer\s+/i, '') : secret;
-        secretEnc = seal(this.key, bare);
-        hint = bare.length > 8 ? bare.slice(-4) : null;
+        secretEnc = this.sealer.seal(bare);
+        hint = secretHint(bare);
       } else if (existing?.secret_enc && existing.auth_type === authType) {
         secretEnc = existing.secret_enc;
         hint = existing.secret_hint;
@@ -367,10 +345,10 @@ export class Webhooks {
       'x-atrium-delivery': newId('whd'),
     };
     if (row.auth_type !== 'none' && row.secret_enc) {
-      if (!this.key) return this.record(row.agent_id, { ok: false, status: null, error: 'The key cannot be read: SECRETS_KEY is not set.' });
+      if (!this.sealer) return this.record(row.agent_id, { ok: false, status: null, error: 'The key cannot be read: SECRETS_KEY is not set.' });
       let secret: string;
       try {
-        secret = open(this.key, row.secret_enc);
+        secret = this.sealer.open(row.secret_enc);
       } catch {
         return this.record(row.agent_id, { ok: false, status: null, error: 'The saved key cannot be read; paste it again.' });
       }

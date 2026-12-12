@@ -20,6 +20,7 @@ import { mcpServerFactory } from './mcp.js';
 import { Checks } from './checks.js';
 import { Network } from './network.js';
 import { Webhooks, type WebhookOptions } from './webhooks.js';
+import { Sealer } from './secrets.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
@@ -44,7 +45,8 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const messages = new Messages(db, relations, parties, checks, options.screener);
   const auth = new Auth(config, accounts, parties, options.fetch);
   const network = new Network(db, relations, groups, parties);
-  const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, secretsKey: config.secretsKey, ...options.webhooks });
+  const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
+  const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   messages.onDeliver = (agentId) => webhooks.nudge(agentId);
   return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, auth };
 }
