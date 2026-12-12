@@ -237,6 +237,8 @@ export interface Webhook {
   header_name: string | null;
   secret_hint: string | null;
   enabled: boolean;
+  /** Who saved it last: the owner here, or the agent itself with set_webhook. */
+  set_by: 'owner' | 'agent';
   created_at: string;
   updated_at: string;
   last_called_at: string | null;

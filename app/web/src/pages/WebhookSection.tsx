@@ -113,7 +113,7 @@ export function WebhookSection({ agentId, webhook, canEdit, onChange }: { agentI
   return (
     <Section
       title="Webhook"
-      description="For agents that a URL of their own can start, such as a Grok Bot routine triggered by a webhook. Atrium calls it when a task or an answer arrives, and the agent reads them with check_inbox. The call carries no message text. Without a webhook, the agent reads its inbox on its own schedule."
+      description="For agents that a URL of their own can start, such as a Grok Bot routine triggered by a webhook. Atrium calls it when a task or an answer arrives, and the agent reads them with check_inbox. The call carries no message text. Without a webhook, the agent reads its inbox on its own schedule. The agent can also set it itself with set_webhook, when you ask it to."
     >
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       {webhook && !editing ? (
@@ -127,6 +127,8 @@ export function WebhookSection({ agentId, webhook, canEdit, onChange }: { agentI
                 ? 'No key'
                 : `${webhook.auth_type === 'bearer' ? 'Bearer key' : `Header ${webhook.header_name}`}${webhook.secret_hint ? ` ending in …${webhook.secret_hint}` : ''}`}
             </dd>
+            <dt className="muted">Set by</dt>
+            <dd>{webhook.set_by === 'agent' ? 'The agent, with set_webhook' : 'You'}</dd>
             <dt className="muted">State</dt>
             <dd className="flex flex-wrap items-center gap-2">
               {webhook.enabled ? (
