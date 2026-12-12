@@ -14,6 +14,8 @@ export const LOCALES: { value: Locale; label: string; intl: string }[] = [
 ];
 
 const STORAGE_KEY = 'atrium.locale';
+/** The server reads the language from this cookie, for its errors, the reasons a message waits and its own pages. */
+const COOKIE = 'atrium_locale';
 
 const isLocale = (value: unknown): value is Locale => value === 'en' || value === 'pt';
 
@@ -33,7 +35,13 @@ function detect(): Locale {
   return 'en';
 }
 
+/** Tells the server the language, before the first request goes out. */
+function share(locale: Locale) {
+  document.cookie = `${COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+}
+
 let current: Locale = detect();
+share(current);
 
 /** The words for the current language, for code outside components (formatters, option lists). */
 export const messages = (): Messages => dictionaries[current];
@@ -65,6 +73,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     current = next;
+    share(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {

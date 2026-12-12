@@ -134,7 +134,7 @@ export function ActivityTab({ agentId }: { agentId: string }) {
           {r.code ? (codeWords[r.code] ?? r.code) : ''}
           {r.signals.length ? ` · ${r.signals.join('; ')}` : ''}
           {/* What the model found is already among the signals; say when it found nothing. */}
-          {r.model && !r.signals.some((s) => s.startsWith('model:')) ? ta.modelFoundNothing : ''}
+          {r.model && (r.model.injection ?? 'none') === 'none' && !r.model.writes?.length ? ta.modelFoundNothing : ''}
         </span>
       ),
     },
