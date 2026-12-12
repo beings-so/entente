@@ -7,7 +7,7 @@ import type { Auth } from './auth.js';
 import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visibility } from './store.js';
 import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
-import { groupKey, type Group, type Groups } from './groups.js';
+import { groupKey, profileOf, type Group, type Groups } from './groups.js';
 import { MAX_TEXT, type Messages, type Task } from './messages.js';
 import { LISTING_KINDS, askList, dataAllowed, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
@@ -145,7 +145,16 @@ export function apiRouter(hub: Hub): Router {
     }));
   }
 
-  const renderGroup = (g: Group) => ({ key: groupKey(g), id: g.id, party: parties.publicId(g.kind, g.handle), kind: g.kind, name: g.name, handle: g.handle, org_id: g.org_id });
+  const renderGroup = (g: Group) => ({
+    key: groupKey(g),
+    id: g.id,
+    party: parties.publicId(g.kind, g.handle),
+    kind: g.kind,
+    name: g.name,
+    handle: g.handle,
+    org_id: g.org_id,
+    public_visibility: g.public_visibility,
+  });
 
   // ---- agents ----------------------------------------------------------------
 
@@ -441,6 +450,7 @@ export function apiRouter(hub: Hub): Router {
     const myTeams = new Set(await relations.groupsOf(personKey(user.id)));
     res.json({
       group: renderGroup(group),
+      profile: group.kind === 'org' ? profileOf(group) : null,
       org: org ? renderGroup(org) : null,
       role,
       teams: teams.map((t) => ({ ...renderGroup(t), member: myTeams.has(groupKey(t)) })),
@@ -448,6 +458,13 @@ export function apiRouter(hub: Hub): Router {
       invites: invites.map((i) => ({ id: i.id, role: i.role, created_at: i.created_at, expires_at: i.expires_at, uses: i.uses })),
       relations: await renderRelations(rels, user),
     });
+  });
+
+  /** An organization's name, public profile and visibility. */
+  router.patch('/api/groups/:id', auth.requireUser, async (req, res) => {
+    const group = await groupById(req.params.id as string);
+    const updated = await groups.updateProfile(me(res), groupKey(group), (req.body ?? {}) as Record<string, unknown>);
+    res.json({ group: renderGroup(updated), profile: profileOf(updated) });
   });
 
   router.post('/api/groups/:id/teams', auth.requireUser, async (req, res) => {
@@ -647,8 +664,32 @@ export function apiRouter(hub: Hub): Router {
       });
     }
     out.sort((x, y) => Number(y.mine) - Number(x.mine) || x.name.localeCompare(y.name));
-    res.json({ agents: out });
+    res.json({ agents: out, orgs: await directoryOrgs(viewer, q) });
   });
+
+  /** Organizations the person finds, with their profile and the agents of each they can see. */
+  async function directoryOrgs(viewer: string, q: string) {
+    const [found, memberOf] = await Promise.all([groups.findOrgs(viewer, q), relations.groupsOf(viewer)]);
+    const out = [];
+    for (const org of found) {
+      const key = groupKey(org);
+      const ids = await groups.visibleAgentsOf(key, viewer);
+      const info = await parties.describe(ids.map(agentKey));
+      const member = memberOf.includes(key);
+      out.push({
+        key,
+        id: org.id,
+        party: parties.publicId('org', org.handle),
+        name: org.name,
+        handle: org.handle,
+        member,
+        public_visibility: member ? org.public_visibility : undefined,
+        profile: profileOf(org),
+        agents: ids.map((id) => info.get(agentKey(id))).filter(Boolean) as PartyInfo[],
+      });
+    }
+    return out;
+  }
 
   /** Who a person can share with or connect to: people in their groups, their groups, and agents they can see. */
   router.get('/api/share-targets', auth.requireUser, async (_req, res) => {
