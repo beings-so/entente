@@ -125,23 +125,29 @@ export interface Relation {
   can: Action[];
 }
 
-/** A party on a person's network canvas. */
-export interface NetNode extends PartyInfo {
+/** A party, or a routine, on a person's network canvas. */
+export interface NetNode extends Omit<PartyInfo, 'kind'> {
+  kind: PartyInfo['kind'] | 'routine';
+  /** Routines: what it does, and whether it is paused. */
+  description?: string | null;
+  enabled?: boolean;
   /** The person acts for it: themself, their agents, the groups they run. */
   mine: boolean;
   /** Groups: the person's role; null when they cannot open the group. */
   role?: Role | null;
 }
 
-export type NetEdgeKind = RelationKind | 'owns' | 'part_of';
+export type NetEdgeKind = RelationKind | 'owns' | 'part_of' | 'starts';
 
 export interface NetEdge {
   key: string;
   kind: NetEdgeKind;
   src: string;
   dst: string;
-  /** The relation behind the arrow; `owns` and `part_of` have none. */
+  /** The relation behind the arrow; `owns`, `part_of` and `starts` have none. */
   relation: Relation | null;
+  /** For `starts`: the source may start the routine, at most `per_day` a day each when set. */
+  access?: { routine_id: string; party: string; per_day: number | null; used_today: number; can_edit: boolean };
 }
 
 export interface NetworkData {
@@ -204,8 +210,22 @@ export interface Routine {
   last_status: number | null;
   last_error: string | null;
   last_session_url: string | null;
-  agents: { agent: PartyInfo | null; per_day: number | null; used_today: number }[];
-  runs: { id: string; by: PartyInfo | null; status: 'started' | 'failed'; session_url: string | null; error: string | null; created_at: string }[];
+  /** Who besides the owner may start it: agents, people, organizations and teams (each member may). */
+  access: { party: PartyInfo; per_day: number | null; used_today: number }[];
+  runs: { id: string; by: PartyInfo | null; via: PartyInfo | null; status: 'started' | 'failed'; session_url: string | null; error: string | null; created_at: string }[];
+}
+
+/** Someone else's routine the person may start. */
+export interface SharedRoutine {
+  id: string;
+  name: string;
+  description: string | null;
+  enabled: boolean;
+  owner: PartyInfo | null;
+  /** The group it was shared with, when not with the person directly. */
+  via: PartyInfo | null;
+  per_day: number | null;
+  used_today: number;
 }
 
 export type WebhookAuth = 'none' | 'bearer' | 'header';

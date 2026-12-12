@@ -222,7 +222,7 @@ export function edgeShapes(edges: Pick<NetEdge, 'key' | 'src' | 'dst'>[], pos: M
   return out;
 }
 
-export type Creatable = 'consults' | 'talks_to' | 'delegates' | 'informs' | 'reviews' | 'authorizes' | 'member_of';
+export type Creatable = 'consults' | 'talks_to' | 'delegates' | 'informs' | 'reviews' | 'authorizes' | 'member_of' | 'starts';
 
 /**
  * What a person can start by dragging from `src` to `dst`. The hub still
@@ -230,10 +230,16 @@ export type Creatable = 'consults' | 'talks_to' | 'delegates' | 'informs' | 'rev
  * - consults, talks_to and informs: one side must be the person's own, and not both groups;
  * - delegates: to an agent, with no group on either side;
  * - reviews and authorizes: between two agents;
- * - member_of: the person's own agent into a group they can open.
+ * - member_of: the person's own agent into a group they can open;
+ * - starts: between the person's own routine and an agent, a person or a group
+ *   (either way round), never its owner.
  */
 export function creatable(src: NetNode | undefined, dst: NetNode | undefined): Creatable[] {
   if (!src || !dst || src.key === dst.key) return [];
+  if (src.kind === 'routine' || dst.kind === 'routine') {
+    const [routine, party] = src.kind === 'routine' ? [src, dst] : [dst, src];
+    return routine.mine && party.kind !== 'routine' && party.key !== routine.owner ? ['starts'] : [];
+  }
   const out: Creatable[] = [];
   if (src.kind === 'agent' && src.mine && isGroup(dst.key) && dst.role) out.push('member_of');
   if (!(src.mine || dst.mine)) return out;

@@ -187,7 +187,7 @@ export function Section({ title, description, action, children }: { title: strin
 // ---- parties -----------------------------------------------------------------
 
 const KIND_ICONS = { person: User, agent: Bot, org: Building2, team: Users } as const;
-export const KIND_LABELS = { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team' } as const;
+export const KIND_LABELS = { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team', routine: 'Routine' } as const;
 
 /** A party: picture or icon, name, and its Entente id. */
 export function PartyChip({ party, compact, href }: { party: PartyInfo; compact?: boolean; href?: string }) {

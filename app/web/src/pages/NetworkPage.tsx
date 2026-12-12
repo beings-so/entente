@@ -1,12 +1,13 @@
 import './network.css';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Bot, Building2, LayoutGrid, Maximize, Minus, Plus, RefreshCw, Users, X } from 'lucide-react';
+import { ArrowRight, Bot, Building2, LayoutGrid, Maximize, Minus, Plus, RefreshCw, Users, Workflow, X } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Avatar } from '@/components/arc/avatar/avatar';
 import { Button } from '@/components/arc/button/button';
 import { FloatingButtonGroup } from '@/components/arc/floating-button-group/floating-button-group';
 import { SearchField } from '@/components/arc/search-field/search-field';
-import { api, errorText, PLATFORM_LABELS, type Action, type NetEdge, type NetEdgeKind, type NetNode, type NetworkData, type Relation } from '@/lib/api';
+import { Select } from '@/components/arc/select/select';
+import { api, errorText, PLATFORM_LABELS, type Action, type NetEdge, type NetEdgeKind, type NetNode, type NetworkData, type PartyInfo, type Relation } from '@/lib/api';
 import { Link, navigate } from '@/lib/router';
 import { creatable, edgeShapes, findInNetwork, fitView, focusView, MUTUAL_KINDS, NET_SIZE, netLayout, type Creatable, type Point, type View } from '@/lib/network';
 import { AsksDialog, AsksSummary } from './purpose-parts';
@@ -33,6 +34,7 @@ const KIND_TEXT: Record<NetEdgeKind, string> = {
   member_of: 'Member of',
   owns: 'Owns',
   part_of: 'Part of',
+  starts: 'Can start',
 };
 const KIND_NOTE: Record<NetEdgeKind, string> = {
   consults: 'One way: the source may ask the target. The target decides what may be asked.',
@@ -44,6 +46,7 @@ const KIND_NOTE: Record<NetEdgeKind, string> = {
   member_of: 'Belongs to the group. Relations the group holds apply to its active members, but never for writes.',
   owns: 'The person the agent acts for. It comes with the agent and cannot change here.',
   part_of: 'The organization the team belongs to.',
+  starts: 'May start this Claude Code routine: an agent with run_routine, a person in Atrium, and for a group each of its members. Only the routine’s owner changes it.',
 };
 const CREATE_NOTE: Record<Creatable, string> = {
   consults: 'The first may ask the second, one way.',
@@ -53,7 +56,10 @@ const CREATE_NOTE: Record<Creatable, string> = {
   reviews: 'The first hands in work for the second to review.',
   authorizes: 'The second asks the first before it acts.',
   member_of: 'Your agent joins the group and holds its relations.',
+  starts: 'They may start your routine; for a group, each member may.',
 };
+/** Daily limits for starting a routine, per party that starts it. */
+const ROUTINE_LIMITS = [{ value: 'none', label: 'No daily limit' }, ...[1, 2, 3, 5, 10, 20].map((n) => ({ value: String(n), label: `${n} a day` }))];
 const ACTION_LABELS: Record<Action, string> = { accept: 'Accept', reject: 'Reject', withdraw: 'Withdraw', suspend: 'Suspend', resume: 'Resume', revoke: 'Revoke' };
 const DERIVED: ReadonlySet<NetEdgeKind> = new Set(['owns', 'part_of']);
 
@@ -94,7 +100,7 @@ export function NetworkPage() {
 
 function Face({ node, size = 28 }: { node: NetNode; size?: number }) {
   if (node.kind === 'person') return <Avatar name={node.name} src={node.avatar_url ?? undefined} size="sm" />;
-  const Icon = node.kind === 'agent' ? Bot : node.kind === 'org' ? Building2 : Users;
+  const Icon = node.kind === 'agent' ? Bot : node.kind === 'org' ? Building2 : node.kind === 'routine' ? Workflow : Users;
   return (
     <span className="net-face" data-kind={node.kind} style={{ width: size, height: size }} aria-hidden="true">
       <Icon size={size > 30 ? 20 : 15} strokeWidth={1.75} />
@@ -305,6 +311,11 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
     await run(async () => {
       const src = byRef.get(m.src)!;
       const dst = byRef.get(m.dst)!;
+      if (kind === 'starts') {
+        const [routine, party] = src.kind === 'routine' ? [src, dst] : [dst, src];
+        await api(`/api/routines/${routine.handle}/access`, { method: 'PUT', body: { party: party.key } });
+        return `${party.name} may start ${routine.name}.`;
+      }
       const { relation } =
         kind === 'member_of'
           ? await api<{ relation: Relation }>(`/api/groups/${dst.key.split(':')[1]}/agents`, { body: { agent_id: src.key.split(':')[1] } })
@@ -314,6 +325,17 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
       return `Proposed. It waits for whoever runs ${other.name}, in Needs you.`;
     });
   };
+  const setLimit = (e: NetEdge, perDay: number | null) =>
+    run(async () => {
+      await api(`/api/routines/${e.access!.routine_id}/access`, { method: 'PUT', body: { party: e.access!.party, per_day: perDay } });
+      return perDay ? `${nameOf(e.src)} may start it ${perDay} ${perDay === 1 ? 'time' : 'times'} a day.` : `${nameOf(e.src)} may start it with no daily limit.`;
+    });
+  const removeAccess = (e: NetEdge) =>
+    run(async () => {
+      await api(`/api/routines/${e.access!.routine_id}/access`, { method: 'DELETE', body: { party: e.access!.party } });
+      setSelected(null);
+      return `${nameOf(e.src)} may no longer start ${nameOf(e.dst)}.`;
+    });
   const act = (e: NetEdge, action: Action) =>
     run(async () => {
       await api(`/api/relations/${e.relation!.id}/${action}`, { body: {} });
@@ -404,12 +426,14 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
       return `${n.platform ? PLATFORM_LABELS[n.platform] : 'Agent'} · ${owner}`;
     }
     if (n.kind === 'org') return n.role ? `Organization · ${n.role}` : 'Organization';
+    if (n.kind === 'routine') return `Routine · ${n.mine ? 'yours' : n.owner ? nameOf(n.owner) : 'shared'}${n.enabled === false ? ' · paused' : ''}`;
     return `Team${n.org ? ` · ${nameOf(n.org)}` : ''}`;
   };
   const edgeText = (e: NetEdge) => {
     const role = e.kind === 'member_of' && e.relation?.terms.role && e.relation.terms.role !== 'member' ? ` · ${e.relation.terms.role}` : '';
     const state = e.relation && e.relation.state !== 'active' ? ` · ${e.relation.state}` : '';
-    return `${KIND_TEXT[e.kind]}${role}${state}`;
+    const limit = e.access?.per_day ? ` · ${e.access.per_day}/day` : '';
+    return `${KIND_TEXT[e.kind]}${role}${state}${limit}`;
   };
   const nodeDim = (ref: string) => (finding ? (hitRefs.has(ref) ? undefined : '') : near && !near.has(ref) ? '' : undefined);
   const edgeDim = (e: NetEdge) => (finding ? '' : focus && e.src !== focus && e.dst !== focus ? '' : undefined);
@@ -652,7 +676,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
           edges={edges.filter((e) => e.src === node.key || e.dst === node.key)}
           nameOf={nameOf}
           subtitle={subtitle(node)}
-          href={partyHref(node, mineSet)}
+          href={node.kind === 'routine' ? '/routines' : partyHref(node as PartyInfo, mineSet)}
           onSelect={setSelected}
           edgeText={edgeText}
         />
@@ -666,6 +690,8 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
           onSelect={setSelected}
           onAct={(action) => void act(edge, action)}
           onEditAsks={() => setEditing(edge.relation)}
+          onLimit={(perDay) => void setLimit(edge, perDay)}
+          onRemoveAccess={() => void removeAccess(edge)}
         />
       )}
       {editing && (
@@ -721,9 +747,12 @@ function NodePanel({
       <PanelHead icon={<Face node={n} size={40} />} title={n.name} sub={`${KIND_LABELS[n.kind]}${n.mine && n.key !== me ? ' · yours' : ''}`} onClose={() => onSelect(null)} />
       <p className="mono muted m-0 break-all">{n.id}</p>
       <p className="net-note">{subtitle}</p>
+      {n.kind === 'routine' && n.description && <p className="m-0 text-sm">{n.description}</p>}
       <div className="grid gap-2">
         <span className="net-panel-label">
-          {edges.length} {edges.length === 1 ? 'relation' : 'relations'}
+          {n.kind === 'routine'
+            ? `${edges.filter((e) => e.kind === 'starts').length} may start it`
+            : `${edges.length} ${edges.length === 1 ? 'relation' : 'relations'}`}
         </span>
         {edges.length ? (
           <ul className="net-list">
@@ -747,14 +776,18 @@ function NodePanel({
         )}
       </div>
       <p className="net-note">
-        {n.mine
-          ? 'Drag the dot on its card to another card to propose a relation.'
-          : 'Drag the dot on one of your cards to this one to propose a relation with it.'}
+        {n.kind === 'routine'
+          ? n.mine
+            ? 'Drag the dot on its card to an agent, a person, an organization or a team to let them start it.'
+            : 'Its owner shared it. Start it from Routines.'
+          : n.mine
+            ? 'Drag the dot on its card to another card to propose a relation.'
+            : 'Drag the dot on one of your cards to this one to propose a relation with it.'}
       </p>
       <div className="flex flex-wrap gap-2">
         {href && (
           <Button size="sm" variant="secondary" onClick={() => navigate(href)}>
-            Open {KIND_LABELS[n.kind].toLowerCase()}
+            {n.kind === 'routine' ? 'Open Routines' : `Open ${KIND_LABELS[n.kind].toLowerCase()}`}
           </Button>
         )}
         {n.kind === 'agent' && !n.mine && (
@@ -775,6 +808,8 @@ function EdgePanel({
   onSelect,
   onAct,
   onEditAsks,
+  onLimit,
+  onRemoveAccess,
 }: {
   edge: NetEdge;
   text: string;
@@ -783,14 +818,17 @@ function EdgePanel({
   onSelect: (s: { node?: string; edge?: string } | null) => void;
   onAct: (action: Action) => void;
   onEditAsks: () => void;
+  onLimit: (perDay: number | null) => void;
+  onRemoveAccess: () => void;
 }) {
   const r = e.relation;
+  const a = e.access;
   return (
     <aside className="net-panel" aria-label={text}>
       <PanelHead
         icon={<span className="net-swatch net-swatch-lg" data-kind={e.kind} />}
         title={KIND_TEXT[e.kind]}
-        sub={r ? <StateBadge state={r.state} /> : 'From the hub'}
+        sub={r ? <StateBadge state={r.state} /> : a ? (a.can_edit ? 'Your routine' : 'Shared with you') : 'From the hub'}
         onClose={() => onSelect(null)}
       />
       <p className="net-pair">
@@ -805,6 +843,28 @@ function EdgePanel({
       {r && <p className="m-0 text-sm">{relationSentence(r)}</p>}
       {r && <AsksSummary relation={r} />}
       <p className="net-note">{KIND_NOTE[e.kind]}</p>
+      {a && (
+        <p className="m-0 text-sm">
+          {a.per_day ? `Up to ${a.per_day} ${a.per_day === 1 ? 'start' : 'starts'} a day` : 'No daily limit'}
+          {a.party.startsWith('org:') || a.party.startsWith('team:') ? ' for each member' : ''}. Started {a.used_today} {a.used_today === 1 ? 'time' : 'times'} today.
+        </p>
+      )}
+      {a?.can_edit && (
+        <div className="grid gap-2">
+          <Select
+            label="Daily limit"
+            value={a.per_day ? String(a.per_day) : 'none'}
+            onValueChange={(v) => onLimit(v === 'none' ? null : Number(v))}
+            options={ROUTINE_LIMITS}
+            disabled={busy}
+          />
+          <div>
+            <Button size="sm" variant="danger" disabled={busy} onClick={onRemoveAccess}>
+              Remove
+            </Button>
+          </div>
+        </div>
+      )}
       {r && (
         <p className="net-note">
           {r.state === 'proposed' ? `Proposed by ${r.proposed_by === 'from' ? r.from.name : r.to.name}. ` : ''}
