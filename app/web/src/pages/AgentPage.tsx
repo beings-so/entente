@@ -9,7 +9,7 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
-import { api, errorText, type AgentDetail, type Call, type Conversation, type Group, type PartyInfo, type Visibility } from '@/lib/api';
+import { api, errorText, type AgentDetail, type Call, type Conversation, type Group, type PartyInfo, type ProposableKind, type Visibility } from '@/lib/api';
 import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
@@ -58,8 +58,9 @@ export function AgentPage({ id }: { id: string }) {
   const revoked = Boolean(agent.revoked_at);
   const canEdit = detail.mine && !revoked;
   const mine = new Set([agent.key]);
-  const usedBy = detail.relations.filter((r) => r.to.key === agent.key || r.kind === 'talks_to');
-  const asks = detail.relations.filter((r) => r.kind === 'consults' && r.from.key === agent.key);
+  // Who may ask whom comes from each relation's lists: in an authorizes, the to side asks.
+  const usedBy = detail.relations.filter((r) => (r.to.key === agent.key && r.asks.from.length > 0) || (r.from.key === agent.key && r.asks.to.length > 0));
+  const asks = detail.relations.filter((r) => (r.from.key === agent.key && r.asks.from.length > 0) || (r.to.key === agent.key && r.asks.to.length > 0));
 
   async function probe() {
     try {
@@ -297,6 +298,9 @@ interface Targets {
   agents: PartyInfo[];
 }
 
+/** Kinds whose terms list what may be asked; the others carry one fixed purpose. */
+const LISTED: ProposableKind[] = ['consults', 'talks_to', 'delegates'];
+
 /**
  * Proposes a relation for this agent. "share": someone gets to ask it.
  * "connect": it gets to ask another agent. The other side accepts in Needs you,
@@ -307,7 +311,7 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
   const [who, setWho] = useState<'person' | 'email' | 'group' | 'agent'>(mode === 'share' ? 'group' : 'agent');
   const [target, setTarget] = useState('');
   const [email, setEmail] = useState('');
-  const [kind, setKind] = useState<'consults' | 'talks_to'>(mode === 'share' ? 'consults' : 'talks_to');
+  const [kind, setKind] = useState<ProposableKind>(mode === 'share' ? 'consults' : 'talks_to');
   const [note, setNote] = useState('');
   const [preset, setPreset] = useState('everyday');
   const [busy, setBusy] = useState(false);
@@ -333,11 +337,13 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
     setError(null);
     try {
       const other = who === 'email' ? email.trim() : target;
-      const may_ask = presetAsks(preset);
-      const body =
-        mode === 'share'
-          ? { kind: who === 'agent' ? kind : 'consults', from: other, to: agent.agent.key, note: note || undefined, may_ask }
-          : { kind, from: agent.agent.key, to: other, note: note || undefined, may_ask };
+      const chosen: ProposableKind = mode === 'share' && who !== 'agent' ? 'consults' : kind;
+      const may_ask = LISTED.includes(chosen) ? presetAsks(preset) : undefined;
+      // In an authorizes, the side that asks before acting is the to side.
+      const asker = mode === 'share' ? other : agent.agent.key;
+      const asked = mode === 'share' ? agent.agent.key : other;
+      const [from, to] = chosen === 'authorizes' ? [asked, asker] : [asker, asked];
+      const body = { kind: chosen, from, to, note: note || undefined, may_ask };
       const r = await api<{ relation: { state: string } }>('/api/relations', { body });
       onDone();
       setResult(r.relation.state === 'active' ? 'Done. It is active now.' : 'Proposed. It becomes active when the other side accepts in Needs you.');
@@ -410,15 +416,25 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
                     ? [
                         { value: 'talks_to', label: 'Talk both ways', description: 'talks_to: each can ask the other' },
                         { value: 'consults', label: 'Only mine asks', description: 'consults: your agent asks it' },
+                        { value: 'delegates', label: 'Mine delegates to it', description: 'delegates: it takes tasks from yours and acts on its behalf' },
+                        { value: 'informs', label: 'Mine keeps it posted', description: 'informs: updates that take no answer' },
+                        { value: 'reviews', label: 'It reviews mine', description: 'reviews: yours hands in work, it approves or asks for changes' },
+                        { value: 'authorizes', label: 'Mine asks it first', description: 'authorizes: it approves or denies what yours is about to do' },
                       ]
                     : [
                         { value: 'consults', label: 'They ask mine', description: 'consults: their agent asks yours' },
                         { value: 'talks_to', label: 'Both ways', description: 'talks_to: each can ask the other' },
+                        { value: 'delegates', label: 'They delegate to mine', description: 'delegates: yours takes their tasks and acts on their behalf' },
+                        { value: 'informs', label: 'They keep mine posted', description: 'informs: updates that take no answer' },
+                        { value: 'reviews', label: 'Mine reviews theirs', description: 'reviews: theirs hands in work, yours approves or asks for changes' },
+                        { value: 'authorizes', label: 'Theirs asks mine first', description: 'authorizes: yours approves or denies what theirs is about to do' },
                       ]
                 }
               />
             )}
-            <AskPresetField value={preset} onChange={setPreset} receiver={mode === 'share' ? 'you' : 'its owner'} />
+            {(LISTED.includes(kind) || (mode === 'share' && who !== 'agent')) && (
+              <AskPresetField value={preset} onChange={setPreset} receiver={mode === 'share' ? 'you' : 'its owner'} />
+            )}
             <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description="Why, for whoever accepts it." />
             {error && <Alert tone="danger" title={error} />}
             <div className="flex gap-2">
