@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import type Anthropic from '@anthropic-ai/sdk';
+import { loadConfig } from '../src/config.js';
 import { ClaudeScreener } from '../src/model-screen.js';
 import { WRITES } from '../src/purposes.js';
 
@@ -139,5 +140,23 @@ describe('never in the way', () => {
     expect(await s.screen({ text: secret, purpose: 'ask', direction: 'request' })).toBeNull();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]![0])).toMatch(/timed out/);
+  });
+});
+
+describe('turning it on', () => {
+  it.each<[string, Record<string, string>, unknown]>([
+    ['off without a key or a model', {}, undefined],
+    ['on with a key, with the default model', { ANTHROPIC_API_KEY: 'test-key' }, { model: undefined, timeoutMs: undefined }],
+    ['on with a model, whatever credentials the SDK finds', { SCREEN_MODEL: 'claude-haiku-5-5', SCREEN_TIMEOUT_MS: '5000' }, { model: 'claude-haiku-5-5', timeoutMs: 5000 }],
+    ['off when the model says off', { ANTHROPIC_API_KEY: 'test-key', SCREEN_MODEL: 'off' }, undefined],
+  ])('is %s', (_, env, screen) => {
+    expect(loadConfig(env).screen).toEqual(screen);
+  });
+
+  it('defaults to Claude Opus 5.5 and an eight-second deadline', async () => {
+    const { s, calls } = screener(async () => verdict({ injection: 'none', writes: [], reason: 'ok' }));
+    await s.screen({ text: 'Hi', purpose: 'ask', direction: 'request' });
+    expect(s.model).toBe('claude-opus-5-5');
+    expect(calls[0]!.options.timeout).toBe(8000);
   });
 });

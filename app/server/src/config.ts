@@ -30,6 +30,19 @@ export interface Config {
   devLogin: boolean;
   /** E-mail addresses of operators, who see every call and adopt agents without an owner. */
   operatorEmails: string[];
+  /**
+   * Reading message content with Claude (spec 08, 8.2). On when ANTHROPIC_API_KEY
+   * or SCREEN_MODEL is set; SCREEN_MODEL=off turns it off. Without a model,
+   * the screener's default is used.
+   */
+  screen?: { model?: string; timeoutMs?: number };
+}
+
+function screenConfig(env: NodeJS.ProcessEnv): Config['screen'] {
+  const model = env.SCREEN_MODEL?.trim();
+  if (model === 'off' || (!model && !env.ANTHROPIC_API_KEY)) return undefined;
+  const timeoutMs = Number(env.SCREEN_TIMEOUT_MS);
+  return { model: model || undefined, timeoutMs: timeoutMs > 0 ? timeoutMs : undefined };
 }
 
 function oauthApp(id: string | undefined, secret: string | undefined): OAuthApp | undefined {
@@ -65,6 +78,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
+    screen: screenConfig(env),
   };
   if (production && !config.github && !config.google) {
     console.warn('No sign-in provider is configured: set GITHUB_CLIENT_ID/SECRET or GOOGLE_CLIENT_ID/SECRET.');
