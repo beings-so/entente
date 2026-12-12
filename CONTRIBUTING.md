@@ -11,12 +11,18 @@ things that change at different speeds:
 
 ## Before you start
 
+You need Node 22, pnpm 11 and [uv](https://docs.astral.sh/uv/) (for the
+Python SDK).
+
 ```bash
 pnpm install
-pnpm test && pnpm typecheck && pnpm check:links
+pnpm check
 ```
 
-All three must pass before a pull request is merged.
+`pnpm check` runs everything CI runs: the link check, the schema and the two
+SDKs' generated copies of it, the typecheck, the TypeScript tests (the SDK,
+Atrium, and the conformance suite against Atrium) and the Python SDK's tests.
+It must pass before a pull request is merged.
 
 ## Changing the protocol
 
@@ -29,7 +35,9 @@ All three must pass before a pull request is merged.
    says who decides.
 3. Once an EEP is accepted, change the specification in
    `protocol/spec/draft/`, the schema in `protocol/schema/draft/schema.ts`
-   (then run `pnpm schema:generate`), both SDKs, and the conformance suite, in
+   (then run `pnpm schema:generate && pnpm sdk:generate`), the rules and
+   their cases in `protocol/sdk/cases/rules.json` if a rule changed, both
+   SDKs, and the conformance suite, in
    one pull request. Add a line to [`protocol/CHANGELOG.md`](protocol/CHANGELOG.md).
 
 Dated versions (`protocol/spec/2027-01-15/`, for example) are frozen. Only

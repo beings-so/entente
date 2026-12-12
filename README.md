@@ -45,10 +45,16 @@ covers tests, deployment and connecting each platform.
 ## Checks
 
 ```bash
-pnpm test             # the hub's tests, against an in-memory database
+pnpm check            # everything below, as CI runs it
+pnpm test             # the TypeScript SDK, the hub, and the conformance suite against it
+pnpm test:python      # the Python SDK, against a throwaway hub
 pnpm typecheck        # every package
+pnpm schema:check     # the schema is generated, and its examples validate
+pnpm sdk:check        # the SDKs' copies of the schema are current
 pnpm check:links      # every relative link in the Markdown files
 ```
+
+The Python checks need [uv](https://docs.astral.sh/uv/).
 
 ## Contributing
 
