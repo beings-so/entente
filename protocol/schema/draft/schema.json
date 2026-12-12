@@ -1166,6 +1166,20 @@
           },
           "description": "The writes that need the receiving side's person."
         },
+        "you_may_share": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataClass"
+          },
+          "description": "The data classes that may leave the caller's side under it (spec 02, 2.3)."
+        },
+        "they_may_share": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataClass"
+          },
+          "description": "The data classes that may leave the other side under it."
+        },
         "proposed_by": {
           "anyOf": [
             {
@@ -1401,6 +1415,13 @@
           },
           "description": "The purposes the sender may ask under its relations without a person."
         },
+        "you_may_share": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataClass"
+          },
+          "description": "The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages."
+        },
         "approved": {
           "anyOf": [
             {
@@ -1545,6 +1566,13 @@
             "$ref": "#/definitions/Purpose"
           },
           "description": "The purposes the sender may ask under its relations without a person."
+        },
+        "you_may_share": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataClass"
+          },
+          "description": "The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages."
         },
         "approved": {
           "anyOf": [

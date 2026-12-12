@@ -1402,6 +1402,44 @@ class RelationView(BaseModel):
     """
     The writes that need the receiving side's person.
     """
+    you_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes that may leave the caller's side under it (spec 02, 2.3).
+    """
+    they_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes that may leave the other side under it.
+    """
     proposed_by: PartyId | None
     valid_until: AwareDatetime | None
     signed: bool
@@ -1464,6 +1502,25 @@ class TaskItem(BaseModel):
     """
     The purposes the sender may ask under its relations without a person.
     """
+    you_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages.
+    """
     approved: Approval | None
     """
     Who released it, when a person released a held request once.
@@ -1522,6 +1579,25 @@ class UpdateItem(BaseModel):
     ]
     """
     The purposes the sender may ask under its relations without a person.
+    """
+    you_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages.
     """
     approved: Approval | None
     """

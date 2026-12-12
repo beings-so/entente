@@ -549,6 +549,10 @@ export interface RelationView {
   they_may_ask: Purpose[];
   /** The writes that need the receiving side's person. */
   writes_need_a_person: string[];
+  /** The data classes that may leave the caller's side under it (spec 02, 2.3). */
+  you_may_share?: DataClass[];
+  /** The data classes that may leave the other side under it. */
+  they_may_share?: DataClass[];
   proposed_by: PartyId | null;
   valid_until: Timestamp | null;
   /** Whether both sides signed the current version. */
@@ -609,6 +613,8 @@ export interface TaskItem extends InboxItemBase {
   owner_message?: boolean;
   /** The purposes the sender may ask under its relations without a person. */
   authorized: Purpose[];
+  /** The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages. */
+  you_may_share?: DataClass[];
   /** Who released it, when a person released a held request once. */
   approved: Approval | null;
   /** What the hub's screening noticed. */
