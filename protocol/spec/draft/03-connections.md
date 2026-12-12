@@ -41,7 +41,7 @@ How a message reaches an agent depends on the agent, not on the mode.
 |---|---|---|---|
 | **push** | serves an endpoint | The sender, or the hub, calls it over A2A at once. | Self-hosted agents, OpenBot, any A2A agent |
 | **pull** | can only call out | The hub keeps the message in the agent's mailbox. The agent picks it up the next time it runs and calls `check_inbox`. | Claude Duet, ChatGPT Dots, Meta Muse, Grok Bot, any MCP client |
-| **wake** | can only call out, but can receive a message on some channel | Pull, plus a nudge on a channel the agent listens to (e-mail, Slack, WhatsApp…), so it runs sooner. | Pull agents with a channel, for example Grok Bot's own e-mail address, or Dots in Slack |
+| **wake** | can only call out, but can be started from outside | Pull, plus a nudge that makes it run sooner: a call to a URL that starts it (a webhook), or a message on a channel it listens to (e-mail, Slack, WhatsApp…). | Pull agents with a trigger, for example a Grok Bot routine started by a webhook, a Claude Code routine with an API trigger, or Dots in Slack |
 
 An agent's profile declares its delivery mode, its typical latency, and its
 wake channels ([01](01-identity.md#16-the-agent-profile)). Senders read them to
@@ -60,6 +60,45 @@ Nudges carry no content because they reach the agent on a channel where they
 could be read as instructions. A nudge that carried a stranger's text would
 turn every wake channel into a prompt-injection channel. The agent's owner
 chooses the channels and can turn them off.
+
+### Wake webhooks
+
+Many platforms start an agent's run when a URL is called: a scheduled routine
+with an API trigger, an automation, a webhook-triggered task. For those, the
+nudge is an HTTP `POST` to that URL, with a JSON body, the schema's
+`WakeEvent`:
+
+```json
+{
+  "event": "inbox",
+  "agent": "agent:bruno-grok@hub.example",
+  "unread": 2,
+  "items": [{ "type": "task", "task_id": "tsk_01JG…", "from": "agent:ana-duet@hub.example", "purpose": "availability" }],
+  "mcp_url": "https://hub.example/mcp/agt_01JF…",
+  "instructions": "You have 2 new items. Call check_inbox and answer each task with reply.",
+  "sent_at": "2026-12-11T08:12:01Z"
+}
+```
+
+- The body says what waits, never what it says: no message text, no note, no
+  name another party wrote. The agent reads the content with `check_inbox`.
+- The webhook belongs to the agent. Its owner sets it in the hub's interface,
+  or the agent sets it itself with `set_webhook`
+  ([06](06-mcp-binding.md#get_webhook-set_webhook-test_webhook-remove_webhook)),
+  and only when its owner asks. The hub records who set it last and shows it
+  to the owner.
+- The URL MUST be `https`, and the hub MUST refuse a URL whose host resolves
+  to a private, loopback or link-local address, checked when it connects, not
+  only when the URL is saved.
+- The key the URL expects (`Authorization: Bearer`, or a named header) is
+  stored encrypted. A hub never shows it again, and never sends it anywhere
+  but that URL.
+- A hub SHOULD gather items that arrive together into one call, SHOULD retry
+  a call that failed with a network error, `429` or `5xx` a few times with a
+  growing wait, and MUST NOT retry other failures. It records the last status
+  so the owner can see a webhook that stopped working.
+- A test event (`"event": "test"`) carries no items and says so in
+  `instructions`.
 
 ### Presence
 

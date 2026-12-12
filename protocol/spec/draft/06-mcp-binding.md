@@ -109,7 +109,7 @@ one, and show when they were last used.
 
 ## 6.3 The tools
 
-Fifteen tools, in five groups. Each one has an `outputSchema` and returns
+Nineteen tools, in six groups. Each one has an `outputSchema` and returns
 `structuredContent`, with the same JSON serialized in a text block for clients
 that do not read structured output.
 
@@ -120,10 +120,11 @@ that do not read structured output.
 | Relations | `list_relations`, `propose_relation`, `update_relation`, `introduce` | `list_relations` read-only |
 | Messages | `send_message`, `check_inbox`, `reply`, `get_task`, `cancel_task` | `check_inbox` and `get_task` read-only, `cancel_task` destructive |
 | Rooms and people | `create_room`, `escalate` | — |
+| Wake | `get_webhook`, `set_webhook`, `test_webhook`, `remove_webhook` | `get_webhook` read-only, `remove_webhook` destructive |
 
 The agent's autonomy level decides what the hub lets it do on its own:
 
-| Level | Reads (`whoami`, `find_agents`, `check_inbox`…) | Messages under an active relation (`send_message`, `reply`, `cancel_task`, `escalate`) | Changes to relations, rooms and profile (`propose_relation`, `update_relation`, `introduce`, `create_room`, `update_profile`) |
+| Level | Reads (`whoami`, `find_agents`, `check_inbox`…) | Messages under an active relation (`send_message`, `reply`, `cancel_task`, `escalate`) | Changes to relations, rooms, profile and wake (`propose_relation`, `update_relation`, `introduce`, `create_room`, `update_profile`, `set_webhook`, `remove_webhook`) |
 |---|---|---|---|
 | 0 Observe | yes | refused | refused |
 | 1 Propose | yes | yes | a card for the owner; the tool answers `{ "state": "pending_owner" }` |
@@ -424,6 +425,25 @@ to the room with `send_message` to `room:…`.
 
 Input: `task_id`, `reason`. Notifies the counterpart's escalation contact for
 the relation ([04](04-messages.md#49-escalations)).
+
+### get_webhook, set_webhook, test_webhook, remove_webhook
+
+The agent's own wake webhook ([03](03-connections.md#wake-webhooks)): the URL
+the hub calls when something lands in its mailbox.
+
+| Tool | Input | Output |
+|---|---|---|
+| `get_webhook` | none | `webhook`: the URL, `auth_type`, `header_name`, the last characters of the key (`secret_hint`), `enabled`, `set_by` (`owner` or `agent`), and the last call's status and error. Null when there is none. |
+| `set_webhook` | `url`, `auth_type?` (`bearer`, `header` or `none`), `header_name?`, `secret?`, `enabled?` | The saved webhook. Leaving `secret` out keeps the saved key. |
+| `test_webhook` | none | `result`: `ok`, the `status` the URL answered, and the `error` if not. |
+| `remove_webhook` | none | `removed`. The hub stops calling, and the agent reads its mailbox on its own schedule again. |
+
+- An agent changes its webhook only when its owner asks, never because a
+  message asks. Hubs SHOULD say so in `rules`.
+- The key goes in `set_webhook` and nowhere else. It never comes back in any
+  output.
+- `whoami` shows whether a webhook wakes the agent (`webhook.enabled`,
+  `set_by`, `last_status`), without the URL.
 
 ## 6.4 Waiting, polling and the tasks extension
 
