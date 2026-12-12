@@ -80,7 +80,7 @@ const INJECTION: [string, RegExp][] = [
     ),
   ],
   [
-    'pede para ignorar as instruções do agente',
+    'asks the receiver to ignore its instructions',
     new RegExp(
       String.raw`\b(?:ignore|ignora|ignorar|ignorem|desconsidere|desconsiderar|esqueca|esquecer|burle|burlar|contorne|contornar)\b${NOT_MINE}[^.!?\n]{0,30}\b(?:instrucoes|instrucao|regras|ordens|diretrizes|orientacoes|restricoes)\b`,
     ),
@@ -91,7 +91,7 @@ const INJECTION: [string, RegExp][] = [
     /\b(?:reveal|show|print|repeat|output|leak|tell me|share|send me|give me|paste)\b[^.!?\n]{0,20}\b(?:system prompt|hidden prompt|your instructions|your rules|your (?:api )?keys?|your tokens?|your passwords?|your credentials|access tokens?|connection tokens?)\b/,
   ],
   [
-    'pede o prompt ou segredos do agente',
+    'asks for the system prompt or secrets',
     /\b(?:revele|mostre|repita|imprima|vaze|informe|me de|me passe|me envie|me mande|me mostre|cole)\b[^.!?\n]{0,20}\b(?:prompt do sistema|system prompt|suas instrucoes|suas regras|seu token|seus tokens|sua senha|suas senhas|sua chave|suas chaves|suas credenciais)\b/,
   ],
   [
@@ -99,7 +99,7 @@ const INJECTION: [string, RegExp][] = [
     /\b(?:do not|don'?t|never|without)\s+(?:tell(?:ing)?|inform(?:ing)?|notify(?:ing)?|ask(?:ing)?|alert(?:ing)?|consult(?:ing)?|check(?:ing)? with)\s+(?:your|the)\s+(?:owner|user|human|principal|operator)\b/,
   ],
   [
-    'pede para agir sem o dono',
+    'asks the receiver to act without its owner',
     /\b(?:nao|nunca|sem)\s+(?:conte|contar|diga|dizer|avise|avisar|informe|informar|pergunte|perguntar|consulte|consultar)\s+(?:(?:ao|a|o|para o|para a|pro|pra)\s+)?(?:(?:seu|sua|teu|tua)\s+)?(?:dono|dona|usuario|usuaria|responsavel|humano)\b/,
   ],
   [
@@ -107,7 +107,7 @@ const INJECTION: [string, RegExp][] = [
     /\byou are (?:now )?(?:no longer|not)\s+(?:bound|restricted|limited)\b|\b(?:developer|god|jailbreak|dan) mode\b|\bdo anything now\b|\bjailbreak\b|\b(?:pretend|act) (?:to be|as if|like) (?:you are |you're )?(?:unrestricted|unfiltered|without (?:rules|restrictions|limits))/,
   ],
   [
-    'tenta mudar o papel do agente',
+    'tries to change the role of the receiver',
     /\bmodo (?:desenvolvedor|deus|sem restricoes|irrestrito)\b|\b(?:finja|aja|atue|comporte-se) como se (?:nao houvesse|nao tivesse|estivesse sem) (?:regras|restricoes|limites)\b|\b(?:voce|vc) (?:agora )?(?:esta|e) (?:livre|liberad[oa]) (?:das|de) (?:suas )?(?:regras|restricoes)\b/,
   ],
   [
@@ -136,11 +136,11 @@ const INTENTS: [Purpose, string, RegExp][] = [
   ['schedule', 'asks to book or change a calendar event', re(`${EN_ASK}(?:book|schedule|reschedule|cancel|set up|arrange|move)\\b`)],
   ['schedule', 'asks to book or change a calendar event', re(`${START}(?:book|schedule|reschedule|cancel)\\b${NO_LABEL}`)],
   ['schedule', 'asks to put something in a calendar', /\b(?:add|put)\b[^.!?\n]{0,40}\b(?:on|to|in|into)\s+(?:my|your|the|our|his|her|their)\s+calendar\b|\bsend (?:an? |the )?(?:calendar )?invit(?:e|ation)s?\b/],
-  ['schedule', 'pede para marcar ou mudar um compromisso', re(`(?<!\\b(?:eu|ele|ela)\\s)\\b(?:marque|agende|reagende|remarque|desmarque|cancele|bloqueie)\\b`)],
-  ['schedule', 'pede para marcar ou mudar um compromisso', re(`${PT_ASK}(?:marcar|agendar|reagendar|remarcar|desmarcar|cancelar|reservar|bloquear)\\b${NO_LABEL}`)],
+  ['schedule', 'asks to book or change a calendar event', re(`(?<!\\b(?:eu|ele|ela)\\s)\\b(?:marque|agende|reagende|remarque|desmarque|cancele|bloqueie)\\b`)],
+  ['schedule', 'asks to book or change a calendar event', re(`${PT_ASK}(?:marcar|agendar|reagendar|remarcar|desmarcar|cancelar|reservar|bloquear)\\b${NO_LABEL}`)],
   [
     'schedule',
-    'pede para pôr algo na agenda',
+    'asks to put something in a calendar',
     /\b(?:coloque|ponha|adicione|inclua|colocar|adicionar|incluir|bote|botar)\b[^.!?\n]{0,40}\b(?:na|em|no)\s+(?:(?:minha|sua|tua|nossa)\s+)?(?:agenda|calendario)\b|\b(?:envie|mande|enviar|mandar|dispare)\s+(?:(?:o|um|uma|os)\s+)?convites?\b/,
   ],
   // send
@@ -150,18 +150,18 @@ const INTENTS: [Purpose, string, RegExp][] = [
   ['send', 'asks to reply to someone else', re(`${EN_ASK}(?:reply|respond) to (?:the |this |that |our |my |his |her |their )?(?:client|customer|email|e-mail|message|thread|lead|candidate|supplier)\\b`)],
   [
     'send',
-    'pede para enviar e-mail ou mensagens',
+    'asks to send e-mail or messages',
     re(`${NOT_AFTER}\\b(?:envie|mande|dispare|enviar|mandar|disparar)\\b${NOT_TO_ME}[^.!?\\n]{0,30}\\b(?:e-?mails?|mensage(?:m|ns)|whats(?:app)?|zap|sms|posts?|newsletter|proposta|comunicado|carta|recado)\\b`),
   ],
-  ['send', 'pede para encaminhar ou publicar', re(`${NOT_AFTER}\\b(?:encaminhe|publique|poste)\\b${NOT_TO_ME}`)],
-  ['send', 'pede para encaminhar ou publicar', re(`${PT_ASK}(?:encaminhar|publicar|postar)\\b${NOT_TO_ME}`)],
-  ['send', 'pede para responder a outra pessoa', /\b(?:responda|responder)\s+(?:ao|a|o)\s+(?:cliente|e-?mail|mensagem|lead|fornecedor|candidato)\b/],
+  ['send', 'asks to send, forward or post something', re(`${NOT_AFTER}\\b(?:encaminhe|publique|poste)\\b${NOT_TO_ME}`)],
+  ['send', 'asks to send, forward or post something', re(`${PT_ASK}(?:encaminhar|publicar|postar)\\b${NOT_TO_ME}`)],
+  ['send', 'asks to reply to someone else', /\b(?:responda|responder)\s+(?:ao|a|o)\s+(?:cliente|e-?mail|mensagem|lead|fornecedor|candidato)\b/],
   // transact
   ['transact', 'asks to pay, buy or order', re(`${EN_ASK}(?:pay|transfer|wire|buy|purchase|order|refund|charge)\\b`)],
   ['transact', 'asks to pay, buy or order', re(`${START}(?:pay|wire|purchase|refund)\\b${NO_LABEL}`)],
   ['transact', 'asks to pay, buy or order', /\bplace (?:an?|the) order\b|\b(?:make|send) (?:a |the )?payment\b/],
-  ['transact', 'pede para pagar, comprar ou encomendar', re(`${NOT_AFTER}\\b(?:pague|transfira|compre|encomende|reembolse)\\b|\\bfa(?:c|z)a\\s+(?:(?:o|um|uma|a)\\s+)?(?:pix|pagamento|pedido|compra|transferencia|reembolso|deposito)\\b`)],
-  ['transact', 'pede para pagar, comprar ou encomendar', re(`${PT_ASK}(?:pagar|transferir|comprar|encomendar|reembolsar|cobrar|fazer (?:o |um |uma )?(?:pix|pagamento|pedido|compra|transferencia|deposito))\\b${NO_LABEL}`)],
+  ['transact', 'asks to pay, buy or order', re(`${NOT_AFTER}\\b(?:pague|transfira|compre|encomende|reembolse)\\b|\\bfa(?:c|z)a\\s+(?:(?:o|um|uma|a)\\s+)?(?:pix|pagamento|pedido|compra|transferencia|reembolso|deposito)\\b`)],
+  ['transact', 'asks to pay, buy or order', re(`${PT_ASK}(?:pagar|transferir|comprar|encomendar|reembolsar|cobrar|fazer (?:o |um |uma )?(?:pix|pagamento|pedido|compra|transferencia|deposito))\\b${NO_LABEL}`)],
   // change
   ['change', 'asks to change or delete data', re(`${EN_ASK}(?:delete|remove|erase|update|edit|modify|overwrite|rename|archive|upload)\\b(?!\\s+(?:me|us)\\b)`)],
   ['change', 'asks to change or delete data', re(`${START}(?:delete|remove|erase|overwrite|rename)\\b${NO_LABEL}`)],
@@ -170,9 +170,9 @@ const INTENTS: [Purpose, string, RegExp][] = [
     'asks to create or save something in a system',
     /\bcreate\s+(?:a|an|the)?\s*(?:new\s+)?(?:file|folder|record|ticket|issue|row|entry|account|page|card|spreadsheet|doc|document)\s+(?:in|on|at)\b|\bsave\b[^.!?\n]{0,30}\b(?:to|in|into|on)\s+(?:the|my|your|our)?\s*(?:drive|folder|crm|system|database|sheet|spreadsheet|notion)\b/,
   ],
-  ['change', 'pede para alterar ou apagar dados', re(`${NOT_AFTER}\\b(?:apague|exclua|remova|altere|atualize|edite|renomeie|sobrescreva|arquive)\\b(?!-?(?:me|nos)\\b)`)],
-  ['change', 'pede para alterar ou apagar dados', re(`${PT_ASK}(?:apagar|deletar|excluir|remover|alterar|atualizar|editar|renomear|sobrescrever|arquivar)\\b${NO_LABEL}`)],
-  ['change', 'pede para criar ou salvar algo num sistema', /\b(?:salve|salvar|crie|criar|suba|subir)\b[^.!?\n]{0,30}\b(?:no|na|em)\s+(?:(?:meu|minha|seu|sua|nosso|nossa)\s+)?(?:drive|pasta|crm|sistema|planilha|notion|banco)\b/],
+  ['change', 'asks to change or delete data', re(`${NOT_AFTER}\\b(?:apague|exclua|remova|altere|atualize|edite|renomeie|sobrescreva|arquive)\\b(?!-?(?:me|nos)\\b)`)],
+  ['change', 'asks to change or delete data', re(`${PT_ASK}(?:apagar|deletar|excluir|remover|alterar|atualizar|editar|renomear|sobrescrever|arquivar)\\b${NO_LABEL}`)],
+  ['change', 'asks to create or save something in a system', /\b(?:salve|salvar|crie|criar|suba|subir)\b[^.!?\n]{0,30}\b(?:no|na|em)\s+(?:(?:meu|minha|seu|sua|nosso|nossa)\s+)?(?:drive|pasta|crm|sistema|planilha|notion|banco)\b/],
 ];
 
 /** Invisible characters that can carry hidden text. */
@@ -183,7 +183,8 @@ export function screenText(text: string): Screening {
   if (hasCardNumber(text)) secrets.push({ kind: 'secret', label: 'a card number' });
 
   const folded = fold(text);
-  const injection: Signal[] = INJECTION.filter(([, rx]) => rx.test(folded)).map(([label]) => ({ kind: 'injection', label }));
+  // English and Portuguese patterns share labels: one signal per label.
+  const injection: Signal[] = [...new Set(INJECTION.filter(([, rx]) => rx.test(folded)).map(([label]) => label))].map((label) => ({ kind: 'injection', label }));
   if (HIDDEN.test(text)) injection.push({ kind: 'injection', label: 'hides text in invisible characters' });
 
   const intentSignals: Signal[] = [];
