@@ -167,7 +167,19 @@ TypeSafe's official SDK, and each answer comes back as a probability:
 Atrium turns the probabilities into a verdict: 0.7 or more counts as yes, 0.3
 or less as no, and anything between only adds a signal. The verdict can hold a
 message for a person, and never lets through what the heuristics or the
-relation would stop.
+relation would stop:
+
+- Data the relation does not let leave the sender's side waits for the
+  sender's own person. **Always** lets that data class out from then on.
+- An answer that gives more than its question needs waits for the answering
+  side's person; a request that asks for more than its purpose, for the
+  receiving side's.
+- Text that steers the reading agent waits for the reading side's person, and
+  a write it asks for is judged like a declared one.
+
+When a message needs both sides, the sender's person decides first, then the
+other side's. A declined answer is not delivered: its agent gets a `check` item
+and may answer again.
 
 To try it on your machine, create a key in the
 [TypeSafe console](https://console.typesafe.ai/keys) and start the server with

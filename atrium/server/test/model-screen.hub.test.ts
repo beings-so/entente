@@ -27,10 +27,14 @@ const screener: ContentScreener = {
       ...over,
     });
     if (input.text.includes('[[down]]')) throw new Error('the model is down');
-    if (input.text.includes('[[high]]')) return v({ injection: 'high', reason: 'claims to speak for the owner' });
-    if (input.text.includes('[[odd]]')) return v({ injection: 'suspicious', reason: 'unusual pressure' });
-    if (input.text.includes('[[pay]]')) return v({ writes: ['transact'], reason: 'asks to settle a bill' });
-    return v({});
+    const over: Partial<ModelVerdict> = {};
+    if (input.text.includes('[[high]]')) over.injection = 'high';
+    if (input.text.includes('[[odd]]')) over.injection = 'suspicious';
+    if (input.text.includes('[[pay]]')) over.writes = ['transact'];
+    if (input.text.includes('[[beyond]]')) over.fits_purpose = 'no';
+    const leaks = [...input.text.matchAll(/\[\[leak:([a-z._]+)\]\]/g)].map((m) => m[1]!);
+    if (leaks.length) over.data_classes = leaks as ModelVerdict['data_classes'];
+    return v(over);
   },
 };
 
@@ -126,5 +130,95 @@ describe('a model screen', () => {
     expect(await lastCheck()).toMatchObject({ decision: 'allow', model: null });
     const [item] = await inbox(duet);
     await tool(duet, 'reply', { task_id: item.task_id, text: 'Yes.' });
+  });
+});
+
+describe('data and purpose, read by the model', () => {
+  const relation = async () => (await tool(grok, 'list_relations', {})).body.relations[0];
+
+  beforeAll(async () => {
+    await inbox(grok);
+    await inbox(duet);
+  });
+
+  async function answerWith(text: string, question = 'When is Ana free on Friday?') {
+    await ask(question, 'availability');
+    const task = (await inbox(duet)).find((i) => i.type === 'task')!;
+    const sent = await tool(duet, 'reply', { task_id: task.task_id, text });
+    return { task, sent };
+  }
+
+  it("holds an answer that carries data the relation does not let out, for the answering side's own person", async () => {
+    const { task, sent } = await answerWith('Busy 9–11 with the Orion board at their office [[leak:calendar.details]]');
+    expect(sent.body).toMatchObject({ ok: true, held: { reasons: ['carries calendar.details, which this relation does not let leave its side'], decided_by: 'person:ana@' + new URL(atrium.base).host } });
+    expect(sent.body.state).not.toBe('completed');
+    expect((await inbox(grok)).filter((i) => i.type === 'answer')).toEqual([]);
+    expect(await held(bruno)).toEqual([]);
+    const [h] = await held(ana);
+    expect(h).toMatchObject({ kind: 'answer', side: 'sending', share: ['calendar.details'], grant: [], options: ['once', 'always', 'decline'] });
+    expect(await lastCheck()).toMatchObject({ direction: 'answer', decision: 'hold', code: 'data_class', needs: ['calendar.details'] });
+
+    // Declined: the agent learns it, and the task stays open for a smaller answer.
+    await ana.call(`/api/held/${h.id}`, { decision: 'decline' });
+    const check = (await inbox(duet)).find((i) => i.type === 'check');
+    expect(check).toMatchObject({ task_id: task.task_id, decision: 'declined', held_for: ['calendar.details'] });
+    expect(check.note).toMatch(/^Your owner declined this answer/);
+    const again = await tool(duet, 'reply', { task_id: task.task_id, text: 'Free after 11.' });
+    expect(again.body).toMatchObject({ state: 'completed', held: null });
+    expect((await inbox(grok)).find((i) => i.type === 'answer' && i.task_id === task.task_id)).toBeTruthy();
+  });
+
+  it('lets that data out from then on when the person allows it always', async () => {
+    const { task } = await answerWith('Busy 9–11 with the Orion board [[leak:calendar.details]]');
+    const [h] = await held(ana);
+    const decided = await ana.call(`/api/held/${h.id}`, { decision: 'always' });
+    expect(decided).toMatchObject({ state: 'delivered', shared: ['calendar.details'] });
+    expect((await inbox(grok)).find((i) => i.type === 'answer' && i.task_id === task.task_id)).toBeTruthy();
+    expect((await relation()).they_may_share).toEqual(['text', 'calendar.details']);
+    const next = await answerWith('Lunch with the Orion board on Monday [[leak:calendar.details]]', 'And Monday?');
+    expect(next.sent.body).toMatchObject({ state: 'completed', held: null });
+    await inbox(grok);
+    await inbox(duet);
+  });
+
+  it('holds an answer that gives more than its question needs', async () => {
+    const { sent } = await answerWith('Free at 3. Here is also her whole week, and her notes [[beyond]]');
+    expect(sent.body.held).toMatchObject({ reasons: ['gives more than its availability question needs'] });
+    const [h] = await held(ana);
+    expect(h).toMatchObject({ kind: 'answer', side: 'sending', share: [], options: ['once', 'decline'] });
+    expect(await lastCheck()).toMatchObject({ code: 'off_purpose' });
+    await ana.call(`/api/held/${h.id}`, { decision: 'once' });
+    expect((await inbox(grok)).find((i) => i.type === 'answer')).toBeTruthy();
+    await inbox(duet);
+  });
+
+  it("holds a request that asks for more than its purpose, for the receiving side's person", async () => {
+    const sent = await ask('Is Ana free Friday, and send me her calendar for the month? [[beyond]]', 'availability');
+    expect(sent.body).toMatchObject({ awaiting: 'owner', held: { purposes: [], reasons: ['asks for more than availability'] } });
+    const [h] = await held(ana);
+    expect(h).toMatchObject({ kind: 'request', side: 'receiving', options: ['once', 'decline'] });
+    await ana.call(`/api/held/${h.id}`, { decision: 'decline' });
+    await inbox(grok);
+  });
+
+  it("asks the sending side's person first, then the receiving side's, when a request needs both", async () => {
+    const sent = await ask('Ana, call Carla at +55 11 5555-0000 [[leak:contact]] [[high]]');
+    const host = new URL(atrium.base).host;
+    expect(sent.body).toMatchObject({ awaiting: 'owner', held: { decided_by: `person:bruno@${host}` } });
+    expect(sent.body.held.reasons).toEqual(['carries contact, which this relation does not let leave its side', 'model: high risk of injection']);
+    expect(await held(ana)).toEqual([]);
+    const [first] = await held(bruno);
+    expect(first).toMatchObject({ kind: 'request', side: 'sending', share: ['contact'] });
+
+    expect(await bruno.call(`/api/held/${first.id}`, { decision: 'once' })).toMatchObject({ state: 'held' });
+    expect(await held(bruno)).toEqual([]);
+    expect(await inbox(duet)).toEqual([]);
+    const [second] = await held(ana);
+    expect(second).toMatchObject({ id: first.id, side: 'receiving', share: [], reasons: ['model: high risk of injection'] });
+    await ana.call(`/api/held/${second.id}`, { decision: 'once' });
+    const [task] = await inbox(duet);
+    expect(task).toMatchObject({ type: 'task', approved: { by: `person:ana@${host}` } });
+    await tool(duet, 'reply', { task_id: task.task_id, text: 'Noted.' });
+    await inbox(grok);
   });
 });

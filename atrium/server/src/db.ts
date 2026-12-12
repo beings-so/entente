@@ -311,6 +311,8 @@ alter table messages add column if not exists purpose text;
 alter table messages add column if not exists hold_for text;
 alter table messages add column if not exists approved_by text;
 alter table messages add column if not exists approved_at timestamptz;
+-- The second person of a two-step hold: the receiving side's, after the sending side's.
+alter table messages add column if not exists next_hold jsonb;
 create index if not exists messages_held on messages(hold_for) where status = 'held';
 
 -- Decisions on authorize and review tasks (spec 04, 4.11): approved, denied or changes_requested.

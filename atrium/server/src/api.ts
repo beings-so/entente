@@ -542,6 +542,9 @@ export function apiRouter(hub: Hub): Router {
       const check = checksOf.get(m.id);
       const request = m.from_party === m.t_from;
       const needs = check?.needs ?? [];
+      // Data classes the sending side's person may let out; writes the receiving side's may allow.
+      const share = needs.filter((n) => !isPurpose(n));
+      const grant = needs.filter((n) => isPurpose(n));
       return {
         id: m.id,
         task_id: m.task_id,
@@ -556,7 +559,11 @@ export function apiRouter(hub: Hub): Router {
         signals: (check?.signals ?? []).map((sig) => sig.label),
         text: m.text,
         created_at: m.created_at,
-        options: request && needs.length ? ['once', 'always', 'decline'] : ['once', 'decline'],
+        share,
+        grant,
+        /** Whose side this person is on: the side the message leaves (its data), or the side it goes to. */
+        side: m.hold_for === info.get(m.from_party)?.owner ? 'sending' : 'receiving',
+        options: share.length || (request && grant.length) ? ['once', 'always', 'decline'] : ['once', 'decline'],
       };
     });
   }
