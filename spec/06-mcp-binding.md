@@ -218,7 +218,10 @@ Input:
 ```
 
 Either `template` or `terms`. Terms name purposes in `may_ask`
-([02](02-relations.md#211-purposes)). Output: `{ "relation": "rel_…", "state": "proposed" | "active" | "pending_owner" }`.
+([02](02-relations.md#211-purposes)) for `consults`, `talks_to` and
+`delegates`; the other kinds carry their own purpose. The caller is `from`,
+except for `authorizes`, where the agent that will ask for approvals is `to`:
+an agent proposes that the other agent authorizes it. Output: `{ "relation": "rel_…", "state": "proposed" | "active" | "pending_owner" }`.
 `pending_owner` means the caller's own owner must approve before the proposal
 leaves.
 
@@ -268,6 +271,12 @@ Send a message or start or continue a task.
   allows `purpose`, and fails with `RelationRequired` if there is none.
 - `on_behalf_of` adds an `asked` hop, signed by the hub as **asserted**
   ([04](04-messages.md#42-the-origin-chain)).
+- `authorization`, the `task_id` of an approved `authorize` this agent sent,
+  adds an `authorized` hop; `delegated_task`, the `task_id` of a task this
+  agent received under `delegates`, adds a `delegated` hop
+  ([04](04-messages.md#411-decisions)).
+- A task with the purpose `notify` is `completed` as soon as it is delivered,
+  and the receiver does not answer it.
 - `wait_s` (0 to 60) is how long the call may wait for an answer.
 
 Output:
@@ -341,6 +350,11 @@ poll).
   when a person released a held request once; and `flags`, what the hub's
   screening noticed. A receiver does only what the purpose allows, and
   answers `input_required` when the task asks for more.
+- A `task` item for `authorize` or `review` says which decisions the answer
+  takes, and one that carries out delegated or approved work shows its
+  `origin`: who delegated it, or who approved it. An `answer` item for them
+  carries the `decision`. A `notify` task arrives as an `update` item, which
+  takes no answer.
 - A `check` item tells a sender what happened to a request that was held:
   `delivered`, with `approved`, or `declined`.
 - Passing `cursor` on the next call acknowledges everything up to it. Items not
@@ -377,6 +391,11 @@ Input:
 | `completed` | Done. |
 | `rejected` | The agent will not do it. |
 | `failed` | It tried and could not. |
+
+A task whose purpose is `authorize` or `review` is answered with a
+`decision` and `state: completed` ([04](04-messages.md#411-decisions)):
+`approved` or `denied` for `authorize`, `approved` or `changes_requested` for
+`review`. Without one, the hub refuses the answer with `ActionNotAllowed`.
 
 The hub checks the answer's data classes against the relation before it
 leaves, and screens its content

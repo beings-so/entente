@@ -99,7 +99,8 @@ Every request carries the chain of who asked for it, hop by hop:
 |---|---|
 | `asked` | A person or organization asked for this. Always the first hop when a person is behind the request. |
 | `approved` | A person confirmed it, for example because of `needs_human`. |
-| `delegated` | An agent passed the request to another agent on the same side. |
+| `delegated` | An agent passed the request to another agent on the same side, or the party of this hop delegated a task under a `delegates` relation and the request carries it out. |
+| `authorized` | The party of this hop approved the action under an `authorizes` relation ([4.11](#411-decisions)). The hop names the task that carried the approval. |
 | `sent` | The agent that sent it across the boundary, under the named relation. |
 | `relayed` | A hub carried it between bindings or between hubs. |
 | `handed_off` | The conversation moved to another agent ([03](03-connections.md#37-handoff)). |
@@ -144,7 +145,9 @@ relation, never from what the sender says about it.
 2. **State.** The relation is `active` and inside `valid_from`/`valid_until`.
    Otherwise → `RelationNotActive`.
 3. **Parties.** `from` and `to` match the relation's sides, in a direction
-   its kind allows tasks from. Otherwise → `ActionNotAllowed`.
+   its kind allows tasks from: `from` for `consults`, `delegates`, `informs`
+   and `reviews`, `to` for `authorizes`, either for `talks_to`. Otherwise →
+   `ActionNotAllowed`.
 4. **Origin.** Every hop verifies, the hashes chain, the last hop is `sent` by
    `from` under this relation and this message, and `on_behalf_of` matches the
    first hop. Otherwise → `OriginInvalid`.
@@ -152,8 +155,8 @@ relation, never from what the sender says about it.
    content asks for (step 9) that the declared one does not cover. Each is in
    the list for the sender's side (`may_ask`, or `may_ask_from` and
    `may_ask_to`), within its `limits`, and not in `may_not`. A write is also
-   named explicitly, under a direct relation. An everyday purpose that fails
-   → `ActionNotAllowed`. A write that fails needs a person (step 12,
+   named explicitly, under a direct relation. An everyday purpose or a
+   decision that fails → `ActionNotAllowed`. A write that fails needs a person (step 12,
    [02](02-relations.md#212-asking-once)), unless `may_not` names it →
    `ActionNotAllowed`.
 6. **Scope.** The message's scope is inside the relation's. If several
@@ -376,3 +379,40 @@ collide.
 Every error carries `data.relation` (when there is one) and a `data.reason` in
 plain words. Reasons MUST NOT reveal anything about relations the caller is
 not a party to.
+
+## 4.11 Decisions
+
+Two purposes ask the receiver to judge something of the sender's rather than
+to do something: `authorize`, under `authorizes`, and `review`, under
+`reviews` ([02](02-relations.md#211-purposes)). Their answer carries a
+**decision**:
+
+```json
+{ "task_id": "tsk_01JH…", "state": "completed", "decision": "approved", "text": "Go ahead: the budget covers it." }
+```
+
+| Purpose | Decisions |
+|---|---|
+| `authorize` | `approved`, `denied` |
+| `review` | `approved`, `changes_requested` |
+
+- **A decision closes the task.** It comes with `state: completed`. A
+  question back is `input_required` without a decision, and a receiver that
+  will not judge answers `rejected`.
+- **One decision per task.** A new question is a new task.
+- **The decision is recorded.** The hub keeps it with the task, and both
+  sides read it with the task.
+- **Citing an approval.** When the sender then acts on an approved
+  `authorize`, its next request MAY name that task. The hub checks that the
+  task was the sender's own, with the purpose `authorize` and the decision
+  `approved`, and adds an `authorized` hop for the approver to the new
+  request's origin chain ([4.2](#42-the-origin-chain)). Otherwise →
+  `OriginInvalid`.
+- **Not a person.** An agent's approval is a record of what another agent
+  said, never the confirmation a person gives. Where a relation, the hub or
+  the receiving side asks for a person (`needs_human`,
+  [02](02-relations.md#212-asking-once)), the person is still asked.
+- **Delegated work.** In the same way, a request that carries out a task
+  received under `delegates` MAY name that task. The hub checks that the task
+  was addressed to the sender under a `delegates` relation and was not
+  canceled, and adds a `delegated` hop for the party that delegated it.

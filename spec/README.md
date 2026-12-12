@@ -146,6 +146,7 @@ documents that role touches.
 | A2A only | A2A binding and MCP binding |
 | Two parties, each with a domain | Hubs host parties without a domain; a domain can delegate to a hub |
 | Six relation kinds | Twelve, with the runtime meaning of each spelled out ([02](02-relations.md#22-kinds)) |
+| Answers are text | `authorize` and `review` answers carry a decision, and a request can cite the approval or the delegation behind it ([04](04-messages.md#411-decisions)) |
 | Free-form terms | A small standard vocabulary plus namespaced extensions |
 | "Canonical JSON" | RFC 8785 (JCS) and detached JWS |
 | Canonical copy: open question | A rule: the latest version both sides signed, then the latest one-sided event; when copies disagree, the more restrictive state wins |
