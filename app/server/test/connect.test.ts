@@ -73,7 +73,7 @@ describe('MCP with a connection token', () => {
 
     const tools = await client.listTools();
     expect(tools.tools.map((t) => t.name).sort()).toEqual(
-      ['cancel_task', 'check_inbox', 'find_agents', 'get_agent', 'get_task', 'list_relations', 'propose_relation', 'reply', 'send_message', 'update_relation', 'whoami'].sort(),
+      ['cancel_task', 'check_inbox', 'find_agents', 'get_agent', 'get_task', 'list_relations', 'list_routines', 'propose_relation', 'reply', 'run_routine', 'send_message', 'update_relation', 'whoami'].sort(),
     );
 
     const who = (await tool(client, 'whoami')).body;
