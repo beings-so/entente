@@ -103,7 +103,7 @@ export class ClaudeScreener implements ContentScreener {
       if (response.stop_reason === 'refusal') {
         // Safety classifiers declined the text: worth a note, not a hold.
         const category = response.stop_details?.category;
-        return { injection: 'suspicious', writes: [], reason: `the model declined to read it${category ? ` (${category})` : ''}`, model: response.model, ms };
+        return { injection: 'suspicious', writes: [], reason: `its safety checks declined the text${category ? `: ${category}` : ''}`, model: response.model, ms };
       }
       if (response.stop_reason !== 'end_turn') return this.skip(`stopped early (${response.stop_reason})`);
       const text = response.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');

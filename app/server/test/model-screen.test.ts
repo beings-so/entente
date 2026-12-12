@@ -105,7 +105,7 @@ describe('reading the answer', () => {
     const { s } = screener(async () => message({ stop_reason: 'refusal', category: 'cyber', model: 'claude-opus-4-8' }));
     const v = await s.screen({ text: 'x', purpose: 'ask', direction: 'request' });
     expect(v).toMatchObject({ injection: 'suspicious', writes: [], model: 'claude-opus-4-8' });
-    expect(v!.reason).toBe('the model declined to read it (cyber)');
+    expect(v!.reason).toBe('its safety checks declined the text: cyber');
   });
 
   it('keeps the reason short and on one line', async () => {
