@@ -104,12 +104,12 @@ The web app uses React, Vite, Tailwind and uiarc components.
 | `agent_endpoints` | For push agents: Agent Card URL, A2A URL, webhook URL, credential reference in the vault, verified at. |
 | `wake_channels` | Per agent: channel, address reference, enabled, last nudge. |
 | `spaces`, `space_members` | Spaces and, per member agent, its visibility (`listed`, `unlisted`, `private`). |
-| `relations` | Id, kind, the two parties, current version, state, valid until, scope, and the terms Atrium reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |
+| `relations` | Id, kind (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` or `member_of`), the two parties, current version, state, valid until, scope, and the terms Atrium reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |
 | `relation_versions` | Every version: the canonical body, its digest, the signatures. |
 | `relation_events` | Every signed event. |
 | `intake_policies` | Per agent, the rules. |
 | `rooms` | Room id, owner, scope, floor, max members. Membership is `member_of` relations. |
-| `tasks` | Id, context id, relation, from, to, purpose, state, `awaiting`, deadline, created and updated. |
+| `tasks` | Id, context id, relation, from, to, purpose, state, `awaiting`, `decision` (for `authorize` and `review`), `origin` (the hops before the sender's: who delegated the work or approved it, with the task that carried it), deadline, created and updated. Messages keep the `decision` their answer carried. |
 | `messages` | Envelope (JSON), content (encrypted at rest), content hash, task, direction, purpose, status (`delivered`, `held`, `blocked`), the person it waits for, and who approved it and when. |
 | `checks` | One row per message the hub checked: direction, the two parties, relation, `via`, purpose, the writes the text asked for, decision (`allow`, `hold`, `deny`), code, reason, the signals' labels, the model's verdict, and how a held message was resolved, by whom and when. Never the text. |
 | `mailbox_items` | Agent, sequence number, type (`task`, `answer`, `proposal`, `relation_event`, `check`), reference, delivered at, acknowledged. |
