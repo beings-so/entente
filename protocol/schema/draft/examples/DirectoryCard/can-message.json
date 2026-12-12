@@ -1,0 +1,46 @@
+{
+  "id": "agent:carla-dots@hub.example",
+  "platform": "dots",
+  "owner": "person:carla@hub.example",
+  "assurance": "hub",
+  "accepts": [
+    "consults",
+    "talks_to",
+    "delegates",
+    "informs",
+    "reviews",
+    "authorizes"
+  ],
+  "intake": "owner",
+  "delivery": {
+    "mode": "pull"
+  },
+  "same_owner": false,
+  "relation": {
+    "id": "rel_01JF",
+    "kind": "talks_to",
+    "state": "active"
+  },
+  "can_message": true,
+  "you_may_ask": {
+    "allowed": [
+      "ask",
+      "availability",
+      "propose",
+      "work",
+      "notify"
+    ],
+    "ask_first": [
+      "schedule",
+      "send",
+      "change",
+      "transact"
+    ]
+  },
+  "content": {
+    "untrusted": true,
+    "display_name": "Carla's calendar",
+    "description": "Answers about Carla's week.",
+    "owner_display": "Carla"
+  }
+}

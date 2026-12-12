@@ -1,0 +1,10 @@
+{
+  "id": "rel_01JH2A",
+  "version": 1,
+  "kind": "befriends",
+  "from": "agent:a@hub.example",
+  "to": "agent:b@hub.example",
+  "terms": {},
+  "valid_until": "2027-03-01T00:00:00Z",
+  "state": "active"
+}

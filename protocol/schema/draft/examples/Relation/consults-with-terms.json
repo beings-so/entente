@@ -1,0 +1,75 @@
+{
+  "id": "rel_01JF8Q3T6Y2M4N7P9R1S3V5X7Z",
+  "version": 3,
+  "kind": "consults",
+  "from": "agent:purchasing@orion.example",
+  "to": "agent:sales@supplier.example",
+  "scope": {
+    "project": "office-renovation"
+  },
+  "terms": {
+    "may_ask": [
+      "ask",
+      "propose",
+      "transact"
+    ],
+    "may_not": [
+      "send"
+    ],
+    "data_out": [
+      "text",
+      "x-commerce.product_specs"
+    ],
+    "data_in": [
+      "text",
+      "financial"
+    ],
+    "needs_human": {
+      "above": {
+        "amount": 5000,
+        "currency": "BRL"
+      },
+      "for": [
+        "transact"
+      ]
+    },
+    "max_autonomy": 2,
+    "rate": {
+      "per_day": 200,
+      "open_tasks": 10
+    },
+    "hops": 0,
+    "retention": {
+      "days": 180,
+      "train": false
+    },
+    "modes": [
+      "direct",
+      "mailbox"
+    ]
+  },
+  "accountable": {
+    "from": "person:maria@orion.example",
+    "to": "person:joao@supplier.example"
+  },
+  "assurance": {
+    "from": "domain",
+    "to": "domain"
+  },
+  "valid_from": "2026-12-15T00:00:00Z",
+  "valid_until": "2027-06-30T23:59:59Z",
+  "state": "active",
+  "previous": "sha256:3b1f",
+  "signatures": [
+    {
+      "by": "org:orion.example",
+      "kid": "orion-2026-1",
+      "jws": "eyJhbGciOiJFZERTQSJ9..Q2Fp"
+    },
+    {
+      "by": "org:supplier.example",
+      "kid": "sup-2026-2",
+      "jws": "eyJhbGciOiJFZERTQSJ9..bW9k"
+    }
+  ]
+}

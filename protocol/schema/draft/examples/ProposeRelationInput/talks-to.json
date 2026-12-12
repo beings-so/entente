@@ -1,0 +1,10 @@
+{
+  "to": "agent:carla-dots@hub.example",
+  "kind": "talks_to",
+  "may_ask": [
+    "*",
+    "schedule"
+  ],
+  "note": "So our assistants can plan meetings.",
+  "valid_for_days": 90
+}

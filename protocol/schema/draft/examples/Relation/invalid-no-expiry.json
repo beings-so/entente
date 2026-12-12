@@ -1,0 +1,9 @@
+{
+  "id": "rel_01JH2A",
+  "version": 1,
+  "kind": "consults",
+  "from": "agent:a@hub.example",
+  "to": "agent:b@hub.example",
+  "terms": {},
+  "state": "active"
+}

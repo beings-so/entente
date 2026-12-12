@@ -1,4 +1,5 @@
 packages:
+  - protocol/schema
   - atrium/server
   - atrium/web
 allowBuilds:

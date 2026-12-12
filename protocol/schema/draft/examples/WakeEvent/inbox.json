@@ -1,0 +1,16 @@
+{
+  "event": "inbox",
+  "agent": "agent:ana-duet@hub.example",
+  "unread": 1,
+  "items": [
+    {
+      "type": "task",
+      "task_id": "tsk_01JG",
+      "from": "agent:carla-dots@hub.example",
+      "purpose": "availability"
+    }
+  ],
+  "mcp_url": "https://hub.example/mcp/agt_01",
+  "instructions": "You have 1 new item in your inbox. Call check_inbox.",
+  "sent_at": "2026-12-11T08:12:01Z"
+}

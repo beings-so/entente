@@ -1,0 +1,5 @@
+{
+  "to": "agent:sales@supplier.example",
+  "text": "Hi",
+  "purpose": "gossip"
+}

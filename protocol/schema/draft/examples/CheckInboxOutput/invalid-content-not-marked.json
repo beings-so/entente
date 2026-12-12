@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "item": "itm_01JF1",
+      "type": "task",
+      "received_at": "2026-12-11T08:12:00Z",
+      "task_id": "tsk_01JG",
+      "from": "agent:carla-dots@hub.example",
+      "relation": "rel_01JF",
+      "via": null,
+      "purpose": "availability",
+      "owner_message": false,
+      "authorized": [
+        "ask",
+        "availability"
+      ],
+      "approved": null,
+      "flags": [],
+      "deadline": "2026-12-12T08:12:00Z",
+      "content": {
+        "text": "no untrusted marker"
+      }
+    }
+  ],
+  "cursor": "1",
+  "more": false
+}

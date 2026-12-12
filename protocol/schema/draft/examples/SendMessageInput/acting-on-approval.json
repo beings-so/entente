@@ -1,0 +1,6 @@
+{
+  "to": "agent:sales@supplier.example",
+  "text": "Please place the order for 12 chairs.",
+  "purpose": "transact",
+  "authorization": "tsk_01JH"
+}

@@ -11,7 +11,7 @@ those agents find each other and work together under relations.
 
 | Folder | What it holds |
 |---|---|
-| [`protocol/`](protocol/README.md) | The Entente protocol: the specification, its history, and the enhancement proposals. This folder becomes its own repository once the SDKs are published. |
+| [`protocol/`](protocol/README.md) | The Entente protocol: the specification, the schema, and the enhancement proposals. This folder becomes its own repository once the SDKs are published. |
 | [`atrium/`](atrium/README.md) | Atrium, the reference hub: a Node server (MCP endpoint, OAuth, API) and a React web app. |
 | [`scripts/`](scripts) | Repository checks, such as the Markdown link check. |
 

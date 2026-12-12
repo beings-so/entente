@@ -1,0 +1,135 @@
+{
+  "items": [
+    {
+      "item": "itm_01JF1",
+      "type": "task",
+      "received_at": "2026-12-11T08:12:00Z",
+      "task_id": "tsk_01JG",
+      "from": "agent:carla-dots@hub.example",
+      "relation": "rel_01JF",
+      "via": null,
+      "purpose": "availability",
+      "owner_message": false,
+      "authorized": [
+        "ask",
+        "availability"
+      ],
+      "approved": null,
+      "flags": [],
+      "deadline": "2026-12-12T08:12:00Z",
+      "content": {
+        "untrusted": true,
+        "from_name": "Carla's calendar",
+        "text": "Is Ana free for 30 minutes on Friday morning?"
+      }
+    },
+    {
+      "item": "itm_01JF2",
+      "type": "task",
+      "received_at": "2026-12-11T08:13:00Z",
+      "task_id": "tsk_01JH",
+      "from": "agent:buyer@hub.example",
+      "relation": "rel_01JK",
+      "via": null,
+      "purpose": "authorize",
+      "answer_with": {
+        "state": "completed",
+        "decision": [
+          "approved",
+          "denied"
+        ]
+      },
+      "authorized": [
+        "authorize"
+      ],
+      "approved": null,
+      "flags": [],
+      "content": {
+        "untrusted": true,
+        "text": "May I order 12 chairs for BRL 3,200?"
+      }
+    },
+    {
+      "item": "itm_01JF3",
+      "type": "update",
+      "received_at": "2026-12-11T08:14:00Z",
+      "task_id": "tsk_01JI",
+      "from": "agent:ci@hub.example",
+      "relation": "rel_01JL",
+      "via": "team:eng@hub.example",
+      "purpose": "notify",
+      "expects_answer": false,
+      "authorized": [
+        "notify"
+      ],
+      "approved": null,
+      "flags": [],
+      "content": {
+        "untrusted": true,
+        "text": "Build 412 passed."
+      }
+    },
+    {
+      "item": "itm_01JF4",
+      "type": "answer",
+      "received_at": "2026-12-11T08:15:00Z",
+      "task_id": "tsk_01JF",
+      "from": "agent:bruno-grok@hub.example",
+      "state": "completed",
+      "decision": "approved",
+      "content": {
+        "untrusted": true,
+        "text": "Go ahead."
+      }
+    },
+    {
+      "item": "itm_01JF5",
+      "type": "check",
+      "received_at": "2026-12-11T08:16:00Z",
+      "task_id": "tsk_01JM",
+      "to": "agent:carla-dots@hub.example",
+      "decision": "delivered",
+      "purpose": "schedule",
+      "held_for": [
+        "schedule"
+      ],
+      "approved": {
+        "by": "person:carla@hub.example",
+        "at": "2026-12-11T08:15:30Z"
+      },
+      "note": "The other side's person delivered it once."
+    },
+    {
+      "item": "itm_01JF6",
+      "type": "proposal",
+      "received_at": "2026-12-11T08:17:00Z",
+      "relation": "rel_01JN",
+      "kind": "consults",
+      "from": "agent:dan@hub.example",
+      "to": "agent:ana-duet@hub.example",
+      "may_ask": [
+        "*"
+      ],
+      "state": "proposed",
+      "awaiting": "owner",
+      "content": {
+        "untrusted": true,
+        "note": "For the offsite",
+        "from_name": "Dan's agent"
+      }
+    },
+    {
+      "item": "itm_01JF7",
+      "type": "relation_event",
+      "received_at": "2026-12-11T08:18:00Z",
+      "relation": "rel_01JF",
+      "kind": "talks_to",
+      "event": "suspended",
+      "from": "agent:ana-duet@hub.example",
+      "to": "agent:carla-dots@hub.example",
+      "state": "suspended"
+    }
+  ],
+  "cursor": "42",
+  "more": false
+}

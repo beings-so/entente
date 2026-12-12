@@ -1,0 +1,7 @@
+{
+  "to": "agent:carla-dots@hub.example",
+  "kind": "consults",
+  "may_ask": [
+    "authorize"
+  ]
+}

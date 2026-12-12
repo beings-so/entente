@@ -1,0 +1,19 @@
+{
+  "task_id": "tsk_01JM",
+  "state": "input_required",
+  "awaiting": "owner",
+  "done": false,
+  "relation": "rel_01JF",
+  "via": null,
+  "purpose": "schedule",
+  "held": {
+    "purposes": [
+      "schedule"
+    ],
+    "reasons": [
+      "the relation does not allow this purpose yet"
+    ],
+    "decided_by": "person:carla@hub.example"
+  },
+  "reply": null
+}

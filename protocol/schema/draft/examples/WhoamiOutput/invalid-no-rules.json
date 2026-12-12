@@ -1,0 +1,16 @@
+{
+  "agent": "agent:ana-duet@hub.example",
+  "display_name": "Ana",
+  "owner": null,
+  "hub": "hub:hub.example",
+  "entente": "draft",
+  "inbox": {
+    "unread": 0,
+    "oldest": null
+  },
+  "proposals_waiting": 0,
+  "tasks_open": 0,
+  "spaces": [
+    "public"
+  ]
+}

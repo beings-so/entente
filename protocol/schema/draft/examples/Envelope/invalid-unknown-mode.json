@@ -1,0 +1,12 @@
+{
+  "v": "draft",
+  "msg": "msg_01",
+  "from": "agent:a@hub.example",
+  "to": "agent:b@hub.example",
+  "mode": "carrier-pigeon",
+  "data_classes": [
+    "text"
+  ],
+  "sent_at": "2026-12-15T13:02:11Z",
+  "origin": []
+}

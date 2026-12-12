@@ -1,0 +1,24 @@
+{
+  "name": "@entente/schema",
+  "version": "0.0.0",
+  "description": "The Entente schema: TypeScript types and the JSON Schema generated from them.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./draft": "./draft/schema.ts",
+    "./draft/schema.json": "./draft/schema.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "test": "node scripts/validate-examples.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "ts-json-schema-generator": "^2.10.0",
+    "typescript": "^7.0.2"
+  }
+}

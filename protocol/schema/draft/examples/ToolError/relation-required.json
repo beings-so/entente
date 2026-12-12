@@ -1,0 +1,6 @@
+{
+  "error": "relation_required",
+  "message": "You need an active relation that lets you ask this agent.",
+  "code": -32060,
+  "name": "RelationRequired"
+}

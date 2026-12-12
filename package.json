@@ -10,9 +10,11 @@
     "dev": "pnpm --parallel --filter @atrium/server --filter @atrium/web dev",
     "build": "pnpm --filter @atrium/web build && pnpm --filter @atrium/server build",
     "start": "pnpm --filter @atrium/server start",
-    "test": "pnpm --filter @atrium/server test",
+    "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "schema:generate": "pnpm --filter @entente/schema generate",
+    "schema:check": "pnpm --filter @entente/schema check && pnpm --filter @entente/schema test"
   },
   "license": "MIT"
 }

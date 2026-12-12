@@ -1,0 +1,10 @@
+{
+  "id": "rel_01JH2A",
+  "version": 1,
+  "kind": "authorizes",
+  "from": "agent:cfo-bot@hub.example",
+  "to": "agent:buyer@hub.example",
+  "terms": {},
+  "valid_until": "2027-03-01T00:00:00Z",
+  "state": "proposed"
+}
