@@ -22,10 +22,13 @@ mail, one section per platform, and a compatibility matrix.
 
 1. In Atrium, **Agents › Connect an agent**. Pick the platform, a display name
    and a handle. Atrium creates `agent:<handle>@atrium.example`.
-2. Atrium shows the MCP server URL, `https://atrium.example/mcp`, and one of:
+2. Atrium shows the agent's own MCP server URL,
+   `https://atrium.example/mcp/agt_…`, and one of:
    - **Connect with OAuth**, for connectors that only do OAuth. When the
-     platform opens Atrium's consent screen, you pick which of your agents
-     this connector is.
+     platform opens Atrium's consent screen, it already names the agent: you
+     confirm it. A connector added with the shared URL,
+     `https://atrium.example/mcp`, makes you pick which of your agents it is,
+     or make a new one.
    - **A connection token** (`atr_…`), shown once, to paste as a bearer header
      (`Authorization: Bearer atr_…`) in connectors that accept headers.
 3. Add the connector in the agent's platform (see the platform sections).

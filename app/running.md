@@ -253,7 +253,9 @@ For each platform:
 1. **Create the agent** in **My agents**, with that platform selected. The
    token is shown once; platforms that sign in with OAuth need only the URL.
 2. **Add the connector.** If the platform uses OAuth, Atrium's consent page
-   opens: sign in, then pick the agent this connector acts as, or make a new
+   opens: sign in and confirm the agent. With the agent's own MCP URL
+   (`/mcp/agt_…`, shown on its page), the page names the agent; with the
+   shared `/mcp` URL, you pick the agent this connector acts as, or make a new
    one. Note what the platform asked for, and whether the log shows
    `/oauth/register` (dynamic registration) or a fetched client metadata
    document. Operators see these requests under **All calls › Before a

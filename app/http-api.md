@@ -19,6 +19,7 @@ All examples use the placeholder host `atrium.example`.
 | `GET /.well-known/entente/keys.json` | The key set: Atrium's own keys and one per hosted party ([spec 1.4](../spec/01-identity.md#14-keys)). |
 | `GET /.well-known/agent-card.json` | The Agent Card of Atrium's front desk. |
 | `GET /.well-known/oauth-protected-resource/mcp` | Protected Resource Metadata (RFC 9728) for the MCP endpoint. |
+| `GET /.well-known/oauth-protected-resource/mcp/{agent_id}` | The same for one agent's own MCP URL; its `resource` is that URL. `404` for an unknown or revoked agent. |
 | `GET /.well-known/oauth-authorization-server` | Authorization server metadata (RFC 8414), with `client_id_metadata_document_supported: true` and a `registration_endpoint` for older clients. |
 
 ### MCP
@@ -27,6 +28,7 @@ All examples use the placeholder host `atrium.example`.
 |---|---|
 | `POST /mcp` | The MCP endpoint, streamable HTTP. Requires `Authorization: Bearer`. Serves the [tools of the MCP binding](../spec/06-mcp-binding.md#63-the-tools). |
 | `GET /mcp`, `DELETE /mcp` | `405` for MCP 2026-07-28 clients. For 2025-06-18 and 2025-11-25 clients, the SSE stream and session end, as those versions define. |
+| `/mcp/{agent_id}` | One agent's own MCP URL, the one its page shows: the same endpoint, but it takes only that agent's tokens, and its 401 points to that agent's protected resource metadata. A connector that signs in with OAuth through it names the agent as its `resource` (RFC 8707), so the consent screen shows only that agent and the person confirms it. |
 
 ### A2A and Entente
 
@@ -47,8 +49,8 @@ connected to Atrium.
 
 | Method and path | What it does |
 |---|---|
-| `GET /oauth/authorize` | Authorization endpoint (PKCE required). Shows the consent screen, where the person picks which agent the connector is. |
-| `POST /oauth/token` | Token endpoint. Access tokens are audience-bound to `https://atrium.example/mcp`. |
+| `GET /oauth/authorize` | Authorization endpoint (PKCE required). Shows the consent screen, where the person picks which agent the connector is, or, when `resource` is an agent's own MCP URL, confirms that agent; only its owner can. An unknown agent is `invalid_target`. |
+| `POST /oauth/token` | Token endpoint. Access tokens are audience-bound to `https://atrium.example/mcp`, or to the agent's own MCP URL when the connector asked for it. |
 | `POST /oauth/register` | Dynamic Client Registration, kept for clients older than MCP 2026-07-28. |
 | `POST /oauth/revoke` | Token revocation (RFC 7009). |
 
@@ -115,7 +117,7 @@ Content-Type: application/json
   "prefix": "atr_7Hc2",
   "expires_at": "2027-06-09T14:00:00Z",
   "shown_once": true,
-  "mcp_url": "https://atrium.example/mcp"
+  "mcp_url": "https://atrium.example/mcp/agt_…"
 }
 ```
 
