@@ -2,7 +2,7 @@ import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import { newId } from './secrets.js';
 import { RelationError } from './errors.js';
-import { askList, expand, parseAskList, proposedTerms, sortPurposes, type Limit, type Purpose, type Side, type Terms } from './purposes.js';
+import { LISTING_KINDS, askList, expand, parseAskList, proposedTerms, sortPurposes, type Limit, type Purpose, type Side, type Terms } from './purposes.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
 
 /**
@@ -17,7 +17,7 @@ import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parti
  * Relations are not signed yet (`signatures: []`): key custody is an open
  * decision. Everything else follows the lifecycle of spec 02, 2.6.
  */
-export const PROPOSABLE_KINDS = ['consults', 'talks_to'] as const;
+export const PROPOSABLE_KINDS = ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes'] as const;
 export type ProposableKind = (typeof PROPOSABLE_KINDS)[number];
 export type RelationKind = ProposableKind | 'member_of';
 export type RelationState = 'proposed' | 'active' | 'suspended' | 'rejected' | 'withdrawn' | 'revoked' | 'expired';
@@ -74,7 +74,9 @@ export interface Relation {
 export { RelationError };
 
 const DAY = 24 * 60 * 60 * 1000;
-const DEFAULT_DAYS: Record<RelationKind, number> = { consults: 90, talks_to: 90, member_of: 3650 };
+const DEFAULT_DAYS: Record<RelationKind, number> = { consults: 90, talks_to: 90, delegates: 30, informs: 180, reviews: 90, authorizes: 90, member_of: 3650 };
+/** Kinds a group may be a party to (spec 02, 2.10); the others need one accountable party on each side. */
+const GROUP_KINDS: readonly RelationKind[] = ['consults', 'talks_to', 'informs'];
 export const MAX_DAYS = 365;
 const PROPOSAL_TTL_DAYS = 14;
 const LIVE: RelationState[] = ['proposed', 'active', 'suspended'];
@@ -220,8 +222,16 @@ export class Relations {
       if (isGroupKey(from) && isGroupKey(to)) {
         throw new RelationError('invalid_parties', 'A relation between two groups is not defined in Entente 0.1.');
       }
+      if (!GROUP_KINDS.includes(kind) && (isGroupKey(from) || isGroupKey(to))) {
+        throw new RelationError('invalid_parties', `${kind} needs one accountable party on each side, never a group.`);
+      }
+      // Decisions and delegated work come from agents: a person decides in Needs you, and only agents get tasks.
+      if ((kind === 'authorizes' || kind === 'reviews') && (a.kind !== 'agent' || b.kind !== 'agent')) {
+        throw new RelationError('invalid_parties', `${kind} is between two agents. A person already decides on their agents' requests in Needs you.`);
+      }
+      if (kind === 'delegates' && b.kind !== 'agent') throw new RelationError('invalid_parties', 'delegates hands tasks to an agent.');
     } else {
-      throw new RelationError('invalid_kind', `Atrium supports ${PROPOSABLE_KINDS.join(' and ')} for now.`);
+      throw new RelationError('invalid_kind', `Atrium supports ${PROPOSABLE_KINDS.join(', ')} for now.`);
     }
 
     const proposer = input.side === 'from' ? from : to;
@@ -255,7 +265,7 @@ export class Relations {
         from,
         to,
         autoAccept ? 'active' : 'proposed',
-        JSON.stringify(kind === 'member_of' ? (input.terms ?? {}) : proposedTerms(input.terms)),
+        JSON.stringify(kind === 'member_of' ? (input.terms ?? {}) : LISTING_KINDS.includes(kind as never) ? proposedTerms(input.terms) : {}),
         input.note?.slice(0, 500) || null,
         proposer,
         new Date(Date.now() + days * DAY),
@@ -487,8 +497,9 @@ export class Relations {
 
   /**
    * The active relations that let `sender` ask the agent `target` (spec 02,
-   * 2.10): a `consults` from the sender to the target, or a `talks_to`
-   * between them, held directly or through a group on either side. Direct
+   * 2.2 and 2.10): a `consults`, `delegates`, `informs` or `reviews` from the
+   * sender to the target, an `authorizes` from the target to the sender, or a
+   * `talks_to` between them, held directly or through a group on either side. Direct
    * relations come first; whether a purpose is allowed is judged per relation.
    */
   async candidates(sender: string, target: string): Promise<Candidate[]> {
@@ -497,8 +508,8 @@ export class Relations {
     await this.sweep();
     const rows = await this.db.query<Relation>(
       `select * from relations where state = 'active' and (
-         (kind in ('consults', 'talks_to') and from_party = any($1) and to_party = any($2))
-         or (kind = 'talks_to' and from_party = any($2) and to_party = any($1)))
+         (kind in ('consults', 'talks_to', 'delegates', 'informs', 'reviews') and from_party = any($1) and to_party = any($2))
+         or (kind in ('talks_to', 'authorizes') and from_party = any($2) and to_party = any($1)))
        order by created_at`,
       [senderSides, targetSides],
     );
@@ -528,9 +539,9 @@ export class Relations {
    */
   async setAsks(id: string, asking: Side, input: { may_ask: unknown; limits?: Record<string, Limit | undefined> }, actor: Actor): Promise<Relation> {
     const r = await this.get(id);
-    if (!r || (r.kind !== 'consults' && r.kind !== 'talks_to')) throw new RelationError('not_found', 'No such relation.', 404);
+    if (!r || !LISTING_KINDS.includes(r.kind as never)) throw new RelationError('not_found', 'No relation with a list of purposes has that id.', 404);
     if (r.state !== 'active' && r.state !== 'suspended') throw new RelationError('wrong_state', `The relation is ${r.state}.`, 409);
-    if (r.kind === 'consults' && asking !== 'from') throw new RelationError('invalid_side', 'In a consults, only the from side asks.');
+    if (r.kind !== 'talks_to' && asking !== 'from') throw new RelationError('invalid_side', `In a ${r.kind}, only the from side asks.`);
     const list = parseAskList(input.may_ask);
     const receiver = asking === 'from' ? r.to_party : r.from_party;
     const asker = asking === 'from' ? r.from_party : r.to_party;
@@ -576,7 +587,9 @@ export class Relations {
    */
   async grant(sender: string, target: string, purpose: Purpose, limit: Limit | undefined, actor: Actor): Promise<Relation> {
     if (!(await this.controls(actor, target))) throw new RelationError('not_yours', 'Only the side being asked can allow more.', 403);
-    const direct = (await this.candidates(sender, target)).find((c) => c.direct);
+    const direct = (await this.candidates(sender, target)).find(
+      (c) => c.direct && LISTING_KINDS.includes(c.relation.kind as never) && (c.relation.kind === 'talks_to' || c.side === 'from'),
+    );
     if (direct) {
       const list = sortPurposes([...askList(direct.relation.kind, direct.relation.terms, direct.side), purpose]);
       return this.setAsks(direct.relation.id, direct.side, { may_ask: list, limits: { [purpose]: limit } }, actor);

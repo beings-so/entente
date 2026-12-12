@@ -2,7 +2,7 @@ import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import type { Groups } from './groups.js';
 import { isGroupKey, parseKey, personKey, type Parties, type PartyInfo } from './parties.js';
-import type { Relation, Relations, Role } from './relations.js';
+import type { Relation, RelationKind, Relations, Role } from './relations.js';
 
 /**
  * The network: one person's view of the parties around them and the relations
@@ -18,7 +18,7 @@ import type { Relation, Relations, Role } from './relations.js';
  * Nothing here decides anything: relations keep their own rules (spec 02).
  */
 
-export type NetEdgeKind = 'consults' | 'talks_to' | 'member_of' | 'owns' | 'part_of';
+export type NetEdgeKind = RelationKind | 'owns' | 'part_of';
 
 export interface NetNode extends PartyInfo {
   /** The viewer acts for it: themself, their agents, the groups they run. */
