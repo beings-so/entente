@@ -1,3 +1,4 @@
+import * as agents from './agents';
 import * as arc from './arc';
 import * as common from './common';
 import * as shared from './shared';
@@ -8,6 +9,7 @@ const en = {
   common: common.en,
   shell: shell.en,
   shared: shared.en,
+  agents: agents.en,
   arc: arc.en,
 };
 
@@ -17,6 +19,7 @@ const pt: Messages = {
   common: common.pt,
   shell: shell.pt,
   shared: shared.pt,
+  agents: agents.pt,
   arc: arc.pt,
 };
 

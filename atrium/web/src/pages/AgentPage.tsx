@@ -10,6 +10,7 @@ import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { api, errorText, type AgentDetail, type Call, type Conversation, type Group, type PartyInfo, type ProposableKind, type Visibility } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
@@ -18,13 +19,11 @@ import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
 import { WebhookSection } from './WebhookSection';
 
-const VISIBILITY_OPTIONS: { value: Visibility; label: string; description: string }[] = [
-  { value: 'private', label: 'Private', description: 'Only people and agents it has a relation with, and the groups you link it to, can see it.' },
-  { value: 'unlisted', label: 'Unlisted', description: 'Not in search. Whoever knows its id can look it up and propose a relation.' },
-  { value: 'listed', label: 'Listed', description: 'Anyone on this hub finds it in the directory and can propose a relation.' },
-];
+const VISIBILITIES: Visibility[] = ['private', 'unlisted', 'listed'];
 
 export function AgentPage({ id }: { id: string }) {
+  const { common: tc, agents: t } = useT();
+  const tp = t.agentPage;
   const { refresh } = useSession();
   const [detail, setDetail] = useState<AgentDetail | null>(null);
   const [calls, setCalls] = useState<Call[]>([]);
@@ -52,8 +51,8 @@ export function AgentPage({ id }: { id: string }) {
     refresh();
   };
 
-  if (missing) return <Alert tone="warning" title="This agent does not exist, or it is not yours." />;
-  if (!detail) return <Skeleton lines={6} label="Loading agent" />;
+  if (missing) return <Alert tone="warning" title={tp.missing} />;
+  if (!detail) return <Skeleton lines={6} label={tp.loading} />;
   const { agent } = detail;
   const revoked = Boolean(agent.revoked_at);
   const canEdit = detail.mine && !revoked;
@@ -65,7 +64,7 @@ export function AgentPage({ id }: { id: string }) {
   async function probe() {
     try {
       const r = await api<{ task_id: string; expect: string }>(`/api/agents/${id}/probe`, { body: {} });
-      setNotice({ tone: 'success', text: `Probe sent. ${agent.name} should answer "${r.expect}" the next time it checks its inbox.` });
+      setNotice({ tone: 'success', text: tp.probeSent(agent.name, r.expect) });
       load();
     } catch (err) {
       setNotice({ tone: 'danger', text: errorText(err) });
@@ -76,21 +75,21 @@ export function AgentPage({ id }: { id: string }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1 space-y-2">
-          <PageTitle title={agent.name} back={{ href: '/', label: 'My agents' }} />
+          <PageTitle title={agent.name} back={{ href: '/', label: t.agentsPage.title }} />
           <div className="flex flex-wrap items-center gap-2">
             <PlatformBadge platform={agent.platform} />
             <SeenBadge lastSeen={agent.last_seen_at} revoked={agent.revoked_at} now={now} />
             <span className="muted mono">{agent.party}</span>
           </div>
-          {!detail.mine && <p className="muted text-sm">Owned by {detail.owner?.name ?? 'nobody'}. You see it as an operator.</p>}
+          {!detail.mine && <p className="muted text-sm">{tp.ownedBy(detail.owner?.name ?? null)}</p>}
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => navigate(`/conversations?to=${encodeURIComponent(agent.key)}`)}>
-              Write to it
+              {tp.writeToIt}
             </Button>
             <Button variant="secondary" onClick={probe}>
-              Send a probe
+              {tp.sendProbe}
             </Button>
             <Button
               variant="secondary"
@@ -99,11 +98,11 @@ export function AgentPage({ id }: { id: string }) {
                 setRevealed(r.connection_token);
               }}
             >
-              New token
+              {tp.newToken}
             </Button>
             <HoldToConfirm
-              label="Hold to revoke"
-              confirmedLabel="Revoked"
+              label={tp.holdToRevoke}
+              confirmedLabel={tp.revoked}
               tone="danger"
               onConfirm={async () => {
                 await api(`/api/agents/${id}/revoke`, { body: {} });
@@ -117,43 +116,43 @@ export function AgentPage({ id }: { id: string }) {
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       {revealed && (
         <section className="panel space-y-3 p-6">
-          <Secret label="New connection token" value={revealed} note="The old token stopped working. Update the connector. This is shown only now." />
+          <Secret label={tp.newConnectionToken} value={revealed} note={tp.newTokenNote} />
           <Button size="sm" variant="ghost" onClick={() => setRevealed(null)}>
-            Hide
+            {tc.actions.hide}
           </Button>
         </section>
       )}
 
       <Tabs defaultValue="access">
-        <TabsList aria-label="Agent sections">
-          <TabsTrigger value="access">Access and connections</TabsTrigger>
-          <TabsTrigger value="groups">Groups</TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
-          <TabsTrigger value="connect">Connect</TabsTrigger>
-          <TabsTrigger value="calls">Calls</TabsTrigger>
+        <TabsList aria-label={tp.tabs.label}>
+          <TabsTrigger value="access">{tp.tabs.access}</TabsTrigger>
+          <TabsTrigger value="groups">{tp.tabs.groups}</TabsTrigger>
+          <TabsTrigger value="activity">{tp.tabs.activity}</TabsTrigger>
+          <TabsTrigger value="connect">{tp.tabs.connect}</TabsTrigger>
+          <TabsTrigger value="calls">{tp.tabs.calls}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="access" className="space-y-6 pt-6">
           <Section
-            title="Who can use this agent"
-            description="People, teams, organizations and agents that may ask it things. Each one is an Entente relation the other side accepted."
+            title={tp.usedBy.title}
+            description={tp.usedBy.description}
             action={
               canEdit && (
                 <Button size="sm" onClick={() => setDialog('share')}>
-                  Give access
+                  {tp.giveAccess}
                 </Button>
               )
             }
           >
-            <RelationList relations={usedBy} onChange={changed} mine={mine} empty="Nobody yet. Only you can write to it." />
+            <RelationList relations={usedBy} onChange={changed} mine={mine} empty={tp.usedBy.empty} />
           </Section>
           <Section
-            title="What this agent can ask"
-            description="Agents this one may send tasks to. talks_to relations show in both lists."
+            title={tp.asks.title}
+            description={tp.asks.description}
             action={
               canEdit && (
                 <Button size="sm" variant="secondary" onClick={() => setDialog('connect')}>
-                  Connect to an agent
+                  {tp.connectToAgent}
                 </Button>
               )
             }
@@ -162,15 +161,15 @@ export function AgentPage({ id }: { id: string }) {
               relations={asks}
               onChange={changed}
               mine={mine}
-              empty="No connections yet. Your agent can also find agents and propose relations itself, with find_agents and propose_relation."
+              empty={tp.asks.empty}
             />
           </Section>
           {detail.via_groups.length > 0 && (
-            <Section title="Through its groups" description="Relations of the organizations and teams this agent belongs to. It holds them while it is a member.">
+            <Section title={tp.viaGroups.title} description={tp.viaGroups.description}>
               <RelationList relations={detail.via_groups} onChange={changed} mine={mine} empty="" />
             </Section>
           )}
-          <Section title="Public directory" description="Who can find this agent. Visibility decides who sees it, never what anyone may ask it.">
+          <Section title={tp.directory.title} description={tp.directory.description}>
             <RadioCards
               layout="list"
               value={agent.public_visibility}
@@ -179,7 +178,7 @@ export function AgentPage({ id }: { id: string }) {
                 await api(`/api/agents/${id}`, { method: 'PATCH', body: { public_visibility: v } });
                 load();
               }}
-              options={VISIBILITY_OPTIONS}
+              options={VISIBILITIES.map((value) => ({ value, ...tp.visibilityOptions[value] }))}
             />
           </Section>
         </TabsContent>
@@ -193,36 +192,37 @@ export function AgentPage({ id }: { id: string }) {
         </TabsContent>
 
         <TabsContent value="connect" className="space-y-6 pt-6">
-          <Section title="Connect" description="Add Atrium to the assistant as a remote MCP server. OAuth platforms open an Atrium page where you pick this agent.">
-            <Secret label="MCP server URL" value={detail.mcp_url} />
+          <Section title={tp.connect.title} description={tp.connect.description}>
+            <Secret label={t.mcpServerUrl} value={detail.mcp_url} />
             <p className="muted text-sm">
-              In use:{' '}
-              {detail.tokens
-                .filter((t) => !t.revoked_at)
-                .map((t) => `${t.kind === 'access' ? 'OAuth' : 'connection token'} ${t.prefix}…${t.last_used_at ? ` (used ${ago(t.last_used_at, now)})` : ''}`)
-                .join(', ') || 'nothing yet'}
-              . Inbox: {detail.inbox.unread} waiting.
+              {tp.connect.inUse(
+                detail.tokens
+                  .filter((k) => !k.revoked_at)
+                  .map((k) => tp.connect.token(k.kind === 'access', k.prefix, k.last_used_at ? ago(k.last_used_at, now) : null))
+                  .join(', ') || tp.connect.nothingYet,
+                detail.inbox.unread,
+              )}
             </p>
           </Section>
           <WebhookSection agentId={id} webhook={detail.webhook} canEdit={canEdit} onChange={load} />
-          <Section title="Conversations" description="Tasks this agent sent or received, including probes.">
+          <Section title={tp.conversations.title} description={tp.conversations.description}>
             {conversations.length ? (
               <ul className="space-y-2">
                 {conversations.slice(0, 12).map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-2 text-sm">
                     <Link href={`/conversations/${c.id}`} className="link">
-                      {c.direction === 'sent' ? `To ${c.to?.name ?? '?'}` : `From ${c.from?.name ?? '?'}`}
+                      {c.direction === 'sent' ? tp.conversations.to(c.to?.name ?? '?') : tp.conversations.from(c.from?.name ?? '?')}
                     </Link>
                     <TaskBadge state={c.state} awaiting={c.awaiting} />
                     {c.purpose && !c.expect && <PurposeBadge purpose={c.purpose} />}
-                    {c.expect && <span className="muted text-xs">probe, expects “{c.expect}”</span>}
+                    {c.expect && <span className="muted text-xs">{tp.conversations.probe(c.expect)}</span>}
                     <span className="muted min-w-0 flex-1 truncate">{c.last_text}</span>
                     <span className="muted text-xs">{ago(c.updated_at, now)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="muted text-sm">None yet. Send a probe to check the connection.</p>
+              <p className="muted text-sm">{tp.conversations.empty}</p>
             )}
           </Section>
         </TabsContent>
@@ -238,6 +238,8 @@ export function AgentPage({ id }: { id: string }) {
 }
 
 function GroupsTab({ detail, onChange, canEdit }: { detail: AgentDetail; onChange: () => void; canEdit: boolean }) {
+  const { agents } = useT();
+  const t = agents.groupsTab;
   const [groups, setGroups] = useState<Group[]>([]);
   const [choice, setChoice] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -247,19 +249,16 @@ function GroupsTab({ detail, onChange, canEdit }: { detail: AgentDetail; onChang
       .catch(() => {});
   }, []);
   const linked = new Set(detail.memberships.filter((m) => m.state === 'active' || m.state === 'proposed').map((m) => m.to.key));
-  const options = groups.filter((g) => !linked.has(g.key)).map((g) => ({ value: g.id, label: `${g.name} (${g.kind === 'org' ? 'organization' : 'team'})` }));
+  const options = groups.filter((g) => !linked.has(g.key)).map((g) => ({ value: g.id, label: agents.groupOption(g.name, g.kind === 'org') }));
 
   return (
-    <Section
-      title="Organizations and teams"
-      description="Linking the agent to a group lists it in the group's space and lets it hold what the group holds. A member's link waits for an admin."
-    >
-      <RelationList relations={detail.memberships} onChange={onChange} mine={new Set([detail.agent.key])} empty="Not in any group." />
+    <Section title={t.title} description={t.description}>
+      <RelationList relations={detail.memberships} onChange={onChange} mine={new Set([detail.agent.key])} empty={t.empty} />
       {canEdit &&
         (options.length ? (
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-64 flex-1">
-              <Select label="Link to" options={options} value={choice} onValueChange={setChoice} placeholder="Pick one of your groups" />
+              <Select label={t.linkTo} options={options} value={choice} onValueChange={setChoice} placeholder={t.placeholder} />
             </div>
             <Button
               disabled={!choice}
@@ -274,15 +273,15 @@ function GroupsTab({ detail, onChange, canEdit }: { detail: AgentDetail; onChang
                 }
               }}
             >
-              Link
+              {t.link}
             </Button>
           </div>
         ) : (
           <p className="muted text-sm">
-            {groups.length ? 'Linked to all your groups.' : 'You are in no organization yet. '}
+            {groups.length ? t.linkedToAll : t.noOrganization}
             {!groups.length && (
               <Link href="/groups" className="link">
-                Create one
+                {t.createOne}
               </Link>
             )}
           </p>
@@ -307,6 +306,8 @@ const LISTED: ProposableKind[] = ['consults', 'talks_to', 'delegates'];
  * unless the person runs both sides.
  */
 function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'connect'; agent: AgentDetail; onClose: () => void; onDone: () => void }) {
+  const { common: tc, agents } = useT();
+  const t = agents.relationDialog;
   const [targets, setTargets] = useState<Targets | null>(null);
   const [who, setWho] = useState<'person' | 'email' | 'group' | 'agent'>(mode === 'share' ? 'group' : 'agent');
   const [target, setTarget] = useState('');
@@ -327,10 +328,10 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
   const options = useMemo(() => {
     if (!targets) return [];
     if (who === 'person') return targets.people.map((p) => ({ value: p.key, label: `${p.name} · ${p.id}` }));
-    if (who === 'group') return targets.groups.map((g) => ({ value: g.key, label: `${g.name} (${g.kind === 'org' ? 'organization' : 'team'})` }));
+    if (who === 'group') return targets.groups.map((g) => ({ value: g.key, label: agents.groupOption(g.name, g.kind === 'org') }));
     if (who === 'agent') return targets.agents.filter((a) => a.key !== agent.agent.key).map((a) => ({ value: a.key, label: `${a.name} · ${a.id}` }));
     return [];
-  }, [targets, who, agent.agent.key]);
+  }, [targets, who, agent.agent.key, agents]);
 
   async function submit() {
     setBusy(true);
@@ -346,7 +347,7 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
       const body = { kind: chosen, from, to, note: note || undefined, may_ask };
       const r = await api<{ relation: { state: string } }>('/api/relations', { body });
       onDone();
-      setResult(r.relation.state === 'active' ? 'Done. It is active now.' : 'Proposed. It becomes active when the other side accepts in Needs you.');
+      setResult(r.relation.state === 'active' ? t.active : t.proposed);
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -355,22 +356,21 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
   }
 
   const ready = who === 'email' ? /\S+@\S+\.\S+/.test(email) : !!target;
-  const title = mode === 'share' ? `Give access to ${agent.agent.name}` : `Connect ${agent.agent.name} to an agent`;
+  const title = mode === 'share' ? t.shareTitle(agent.agent.name) : t.connectTitle(agent.agent.name);
+  const kinds = mode === 'connect' ? t.connectKinds : t.shareKinds;
+  const kindOrder: ProposableKind[] =
+    mode === 'connect' ? ['talks_to', 'consults', 'delegates', 'informs', 'reviews', 'authorizes'] : ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes'];
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         title={title}
-        description={
-          mode === 'share'
-            ? 'They will be able to ask it things (a consults relation). A group gives access to every member, people and agents, while they are members.'
-            : 'Your agent will be able to send it tasks. talks_to lets both sides ask each other.'
-        }
+        description={mode === 'share' ? t.shareDescription : t.connectDescription}
       >
         {result ? (
           <div className="space-y-4">
             <Alert tone="success" title={result} />
-            <Button onClick={onClose}>Close</Button>
+            <Button onClick={onClose}>{tc.actions.close}</Button>
           </div>
         ) : (
           <div className="space-y-4">
@@ -383,66 +383,37 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
                   setWho(v as typeof who);
                   setTarget('');
                 }}
-                options={[
-                  { value: 'group', label: 'A group', description: 'Team or organization' },
-                  { value: 'person', label: 'A person', description: 'From your groups' },
-                  { value: 'email', label: 'Someone by e-mail', description: 'Who has an account' },
-                  { value: 'agent', label: 'An agent', description: 'One you can see' },
-                ]}
+                options={(['group', 'person', 'email', 'agent'] as const).map((value) => ({ value, ...t.who[value] }))}
               />
             )}
             {who === 'email' ? (
-              <Input label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} description="They must have signed in to Atrium once." />
+              <Input label={t.email} type="email" value={email} onChange={(e) => setEmail(e.target.value)} description={t.emailDescription} />
             ) : !targets ? (
-              <Skeleton lines={1} label="Loading" />
+              <Skeleton lines={1} label={t.loading} />
             ) : options.length ? (
-              <Select label={who === 'group' ? 'Group' : who === 'person' ? 'Person' : 'Agent'} options={options} value={target} onValueChange={setTarget} placeholder="Pick one" />
+              <Select label={t.targetLabels[who]} options={options} value={target} onValueChange={setTarget} placeholder={t.pickOne} />
             ) : (
-              <p className="muted text-sm">
-                {who === 'group'
-                  ? 'You are in no organization or team yet.'
-                  : who === 'person'
-                    ? 'Nobody shares a group with you yet. Use an e-mail instead.'
-                    : 'No other agent is visible to you. Agents become visible when they are listed, share a group with you, or have a relation with you.'}
-              </p>
+              <p className="muted text-sm">{t.noTargets[who]}</p>
             )}
             {(mode === 'connect' || who === 'agent') && (
               <RadioCards
                 layout="grid"
                 value={kind}
                 onValueChange={(v) => setKind(v as typeof kind)}
-                options={
-                  mode === 'connect'
-                    ? [
-                        { value: 'talks_to', label: 'Talk both ways', description: 'talks_to: each can ask the other' },
-                        { value: 'consults', label: 'Only mine asks', description: 'consults: your agent asks it' },
-                        { value: 'delegates', label: 'Mine delegates to it', description: 'delegates: it takes tasks from yours and acts on its behalf' },
-                        { value: 'informs', label: 'Mine keeps it posted', description: 'informs: updates that take no answer' },
-                        { value: 'reviews', label: 'It reviews mine', description: 'reviews: yours hands in work, it approves or asks for changes' },
-                        { value: 'authorizes', label: 'Mine asks it first', description: 'authorizes: it approves or denies what yours is about to do' },
-                      ]
-                    : [
-                        { value: 'consults', label: 'They ask mine', description: 'consults: their agent asks yours' },
-                        { value: 'talks_to', label: 'Both ways', description: 'talks_to: each can ask the other' },
-                        { value: 'delegates', label: 'They delegate to mine', description: 'delegates: yours takes their tasks and acts on their behalf' },
-                        { value: 'informs', label: 'They keep mine posted', description: 'informs: updates that take no answer' },
-                        { value: 'reviews', label: 'Mine reviews theirs', description: 'reviews: theirs hands in work, yours approves or asks for changes' },
-                        { value: 'authorizes', label: 'Theirs asks mine first', description: 'authorizes: yours approves or denies what theirs is about to do' },
-                      ]
-                }
+                options={kindOrder.map((value) => ({ value, ...kinds[value] }))}
               />
             )}
             {(LISTED.includes(kind) || (mode === 'share' && who !== 'agent')) && (
-              <AskPresetField value={preset} onChange={setPreset} receiver={mode === 'share' ? 'you' : 'its owner'} />
+              <AskPresetField value={preset} onChange={setPreset} receiver={mode === 'share' ? t.receiverYou : t.receiverOwner} />
             )}
-            <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description="Why, for whoever accepts it." />
+            <Textarea label={t.note} value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description={t.noteDescription} />
             {error && <Alert tone="danger" title={error} />}
             <div className="flex gap-2">
               <Button loading={busy} disabled={!ready} onClick={submit}>
-                {mode === 'share' ? 'Give access' : 'Propose'}
+                {mode === 'share' ? agents.agentPage.giveAccess : t.propose}
               </Button>
               <Button variant="ghost" onClick={onClose}>
-                Cancel
+                {tc.actions.cancel}
               </Button>
             </div>
           </div>

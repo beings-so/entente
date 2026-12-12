@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control';
 import { api, type Call } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { usePolling } from '@/lib/time';
 import { CallsTable } from './shared';
 
 export function CallsPage() {
+  const t = useT().agents.calls;
   const [filter, setFilter] = useState('all');
   const [calls, setCalls] = useState<Call[]>([]);
 
@@ -18,19 +20,16 @@ export function CallsPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-3xl font-semibold">All calls</h1>
-        <p className="muted max-w-2xl">
-          Every request to the MCP endpoint, the OAuth endpoints and the discovery documents. Calls made before a platform has a
-          token (discovery, registration, sign-in) belong to no agent yet.
-        </p>
+        <h1 className="text-3xl font-semibold">{t.title}</h1>
+        <p className="muted max-w-2xl">{t.description}</p>
       </div>
       <SegmentedControl
-        label="Show"
+        label={t.show}
         value={filter}
         onValueChange={setFilter}
         options={[
-          { value: 'all', label: 'All' },
-          { value: 'unattributed', label: 'Before a token' },
+          { value: 'all', label: t.all },
+          { value: 'unattributed', label: t.beforeToken },
         ]}
       />
       <CallsTable calls={calls} showAgent />
