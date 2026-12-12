@@ -19,4 +19,6 @@ or a changed rule. Fixes that change no rule do not need one.
 
 | EEP | Title | State |
 |---|---|---|
-| — | No proposals yet. The changes made before this process are in the [CHANGELOG](../CHANGELOG.md). | |
+| [0001](0001-organization-directory.md) | Organization directory: a profile and a visibility for organizations, and `find_orgs` and `get_org` | draft |
+
+The changes made before this process are in the [CHANGELOG](../CHANGELOG.md).
