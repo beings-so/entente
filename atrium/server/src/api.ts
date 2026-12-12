@@ -7,7 +7,7 @@ import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visib
 import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
 import { groupKey, type Group, type Groups } from './groups.js';
-import { MAX_TEXT, type Messages, type Task } from './messages.js';
+import { MAX_TEXT, type Held, type Messages, type Task } from './messages.js';
 import { LISTING_KINDS, askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
@@ -41,6 +41,10 @@ const WORDS = ['amber', 'basil', 'cedar', 'delta', 'ember', 'fjord', 'garnet', '
 
 const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
+/** The reasons a check gives, kept as one text with "; " between them, each in the person's language. */
+const reasonsFor = (req: Request, reason: string | null | undefined) => (reason ? reason.split('; ').map((r) => say(req, r)) : []);
+/** Why a message just sent waits, in the person's language. */
+const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
   const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth } = hub;
@@ -342,8 +346,8 @@ export function apiRouter(hub: Hub): Router {
         needs: c.needs,
         decision: c.decision,
         code: c.code,
-        reason: c.reason,
-        signals: c.signals.map((sig) => sig.label),
+        reason: c.reason ? reasonsFor(req, c.reason).join('; ') : null,
+        signals: c.signals.map((sig) => say(req, sig.label)),
         model: c.model,
         resolution: c.resolution,
         resolved_by: c.resolved_by ? (info.get(c.resolved_by) ?? null) : null,
@@ -516,12 +520,12 @@ export function apiRouter(hub: Hub): Router {
   });
 
   /** Proposals to answer, and messages held for this person (spec 02, 2.12). */
-  router.get('/api/approvals', auth.requireUser, async (_req, res) => {
+  router.get('/api/approvals', auth.requireUser, async (req, res) => {
     const user = me(res);
-    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user), held: await renderHeld(user) });
+    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user), held: await renderHeld(user, req) });
   });
 
-  async function renderHeld(user: User) {
+  async function renderHeld(user: User, req: Request) {
     const rows = await messages.heldFor(user);
     const info = await parties.describe(rows.flatMap((m) => [m.from_party, m.t_from, m.t_to, ...(m.via ? [m.via] : [])]));
     const checksOf = await checks.forMessages(rows.map((m) => m.id));
@@ -539,8 +543,8 @@ export function apiRouter(hub: Hub): Router {
         purpose: m.purpose ?? m.t_purpose,
         inferred: check?.inferred ?? [],
         needs,
-        reasons: check?.reason ? check.reason.split('; ') : [],
-        signals: (check?.signals ?? []).map((sig) => sig.label),
+        reasons: reasonsFor(req, check?.reason),
+        signals: (check?.signals ?? []).map((sig) => say(req, sig.label)),
         text: m.text,
         created_at: m.created_at,
         options: request && needs.length ? ['once', 'always', 'decline'] : ['once', 'decline'],
@@ -639,7 +643,7 @@ export function apiRouter(hub: Hub): Router {
     if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
     const target = await resolveParty(to);
     const { task, held } = await messages.send({ from: personKey(user.id), to: target, text, purpose: typeof purpose === 'string' ? purpose : 'ask' });
-    res.status(201).json({ conversation: (await renderTasks([task], user))[0], held });
+    res.status(201).json({ conversation: (await renderTasks([task], user))[0], held: explainHeld(req, held) });
   });
 
   async function visibleTask(user: User, id: string) {
@@ -673,7 +677,7 @@ export function apiRouter(hub: Hub): Router {
           purpose: m.purpose,
           decision: m.decision ?? null,
           inferred: check?.inferred ?? [],
-          held_because: m.status === 'held' && check?.reason ? check.reason.split('; ') : [],
+          held_because: m.status === 'held' ? reasonsFor(req, check?.reason) : [],
           approved_by: m.approved_by ? (info.get(m.approved_by) ?? null) : null,
           created_at: m.created_at,
         };
@@ -687,7 +691,7 @@ export function apiRouter(hub: Hub): Router {
     const { text, purpose } = (req.body ?? {}) as Record<string, unknown>;
     if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
     const { held } = await messages.send({ from: personKey(user.id), taskId: task.id, text, purpose: typeof purpose === 'string' ? purpose : undefined });
-    res.status(201).json({ ok: true, held });
+    res.status(201).json({ ok: true, held: explainHeld(req, held) });
   });
 
   router.post('/api/conversations/:id/cancel', auth.requireUser, async (req, res) => {
