@@ -1,0 +1,235 @@
+"""Entente's rules as pure functions.
+
+Which purposes exist and what they do, what each side of a relation may ask,
+whether a request is allowed, held for a person or refused, and which
+decisions close a task. They follow the specification (02, 2.2, 2.11 and
+2.12; 04, 4.11), and the cases in ``protocol/sdk/cases/rules.json`` test
+them, the same cases the TypeScript SDK runs.
+
+Terms are read as plain mappings (``relation["terms"]``); a pydantic
+``Terms`` model works too.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from datetime import datetime, timezone
+from typing import Any, Literal, TypedDict
+
+Purpose = Literal["ask", "availability", "propose", "work", "notify", "authorize", "review", "schedule", "send", "change", "transact"]
+Side = Literal["from", "to"]
+Verdict = Literal["allow", "person", "deny"]
+Why = Literal["named", "not_named", "may_not", "past_limit", "needs_human", "group"]
+
+PURPOSES: tuple[str, ...] = ("ask", "availability", "propose", "work", "notify", "authorize", "review", "schedule", "send", "change", "transact")
+"""Every purpose, in the specification's order."""
+
+EFFECT: Mapping[str, str] = {
+    "ask": "read",
+    "availability": "read",
+    "propose": "draft",
+    "work": "work",
+    "notify": "inform",
+    "authorize": "decide",
+    "review": "decide",
+    "schedule": "commit",
+    "send": "commit",
+    "change": "commit",
+    "transact": "commit",
+}
+"""What each purpose does to the receiving side."""
+
+PURPOSE_HINTS: Mapping[str, str] = {
+    "ask": "questions and information",
+    "availability": "free and busy times",
+    "propose": "proposals that bind nobody yet: times, drafts, plans",
+    "work": "work handed back to the asker: research, summaries, documents",
+    "notify": "an update that asks for nothing; it takes no answer",
+    "authorize": "ask the other agent to approve or deny something you are about to do (under authorizes)",
+    "review": "hand in work for the other agent to approve or send back (under reviews)",
+    "schedule": "book, move or cancel in the calendar (a write)",
+    "send": "send e-mail, messages or posts in their name (a write)",
+    "change": "create, change or delete documents or data (a write)",
+    "transact": "orders, payments, anything with money (a write)",
+}
+"""One line per purpose, for people and for an agent choosing one."""
+
+EVERYDAY: tuple[str, ...] = tuple(p for p in PURPOSES if EFFECT[p] not in ("commit", "decide"))
+"""The purposes ``*`` covers."""
+WRITES: tuple[str, ...] = tuple(p for p in PURPOSES if EFFECT[p] == "commit")
+"""The purposes that commit the receiving side. Always named one by one."""
+DECISIONS: Mapping[str, tuple[str, ...]] = {"authorize": ("approved", "denied"), "review": ("approved", "changes_requested")}
+"""The decisions each decision purpose takes."""
+
+RELATION_KINDS: tuple[str, ...] = (
+    "consults", "talks_to", "delegates", "represents", "authorizes", "informs",
+    "audits", "reviews", "hands_off", "transacts", "member_of", "custom",
+)
+"""Every relation kind (spec 02, 2.2)."""
+PROPOSABLE_KINDS: tuple[str, ...] = ("consults", "talks_to", "delegates", "informs", "reviews", "authorizes")
+"""The kinds an agent proposes through the MCP binding."""
+LISTING_KINDS: tuple[str, ...] = ("consults", "talks_to", "delegates")
+"""The kinds whose terms list purposes in ``may_ask``."""
+FIXED_PURPOSE: Mapping[str, tuple[str, str]] = {"informs": ("notify", "from"), "reviews": ("review", "from"), "authorizes": ("authorize", "to")}
+"""The fixed purpose of a kind that carries one, and the side that may ask it."""
+
+WHY_WORDS: Mapping[str, str] = {
+    "named": "the relation allows it",
+    "not_named": "the relation does not allow this purpose yet",
+    "may_not": "the relation never allows this purpose",
+    "past_limit": "the limit set for this purpose was reached",
+    "needs_human": "the relation asks a person for this purpose",
+    "group": "a group's relation never allows a write on its own",
+}
+"""Why a request was held or refused, in words for people and agents."""
+
+
+def is_purpose(x: object) -> bool:
+    return isinstance(x, str) and x in PURPOSES
+
+
+def is_write(p: str) -> bool:
+    return EFFECT.get(p) == "commit"
+
+
+def is_decision_purpose(p: object) -> bool:
+    return p in ("authorize", "review")
+
+
+def is_everyday(p: str) -> bool:
+    return p in EVERYDAY
+
+
+class TermsError(ValueError):
+    """A list of purposes that breaks the rules of ``may_ask``."""
+
+
+def sort_purposes(items: Iterable[str]) -> list[str]:
+    """``*`` first, then the specification's order; unknown entries last."""
+
+    def rank(p: str) -> int:
+        return -1 if p == "*" else PURPOSES.index(p) if p in PURPOSES else len(PURPOSES)
+
+    return sorted(dict.fromkeys(items), key=rank)
+
+
+def parse_ask_list(value: object, field: str = "may_ask") -> list[str]:
+    """Reads a ``may_ask`` list as a caller gave it (a list, or a comma-separated
+    string): known purposes and ``*``, at least one, no decision purpose.
+    Returns it without repeats, ``*`` first, then in the specification's order."""
+    items = [s.strip() for s in value.split(",")] if isinstance(value, str) else value
+    if not isinstance(items, (list, tuple)) or not items:
+        raise TermsError(f"{field} names at least one purpose.")
+    out = [p for p in dict.fromkeys(str(x).strip() for x in items) if p]
+    for p in out:
+        if p != "*" and not is_purpose(p):
+            raise TermsError(f'Unknown purpose "{p[:40]}" in {field}. Use * or {", ".join(PURPOSES)}.')
+        if is_decision_purpose(p):
+            kind = "an authorizes" if p == "authorize" else "a reviews"
+            raise TermsError(f"{p} is not listed in {field}: it comes with {kind} relation.")
+    if not out:
+        raise TermsError(f"{field} names at least one purpose.")
+    return sort_purposes(out)
+
+
+def _terms(terms: Any) -> Mapping[str, Any]:
+    if terms is None:
+        return {}
+    if hasattr(terms, "model_dump"):
+        return terms.model_dump(by_alias=True, exclude_none=True)
+    return terms
+
+
+def ask_list(kind: str, terms: Any, side: Side) -> list[str]:
+    """What ``side`` may ask the other side under a relation of ``kind``, as
+    listed (with ``*``), before limits."""
+    t = _terms(terms)
+    if kind in ("consults", "delegates"):
+        return list(t.get("may_ask") or []) if side == "from" else []
+    if kind == "talks_to":
+        own = t.get("may_ask_from" if side == "from" else "may_ask_to")
+        return list(own if own is not None else t.get("may_ask") or [])
+    fixed = FIXED_PURPOSE.get(kind)
+    if fixed:
+        return [fixed[0]] if side == fixed[1] else []
+    return []
+
+
+def names(items: Sequence[str], p: str) -> bool:
+    """Whether a list names a purpose. ``*`` covers the everyday purposes,
+    never a write or a decision."""
+    return p in items or (is_everyday(p) and "*" in items)
+
+
+def expand(items: Sequence[str]) -> list[str]:
+    """The purposes a list allows, spelled out in the specification's order."""
+    return [p for p in PURPOSES if names(items, p)]
+
+
+class Judgement(TypedDict):
+    verdict: Verdict
+    why: Why
+
+
+def _parse_time(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def judge(
+    *,
+    kind: str,
+    terms: Any,
+    side: Side,
+    direct: bool,
+    purpose: str,
+    used_today: int,
+    now: datetime | None = None,
+) -> Judgement:
+    """What one relation says about one purpose asked by one side (spec 04,
+    4.3 step 5; spec 02, 2.12).
+
+    Everyday and decision purposes are allowed or refused; a write is allowed
+    or held for the receiving side's person, and refused only when ``may_not``
+    names it. ``direct`` is False when the relation belongs to a group;
+    ``used_today`` counts requests for this purpose already allowed under the
+    relation from this side in the last 24 hours."""
+    t = _terms(terms)
+    p = purpose
+    if p in (t.get("may_not") or []):
+        return {"verdict": "deny", "why": "may_not"}
+    limit = (t.get("limits") or {}).get(p)
+    moment = now or datetime.now(timezone.utc)
+    past = bool(limit) and (
+        (bool(limit.get("until")) and _parse_time(limit["until"]) < moment)
+        or (limit.get("per_day") is not None and used_today >= limit["per_day"])
+    )
+    named = names(ask_list(kind, t, side), p)
+    if not is_write(p):
+        if named and not past:
+            return {"verdict": "allow", "why": "named"}
+        return {"verdict": "deny", "why": "past_limit" if past else "not_named"}
+    if not direct:
+        return {"verdict": "person", "why": "group"}
+    if not named:
+        return {"verdict": "person", "why": "not_named"}
+    if past:
+        return {"verdict": "person", "why": "past_limit"}
+    needs_human = t.get("needs_human") or {}
+    if needs_human.get("always") or p in (needs_human.get("for") or []):
+        return {"verdict": "person", "why": "needs_human"}
+    return {"verdict": "allow", "why": "named"}
+
+
+def decision_problem(purpose: str | None, state: str, decision: str | None) -> str | None:
+    """Checks the decision an answer carries (spec 04, 4.11). Returns None
+    when the answer is fine, or the reason it is not: only ``authorize`` and
+    ``review`` tasks take a decision; a decision comes with ``state:
+    completed``; ``completed`` on such a task needs one of its decisions."""
+    if not is_decision_purpose(purpose):
+        return "Only authorize and review tasks take a decision." if decision else None
+    if state != "completed":
+        return "A decision closes the task: send it with state completed." if decision else None
+    allowed = DECISIONS[purpose]  # type: ignore[index]
+    if not decision or decision not in allowed:
+        return f"Answer this {purpose} with a decision, {' or '.join(allowed)}, and state completed."
+    return None

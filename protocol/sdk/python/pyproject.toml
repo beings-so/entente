@@ -1,0 +1,33 @@
+[project]
+name = "entente"
+version = "0.1.0"
+description = "Entente for Python: the protocol's models, its rules, and a client for a hub's MCP binding."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+keywords = ["entente", "agents", "mcp", "a2a", "relations"]
+dependencies = [
+  "pydantic>=2.7",
+  "mcp>=2.3",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "jsonschema>=4.23",
+  "datamodel-code-generator>=0.30",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/entente"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
