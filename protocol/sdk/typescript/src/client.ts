@@ -45,8 +45,8 @@ export class EntenteClient {
     this.mcp = mcp;
   }
 
-  /** Connects to a hub over streamable HTTP. */
-  static async connect(options: EntenteClientOptions): Promise<EntenteClient> {
+  /** Connects to a hub over streamable HTTP. Called on a subclass, it returns that subclass. */
+  static async connect<T extends EntenteClient>(this: new (mcp: Client) => T, options: EntenteClientOptions): Promise<T> {
     if (!options.token && !options.authProvider) throw new TypeError('Give a token or an authProvider.');
     const mcp = new Client(options.clientInfo ?? { name: 'entente-sdk', version: '0.1.0' });
     const token = options.token;
@@ -54,7 +54,7 @@ export class EntenteClient {
       authProvider: options.authProvider ?? { token: async () => token },
     });
     await mcp.connect(transport);
-    return new EntenteClient(mcp);
+    return new this(mcp);
   }
 
   async close(): Promise<void> {
