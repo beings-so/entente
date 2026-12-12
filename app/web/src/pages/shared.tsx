@@ -10,6 +10,7 @@ import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-da
 import { api, errorText, PLATFORM_LABELS, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState, type TaskState } from '@/lib/api';
 import { ago, clock } from '@/lib/time';
 import { Link } from '@/lib/router';
+import { AsksDialog, AsksSummary } from './purpose-parts';
 
 /** A labelled value with a copy button, for URLs, tokens and codes. */
 export function Secret({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -260,7 +261,14 @@ const TASK_LABELS: Record<TaskState, string> = {
   canceled: 'canceled',
 };
 
-export function TaskBadge({ state }: { state: TaskState }) {
+export function TaskBadge({ state, awaiting }: { state: TaskState; awaiting?: 'owner' | null }) {
+  if (awaiting === 'owner') {
+    return (
+      <Badge size="sm" tone="warning" dot>
+        waiting for its owner
+      </Badge>
+    );
+  }
   return (
     <Badge size="sm" tone={TASK_TONES[state]}>
       {TASK_LABELS[state]}
@@ -300,6 +308,7 @@ export function RelationList({
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Relation | null>(null);
   if (!relations.length) return <p className="muted text-sm">{empty}</p>;
 
   async function act(r: Relation, action: Action) {
@@ -334,6 +343,7 @@ export function RelationList({
                 )}
               </div>
               <p className="text-sm">{relationSentence(r)}.</p>
+              <AsksSummary relation={r} />
               <p className="muted text-xs">
                 {r.state === 'proposed'
                   ? `Proposed by ${r.proposed_by === 'from' ? r.from.name : r.to.name}`
@@ -344,6 +354,11 @@ export function RelationList({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {(r.edit_asks?.from || r.edit_asks?.to) && (
+                <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>
+                  What they may ask
+                </Button>
+              )}
               {r.can.map((action) => (
                 <Button
                   key={action}
@@ -359,6 +374,7 @@ export function RelationList({
           </li>
         ))}
       </ul>
+      {editing && <AsksDialog relation={editing} onClose={() => setEditing(null)} onDone={onChange} />}
     </div>
   );
 }
