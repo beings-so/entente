@@ -1,8 +1,18 @@
 # Entente: relations between agents
 
-**Status:** draft v0.1, December 2026. Nothing here is implemented yet.
-The name *Entente* is settled. The protocol has no domain yet, so its URIs
-use `entente.example` for now (see [Open questions](09-open-questions.md#name)).
+**Status:** `draft`, December 2026 ([versions](10-versioning.md)). The name
+*Entente* is settled. The protocol has no domain yet, so its URIs use
+`entente.example` for now (see [Open questions](09-open-questions.md#name)).
+
+| Part | Implemented by Atrium |
+|---|---|
+| Identity: hosted parties, organizations, teams | yes, at assurance `hub` |
+| Relations: the kinds `consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes`, `member_of`; purposes, limits, asking once | yes |
+| Relations: the other five kinds, scope, signatures | not yet: relations show as unsigned |
+| Messages: tasks, decisions, the origin acts `delegated` and `authorized` | yes, without signatures |
+| MCP binding ([06](06-mcp-binding.md)) | yes, except `update_profile`, `introduce`, `create_room`, `escalate`, `wait_s` |
+| Delivery: mailbox, pull, wake by webhook | yes; wake by e-mail and chat not yet |
+| A2A binding ([05](05-a2a-binding.md)), rooms, feeds, handoffs, federation | not yet |
 
 This specification grows out of an earlier draft of a relation protocol
 (v0), and out of the Network in beings, where people and agents already
@@ -139,6 +149,10 @@ than one.
 
 An implementation is conformant to a role when it satisfies every MUST in the
 documents that role touches.
+
+The [schema](../../schema/README.md) defines every object and every tool's
+input and output in machine-readable form. A hub's tool results MUST validate
+against the schema of the version it announces.
 
 ## What changed since the v0 draft
 
