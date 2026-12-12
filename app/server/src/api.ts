@@ -7,7 +7,9 @@ import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js'
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
 import { groupKey, type Group, type Groups } from './groups.js';
 import { MAX_TEXT, type Messages, type Task } from './messages.js';
+import { askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
+import type { Checks } from './checks.js';
 
 /**
  * The JSON API behind Atrium's pages. Every route needs a signed-in person,
@@ -22,6 +24,7 @@ export interface Hub {
   relations: Relations;
   groups: Groups;
   messages: Messages;
+  checks: Checks;
   auth: Auth;
 }
 
@@ -32,7 +35,7 @@ const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, auth } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, auth } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -222,8 +225,43 @@ export function apiRouter(hub: Hub): Router {
     const agent = await ownAgent(user, req.params.id as string);
     const expect = WORDS[Math.floor(Math.random() * WORDS.length)]!;
     const text = `Probe from Atrium. Reply to this task with the single word "${expect}" so your owner knows you can read and answer from where you run.`;
-    const { task } = await messages.send({ from: personKey(user.id), to: agentKey(agent.id), text, purpose: 'probe', expect });
+    const { task } = await messages.send({ from: personKey(user.id), to: agentKey(agent.id), text, purpose: 'ask', expect });
     res.status(201).json({ task_id: task.id, expect });
+  });
+
+  /** What an agent was asked and asked for, by purpose, and what the hub decided (spec 08, 8.6). */
+  router.get('/api/agents/:id/activity', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string, { operator: true });
+    const key = agentKey(agent.id);
+    const before = typeof req.query.before === 'string' ? req.query.before : undefined;
+    const rows = await checks.involving([key], { before, limit: 100 });
+    const info = await parties.describe(rows.flatMap((c) => [c.from_party, c.to_party, ...(c.via ? [c.via] : []), ...(c.resolved_by ? [c.resolved_by] : [])]));
+    res.json({
+      purposes: PURPOSES,
+      summary: await checks.summary(key, 30),
+      checks: rows.map((c) => ({
+        id: c.id,
+        seq: String(c.seq),
+        at: c.created_at,
+        direction: c.direction,
+        incoming: c.to_party === key,
+        from: info.get(c.from_party) ?? null,
+        to: info.get(c.to_party) ?? null,
+        via: c.via ? (info.get(c.via) ?? null) : null,
+        task_id: c.task_id,
+        purpose: c.purpose,
+        inferred: c.inferred,
+        needs: c.needs,
+        decision: c.decision,
+        code: c.code,
+        reason: c.reason,
+        signals: c.signals.map((sig) => sig.label),
+        model: c.model,
+        resolution: c.resolution,
+        resolved_by: c.resolved_by ? (info.get(c.resolved_by) ?? null) : null,
+        resolved_at: c.resolved_at,
+      })),
+    });
   });
 
   router.get('/api/calls', auth.requireUser, async (req, res) => {
@@ -437,11 +475,11 @@ export function apiRouter(hub: Hub): Router {
 
   router.post('/api/conversations', auth.requireUser, async (req, res) => {
     const user = me(res);
-    const { to, text } = (req.body ?? {}) as Record<string, unknown>;
+    const { to, text, purpose } = (req.body ?? {}) as Record<string, unknown>;
     if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
     const target = await resolveParty(to);
-    const { task } = await messages.send({ from: personKey(user.id), to: target, text });
-    res.status(201).json({ conversation: (await renderTasks([task], user))[0] });
+    const { task, held } = await messages.send({ from: personKey(user.id), to: target, text, purpose: typeof purpose === 'string' ? purpose : 'ask' });
+    res.status(201).json({ conversation: (await renderTasks([task], user))[0], held });
   });
 
   async function visibleTask(user: User, id: string) {
@@ -456,21 +494,39 @@ export function apiRouter(hub: Hub): Router {
     const user = me(res);
     const task = await visibleTask(user, req.params.id as string);
     const msgs = await messages.messagesOf(task.id);
-    const info = await parties.describe(msgs.map((m) => m.from_party));
+    const info = await parties.describe(msgs.flatMap((m) => [m.from_party, ...(m.approved_by ? [m.approved_by] : [])]));
+    const checksOf = await checks.forMessages(msgs.map((m) => m.id));
+    const mine = new Set(await relations.controlledBy(user));
+    const visible = msgs.filter((m) => m.status === 'delivered' || mine.has(m.from_party) || m.hold_for === personKey(user.id));
     res.json({
       conversation: (await renderTasks([task], user))[0],
       can_write: task.from_party === personKey(user.id) && task.state !== 'canceled',
-      messages: msgs.map((m) => ({ id: m.id, from: info.get(m.from_party) ?? null, text: m.text, state: m.state, created_at: m.created_at })),
+      purposes: task.from_party === personKey(user.id) ? await messages.purposesFor(task.from_party, task.to_party) : null,
+      messages: visible.map((m) => {
+        const check = checksOf.get(m.id);
+        return {
+          id: m.id,
+          from: info.get(m.from_party) ?? null,
+          text: m.text,
+          state: m.state,
+          status: m.status,
+          purpose: m.purpose,
+          inferred: check?.inferred ?? [],
+          held_because: m.status === 'held' && check?.reason ? check.reason.split('; ') : [],
+          approved_by: m.approved_by ? (info.get(m.approved_by) ?? null) : null,
+          created_at: m.created_at,
+        };
+      }),
     });
   });
 
   router.post('/api/conversations/:id/messages', auth.requireUser, async (req, res) => {
     const user = me(res);
     const task = await visibleTask(user, req.params.id as string);
-    const { text } = (req.body ?? {}) as Record<string, unknown>;
+    const { text, purpose } = (req.body ?? {}) as Record<string, unknown>;
     if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
-    await messages.send({ from: personKey(user.id), taskId: task.id, text });
-    res.status(201).json({ ok: true });
+    const { held } = await messages.send({ from: personKey(user.id), taskId: task.id, text, purpose: typeof purpose === 'string' ? purpose : undefined });
+    res.status(201).json({ ok: true, held });
   });
 
   router.post('/api/conversations/:id/cancel', auth.requireUser, async (req, res) => {
@@ -481,7 +537,7 @@ export function apiRouter(hub: Hub): Router {
   });
 
   router.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: err.message });
+    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: err.message, ...(err.data ?? {}) });
     next(err);
   });
 

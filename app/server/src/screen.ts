@@ -198,3 +198,22 @@ export function screenText(text: string): Screening {
     intents: intentSignals.map((s) => s.purpose!),
   };
 }
+
+/**
+ * A second screen that reads content with a model (spec 08, 8.2). It answers
+ * in a fixed shape, and its verdict can only add caution: a `high` injection
+ * holds the message, and writes it reads in the text are checked like
+ * declared ones. `null` means it could not answer; heuristics still apply.
+ */
+export interface ContentScreener {
+  readonly name: string;
+  screen(input: { text: string; purpose: string | null; direction: 'request' | 'answer' }): Promise<ModelVerdict | null>;
+}
+
+export interface ModelVerdict {
+  injection: 'none' | 'suspicious' | 'high';
+  writes: Purpose[];
+  reason: string;
+  model: string;
+  ms: number;
+}

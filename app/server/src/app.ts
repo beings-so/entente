@@ -17,6 +17,8 @@ import { Groups } from './groups.js';
 import { Messages } from './messages.js';
 import { callLog } from './calllog.js';
 import { mcpServerFactory } from './mcp.js';
+import { Checks } from './checks.js';
+import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
 export interface AppOptions {
@@ -24,6 +26,8 @@ export interface AppOptions {
   fetchMetadata?: MetadataFetcher;
   /** Replaces the network fetch used to talk to GitHub and Google (tests). */
   fetch?: Fetch;
+  /** A model that screens message content (spec 08, 8.2); tests pass a stand-in. */
+  screener?: ContentScreener;
 }
 
 export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub {
@@ -32,9 +36,10 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const parties = new Parties(db, config.publicUrl.host);
   const relations = new Relations(db, parties);
   const groups = new Groups(db, relations, parties);
-  const messages = new Messages(db, relations, parties);
+  const checks = new Checks(db);
+  const messages = new Messages(db, relations, parties, checks, options.screener);
   const auth = new Auth(config, accounts, parties, options.fetch);
-  return { config, store, accounts, parties, relations, groups, messages, auth };
+  return { config, store, accounts, parties, relations, groups, messages, checks, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

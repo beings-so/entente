@@ -186,8 +186,8 @@ describe('connecting agents', () => {
     expect(events.at(-1)).toMatchObject({ relation: proposed.relation, event: 'accepted', state: 'active' });
 
     // talks_to works both ways.
-    expect((await tool(dot, 'send_message', { to: anaDuet.agent.party, text: 'Hi Duet' })).error).toBe(false);
-    expect((await tool(duet, 'send_message', { to: danaBot.agent.party, text: 'Hi Dana Bot' })).error).toBe(false);
+    expect((await tool(dot, 'send_message', { to: anaDuet.agent.party, text: 'Hi Duet', purpose: 'ask' })).error).toBe(false);
+    expect((await tool(duet, 'send_message', { to: danaBot.agent.party, text: 'Hi Dana Bot', purpose: 'ask' })).error).toBe(false);
     const listed = (await tool(dot, 'list_relations')).body.relations;
     expect(listed.find((r: { relation: string }) => r.relation === proposed.relation)).toMatchObject({ kind: 'talks_to', can_ask: true, with: anaDuet.agent.party });
   });
@@ -207,7 +207,7 @@ describe('connecting agents', () => {
     expect((await tool(second, 'send_message', { to: anaDuet.agent.party, text: 'hi' })).body.name).toBe('RelationRequired');
     const { relation } = await ana.call('/api/relations', { kind: 'talks_to', from: anaSecond.agent.key, to: anaDuet.agent.key }, { status: 201 });
     expect(relation.state).toBe('active');
-    expect((await tool(second, 'send_message', { to: anaDuet.agent.party, text: 'hi' })).error).toBe(false);
+    expect((await tool(second, 'send_message', { to: anaDuet.agent.party, text: 'hi', purpose: 'ask' })).error).toBe(false);
   });
 
   it('gives access to one person by e-mail', async () => {
