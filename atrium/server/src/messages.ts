@@ -2,7 +2,7 @@ import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import { newId } from './secrets.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties, type PartyInfo } from './parties.js';
-import { RelationError, type Candidate, type Relations } from './relations.js';
+import { RelationError, type Candidate, type Relation, type Relations } from './relations.js';
 import type { Checks } from './checks.js';
 import { screenText, type ContentScreener, type ModelVerdict, type Signal } from './screen.js';
 import {
@@ -97,6 +97,8 @@ export interface Stage {
   needs: string[];
   /** The ledger's code for it. */
   code: string;
+  /** One of the first messages an agent sends under a relation: the person may trust it from now on. */
+  trust?: boolean;
 }
 
 /** Why a message waits for a person, for the sender and for the person. */
@@ -110,6 +112,7 @@ export interface Held {
   /** What the first person decides on. */
   needs: string[];
   code: string;
+  trust: boolean;
   /** The receiving side's person, who decides once the sending side's person released it. */
   next: Stage | null;
 }
@@ -121,7 +124,7 @@ export interface Held {
  */
 function holdOf(own: Stage | null, theirs: Stage | null, purposes: Purpose[]): Held | null {
   if (own && theirs && own.decided_by === theirs.decided_by) {
-    own = { ...own, reasons: [...own.reasons, ...theirs.reasons], needs: [...own.needs, ...theirs.needs] };
+    own = { ...own, reasons: [...own.reasons, ...theirs.reasons], needs: [...own.needs, ...theirs.needs], code: own.trust && !own.needs.length ? theirs.code : own.code };
     theirs = null;
   }
   const first = own ?? theirs;
@@ -132,8 +135,27 @@ function holdOf(own: Stage | null, theirs: Stage | null, purposes: Purpose[]): H
     decided_by: first.decided_by,
     needs: first.needs,
     code: first.code,
+    trust: first.trust ?? false,
     next: own ? theirs : null,
   };
+}
+
+/**
+ * Adds the review of an agent's first messages to its own person's stage
+ * (Atrium's own rule: spec 02, 2.3 lets a side ask a person more often than
+ * the terms require).
+ */
+function withTrust(own: Stage | null, trial: Trial | null, owner: string | null): Stage | null {
+  if (!trial || !owner) return own;
+  const reason = `one of the first messages your agent sends under this relation (${trial.sent + 1} of ${trial.of})`;
+  if (own) return { ...own, reasons: [...own.reasons, reason], trust: true };
+  return { decided_by: owner, reasons: [reason], needs: [], code: 'trust_period', trust: true };
+}
+
+/** Where an agent stands in the review of its first messages under a relation. */
+interface Trial {
+  sent: number;
+  of: number;
 }
 
 /** The data classes the model read that may not leave the sender's side. */
@@ -187,6 +209,8 @@ export class Messages {
     private readonly parties: Parties,
     private readonly checks: Checks,
     private readonly screener?: ContentScreener,
+    /** The hub's default for agents.trust_review. */
+    private readonly trustReview = 3,
   ) {}
 
   async getTask(id: string): Promise<Task | undefined> {
@@ -448,7 +472,11 @@ export class Messages {
     const senderOwner = (await this.parties.describeOne(input.from))?.owner ?? null;
     const out = leaking(model, shareable);
     const offPurpose = model?.fits_purpose === 'no';
-    const own: Stage | null = out.length && senderOwner ? { decided_by: senderOwner, reasons: dataReasons(out), needs: out, code: 'data_class' } : null;
+    const own = withTrust(
+      out.length && senderOwner ? { decided_by: senderOwner, reasons: dataReasons(out), needs: out, code: 'data_class' } : null,
+      await this.trial(input.from, chosen.relation, chosen.side),
+      senderOwner,
+    );
     const theirs: Stage | null =
       (needs.length || injection.length || offPurpose) && holdFor
         ? {
@@ -488,6 +516,7 @@ export class Messages {
       via: chosen.via,
       decision: held ? 'hold' : 'allow',
       code: held ? held.code : 'relation',
+      trust_period: held?.trust ?? false,
       reason: held ? held.reasons.join('; ') : null,
       signals,
       model: modelNote,
@@ -599,7 +628,8 @@ export class Messages {
       const recipient = await this.parties.describeOne(task.from_party);
       const out = leaking(model, shareable);
       const offPurpose = model?.fits_purpose === 'no';
-      const own: Stage | null =
+      const under = await this.candidateOf(task);
+      const own = withTrust(
         (out.length || offPurpose) && answererOwner
           ? {
               decided_by: answererOwner,
@@ -607,7 +637,10 @@ export class Messages {
               needs: out,
               code: out.length ? 'data_class' : 'off_purpose',
             }
-          : null;
+          : null,
+        under ? await this.trial(task.to_party, under.relation, under.side === 'from' ? 'to' : 'from') : null,
+        answererOwner,
+      );
       const theirs: Stage | null =
         injection.length && recipient?.kind === 'agent' && recipient.owner
           ? { decided_by: recipient.owner, reasons: injection.map((s) => s.label), needs: [], code: 'injection' }
@@ -641,6 +674,7 @@ export class Messages {
       needs: held?.needs ?? [],
       decision: held ? 'hold' : 'allow',
       code: held ? held.code : task.relation_id ? 'relation' : 'owner',
+      trust_period: held?.trust ?? false,
       reason: held ? held.reasons.join('; ') : null,
       signals,
       model: modelNote,
@@ -654,8 +688,7 @@ export class Messages {
    * relation is no longer active.
    */
   async shareableIn(task: Pick<Task, 'from_party' | 'to_party' | 'relation_id'>): Promise<DataClass[]> {
-    if (!task.relation_id) return [...DEFAULT_DATA];
-    const c = (await this.relations.candidates(task.from_party, task.to_party)).find((c) => c.relation.id === task.relation_id);
+    const c = await this.candidateOf(task);
     return c ? dataAllowed(c.relation.terms, c.side === 'from' ? 'to' : 'from') : [...DEFAULT_DATA];
   }
 
@@ -726,11 +759,12 @@ export class Messages {
   /**
    * A person decides on a held message: once (deliver this one), always
    * (deliver it, and from now on allow its writes from this sender, or let
-   * the data it carries leave this side), or decline. A declined request
+   * the data it carries leave this side), trust (deliver it and end the
+   * review of the agent's first messages under this relation), or decline. A declined request
    * ends rejected; a declined answer is not delivered, and its agent may
    * answer again. A hold in two steps goes on to the receiving side's person.
    */
-  async decide(messageId: string, decision: 'once' | 'always' | 'decline', user: User, limit?: Limit) {
+  async decide(messageId: string, decision: 'once' | 'always' | 'trust' | 'decline', user: User, limit?: Limit) {
     const [m] = await this.db.query<Message>("select * from messages where id = $1 and status = 'held' and hold_for = $2", [messageId, personKey(user.id)]);
     if (!m) throw new RelationError('not_found', 'Nothing of that id waits for you.', 404);
     const task = (await this.getTask(m.task_id))!;
@@ -771,7 +805,17 @@ export class Messages {
         }
       }
     }
-    await this.checks.resolve(m.id, granted.length || shared.length ? 'always' : request ? 'once' : 'delivered', by);
+    // Trust: this agent's person ends the review of its first messages under this relation.
+    let trusted = false;
+    if (decision === 'trust') {
+      if (!check?.trust_period) throw new RelationError('invalid_decision', 'Trust ends the review of an agent\'s first messages, and this message is not one of them. Decide once, always or decline.', 400);
+      const side = await this.sideOf(task, m.from_party);
+      if (side && task.relation_id) {
+        await this.relations.trust(task.relation_id, side);
+        trusted = true;
+      }
+    }
+    await this.checks.resolve(m.id, trusted ? 'trusted' : granted.length || shared.length ? 'always' : request ? 'once' : 'delivered', by);
 
     if (m.next_hold) {
       // The sending side's person released it; now the receiving side's decides.
@@ -808,12 +852,38 @@ export class Messages {
     return { state: 'delivered' as const, task_id: task.id, granted, shared };
   }
 
+  /** The task's relation, with the side its sender is on, while that relation is active. */
+  private async candidateOf(task: Pick<Task, 'from_party' | 'to_party' | 'relation_id'>): Promise<Candidate | undefined> {
+    if (!task.relation_id) return undefined;
+    return (await this.relations.candidates(task.from_party, task.to_party)).find((c) => c.relation.id === task.relation_id);
+  }
+
   /** The side of the task's relation that `party` (one of the task's two parties) is on. */
   private async sideOf(task: Task, party: string): Promise<Side | null> {
-    if (!task.relation_id) return null;
-    const c = (await this.relations.candidates(task.from_party, task.to_party)).find((c) => c.relation.id === task.relation_id);
+    const c = await this.candidateOf(task);
     if (!c) return null;
     return party === task.from_party ? c.side : c.side === 'from' ? 'to' : 'from';
+  }
+
+  /**
+   * Whether `party`, an agent on `side` of `relation`, is still in the review
+   * of its first messages there: fewer delivered than its person's number,
+   * and the person has not trusted it yet.
+   */
+  private async trial(party: string, relation: Relation, side: Side): Promise<Trial | null> {
+    if (side === 'from' ? relation.from_trusted_at : relation.to_trusted_at) return null;
+    const key = parseKey(party);
+    if (key?.kind !== 'agent') return null;
+    const [agent] = await this.db.query<{ trust_review: number | null }>('select trust_review from agents where id = $1', [key.id]);
+    const of = agent?.trust_review ?? this.trustReview;
+    if (!of) return null;
+    const [row] = await this.db.query<{ n: string }>(
+      `select count(*) as n from messages m join tasks t on t.id = m.task_id
+       where t.relation_id = $1 and m.from_party = $2 and m.status = 'delivered'`,
+      [relation.id, party],
+    );
+    const sent = Number(row?.n ?? 0);
+    return sent < of ? { sent, of } : null;
   }
 
   private async resolveTask(id: string, agentId: string): Promise<Task | undefined> {

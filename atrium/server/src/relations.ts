@@ -83,6 +83,9 @@ export interface Relation {
   decided_by: string | null;
   suspended_by: string | null;
   valid_until: Date;
+  /** When each side's person ended the review of its agent's first messages. */
+  from_trusted_at: Date | null;
+  to_trusted_at: Date | null;
 }
 
 
@@ -625,6 +628,11 @@ export class Relations {
     const r = await this.get(id);
     if (!r) throw new RelationError('not_found', 'No relation has that id.', 404);
     return this.setData(id, leaving, [...new Set([...dataAllowed(r.terms, leaving), ...classes])], actor);
+  }
+
+  /** Ends the review of the first messages one side's agent sends under a relation. */
+  async trust(id: string, side: Side): Promise<void> {
+    await this.db.query(`update relations set ${side === 'from' ? 'from_trusted_at' : 'to_trusted_at'} = coalesce(${side}_trusted_at, now()) where id = $1`, [id]);
   }
 
   /**

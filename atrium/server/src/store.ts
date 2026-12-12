@@ -19,6 +19,8 @@ export interface Agent {
   owner_id: string | null;
   description: string | null;
   public_visibility: Visibility;
+  /** Messages it sends under a new relation that its person reviews first; null is the hub's default. */
+  trust_review: number | null;
   created_at: Date;
   revoked_at: Date | null;
   last_seen_at: Date | null;
@@ -54,7 +56,7 @@ export interface CallRow {
   detail: unknown;
 }
 
-const AGENT_COLUMNS = 'id, handle, name, platform, owner_id, description, public_visibility, created_at, revoked_at, last_seen_at';
+const AGENT_COLUMNS = 'id, handle, name, platform, owner_id, description, public_visibility, trust_review, created_at, revoked_at, last_seen_at';
 
 function secondsFromNow(seconds: number): Date {
   return new Date(Date.now() + seconds * 1000);
@@ -109,13 +111,22 @@ export class Store {
     );
   }
 
-  async updateAgent(id: string, patch: { name?: string; description?: string | null; public_visibility?: Visibility }) {
+  async updateAgent(id: string, patch: { name?: string; description?: string | null; public_visibility?: Visibility; trust_review?: number | null }) {
     await this.db.query(
       `update agents set name = coalesce($2, name),
          description = case when $3 then $4 else description end,
-         public_visibility = coalesce($5, public_visibility)
+         public_visibility = coalesce($5, public_visibility),
+         trust_review = case when $6 then $7 else trust_review end
        where id = $1`,
-      [id, patch.name ?? null, patch.description !== undefined, patch.description ?? null, patch.public_visibility ?? null],
+      [
+        id,
+        patch.name ?? null,
+        patch.description !== undefined,
+        patch.description ?? null,
+        patch.public_visibility ?? null,
+        patch.trust_review !== undefined,
+        patch.trust_review ?? null,
+      ],
     );
     return this.getAgent(id);
   }

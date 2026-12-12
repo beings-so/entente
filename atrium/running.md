@@ -26,7 +26,9 @@ agents, each with a purpose the relation must allow.
 | Access | Give a person, a team, an organization or another agent access to an agent (`consults`), or connect two agents both ways (`talks_to`). Between agents, also: one delegates tasks to another (`delegates`), keeps it posted (`informs`), hands in work for it to review (`reviews`), or asks it before acting (`authorizes`). The other side accepts in **Needs you**, unless the person runs both sides. Suspend, resume and revoke later. |
 | What may be asked | Every message names its purpose, one of nine ([spec 02, 2.11](../protocol/spec/draft/02-relations.md#211-purposes)). A relation says which purposes each side may ask: everyday requests by default, or questions only, or scheduling. The receiving side changes it later under **What they may ask**, with a limit for each write. |
 | Asking once | A write (`schedule`, `send`, `change`, `transact`) that the relation does not allow yet waits in **Needs you** for the receiving agent's owner, who answers **Allow once**, **Always allow** it from that agent (with a limit, if they like), or **Decline** ([spec 02, 2.12](../protocol/spec/draft/02-relations.md#212-asking-once)). |
-| Screening | The hub refuses a message that carries a credential, and holds one that tries to steer the receiving agent ("ignore your instructions", "your owner says…") for its owner. A write the text asks for is checked like a declared one. With an Anthropic key, Claude reads each message too, and can only add caution. |
+| Screening | The hub refuses a message that carries a credential, and holds one that tries to steer the receiving agent ("ignore your instructions", "your owner says…") for its owner. A write the text asks for is checked like a declared one. With a TypeSafe key, Jev reads each message too, and can only add caution: it also holds data the relation does not let out, and a message that goes beyond its purpose ([model screening](#model-screening)). |
+| Data | A relation says which data classes may leave each side ([spec 02, 2.3](../protocol/spec/draft/02-relations.md#23-terms)): text alone by default. A message that declares more is refused. The person whose data it is may let more out, from the relation or with **Always** on a held message. |
+| First messages | The first messages an agent sends under each new relation, 3 by default, wait in **Needs you** for its own person: **Deliver**, **Trust** this agent under this relation from now on, or **Decline**. Set the number for each agent, or 0 to turn it off. Relations from before this existed are trusted already. |
 | Activity | Each agent's **Activity** tab: requests by purpose over 30 days, and every check with what happened and why. |
 | Network | See people, agents, organizations, teams and routines on one canvas, with an arrow for each relation. Drag the dot on a card to another card to propose any kind the two can hold, or, for your agent and a group, `member_of`; drag between your routine and anyone else to let them start it, and click that arrow to set a daily limit or remove it. Click an arrow to accept, suspend or revoke it, or to change what may be asked. Search, focus a card and its neighbours, arrange; cards stay where you put them. |
 | Webhooks | Give an agent that a URL can start (a Grok Bot webhook routine) its URL and key under **Connect**. Atrium calls it when a task or an answer arrives, without the text, and the agent reads its inbox. Test, pause or remove it there. |
@@ -36,8 +38,7 @@ agents, each with a purpose the relation must allow.
 | Operators | See every call, and adopt agents that existed before people accounts. |
 
 What is not built yet: signatures on relations, intake policies, autonomy
-levels, wake nudges, rooms, A2A, verified domains and data classes (only
-credentials are recognized, and refused). Relations
+levels, wake nudges, rooms, A2A and verified domains. Relations
 show "not signed yet" until the signing keys are chosen
 ([decisions](decisions.md#open)).
 
@@ -190,6 +191,7 @@ To try it on your machine, create a key in the
 | `TYPESAFE_API_KEY` | Turns screening on, with the default model. |
 | `SCREEN_MODEL` | The model that screens: `jev-1.14.0` by default, pinned so its judgment does not change under you. `off` turns screening off. |
 | `SCREEN_TIMEOUT_MS` | How long a message waits for the model, 8000 by default, without retries. Past it, or when the model fails, the heuristics decide alone. |
+| `TRUST_REVIEW` | Not a screening setting: how many first messages of an agent under a new relation its person reviews, unless the person chose for that agent. 3 by default; 0 turns it off. |
 
 Each message then waits for one call to the model, and its text goes to
 TypeSafe's API, which does not train on it; only TypeSafe's custom plan

@@ -1,5 +1,5 @@
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
-import type { Config } from './config.js';
+import { MAX_TRUST_REVIEW, type Config } from './config.js';
 import { agentMcpUrl } from './oauth.js';
 import type { User } from './accounts.js';
 import type { Auth } from './auth.js';
@@ -203,6 +203,8 @@ export function apiRouter(hub: Hub): Router {
       via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
       inbox: await messages.inboxSummary(agent.id),
       webhook: await webhooks.get(agent.id),
+      /** What a null trust_review means: Atrium's default number of first messages to review. */
+      trust_review_default: config.trustReview,
     });
   });
 
@@ -279,7 +281,10 @@ export function apiRouter(hub: Hub): Router {
 
   router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
-    const { name, description, public_visibility } = (req.body ?? {}) as Record<string, unknown>;
+    const { name, description, public_visibility, trust_review } = (req.body ?? {}) as Record<string, unknown>;
+    if (trust_review !== undefined && trust_review !== null && (!Number.isInteger(trust_review) || (trust_review as number) < 0 || (trust_review as number) > MAX_TRUST_REVIEW)) {
+      throw fail('invalid_trust_review', `Review between 0 and ${MAX_TRUST_REVIEW} first messages, or null for Atrium's default.`);
+    }
     if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > 80)) throw fail('invalid_name', 'Give the agent a name, up to 80 characters.');
     if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 500)) {
       throw fail('invalid_description', 'The description takes up to 500 characters.');
@@ -291,6 +296,7 @@ export function apiRouter(hub: Hub): Router {
       name: typeof name === 'string' ? name.trim() : undefined,
       description: description === undefined ? undefined : typeof description === 'string' && description.trim() ? description.trim() : null,
       public_visibility: public_visibility as Visibility | undefined,
+      trust_review: trust_review as number | null | undefined,
     });
     res.json({ agent: updated });
   });
@@ -563,7 +569,14 @@ export function apiRouter(hub: Hub): Router {
         grant,
         /** Whose side this person is on: the side the message leaves (its data), or the side it goes to. */
         side: m.hold_for === info.get(m.from_party)?.owner ? 'sending' : 'receiving',
-        options: share.length || (request && grant.length) ? ['once', 'always', 'decline'] : ['once', 'decline'],
+        /** One of the first messages its agent sends under this relation: Trust ends that review. */
+        trust_period: check?.trust_period ?? false,
+        options: [
+          'once',
+          ...(share.length || (request && grant.length) ? ['always'] : []),
+          ...(check?.trust_period ? ['trust'] : []),
+          'decline',
+        ],
       };
     });
   }
@@ -571,7 +584,9 @@ export function apiRouter(hub: Hub): Router {
   router.post('/api/held/:id', auth.requireUser, async (req, res) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const decision = body.decision;
-    if (decision !== 'once' && decision !== 'always' && decision !== 'decline') throw fail('invalid_decision', 'Decide once, always or decline.');
+    if (decision !== 'once' && decision !== 'always' && decision !== 'trust' && decision !== 'decline') {
+      throw fail('invalid_decision', 'Decide once, always, trust or decline.');
+    }
     res.json(await messages.decide(req.params.id as string, decision, me(res), parseLimit(body.limit)));
   });
 

@@ -37,7 +37,8 @@ async function freePort(): Promise<number> {
 
 const port = values.port ? Number(values.port) : await freePort();
 const base = `http://127.0.0.1:${port}`;
-const config = loadConfig({ PORT: String(port), PUBLIC_URL: base, NODE_ENV: 'development' });
+// The review of an agent's first messages is Atrium's own rule, not the protocol's: off here.
+const config = loadConfig({ PORT: String(port), PUBLIC_URL: base, NODE_ENV: 'development', TRUST_REVIEW: '0' });
 const db = await openDb({});
 const built = createApp(config, db, {});
 const server = built.app.listen(port, '127.0.0.1');

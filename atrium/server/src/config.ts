@@ -37,6 +37,12 @@ export interface Config {
    */
   screen?: { model?: string; timeoutMs?: number };
   /**
+   * How many messages an agent sends under each new relation before its own
+   * person stops reviewing them, unless the person set another number for
+   * that agent. TRUST_REVIEW, 3 by default; 0 turns it off.
+   */
+  trustReview: number;
+  /**
    * Key material that seals secrets Atrium must send on (agents' webhook keys).
    * Outside production a fixed development key stands in.
    */
@@ -48,6 +54,13 @@ function screenConfig(env: NodeJS.ProcessEnv): Config['screen'] {
   if (model === 'off' || (!model && !env.TYPESAFE_API_KEY)) return undefined;
   const timeoutMs = Number(env.SCREEN_TIMEOUT_MS);
   return { model: model || undefined, timeoutMs: timeoutMs > 0 ? timeoutMs : undefined };
+}
+
+export const MAX_TRUST_REVIEW = 20;
+
+function trustReview(value: string | undefined): number {
+  const n = Number(value);
+  return value !== undefined && value.trim() !== '' && Number.isInteger(n) && n >= 0 ? Math.min(n, MAX_TRUST_REVIEW) : 3;
 }
 
 function oauthApp(id: string | undefined, secret: string | undefined): OAuthApp | undefined {
@@ -84,6 +97,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
     screen: screenConfig(env),
+    trustReview: trustReview(env.TRUST_REVIEW),
     secretsKey: env.SECRETS_KEY || (production ? undefined : 'atrium-development-only'),
   };
   if (production && !config.secretsKey) console.warn('SECRETS_KEY is not set: agents\' webhooks can be saved only without a key.');
