@@ -181,6 +181,24 @@ export interface AgentDetail {
   webhook: Webhook | null;
 }
 
+/** A Claude Code cloud routine the person connected, and the agents that may start it. */
+export interface Routine {
+  id: string;
+  name: string;
+  description: string | null;
+  trigger_id: string;
+  token_hint: string | null;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
+  last_fired_at: string | null;
+  last_status: number | null;
+  last_error: string | null;
+  last_session_url: string | null;
+  agents: { agent: PartyInfo | null; per_day: number | null; used_today: number }[];
+  runs: { id: string; by: PartyInfo | null; status: 'started' | 'failed'; session_url: string | null; error: string | null; created_at: string }[];
+}
+
 export type WebhookAuth = 'none' | 'bearer' | 'header';
 
 /** An agent's wake webhook: Atrium calls it when something lands in the agent's inbox. */
