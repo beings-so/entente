@@ -31,9 +31,9 @@ export interface Config {
   /** E-mail addresses of operators, who see every call and adopt agents without an owner. */
   operatorEmails: string[];
   /**
-   * Reading message content with Claude (spec 08, 8.2). On when ANTHROPIC_API_KEY
-   * or SCREEN_MODEL is set; SCREEN_MODEL=off turns it off. Without a model,
-   * the screener's default is used.
+   * Reading message content with Jev, TypeSafe's judgment model (spec 08,
+   * 8.2). On when TYPESAFE_API_KEY is set; SCREEN_MODEL picks the model, and
+   * SCREEN_MODEL=off turns it off. Without a model, the screener's default is used.
    */
   screen?: { model?: string; timeoutMs?: number };
   /**
@@ -45,7 +45,7 @@ export interface Config {
 
 function screenConfig(env: NodeJS.ProcessEnv): Config['screen'] {
   const model = env.SCREEN_MODEL?.trim();
-  if (model === 'off' || (!model && !env.ANTHROPIC_API_KEY)) return undefined;
+  if (model === 'off' || (!model && !env.TYPESAFE_API_KEY)) return undefined;
   const timeoutMs = Number(env.SCREEN_TIMEOUT_MS);
   return { model: model || undefined, timeoutMs: timeoutMs > 0 ? timeoutMs : undefined };
 }

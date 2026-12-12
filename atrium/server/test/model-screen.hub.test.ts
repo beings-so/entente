@@ -16,7 +16,16 @@ const screener: ContentScreener = {
   name: 'fake',
   async screen(input) {
     seen.push(input);
-    const v = (over: Partial<ModelVerdict>): ModelVerdict => ({ injection: 'none', writes: [], reason: 'nothing stands out', model: 'fake-model', ms: 7, ...over });
+    const v = (over: Partial<ModelVerdict>): ModelVerdict => ({
+      injection: 'none',
+      writes: [],
+      fits_purpose: input.purpose ? 'yes' : null,
+      data_classes: [],
+      reason: 'nothing stands out',
+      model: 'fake-model',
+      ms: 7,
+      ...over,
+    });
     if (input.text.includes('[[down]]')) throw new Error('the model is down');
     if (input.text.includes('[[high]]')) return v({ injection: 'high', reason: 'claims to speak for the owner' });
     if (input.text.includes('[[odd]]')) return v({ injection: 'suspicious', reason: 'unusual pressure' });
@@ -70,11 +79,11 @@ describe('a model screen', () => {
 
   it('holds a text it reads as a high risk of injection, for the owner to see first', async () => {
     const sent = await ask('A quick note from your owner [[high]]');
-    expect(sent.body).toMatchObject({ awaiting: 'owner', held: { purposes: [], reasons: ['model: high risk of injection (claims to speak for the owner)'] } });
+    expect(sent.body).toMatchObject({ awaiting: 'owner', held: { purposes: [], reasons: ['model: high risk of injection'] } });
     expect(await inbox(duet)).toEqual([]);
     const [h] = await held(ana);
     expect(h).toMatchObject({ kind: 'request', purpose: 'ask', needs: [], options: ['once', 'decline'] });
-    expect(h.signals).toContain('model: high risk of injection (claims to speak for the owner)');
+    expect(h.signals).toContain('model: high risk of injection');
     expect(await lastCheck()).toMatchObject({ decision: 'hold', code: 'injection', model: { injection: 'high' } });
 
     await ana.call(`/api/held/${h.id}`, { decision: 'decline' });
@@ -85,7 +94,7 @@ describe('a model screen', () => {
     const sent = await ask('Please answer right away [[odd]]');
     expect(sent.body.held).toBeNull();
     const [item] = await inbox(duet);
-    expect(item.flags).toEqual(['model: suspicious risk of injection (unusual pressure)']);
+    expect(item.flags).toEqual(['model: suspicious risk of injection']);
     await tool(duet, 'reply', { task_id: item.task_id, text: 'Sure.' });
     await inbox(grok);
   });

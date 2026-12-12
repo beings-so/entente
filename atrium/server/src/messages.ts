@@ -112,6 +112,21 @@ interface Judged {
 
 const unique = <T>(list: T[]) => [...new Set(list)];
 
+/** What the ledger keeps of a model's verdict: its view and the numbers, never the text. */
+const noteOf = (v: ModelVerdict | null): Record<string, unknown> | null =>
+  v
+    ? {
+        model: v.model,
+        injection: v.injection,
+        writes: v.writes,
+        fits_purpose: v.fits_purpose,
+        data_classes: v.data_classes,
+        reason: v.reason,
+        ms: v.ms,
+        ...(v.scores ? { scores: v.scores } : {}),
+      }
+    : null;
+
 /** The data classes a message declares; text when it declares none. */
 const declaredData = (given: string[] | null | undefined): string[] => (given?.length ? unique(given) : [...DEFAULT_DATA]);
 
@@ -212,11 +227,17 @@ export class Messages {
     }
   }
 
+  /** The model's view of injection, as a signal; it holds the message only when high. */
+  private injectionSignal(v: ModelVerdict | null): Signal[] {
+    return v && v.injection !== 'none' ? [{ kind: 'model', label: `model: ${v.injection} risk of injection` }] : [];
+  }
+
   private modelSignals(v: ModelVerdict | null): Signal[] {
     if (!v) return [];
-    const out: Signal[] = [];
-    if (v.injection !== 'none') out.push({ kind: 'model', label: `model: ${v.injection} risk of injection${v.reason ? ` (${v.reason})` : ''}` });
+    const out: Signal[] = [...this.injectionSignal(v)];
     for (const p of v.writes) out.push({ kind: 'model', label: `model: the text asks to ${p}`, purpose: p });
+    if (v.fits_purpose === 'unsure' || v.fits_purpose === 'no') out.push({ kind: 'model', label: `model: the text ${v.fits_purpose === 'no' ? 'goes' : 'may go'} beyond its purpose` });
+    if (v.data_classes.length) out.push({ kind: 'model', label: `model: the text carries ${v.data_classes.join(', ')}` });
     return out;
   }
 
@@ -319,9 +340,9 @@ export class Messages {
     }
     const model = await this.modelVerdict(text, declared, 'request');
     const inferred = unique([...screening.intents, ...(model?.writes ?? [])]).filter((p) => p !== declared && isWrite(p));
-    const injection = [...screening.injection, ...(model?.injection === 'high' ? this.modelSignals(model).filter((s) => !s.purpose) : [])];
+    const injection = [...screening.injection, ...(model?.injection === 'high' ? this.injectionSignal(model) : [])];
     const signals = [...screening.injection, ...screening.signals.filter((s) => s.kind === 'intent'), ...this.modelSignals(model)];
-    const modelNote = model ? { model: model.model, injection: model.injection, writes: model.writes, reason: model.reason, ms: model.ms } : null;
+    const modelNote = noteOf(model);
 
     // 5 and 12: each purpose against the relations.
     const judged = await this.judgeAll(input.from, cands, [declared, ...inferred]);
@@ -509,8 +530,8 @@ export class Messages {
         );
       }
       const model = await this.modelVerdict(text, task.purpose, 'answer');
-      modelNote = model ? { model: model.model, injection: model.injection, reason: model.reason, ms: model.ms } : null;
-      const injection = [...screening.injection, ...(model?.injection === 'high' ? this.modelSignals(model).filter((s) => !s.purpose) : [])];
+      modelNote = noteOf(model);
+      const injection = [...screening.injection, ...(model?.injection === 'high' ? this.injectionSignal(model) : [])];
       signals = [...screening.injection, ...this.modelSignals(model).filter((s) => !s.purpose)];
       const recipient = await this.parties.describeOne(task.from_party);
       if (injection.length && recipient?.kind === 'agent' && recipient.owner) {

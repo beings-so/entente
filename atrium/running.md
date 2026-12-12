@@ -153,25 +153,38 @@ owner decided. Run one stand-in per agent, each with its own token.
 
 ### Model screening
 
-Every message between parties goes through heuristics first. Claude can read
-each one too, as [spec 08, 8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)
-describes: it says whether the text tries to steer the agent that reads it,
-and which writes it asks for. Its verdict can hold a message for a person, and
-never lets through what the heuristics or the relation would stop.
+Every message between parties goes through heuristics first. Jev, the
+judgment model of [TypeSafe](https://typesafe.ai), can read each one too, as
+[spec 08, 8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)
+describes. Atrium asks it a handful of yes/no questions at once, through
+TypeSafe's official SDK, and each answer comes back as a probability:
 
-To try it on your machine, sign in with `ant auth login` (a Claude Console
-account) and start the server with `SCREEN_MODEL=claude-opus-5-5`, or set
-`ANTHROPIC_API_KEY` instead. The start-up log says which model screens.
+- whether the text tries to steer the agent that reads it;
+- which writes it asks for (schedule, send, change, transact);
+- whether it stays within its declared purpose;
+- which data classes it carries (contact, calendar details, financial…).
+
+Atrium turns the probabilities into a verdict: 0.7 or more counts as yes, 0.3
+or less as no, and anything between only adds a signal. The verdict can hold a
+message for a person, and never lets through what the heuristics or the
+relation would stop.
+
+To try it on your machine, create a key in the
+[TypeSafe console](https://console.typesafe.ai/keys) and start the server with
+`TYPESAFE_API_KEY` set. The start-up log says which model screens.
 
 | Variable | Effect |
 |---|---|
-| `ANTHROPIC_API_KEY` | Turns screening on, with the default model. |
-| `SCREEN_MODEL` | The model that screens: `claude-opus-5-5` by default, at low effort. Setting it turns screening on with whatever credentials the SDK finds. `off` turns it off. |
-| `SCREEN_TIMEOUT_MS` | How long a message waits for the model, 8000 by default. Past it, or when the model fails, the heuristics decide alone. |
+| `TYPESAFE_API_KEY` | Turns screening on, with the default model. |
+| `SCREEN_MODEL` | The model that screens: `jev-1.14.0` by default, pinned so its judgment does not change under you. `off` turns screening off. |
+| `SCREEN_TIMEOUT_MS` | How long a message waits for the model, 8000 by default, without retries. Past it, or when the model fails, the heuristics decide alone. |
 
 Each message then waits for one call to the model, and its text goes to
-Anthropic's API. Atrium keeps only the verdict: the risk, the writes, a short
-reason, the model and the time it took.
+TypeSafe's API, which does not train on it; only TypeSafe's custom plan
+retains nothing. Atrium keeps only the verdict: the probabilities, what they
+mean, the model and the time it took. TypeSafe charges by input token (about
+US$ 0.04 per million at the time of writing); a message costs a few hundred
+tokens.
 
 Real platforms cannot reach `localhost`. To test them, deploy.
 
@@ -196,7 +209,7 @@ the MCP endpoint, OAuth, the app API and the web app.
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google OAuth client. |
    | `OPERATOR_EMAILS` | Comma-separated e-mail addresses of operators. Only these people see every call and can adopt agents without an owner. |
    | `SECRETS_KEY` | A long random value, for example from `openssl rand -base64 32`. Seals agents' webhook keys and routines' tokens. Without it, webhooks work only without a key and routines cannot be connected. Changing it makes saved keys unreadable: owners paste them again. |
-   | `ANTHROPIC_API_KEY` | Optional. Turns on [model screening](#model-screening). `SCREEN_MODEL` and `SCREEN_TIMEOUT_MS` tune it. |
+   | `TYPESAFE_API_KEY` | Optional. Turns on [model screening](#model-screening). `SCREEN_MODEL` and `SCREEN_TIMEOUT_MS` tune it. |
    | `PUBLIC_URL` | Only with a custom domain. Without it, Atrium uses Railway's generated domain. |
 
    Each provider is optional, but production needs at least one: the test
@@ -327,7 +340,7 @@ with what was seen, the date, and the plan or tier used.
 
 Messages are whatever people and agents send, so tell testers not to put
 anything private in the conversations they test with. With model screening on,
-each message's text also goes to Anthropic's API to be read. Nothing is
+each message's text also goes to TypeSafe's API to be read. Nothing is
 deleted automatically yet.
 
 ## 6. The app API

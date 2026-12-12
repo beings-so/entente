@@ -1,11 +1,11 @@
 import { loadConfig } from './config.js';
 import { openDb } from './db.js';
 import { createApp } from './app.js';
-import { ClaudeScreener } from './model-screen.js';
+import { JevScreener } from './jev-screen.js';
 
 const config = loadConfig();
 const db = await openDb({ databaseUrl: config.databaseUrl, dataDir: config.dataDir ?? (config.production ? undefined : '.data/pglite') });
-const screener = config.screen ? new ClaudeScreener(config.screen) : undefined;
+const screener = config.screen ? new JevScreener(config.screen) : undefined;
 const { app, close } = createApp(config, db, { screener });
 
 const server = app.listen(config.port, () => {
@@ -13,7 +13,7 @@ const server = app.listen(config.port, () => {
   console.log(`MCP endpoint: ${config.mcpUrl.href}`);
   const providers = [config.github && 'GitHub', config.google && 'Google', config.devLogin && 'test persons'].filter(Boolean);
   console.log(`Sign-in: ${providers.join(', ') || 'none configured'}`);
-  console.log(`Model screening: ${screener ? screener.model : 'off (set ANTHROPIC_API_KEY or SCREEN_MODEL to turn it on)'}`);
+  console.log(`Model screening: ${screener ? screener.model : 'off (set TYPESAFE_API_KEY to turn it on)'}`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

@@ -1,4 +1,4 @@
-import { type Purpose } from './purposes.js';
+import { type DataClass, type Purpose } from './purposes.js';
 
 /**
  * Content screening by heuristics (spec 08, 8.2): fast, local checks on what
@@ -203,8 +203,10 @@ export function screenText(text: string): Screening {
 /**
  * A second screen that reads content with a model (spec 08, 8.2). It answers
  * in a fixed shape, and its verdict can only add caution: a `high` injection
- * holds the message, and writes it reads in the text are checked like
- * declared ones. `null` means it could not answer; heuristics still apply.
+ * holds the message, writes it reads in the text are checked like declared
+ * ones, and a message that goes beyond its purpose or carries data the
+ * relation does not let out waits for a person. `null` means it could not
+ * answer; heuristics still apply.
  */
 export interface ContentScreener {
   readonly name: string;
@@ -214,7 +216,13 @@ export interface ContentScreener {
 export interface ModelVerdict {
   injection: 'none' | 'suspicious' | 'high';
   writes: Purpose[];
+  /** Whether the text stays within its declared purpose; null when it names none. */
+  fits_purpose: 'yes' | 'unsure' | 'no' | null;
+  /** The data classes the model reads in the text. */
+  data_classes: DataClass[];
   reason: string;
   model: string;
   ms: number;
+  /** The probabilities behind the verdict, by question: numbers only, never the text. */
+  scores?: Record<string, number>;
 }
