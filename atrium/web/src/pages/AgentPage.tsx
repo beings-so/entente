@@ -19,8 +19,6 @@ import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
 import { WebhookSection } from './WebhookSection';
 
-const reviewWords = (n: number) => (n === 0 ? 'none' : n === 1 ? '1 message' : `${n} messages`);
-
 const VISIBILITIES: Visibility[] = ['private', 'unlisted', 'listed'];
 
 export function AgentPage({ id }: { id: string }) {
@@ -183,13 +181,10 @@ export function AgentPage({ id }: { id: string }) {
               options={VISIBILITIES.map((value) => ({ value, ...tp.visibilityOptions[value] }))}
             />
           </Section>
-          <Section
-            title="First messages to someone new"
-            description="Before your agent talks freely under a new relation, you see what it sends: its first messages there wait for you in Needs you, where you deliver them or trust it from then on."
-          >
+          <Section title={tp.firstMessages.title} description={tp.firstMessages.description}>
             <div className="w-full sm:w-72">
               <Select
-                label="Review the first"
+                label={tp.firstMessages.reviewFirst}
                 value={agent.trust_review === null ? 'default' : String(agent.trust_review)}
                 disabled={!canEdit}
                 onValueChange={async (v) => {
@@ -197,13 +192,13 @@ export function AgentPage({ id }: { id: string }) {
                   load();
                 }}
                 options={[
-                  { value: 'default', label: `Atrium's default (${reviewWords(detail.trust_review_default)})` },
-                  ...[1, 3, 5, 10].map((n) => ({ value: String(n), label: reviewWords(n) })),
-                  { value: '0', label: 'None: never review' },
+                  { value: 'default', label: tp.firstMessages.atriumDefault(tp.firstMessages.count(detail.trust_review_default)) },
+                  ...[1, 3, 5, 10].map((n) => ({ value: String(n), label: tp.firstMessages.count(n) })),
+                  { value: '0', label: tp.firstMessages.never },
                 ]}
               />
             </div>
-            <p className="muted text-xs">Relations from before this setting existed are trusted already.</p>
+            <p className="muted text-xs">{tp.firstMessages.note}</p>
           </Section>
         </TabsContent>
 

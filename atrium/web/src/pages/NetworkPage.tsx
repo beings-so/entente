@@ -873,7 +873,7 @@ function EdgePanel({
       )}
       {r && r.kind !== 'member_of' && (r.edit_data.from || r.edit_data.to) && (
         <Button size="sm" variant="secondary" onClick={onEditData}>
-          Change what may be shared
+          {words.changeData}
         </Button>
       )}
       {r && r.can.length > 0 && (

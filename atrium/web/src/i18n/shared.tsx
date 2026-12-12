@@ -67,6 +67,7 @@ export const en = {
     validUntil: (date: string): string => `Valid until ${date}`,
     since: (date: string): string => `Since ${date}`,
     whatTheyMayAsk: 'What they may ask',
+    whatMayBeShared: 'What may be shared',
   },
   asks: {
     upToADay: (n: number): string => `up to ${n} a day`,
@@ -122,6 +123,17 @@ export const en = {
     carries: (classes: string): string => ` · carries ${classes}`,
     alwaysShare: (classes: string, receiver: string): string => `Always let ${classes} go to ${receiver}`,
     trust: (sender: string, receiver: string): string => `Deliver, and trust ${sender} with ${receiver}`,
+  },
+  data: {
+    mayShare: (who: string): string => `${who} may share:`,
+    title: (own: string, other: string): string => `What ${own} may share with ${other}`,
+    description:
+      'Plain text always goes. Anything else your side does not share here waits for you first, where you can let it go once or from then on. Passwords and keys never go.',
+    whichSide: 'Which side',
+    shares: (name: string): string => `${name} shares`,
+    fromWhom: (data: string, name: string): string => `${data} from ${name}`,
+    askFirst: 'Ask me first',
+    shared: 'Shared',
   },
   purposeOptions: {
     asksFirst: (owner: string | undefined): string => ` · asks ${owner ?? 'its owner'} first`,
@@ -198,6 +210,7 @@ export const pt: typeof en = {
     validUntil: (date: string): string => `Válida até ${date}`,
     since: (date: string): string => `Desde ${date}`,
     whatTheyMayAsk: 'O que podem pedir',
+    whatMayBeShared: 'O que pode ser compartilhado',
   },
   asks: {
     upToADay: (n: number): string => `até ${n} por dia`,
@@ -253,6 +266,17 @@ export const pt: typeof en = {
     carries: (classes: string): string => ` · contém ${classes}`,
     alwaysShare: (classes: string, receiver: string): string => `Sempre deixar ${classes} ir para ${receiver}`,
     trust: (sender: string, receiver: string): string => `Entregar e confiar em ${sender} com ${receiver}`,
+  },
+  data: {
+    mayShare: (who: string): string => `${who} pode compartilhar:`,
+    title: (own: string, other: string): string => `O que ${own} pode compartilhar com ${other}`,
+    description:
+      'Texto simples sempre passa. O resto que seu lado não compartilha aqui espera por você antes, e você pode liberar uma vez ou dali em diante. Senhas e chaves nunca passam.',
+    whichSide: 'Qual lado',
+    shares: (name: string): string => `${name} compartilha`,
+    fromWhom: (data: string, name: string): string => `${data} de ${name}`,
+    askFirst: 'Perguntar antes',
+    shared: 'Compartilhado',
   },
   purposeOptions: {
     asksFirst: (owner: string | undefined): string => ` · pede antes a ${owner ?? 'seu dono'}`,

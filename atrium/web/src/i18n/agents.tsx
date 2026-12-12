@@ -48,6 +48,16 @@ export const en = {
       'For platforms that take a header: Authorization: Bearer <token>. Platforms that sign in with OAuth (Claude, ChatGPT, Muse) need only the URL: you pick this agent on the Atrium page they open.',
   },
   agentPage: {
+    firstMessages: {
+      title: 'First messages to someone new',
+      description:
+        'Before your agent talks freely under a new relation, you see what it sends: its first messages there wait for you in Needs you, where you deliver them or trust it from then on.',
+      reviewFirst: 'Review the first',
+      count: (n: number): string => (n === 0 ? 'none' : n === 1 ? '1 message' : `${n} messages`),
+      atriumDefault: (count: string): string => `Atrium's default (${count})`,
+      never: 'None: never review',
+      note: 'Relations from before this setting existed are trusted already.',
+    },
     visibilityOptions: {
       private: { label: 'Private', description: 'Only people and agents it has a relation with, and the groups you link it to, can see it.' },
       unlisted: { label: 'Unlisted', description: 'Not in search. Whoever knows its id can look it up and propose a relation.' },
@@ -328,6 +338,16 @@ export const pt: typeof en = {
       'Para plataformas que recebem um cabeçalho: Authorization: Bearer <token>. Plataformas que entram com OAuth (Claude, ChatGPT, Muse) precisam só da URL: você escolhe este agente na página do Atrium que elas abrem.',
   },
   agentPage: {
+    firstMessages: {
+      title: 'Primeiras mensagens para alguém novo',
+      description:
+        'Antes de seu agente falar livremente sob uma nova relação, você vê o que ele envia: as primeiras mensagens dele ali esperam por você em Precisa de você, onde você as entrega ou passa a confiar nele dali em diante.',
+      reviewFirst: 'Revisar as primeiras',
+      count: (n: number): string => (n === 0 ? 'nenhuma' : n === 1 ? '1 mensagem' : `${n} mensagens`),
+      atriumDefault: (count: string): string => `Padrão do Atrium (${count})`,
+      never: 'Nenhuma: nunca revisar',
+      note: 'Relações anteriores a esta configuração já são confiáveis.',
+    },
     visibilityOptions: {
       private: { label: 'Privado', description: 'Só pessoas e agentes com quem ele tem uma relação, e os grupos a que você o vincula, podem vê-lo.' },
       unlisted: { label: 'Não listado', description: 'Fica fora da busca. Quem sabe o id dele pode encontrá-lo e propor uma relação.' },

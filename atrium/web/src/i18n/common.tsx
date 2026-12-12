@@ -82,6 +82,18 @@ export const en = {
     days7: 'For 7 days',
   },
   platforms: { other: 'Other MCP client' },
+  /** Data classes (spec 02, 2.3): what may leave each side of a relation. */
+  dataClasses: {
+    text: { label: 'Plain text', hint: 'Ordinary words, with nothing below in them.' },
+    contact: { label: 'Contact details', hint: 'Names with e-mail addresses, phone numbers or addresses.' },
+    'calendar.free_busy': { label: 'Free and busy times', hint: 'When someone is free or busy, without what or with whom.' },
+    'calendar.details': { label: 'Calendar details', hint: 'Event titles, people, places and notes.' },
+    documents: { label: 'Documents', hint: 'Files, or their contents.' },
+    financial: { label: 'Financial data', hint: 'Amounts, accounts, invoices, prices agreed.' },
+    location: { label: 'Location', hint: 'Where someone is or will be.' },
+    health: { label: 'Health', hint: 'Anything about someone’s health.' },
+    'pii.sensitive': { label: 'Sensitive personal data', hint: 'Identity numbers, beliefs, and other special categories of personal data.' },
+  },
 };
 
 export const pt: typeof en = {
@@ -158,4 +170,15 @@ export const pt: typeof en = {
     days7: 'Por 7 dias',
   },
   platforms: { other: 'Outro cliente MCP' },
+  dataClasses: {
+    text: { label: 'Texto simples', hint: 'Palavras comuns, sem nada do que vem abaixo.' },
+    contact: { label: 'Dados de contato', hint: 'Nomes com e-mails, telefones ou endereços.' },
+    'calendar.free_busy': { label: 'Horários livres e ocupados', hint: 'Quando alguém está livre ou ocupado, sem dizer o quê nem com quem.' },
+    'calendar.details': { label: 'Detalhes da agenda', hint: 'Títulos de eventos, pessoas, locais e anotações.' },
+    documents: { label: 'Documentos', hint: 'Arquivos, ou o conteúdo deles.' },
+    financial: { label: 'Dados financeiros', hint: 'Valores, contas, faturas, preços combinados.' },
+    location: { label: 'Localização', hint: 'Onde alguém está ou vai estar.' },
+    health: { label: 'Saúde', hint: 'Qualquer coisa sobre a saúde de alguém.' },
+    'pii.sensitive': { label: 'Dados pessoais sensíveis', hint: 'Números de documentos, crenças e outras categorias especiais de dados pessoais.' },
+  },
 };

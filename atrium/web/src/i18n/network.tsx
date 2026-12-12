@@ -129,6 +129,7 @@ export const en = {
     signed: 'Signed.',
     notSigned: 'Not signed yet.',
     changeAsks: 'Change what may be asked',
+    changeData: 'Change what may be shared',
   },
 };
 
@@ -251,5 +252,6 @@ export const pt: typeof en = {
     signed: 'Assinada.',
     notSigned: 'Ainda não assinada.',
     changeAsks: 'Mudar o que pode ser pedido',
+    changeData: 'Mudar o que pode ser compartilhado',
   },
 };

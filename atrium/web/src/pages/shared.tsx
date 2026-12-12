@@ -351,7 +351,7 @@ export function RelationList({
               )}
               {r.kind !== 'member_of' && (r.edit_data?.from || r.edit_data?.to) && (
                 <Button size="sm" variant="ghost" onClick={() => setSharing(r)}>
-                  What may be shared
+                  {tr.whatMayBeShared}
                 </Button>
               )}
               {r.can.map((action) => (

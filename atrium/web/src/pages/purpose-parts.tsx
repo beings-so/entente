@@ -10,7 +10,7 @@ import { api, errorText, type HeldMessage, type Limit, type Relation } from '@/l
 import { formatDate, messages, useT } from '@/lib/i18n';
 import { askPresets, EVERYDAY, limitOptions, purposeHint, PURPOSES, purposeLabel, isPurpose, isWrite, WRITES, type Purpose } from '@/lib/purposes';
 import { ago, useNow } from '@/lib/time';
-import { DATA_CLASSES, DATA_HINTS, dataLabel } from '@/lib/data';
+import { DATA_CLASSES, dataHint, dataLabel } from '@/lib/data';
 import { PartyChip } from './shared';
 
 /** A purpose as a tag. Writes stand out: they change something in the receiver's world. */
@@ -74,14 +74,15 @@ export function AsksSummary({ relation: r }: { relation: Relation }) {
 
 /** What data may leave each side, when either side lets out more than text. */
 function DataSummary({ relation: r }: { relation: Relation }) {
+  const td = useT().shared.data;
   if (!r.data) return null;
   const plain = (list: string[]) => list.length === 1 && list[0] === 'text';
   if (plain(r.data.from) && plain(r.data.to)) return null;
   const line = (who: string, list: string[]) => (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      <span className="muted">{who} may share:</span>
+      <span className="muted">{td.mayShare(who)}</span>
       {list.map((c) => (
-        <Badge key={c} size="sm" outline={c === 'text'} color={c === 'text' ? undefined : 'sky'} title={DATA_HINTS[c]}>
+        <Badge key={c} size="sm" outline={c === 'text'} color={c === 'text' ? undefined : 'sky'} title={dataHint(c)}>
           {dataLabel(c).toLowerCase()}
         </Badge>
       ))}
@@ -101,6 +102,8 @@ function DataSummary({ relation: r }: { relation: Relation }) {
  * waits for them first.
  */
 export function DataDialog({ relation: r, onClose, onDone }: { relation: Relation; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const td = t.shared.data;
   const sides = (['from', 'to'] as const).filter((s) => r.edit_data[s]);
   const [side, setSide] = useState<'from' | 'to'>(sides[0] ?? 'from');
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(r.data[sides[0] ?? 'from']));
@@ -126,21 +129,21 @@ export function DataDialog({ relation: r, onClose, onDone }: { relation: Relatio
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        title={`What ${own.name} may share with ${other.name}`}
-        description="Plain text always goes. Anything else your side does not share here waits for you first, where you can let it go once or from then on. Passwords and keys never go."
+        title={td.title(own.name, other.name)}
+        description={td.description}
       >
         <div className="space-y-4">
           {sides.length > 1 && (
             <SegmentedControl
-              label="Which side"
+              label={td.whichSide}
               value={side}
               onValueChange={(v) => {
                 setSide(v as 'from' | 'to');
                 setChosen(new Set(r.data[v as 'from' | 'to']));
               }}
               options={[
-                { value: 'from', label: `${r.from.name} shares` },
-                { value: 'to', label: `${r.to.name} shares` },
+                { value: 'from', label: td.shares(r.from.name) },
+                { value: 'to', label: td.shares(r.to.name) },
               ]}
             />
           )}
@@ -149,10 +152,10 @@ export function DataDialog({ relation: r, onClose, onDone }: { relation: Relatio
               <li key={c} className="flex flex-wrap items-center gap-3 py-2.5" style={{ borderColor: 'var(--border)' }}>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium">{dataLabel(c)}</div>
-                  <div className="muted text-xs">{DATA_HINTS[c]}</div>
+                  <div className="muted text-xs">{dataHint(c)}</div>
                 </div>
                 <SegmentedControl
-                  label={`${dataLabel(c)} from ${own.name}`}
+                  label={td.fromWhom(dataLabel(c), own.name)}
                   value={chosen.has(c) ? 'yes' : 'no'}
                   onValueChange={(v) => {
                     const next = new Set(chosen);
@@ -161,8 +164,8 @@ export function DataDialog({ relation: r, onClose, onDone }: { relation: Relatio
                     setChosen(next);
                   }}
                   options={[
-                    { value: 'no', label: 'Ask me first' },
-                    { value: 'yes', label: 'Shared' },
+                    { value: 'no', label: td.askFirst },
+                    { value: 'yes', label: td.shared },
                   ]}
                 />
               </li>
@@ -171,10 +174,10 @@ export function DataDialog({ relation: r, onClose, onDone }: { relation: Relatio
           {error && <Alert tone="danger" title={error} />}
           <div className="flex gap-2">
             <Button loading={busy} onClick={save}>
-              Save
+              {t.common.actions.save}
             </Button>
             <Button variant="ghost" onClick={onClose}>
-              Cancel
+              {t.common.actions.cancel}
             </Button>
           </div>
         </div>
