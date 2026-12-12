@@ -47,11 +47,11 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const checks = new Checks(db);
   const messages = new Messages(db, relations, parties, checks, options.screener);
   const auth = new Auth(config, accounts, parties, options.fetch);
-  const network = new Network(db, relations, groups, parties);
   const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
+  const routines = new Routines(db, parties, relations, { sealer, ...options.routines });
+  const network = new Network(db, relations, groups, parties, routines);
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   messages.onDeliver = (agentId) => webhooks.nudge(agentId);
-  const routines = new Routines(db, parties, relations, { sealer, ...options.routines });
   return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth };
 }
 

@@ -3,6 +3,7 @@ import type { User } from './accounts.js';
 import type { Groups } from './groups.js';
 import { isGroupKey, parseKey, personKey, type Parties, type PartyInfo } from './parties.js';
 import type { Relation, RelationKind, Relations, Role } from './relations.js';
+import { routineKey, type Routines } from './routines.js';
 
 /**
  * The network: one person's view of the parties around them and the relations
@@ -13,14 +14,20 @@ import type { Relation, RelationKind, Relations, Role } from './relations.js';
  * - the teams of their organizations;
  * - the members of the groups whose page they can open;
  * - the relations of every party they act for, and of the groups they can open;
- * - who owns each agent on the canvas, as the directory shows.
+ * - who owns each agent on the canvas, as the directory shows;
+ * - the person's routines, and others' routines shared with what they act for
+ *   or the groups they can open, with who may start each.
  *
  * Nothing here decides anything: relations keep their own rules (spec 02).
  */
 
-export type NetEdgeKind = RelationKind | 'owns' | 'part_of';
+export type NetEdgeKind = RelationKind | 'owns' | 'part_of' | 'starts';
 
-export interface NetNode extends PartyInfo {
+export interface NetNode extends Omit<PartyInfo, 'kind'> {
+  kind: PartyInfo['kind'] | 'routine';
+  /** Routines: what it does, and whether it is paused. */
+  description?: string | null;
+  enabled?: boolean;
   /** The viewer acts for it: themself, their agents, the groups they run. */
   mine: boolean;
   /** Groups: the viewer's role, through the organization for its teams. */
@@ -36,6 +43,8 @@ export interface NetEdge {
   dst: string;
   /** For relations: the relation itself. `owns` and `part_of` come from the hub. */
   relation?: Relation;
+  /** For `starts`: the source may start the routine, at most `per_day` a day each when set. */
+  access?: { routine_id: string; party: string; per_day: number | null; used_today: number; can_edit: boolean };
 }
 
 export interface Position {
@@ -61,6 +70,7 @@ export class Network {
     private readonly relations: Relations,
     private readonly groups: Groups,
     private readonly parties: Parties,
+    private readonly routines: Routines,
   ) {}
 
   async of(user: User): Promise<NetworkView> {
@@ -91,6 +101,9 @@ export class Network {
 
     const keys = new Set<string>([viewer, ...controlled, ...groupKeys]);
     for (const r of rows.values()) keys.add(r.from_party).add(r.to_party);
+    const routines = await this.routines.network(user.id, [...new Set([...controlled, ...viewable])]);
+    for (const r of routines.routines) keys.add(personKey(r.owner_id));
+    for (const a of routines.access) keys.add(a.party);
     let info = await this.parties.describe(keys);
     // Who owns each agent, and the organization of each team.
     const extra = new Set<string>();
@@ -111,13 +124,44 @@ export class Network {
       if (p.kind === 'team' && p.org && info.has(p.org)) edges.push({ key: `part:${p.key}`, kind: 'part_of', src: p.key, dst: p.org });
     }
 
-    for (const key of info.keys()) if (isGroupKey(key) && !roles.has(key)) roles.set(key, await this.relations.roleIn(user.id, key));
-    const nodes: NetNode[] = [...info.values()].map((p) => ({
-      ...p,
-      mine: controlled.has(p.key),
-      ...(isGroupKey(p.key) ? { role: roles.get(p.key) ?? null } : {}),
+    // Routines: the owner owns each, and every party with access may start it.
+    const routineNodes: NetNode[] = routines.routines.map((r) => ({
+      key: routineKey(r.id),
+      id: r.trigger_id,
+      kind: 'routine',
+      handle: r.id,
+      name: r.name,
+      description: r.description,
+      enabled: r.enabled,
+      owner: personKey(r.owner_id),
+      mine: r.mine,
     }));
-    return { me: viewer, nodes, edges, positions: await this.positions(user.id, new Set(info.keys())) };
+    const mineRoutines = new Set(routines.routines.filter((r) => r.mine).map((r) => r.id));
+    for (const r of routines.routines) {
+      const owner = personKey(r.owner_id);
+      if (info.has(owner)) edges.push({ key: `owns:${routineKey(r.id)}`, kind: 'owns', src: owner, dst: routineKey(r.id) });
+    }
+    for (const a of routines.access) {
+      if (!info.has(a.party)) continue;
+      edges.push({
+        key: `starts:${a.routine_id}:${a.party}`,
+        kind: 'starts',
+        src: a.party,
+        dst: routineKey(a.routine_id),
+        access: { routine_id: a.routine_id, party: a.party, per_day: a.per_day, used_today: a.used_today, can_edit: mineRoutines.has(a.routine_id) },
+      });
+    }
+
+    for (const key of info.keys()) if (isGroupKey(key) && !roles.has(key)) roles.set(key, await this.relations.roleIn(user.id, key));
+    const nodes: NetNode[] = [
+      ...[...info.values()].map((p) => ({
+        ...p,
+        mine: controlled.has(p.key),
+        ...(isGroupKey(p.key) ? { role: roles.get(p.key) ?? null } : {}),
+      })),
+      ...routineNodes,
+    ];
+    return { me: viewer, nodes, edges, positions: await this.positions(user.id, new Set(nodes.map((n) => n.key))) };
   }
 
   private async positions(userId: string, keys: Set<string>): Promise<Position[]> {
@@ -135,7 +179,7 @@ export class Network {
           !!p &&
           typeof p === 'object' &&
           typeof (p as Position).ref === 'string' &&
-          !!parseKey((p as Position).ref) &&
+          (!!parseKey((p as Position).ref) || /^routine:rtn_[0-9A-Za-z]{16}$/.test((p as Position).ref)) &&
           Number.isFinite((p as Position).x) &&
           Number.isFinite((p as Position).y) &&
           Math.abs((p as Position).x) < LIMIT &&
