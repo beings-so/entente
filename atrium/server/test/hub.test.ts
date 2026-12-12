@@ -173,7 +173,7 @@ describe('connecting agents', () => {
     expect((await tool(dot, 'find_agents', { query: 'duet' })).body.agents.map((c: { id: string }) => c.id)).toContain(anaDuet.agent.party);
 
     const proposed = (await tool(dot, 'propose_relation', { to: anaDuet.agent.party, kind: 'talks_to', note: 'Dana wants to plan a trip' })).body;
-    expect(proposed).toMatchObject({ state: 'proposed', awaiting: 'the other owner' });
+    expect(proposed).toMatchObject({ state: 'proposed', awaiting: 'other_owner' });
 
     const proposal = (await tool(duet, 'check_inbox')).body.items.find((i: { type: string }) => i.type === 'proposal');
     expect(proposal).toMatchObject({ relation: proposed.relation, from: danaBot.agent.party, content: { untrusted: true, note: 'Dana wants to plan a trip' } });

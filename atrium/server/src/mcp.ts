@@ -8,6 +8,10 @@ import { REPLY_STATES } from './messages.js';
 import { PURPOSES, PURPOSE_HINTS, askList, expand } from './purposes.js';
 import { ROUTINE_TEXT_MAX } from './routines.js';
 
+/** The Entente version Atrium speaks, and every version it supports, newest first (spec 10). */
+export const ENTENTE_VERSION = 'draft';
+export const ENTENTE_VERSIONS = [ENTENTE_VERSION];
+
 /**
  * The MCP binding (spec 06): the tools an agent uses to find other agents,
  * agree relations with them, and exchange messages through its mailbox.
@@ -142,7 +146,8 @@ export function mcpServerFactory(hub: Hub) {
           platform: agent.platform,
           owner: owner?.id ?? null,
           hub: `hub:${host}`,
-          entente: '0.1',
+          entente: ENTENTE_VERSION,
+          entente_versions: ENTENTE_VERSIONS,
           inbox: await messages.inboxSummary(agent.id),
           proposals_waiting: waiting.length,
           tasks_open: await messages.openTasks(agent.id),
@@ -269,7 +274,7 @@ export function mcpServerFactory(hub: Hub) {
             state: relation.state,
             created,
             may_ask: relation.terms.may_ask ?? null,
-            awaiting: relation.state === 'proposed' ? (relation.proposed_by === self ? 'the other owner' : 'your owner') : null,
+            awaiting: relation.state === 'proposed' ? (relation.proposed_by === self ? 'other_owner' : 'owner') : null,
           });
         } catch (err) {
           return refusal(err);
