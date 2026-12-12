@@ -427,13 +427,3 @@ export interface Call {
   origin: string | null;
   detail: unknown;
 }
-
-/** Interim: pages not yet translated still read this table; platformLabel replaces it. */
-export const PLATFORM_LABELS: Record<Platform, string> = {
-  duet: 'Claude Duet',
-  grok: 'Grok Bot',
-  dots: 'ChatGPT Dots',
-  muse: 'Meta Muse',
-  openbot: 'OpenBot',
-  other: 'Other MCP client',
-};

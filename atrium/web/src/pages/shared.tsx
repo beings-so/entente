@@ -368,6 +368,3 @@ export function RelationList({
   );
 }
 
-
-/** Interim: pages not yet translated still read this table; t.common.kinds replaces it. */
-export const KIND_LABELS = { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team', routine: 'Routine' } as const;
