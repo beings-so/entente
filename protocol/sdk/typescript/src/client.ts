@@ -116,21 +116,23 @@ export class EntenteClient {
   }
 
   /**
-   * Reads the whole mailbox, page by page, acknowledging each page as it
-   * goes. Tasks stay open until answered with `reply`; everything else is
-   * acknowledged by reading it.
+   * Reads the mailbox until it is empty, acknowledging each page with the
+   * next call's cursor, and returns every item read.
+   *
+   * Each item comes once. A task stays open until answered with `reply`
+   * (`getTask` finds it), but it does not come back in the inbox.
    */
   async inbox(options: { limit?: number; maxPages?: number } = {}): Promise<InboxItem[]> {
     const items: InboxItem[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < (options.maxPages ?? 20); page++) {
       const out = await this.checkInbox({ ...(cursor ? { cursor } : {}), limit: options.limit ?? 50 });
+      // Stop on an empty page: its cursor acknowledged everything before it,
+      // and no item read is left behind.
+      if (!out.items.length) break;
       items.push(...out.items);
       cursor = out.cursor ?? undefined;
-      if (!out.more) break;
     }
-    // Passing the last cursor acknowledges the last page too.
-    if (cursor) await this.checkInbox({ cursor, limit: 1 }).catch(() => undefined);
     return items;
   }
 
