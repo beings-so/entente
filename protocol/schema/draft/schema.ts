@@ -874,6 +874,12 @@ export interface ReplyOutput {
   decision?: Decision;
   message: MessageId;
   sent_at: Timestamp;
+  /**
+   * Set when a person must see the answer before it is delivered: the
+   * answering side's own person, for data the relation does not let out, or
+   * the asking side's, for text that tries to steer its agent.
+   */
+  held?: { reasons: string[]; decided_by: PartyId | null } | null;
 }
 
 export interface GetTaskInput {

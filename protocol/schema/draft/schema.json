@@ -2666,6 +2666,39 @@
         },
         "sent_at": {
           "$ref": "#/definitions/Timestamp"
+        },
+        "held": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "decided_by": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/PartyId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "reasons",
+                "decided_by"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Set when a person must see the answer before it is delivered: the answering side's own person, for data the relation does not let out, or the asking side's, for text that tries to steer its agent."
         }
       },
       "required": [

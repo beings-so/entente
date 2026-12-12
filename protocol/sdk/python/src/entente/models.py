@@ -847,6 +847,18 @@ class CheckInboxInput(BaseModel):
     """
 
 
+class Held1(BaseModel):
+    """
+    Set when a person must see the answer before it is delivered: the answering side's own person, for data the relation does not let out, or the asking side's, for text that tries to steer its agent.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    reasons: list[str]
+    decided_by: PartyId | None
+
+
 class ReplyOutput(BaseModel):
     model_config = ConfigDict(
         extra='allow',
@@ -880,6 +892,10 @@ class ReplyOutput(BaseModel):
     sent_at: AwareDatetime
     """
     An RFC 3339 time.
+    """
+    held: Held1 | None = None
+    """
+    Set when a person must see the answer before it is delivered: the answering side's own person, for data the relation does not let out, or the asking side's, for text that tries to steer its agent.
     """
 
 
