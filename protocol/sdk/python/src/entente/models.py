@@ -1719,6 +1719,25 @@ class SendMessageInput(BaseModel):
     """
     When starting a task: a task delegated to the sender that this carries out.
     """
+    data_classes: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    What the text carries (spec 02, 2.3). Default `["text"]`.
+    """
 
 
 class Held(BaseModel):
@@ -1816,6 +1835,9 @@ class ReplyInput(BaseModel):
         ]
         | None
     ) = None
+    """
+    What the text carries (spec 02, 2.3). Default `["text"]`.
+    """
 
 
 class TaskMessageView(BaseModel):

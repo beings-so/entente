@@ -1,9 +1,9 @@
 """Entente's rules as pure functions.
 
 Which purposes exist and what they do, what each side of a relation may ask,
-whether a request is allowed, held for a person or refused, and which
-decisions close a task. They follow the specification (02, 2.2, 2.11 and
-2.12; 04, 4.11), and the cases in ``protocol/sdk/cases/rules.json`` test
+whether a request is allowed, held for a person or refused, which decisions
+close a task, and which data may leave each side. They follow the
+specification (02, 2.2, 2.3, 2.11 and 2.12; 04, 4.3 and 4.11), and the cases in ``protocol/sdk/cases/rules.json`` test
 them, the same cases the TypeScript SDK runs.
 
 Terms are read as plain mappings (``relation["terms"]``); a pydantic
@@ -12,6 +12,7 @@ Terms are read as plain mappings (``relation["terms"]``); a pydantic
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any, Literal, TypedDict
@@ -232,4 +233,75 @@ def decision_problem(purpose: str | None, state: str, decision: str | None) -> s
     allowed = DECISIONS[purpose]  # type: ignore[index]
     if not decision or decision not in allowed:
         return f"Answer this {purpose} with a decision, {' or '.join(allowed)}, and state completed."
+    return None
+
+
+DATA_CLASSES: tuple[str, ...] = (
+    "text",
+    "contact",
+    "calendar.free_busy",
+    "calendar.details",
+    "documents",
+    "financial",
+    "location",
+    "health",
+    "pii.sensitive",
+    "credentials",
+)
+"""The standard data classes (spec 02, 2.3). ``credentials`` is never allowed."""
+
+DEFAULT_DATA: tuple[str, ...] = ("text",)
+"""What a message carries when it declares nothing: its plain text."""
+
+_NAMESPACED = re.compile(r"^x-[a-z0-9-]+\.[a-z0-9_.-]+$")
+
+
+def is_data_class(x: object) -> bool:
+    """A standard data class, or a namespaced one such as ``x-retail.sku``."""
+    return isinstance(x, str) and (x in DATA_CLASSES or bool(_NAMESPACED.match(x)))
+
+
+def parse_data_list(value: object, field: str = "data_classes") -> list[str]:
+    """Reads a list of data classes as a caller gave it (a list, or a
+    comma-separated string): known or namespaced classes, at least one, never
+    ``credentials``. Returns it without repeats, in the specification's order,
+    namespaced classes last."""
+    items = [s.strip() for s in value.split(",")] if isinstance(value, str) else value
+    if not isinstance(items, (list, tuple)):
+        raise TermsError(f"{field} is a list of data classes.")
+    out = [c for c in dict.fromkeys(str(x).strip() for x in items) if c]
+    if not out:
+        raise TermsError(f"{field} names at least one data class.")
+    for c in out:
+        if not is_data_class(c):
+            known = ", ".join(DATA_CLASSES[:-1])
+            raise TermsError(f'Unknown data class "{c[:40]}" in {field}. Use {known}, or x-namespace.name.')
+        if c == "credentials":
+            raise TermsError(f"credentials never travel between parties, so {field} cannot name it.")
+    return sorted(out, key=lambda c: DATA_CLASSES.index(c) if c in DATA_CLASSES else len(DATA_CLASSES))
+
+
+def data_allowed(terms: Any, side: Side) -> list[str]:
+    """The data classes that may leave ``side`` under a relation's terms (spec
+    02, 2.3): ``data_out`` leaves ``from``, ``data_in`` leaves ``to`` and comes
+    back to ``from``. A missing list means ``["text"]``. ``credentials`` never
+    counts."""
+    t = _terms(terms)
+    listed = t.get("data_out" if side == "from" else "data_in")
+    return [c for c in (DEFAULT_DATA if listed is None else listed) if c != "credentials"]
+
+
+def data_problem(declared: Sequence[str], allowed: Sequence[str]) -> str | None:
+    """Checks the classes a message declares against those that may leave its
+    sender's side (spec 04, 4.3 step 8). Returns None when they may leave, or
+    the reason they may not: an unknown class, ``credentials``, or a class the
+    relation does not let out."""
+    unknown = next((c for c in declared if not is_data_class(c)), None)
+    if unknown is not None:
+        return f'Unknown data class "{unknown[:40]}".'
+    if "credentials" in declared:
+        return "Credentials never travel between parties."
+    out = [c for c in declared if c not in allowed]
+    if out:
+        return f"This relation does not let {', '.join(out)} leave your side. It allows {', '.join(allowed) or 'nothing'}."
     return None

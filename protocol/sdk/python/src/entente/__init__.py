@@ -9,7 +9,7 @@ hub's MCP binding.
 from . import models, rules
 from .client import EntenteClient, InboxItem, speaks, tasks_in
 from .errors import ERROR_CODES, ERROR_NAMES, EntenteError
-from .rules import TermsError, decision_problem, expand, judge, parse_ask_list
+from .rules import TermsError, data_allowed, data_problem, decision_problem, expand, judge, parse_ask_list, parse_data_list
 from .version import ENTENTE_VERSION
 
 __all__ = [
@@ -20,11 +20,14 @@ __all__ = [
     "EntenteError",
     "InboxItem",
     "TermsError",
+    "data_allowed",
+    "data_problem",
     "decision_problem",
     "expand",
     "judge",
     "models",
     "parse_ask_list",
+    "parse_data_list",
     "rules",
     "speaks",
     "tasks_in",

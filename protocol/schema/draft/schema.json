@@ -2399,6 +2399,13 @@
         "delegated_task": {
           "$ref": "#/definitions/TaskId",
           "description": "When starting a task: a task delegated to the sender that this carries out."
+        },
+        "data_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataClass"
+          },
+          "description": "What the text carries (spec 02, 2.3). Default `[\"text\"]`."
         }
       },
       "required": [
@@ -2601,7 +2608,8 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/DataClass"
-          }
+          },
+          "description": "What the text carries (spec 02, 2.3). Default `[\"text\"]`."
         }
       },
       "required": [

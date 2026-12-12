@@ -805,6 +805,8 @@ export interface SendMessageInput {
   authorization?: TaskId;
   /** When starting a task: a task delegated to the sender that this carries out. */
   delegated_task?: TaskId;
+  /** What the text carries (spec 02, 2.3). Default `["text"]`. */
+  data_classes?: DataClass[];
 }
 
 export interface SendMessageOutput {
@@ -858,6 +860,7 @@ export interface ReplyInput {
   /** For `authorize` and `review` tasks. Required with `completed`. */
   decision?: Decision;
   data?: unknown;
+  /** What the text carries (spec 02, 2.3). Default `["text"]`. */
   data_classes?: DataClass[];
 }
 

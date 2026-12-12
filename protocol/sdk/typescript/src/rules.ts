@@ -1,14 +1,16 @@
 /**
  * Entente's rules as pure functions: which purposes exist and what they do,
  * what each side of a relation may ask, whether a request is allowed, held
- * for a person or refused, and which decisions close a task.
+ * for a person or refused, which decisions close a task, and which data may
+ * leave each side.
  *
- * They follow the specification (02, 2.2, 2.11 and 2.12; 04, 4.11), and the
+ * They follow the specification (02, 2.2, 2.3, 2.11 and 2.12; 04, 4.3 and
+ * 4.11), and the
  * cases in `protocol/sdk/cases/rules.json` test them, the same cases the
  * Python SDK runs. A hub uses them to enforce relations; an agent uses them
  * to know, before it asks, what will happen.
  */
-import type { Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, WritePurpose } from './schema.js';
+import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, WritePurpose } from './schema.js';
 
 /** Every purpose, in the specification's order. */
 export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const satisfies readonly Purpose[];
@@ -196,5 +198,75 @@ export function decisionProblem(purpose: string | null | undefined, state: Reply
   if (state !== 'completed') return decision ? 'A decision closes the task: send it with state completed.' : null;
   const allowed = DECISIONS[purpose];
   if (!decision || !(allowed as readonly string[]).includes(decision)) return `Answer this ${purpose} with a decision, ${allowed.join(' or ')}, and state completed.`;
+  return null;
+}
+
+/** The standard data classes (spec 02, 2.3). `credentials` is never allowed. */
+export const DATA_CLASSES = [
+  'text',
+  'contact',
+  'calendar.free_busy',
+  'calendar.details',
+  'documents',
+  'financial',
+  'location',
+  'health',
+  'pii.sensitive',
+  'credentials',
+] as const satisfies readonly DataClass[];
+
+/** What a message carries when it declares nothing: its plain text. */
+export const DEFAULT_DATA: readonly DataClass[] = ['text'];
+
+const NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
+
+/**
+ * A standard data class, or a namespaced one such as `x-retail.sku`. Not a
+ * type guard: a namespaced class is any string to the type system.
+ */
+export const isDataClass = (x: unknown): boolean =>
+  typeof x === 'string' && ((DATA_CLASSES as readonly string[]).includes(x) || NAMESPACED.test(x));
+
+/**
+ * Reads a list of data classes as a caller gave it (an array, or a
+ * comma-separated string): known or namespaced classes, at least one, never
+ * `credentials`. Returns it without repeats, in the specification's order,
+ * namespaced classes last.
+ */
+export function parseDataList(input: unknown, field = 'data_classes'): DataClass[] {
+  const list = typeof input === 'string' ? input.split(',').map((s) => s.trim()) : input;
+  if (!Array.isArray(list)) throw new TermsError(`${field} is a list of data classes.`);
+  const out = [...new Set(list.map((x) => String(x).trim()))].filter(Boolean);
+  if (!out.length) throw new TermsError(`${field} names at least one data class.`);
+  for (const c of out) {
+    if (!isDataClass(c)) throw new TermsError(`Unknown data class "${c.slice(0, 40)}" in ${field}. Use ${DATA_CLASSES.slice(0, -1).join(', ')}, or x-namespace.name.`);
+    if (c === 'credentials') throw new TermsError(`credentials never travel between parties, so ${field} cannot name it.`);
+  }
+  const rank = (c: string) => ((DATA_CLASSES as readonly string[]).includes(c) ? DATA_CLASSES.indexOf(c as (typeof DATA_CLASSES)[number]) : DATA_CLASSES.length);
+  return out.sort((a, b) => rank(a) - rank(b)) as DataClass[];
+}
+
+/**
+ * The data classes that may leave `side` under a relation's terms (spec 02,
+ * 2.3): `data_out` leaves `from`, `data_in` leaves `to` and comes back to
+ * `from`. A missing list means `["text"]`. `credentials` never counts.
+ */
+export function dataAllowed(terms: Terms, side: Side): DataClass[] {
+  const list = (side === 'from' ? terms.data_out : terms.data_in) ?? DEFAULT_DATA;
+  return list.filter((c) => c !== 'credentials');
+}
+
+/**
+ * Checks the classes a message declares against those that may leave its
+ * sender's side (spec 04, 4.3 step 8). Returns null when they may leave, or
+ * the reason they may not: an unknown class, `credentials`, or a class the
+ * relation does not let out.
+ */
+export function dataProblem(declared: readonly string[], allowed: readonly string[]): string | null {
+  const unknown = declared.find((c) => !isDataClass(c));
+  if (unknown !== undefined) return `Unknown data class "${unknown.slice(0, 40)}".`;
+  if (declared.includes('credentials')) return 'Credentials never travel between parties.';
+  const out = declared.filter((c) => !allowed.includes(c));
+  if (out.length) return `This relation does not let ${out.join(', ')} leave your side. It allows ${allowed.join(', ') || 'nothing'}.`;
   return null;
 }

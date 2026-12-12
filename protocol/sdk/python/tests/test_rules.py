@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from entente.errors import ERROR_CODES
-from entente.rules import TermsError, ask_list, decision_problem, expand, judge, parse_ask_list
+from entente.rules import TermsError, ask_list, data_allowed, data_problem, decision_problem, expand, judge, parse_ask_list, parse_data_list
 
 CASES = json.loads((Path(__file__).resolve().parents[2] / "cases" / "rules.json").read_text())
 
@@ -61,3 +61,22 @@ def test_decisions(case):
 
 def test_error_codes():
     assert {e["name"]: e["code"] for e in CASES["errors"]} == dict(ERROR_CODES)
+
+
+@pytest.mark.parametrize("case", CASES["parseDataList"], ids=ids(CASES["parseDataList"]))
+def test_parse_data_list(case):
+    if case.get("error"):
+        with pytest.raises(TermsError):
+            parse_data_list(case["input"])
+    else:
+        assert parse_data_list(case["input"]) == case["expect"]
+
+
+@pytest.mark.parametrize("case", CASES["dataAllowed"], ids=ids(CASES["dataAllowed"]))
+def test_data_allowed(case):
+    assert data_allowed(case["terms"], case["side"]) == case["expect"]
+
+
+@pytest.mark.parametrize("case", CASES["dataProblem"], ids=ids(CASES["dataProblem"]))
+def test_data_problem(case):
+    assert (data_problem(case["declared"], case["allowed"]) is None) == case["ok"]
