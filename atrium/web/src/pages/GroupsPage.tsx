@@ -9,9 +9,12 @@ import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { api, errorText, type Group } from '@/lib/api';
 import { Link, navigate } from '@/lib/router';
 import { usePolling } from '@/lib/time';
+import { useSession } from '@/lib/me';
 import { PageTitle } from './shared';
+import { DemoSection } from './DemoSection';
 
 export function GroupsPage() {
+  const { me } = useSession();
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -103,6 +106,7 @@ export function GroupsPage() {
           ))}
         </div>
       )}
+      {me.operator && <DemoSection onChange={load} />}
     </div>
   );
 }
