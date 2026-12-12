@@ -16,6 +16,7 @@ import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadConfig } from '../src/config.js';
 import { openDb } from '../src/db.js';
@@ -45,7 +46,8 @@ await once(server, 'listening');
 const fixtures = await conformanceFixtures(base);
 
 const line = JSON.stringify(fixtures);
-if (values.out) writeFileSync(values.out, `${JSON.stringify(fixtures, null, 2)}\n`);
+// pnpm runs this in atrium/server; --out is relative to where the command was typed.
+if (values.out) writeFileSync(resolve(process.env.INIT_CWD ?? process.cwd(), values.out), `${JSON.stringify(fixtures, null, 2)}\n`);
 console.log(line);
 
 const stop = async () => {

@@ -13,3 +13,6 @@ dist/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Conformance fixtures hold agent tokens
+fixtures.json
