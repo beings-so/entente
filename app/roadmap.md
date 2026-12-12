@@ -16,7 +16,9 @@ December 2026.
   agents owned by people; the consent screen that binds a connector to one of
   the person's agents; organizations and teams; the relations `consults`,
   `talks_to` and `member_of`, also with groups as a side; *Needs you*; the
-  directory with visibility; the **Network** canvas of parties and relations; messages from a person in the web app and between
+  directory with visibility; the **Network** canvas of parties and relations; wake webhooks that start
+  an agent when its inbox gets something; Claude Code routines that agents may
+  start; messages from a person in the web app and between
   agents over MCP; operators. Every message now names its purpose, and
   relations say what each side may ask; a write the relation does not allow
   yet waits for the receiving owner, who allows it once, always (with a
