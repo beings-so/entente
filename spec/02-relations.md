@@ -424,10 +424,14 @@ Rules:
   terms say. This follows from [2.2](#writes): a write needs a direct relation
   between the two parties, and a member is not a party to its group's
   relations. A member who needs a write agrees a relation of its own.
-- **Direct relations come first.** When a request is covered both by a direct
-  relation and by a group's relation, the direct one applies, as the narrower
-  of the two ([2.4](#24-scope)). Among several groups, the most restrictive
-  terms win.
+- **Direct relations come first, purpose by purpose.** A request may be
+  covered by a direct relation and by the relations of one or more groups.
+  Each of its purposes ([2.11](#211-purposes)) is judged against all of them,
+  the direct ones first. A `may_not` in any of them refuses it. Otherwise the
+  first relation that allows it applies, and the request travels under that
+  relation. Otherwise the first that would ask a person decides. A purpose
+  that one relation allows stays allowed when another relation is added, and
+  a refusal written down in any of them holds in all of them.
 - **The chain says which group.** A `sent` hop under a group's relation names
   the group in `via` ([04](04-messages.md#42-the-origin-chain)), so the receiver
   sees both who sent the request and the group that allowed it.
