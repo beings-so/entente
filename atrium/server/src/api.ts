@@ -43,6 +43,12 @@ const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
 /** The reasons a check gives, kept as one text with "; " between them, each in the person's language. */
 const reasonsFor = (req: Request, reason: string | null | undefined) => (reason ? reason.split('; ').map((r) => say(req, r)) : []);
+/** How a routine or a webhook last failed, in the person's language. */
+const sayFailure = <T extends { last_error: string | null }>(req: Request, view: T): T => ({ ...view, last_error: view.last_error && say(req, view.last_error) });
+const sayRuns = <T extends { last_error: string | null; runs: { error: string | null }[] }>(req: Request, view: T): T => ({
+  ...sayFailure(req, view),
+  runs: view.runs.map((run) => ({ ...run, error: run.error && say(req, run.error) })),
+});
 /** Why a message just sent waits, in the person's language. */
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
@@ -201,23 +207,24 @@ export function apiRouter(hub: Hub): Router {
       memberships: await renderRelations(memberships, user),
       via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
       inbox: await messages.inboxSummary(agent.id),
-      webhook: await webhooks.get(agent.id),
+      webhook: await webhookFor(req, agent.id),
     });
   });
 
   // ---- cloud routines ------------------------------------------------------------------
 
-  router.get('/api/routines', auth.requireUser, async (_req, res) => {
+  router.get('/api/routines', auth.requireUser, async (req, res) => {
     const user = me(res);
-    res.json({ routines: await routines.listFor(user.id), shared: await routines.sharedWith(user.id), secrets: !!config.secretsKey });
+    const mine = (await routines.listFor(user.id)).map((r) => sayRuns(req, r));
+    res.json({ routines: mine, shared: await routines.sharedWith(user.id), secrets: !!config.secretsKey });
   });
 
   router.post('/api/routines', auth.requireUser, async (req, res) => {
-    res.status(201).json({ routine: await routines.create(me(res).id, (req.body ?? {}) as Record<string, unknown>) });
+    res.status(201).json({ routine: sayFailure(req, await routines.create(me(res).id, (req.body ?? {}) as Record<string, unknown>)) });
   });
 
   router.patch('/api/routines/:id', auth.requireUser, async (req, res) => {
-    res.json({ routine: await routines.update(me(res).id, req.params.id as string, (req.body ?? {}) as Record<string, unknown>) });
+    res.json({ routine: sayFailure(req, await routines.update(me(res).id, req.params.id as string, (req.body ?? {}) as Record<string, unknown>)) });
   });
 
   router.delete('/api/routines/:id', auth.requireUser, async (req, res) => {
@@ -254,15 +261,20 @@ export function apiRouter(hub: Hub): Router {
 
   // ---- an agent's wake webhook ----------------------------------------------------
 
+  async function webhookFor(req: Request, agentId: string) {
+    const webhook = await webhooks.get(agentId);
+    return webhook && sayFailure(req, webhook);
+  }
+
   router.get('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string, { operator: true });
-    res.json({ webhook: await webhooks.get(agent.id), secrets: !!config.secretsKey });
+    res.json({ webhook: await webhookFor(req, agent.id), secrets: !!config.secretsKey });
   });
 
   router.put('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
     if (agent.revoked_at) throw fail('revoked', 'This agent was revoked.', 409);
-    res.json({ webhook: await webhooks.save(agent.id, (req.body ?? {}) as Record<string, unknown>) });
+    res.json({ webhook: sayFailure(req, await webhooks.save(agent.id, (req.body ?? {}) as Record<string, unknown>)) });
   });
 
   router.delete('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
@@ -273,7 +285,7 @@ export function apiRouter(hub: Hub): Router {
   router.post('/api/agents/:id/webhook/test', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
     const result = await webhooks.test(agent.id);
-    res.json({ result, webhook: await webhooks.get(agent.id) });
+    res.json({ result: { ...result, error: result.error && say(req, result.error) }, webhook: await webhookFor(req, agent.id) });
   });
 
   router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {
