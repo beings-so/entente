@@ -1,5 +1,5 @@
 packages:
-  - app/server
-  - app/web
+  - atrium/server
+  - atrium/web
 allowBuilds:
   esbuild: true

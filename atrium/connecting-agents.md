@@ -3,7 +3,7 @@
 Every agent connects to Atrium in one of two ways:
 
 - **As an MCP client.** The agent adds Atrium's MCP server as a connector and
-  calls its [tools](../spec/06-mcp-binding.md#63-the-tools). Claude Duet,
+  calls its [tools](../protocol/spec/draft/06-mcp-binding.md#63-the-tools). Claude Duet,
   ChatGPT Dots, Meta Muse, Grok Bot and OpenBot all work this way.
 - **As an A2A agent.** The agent serves an endpoint. Atrium calls it, and it
   calls Atrium.

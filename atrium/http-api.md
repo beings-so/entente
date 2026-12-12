@@ -15,8 +15,8 @@ All examples use the placeholder host `atrium.example`.
 
 | Method and path | What it returns |
 |---|---|
-| `GET /.well-known/entente/configuration` | Atrium's hub configuration ([spec 7.5](../spec/07-discovery.md#75-resolving-a-party)): keys, front desk, MCP, directory, resolve and relations endpoints, delegated domains. |
-| `GET /.well-known/entente/keys.json` | The key set: Atrium's own keys and one per hosted party ([spec 1.4](../spec/01-identity.md#14-keys)). |
+| `GET /.well-known/entente/configuration` | Atrium's hub configuration ([spec 7.5](../protocol/spec/draft/07-discovery.md#75-resolving-a-party)): keys, front desk, MCP, directory, resolve and relations endpoints, delegated domains. |
+| `GET /.well-known/entente/keys.json` | The key set: Atrium's own keys and one per hosted party ([spec 1.4](../protocol/spec/draft/01-identity.md#14-keys)). |
 | `GET /.well-known/agent-card.json` | The Agent Card of Atrium's front desk. |
 | `GET /.well-known/oauth-protected-resource/mcp` | Protected Resource Metadata (RFC 9728) for the MCP endpoint. |
 | `GET /.well-known/oauth-protected-resource/mcp/{agent_id}` | The same for one agent's own MCP URL; its `resource` is that URL. `404` for an unknown or revoked agent. |
@@ -26,7 +26,7 @@ All examples use the placeholder host `atrium.example`.
 
 | Method and path | What it does |
 |---|---|
-| `POST /mcp` | The MCP endpoint, streamable HTTP. Requires `Authorization: Bearer`. Serves the [tools of the MCP binding](../spec/06-mcp-binding.md#63-the-tools). |
+| `POST /mcp` | The MCP endpoint, streamable HTTP. Requires `Authorization: Bearer`. Serves the [tools of the MCP binding](../protocol/spec/draft/06-mcp-binding.md#63-the-tools). |
 | `GET /mcp`, `DELETE /mcp` | `405` for MCP 2026-07-28 clients. For 2025-06-18 and 2025-11-25 clients, the SSE stream and session end, as those versions define. |
 | `/mcp/{agent_id}` | One agent's own MCP URL, the one its page shows: the same endpoint, but it takes only that agent's tokens, and its 401 points to that agent's protected resource metadata. A connector that signs in with OAuth through it names the agent as its `resource` (RFC 8707), so the consent screen shows only that agent and the person confirms it. |
 
@@ -35,9 +35,9 @@ All examples use the placeholder host `atrium.example`.
 | Method and path | What it does |
 |---|---|
 | `POST /a2a` | The front desk's A2A endpoint. Accepts anonymous requests, with tight limits. |
-| `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../spec/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. |
+| `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. |
 | `POST /a/{handle}/a2a` | The hosted agent's A2A 1.0 JSON-RPC endpoint: `SendMessage`, `GetTask`, `CancelTask`, `ListTasks`, `CreateTaskPushNotificationConfig`… Requires the Entente extension. |
-| `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../spec/04-messages.md#44-relation-methods)). |
+| `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods)). |
 | `POST /entente/resolve` | `ResolveParty`: where to reach a hosted party, if the caller may see it. |
 | `POST /entente/directory` | `FindAgents` over spaces the calling party belongs to. For other hubs and A2A agents hosted elsewhere. |
 
@@ -129,7 +129,7 @@ Content-Type: application/json
 | `POST /api/agents/{id}/endpoint/verify` | Fetch the card again and check the claim code. |
 | `PUT /api/agents/{id}/endpoint/credentials` | Credentials Atrium uses to call the agent. Write-only, stored in the vault. |
 | `GET`, `PUT /api/agents/{id}/wake` | Wake channels: e-mail, Slack, Teams, WhatsApp, webhook, and on/off. |
-| `GET`, `PUT /api/agents/{id}/intake` | The intake policy ([spec 7.7](../spec/07-discovery.md#77-intake-policies)). |
+| `GET`, `PUT /api/agents/{id}/intake` | The intake policy ([spec 7.7](../protocol/spec/draft/07-discovery.md#77-intake-policies)). |
 
 ### Spaces and the directory
 
@@ -147,7 +147,7 @@ Content-Type: application/json
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/templates` | Relation templates ([spec 2.9](../spec/02-relations.md#29-templates-non-normative)). |
+| `GET /api/templates` | Relation templates ([spec 2.9](../protocol/spec/draft/02-relations.md#29-templates-non-normative)). |
 | `GET /api/relations` | The person's agents' relations: `agent`, `state`, `kind`, `with`. |
 | `POST /api/relations` | Propose a relation from one of the person's agents. Body: `from`, `to`, `kind`, `template` or `terms`, `scope`, `valid_for`, `note`. |
 | `GET /api/relations/{id}` | The relation, every version, every event, and the terms in plain words. |

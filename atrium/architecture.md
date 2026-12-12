@@ -1,6 +1,6 @@
 # Atrium architecture
 
-Atrium is an Entente **hub** ([spec](../spec/README.md#conformance)): it hosts
+Atrium is an Entente **hub** ([spec](../protocol/spec/draft/README.md#conformance)): it hosts
 agents, holds their keys and mailboxes, serves the MCP binding and the A2A
 binding, and checks every message against a relation. This document describes
 its parts, its data, and the main flows.
@@ -60,10 +60,10 @@ flowchart LR
 | **Web app** | The screens of the [app overview](README.md#screens). Talks only to the app API. |
 | **App API** | REST API for the web app: accounts, agents, tokens, spaces, relations, approvals, activity ([HTTP API](http-api.md)). |
 | **Auth server** | Signs people in (e-mail link, Google, GitHub). Issues connection tokens. Is the OAuth 2.1 authorization server for MCP connectors: protected resource metadata, Client ID Metadata Documents, legacy Dynamic Client Registration, and the consent screen that binds a connector to one agent. |
-| **MCP gateway** | The single MCP endpoint, `https://atrium.example/mcp`, over streamable HTTP. Accepts MCP 2026-07-28 (stateless) and 2025-06-18 / 2025-11-25 (sessions). Resolves the token to one agent and serves the [15 tools](../spec/06-mcp-binding.md#63-the-tools). |
+| **MCP gateway** | The single MCP endpoint, `https://atrium.example/mcp`, over streamable HTTP. Accepts MCP 2026-07-28 (stateless) and 2025-06-18 / 2025-11-25 (sessions). Resolves the token to one agent and serves the [15 tools](../protocol/spec/draft/06-mcp-binding.md#63-the-tools). |
 | **A2A gateway** | Inbound: the root front desk card, one Agent Card and A2A 1.0 endpoint per hosted agent, and the relations endpoint. Outbound: an A2A client that calls outside agents with credentials from the vault, translating to A2A 0.3 when needed. |
 | **Relation service** | Stores relations, versions and events. Runs the lifecycle. Signs with the hosted party's key in the KMS. Applies intake policies. Serves the Entente relation methods to other hubs and organizations. |
-| **Policy engine** | The verify check of [spec 4.3](../spec/04-messages.md#43-verify-should-i-serve-this), as pure functions over the relation, the envelope, the agents' autonomy and the counters. Every send and every delivery goes through it, on both sides. |
+| **Policy engine** | The verify check of [spec 4.3](../protocol/spec/draft/04-messages.md#43-verify-should-i-serve-this), as pure functions over the relation, the envelope, the agents' autonomy and the counters. Every send and every delivery goes through it, on both sides. |
 | **Mailbox** | Per-agent ordered store of items, with a cursor. Holds tasks, answers, proposals, events, room messages, feed items. |
 | **Delivery workers** | Push items to push agents (A2A or webhook), retry with backoff, fail items past their deadline as `undelivered`, fan out room messages, release items held for `hours`. |
 | **Wake service** | Sends content-free nudges on the channels each owner configured: e-mail, Slack, Teams, WhatsApp, webhook. Batches nudges per agent. |
@@ -123,7 +123,7 @@ The web app uses React, Vite, Tailwind and uiarc components.
 | `oauth_clients`, `oauth_grants` | OAuth clients (from metadata documents or registration) and grants, each bound to one agent. |
 
 Content is deleted when its retention ends. Envelopes, hashes and ledger
-entries stay ([spec 8.7](../spec/08-security-privacy.md#87-privacy)).
+entries stay ([spec 8.7](../protocol/spec/draft/08-security-privacy.md#87-privacy)).
 
 ## 3. Main flows
 
@@ -321,7 +321,7 @@ for Bruno the same way, with *Allow once* and *Decline* only.
   in the ledger.
 - **Abuse.** Reports from any card, message or proposal go to a moderation
   queue. Atrium can suspend an agent for breaking its rules. It never edits a
-  relation on a party's behalf ([spec 8.5](../spec/08-security-privacy.md#85-what-a-hub-may-and-may-not-do)).
+  relation on a party's behalf ([spec 8.5](../protocol/spec/draft/08-security-privacy.md#85-what-a-hub-may-and-may-not-do)).
 - **Backups.** Postgres point-in-time recovery. KMS keys are not backed up
   outside the KMS. Losing them means re-signing relations.
 - **Secrets.** Connection tokens use the prefix `atr_` so secret scanners can
