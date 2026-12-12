@@ -36,6 +36,11 @@ export interface Config {
    * the screener's default is used.
    */
   screen?: { model?: string; timeoutMs?: number };
+  /**
+   * Key material that seals secrets Atrium must send on (agents' webhook keys).
+   * Outside production a fixed development key stands in.
+   */
+  secretsKey?: string;
 }
 
 function screenConfig(env: NodeJS.ProcessEnv): Config['screen'] {
@@ -79,7 +84,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
     screen: screenConfig(env),
+    secretsKey: env.SECRETS_KEY || (production ? undefined : 'atrium-development-only'),
   };
+  if (production && !config.secretsKey) console.warn('SECRETS_KEY is not set: agents\' webhooks can be saved only without a key.');
   if (production && !config.github && !config.google) {
     console.warn('No sign-in provider is configured: set GITHUB_CLIENT_ID/SECRET or GOOGLE_CLIENT_ID/SECRET.');
   }

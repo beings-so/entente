@@ -357,4 +357,22 @@ create table if not exists network_positions (
   y real not null,
   primary key (user_id, party)
 );
+
+-- An agent's wake webhook: a URL of its own that starts a run (spec 01,
+-- delivery.wake). The key is sealed with SECRETS_KEY; the call carries no text.
+create table if not exists agent_webhooks (
+  agent_id text primary key references agents(id) on delete cascade,
+  url text not null,
+  auth_type text not null check (auth_type in ('none', 'bearer', 'header')),
+  header_name text,
+  secret_enc text,
+  secret_hint text,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_called_at timestamptz,
+  last_status integer,
+  last_error text,
+  last_ok_at timestamptz
+);
 `;
