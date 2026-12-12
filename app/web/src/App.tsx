@@ -49,8 +49,8 @@ function Shell({ path, search }: { path: string; search: string }) {
   }, []);
 
   const refresh = useCallback(() => {
-    api<{ approvals: unknown[] }>('/api/approvals')
-      .then((r) => setWaiting(r.approvals.length))
+    api<{ approvals: unknown[]; held: unknown[] }>('/api/approvals')
+      .then((r) => setWaiting(r.approvals.length + r.held.length))
       .catch(() => {});
   }, []);
   usePolling(refresh, 15000, [path]);
