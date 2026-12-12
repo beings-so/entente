@@ -1,0 +1,62 @@
+/**
+ * The purposes of spec 02, 2.11: what a message asks for. Everyday purposes
+ * go through under a relation that names them; writes change something in the
+ * receiver's world and ask its person the first time.
+ */
+export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'schedule', 'send', 'change', 'transact'] as const;
+export type Purpose = (typeof PURPOSES)[number];
+
+export const EVERYDAY: Purpose[] = ['ask', 'availability', 'propose', 'work', 'notify'];
+export const WRITES: Purpose[] = ['schedule', 'send', 'change', 'transact'];
+export const isWrite = (p: string): boolean => (WRITES as string[]).includes(p);
+export const isPurpose = (p: string): p is Purpose => (PURPOSES as readonly string[]).includes(p);
+
+export const PURPOSE_LABELS: Record<Purpose, string> = {
+  ask: 'Ask',
+  availability: 'Availability',
+  propose: 'Propose',
+  work: 'Work',
+  notify: 'Notify',
+  schedule: 'Schedule',
+  send: 'Send',
+  change: 'Change',
+  transact: 'Transact',
+};
+
+export const PURPOSE_HINTS: Record<Purpose, string> = {
+  ask: 'Questions and information',
+  availability: 'Free and busy times',
+  propose: 'Proposals that bind nobody yet: times, drafts, plans',
+  work: 'Work handed back: research, summaries, documents',
+  notify: 'An update that asks for nothing',
+  schedule: 'Book, move or cancel in the calendar',
+  send: 'Send e-mail, messages or posts in their name',
+  change: 'Create, change or delete documents or data',
+  transact: 'Orders, payments, anything with money',
+};
+
+export const purposeLabel = (p: string | null | undefined) => (p && isPurpose(p) ? PURPOSE_LABELS[p] : (p ?? 'message'));
+
+/** A list of purposes in words; `*` reads as every everyday purpose. */
+export function askWords(list: string[]): string {
+  if (!list.length) return 'nothing';
+  const everyday = EVERYDAY.every((p) => list.includes(p));
+  const rest = list.filter((p) => !(everyday && (EVERYDAY as string[]).includes(p)));
+  return [...(everyday ? ['everyday requests'] : []), ...rest.map((p) => purposeLabel(p).toLowerCase())].join(', ');
+}
+
+/** Presets for a new relation. Writes are never in them: each asks the other person the first time. */
+export const ASK_PRESETS: { value: string; label: string; description: string; may_ask: string[] }[] = [
+  { value: 'everyday', label: 'Everyday', description: 'Questions, availability, proposals, work and updates', may_ask: ['*'] },
+  { value: 'questions', label: 'Questions only', description: 'Ask and notify', may_ask: ['ask', 'notify'] },
+  { value: 'scheduling', label: 'Scheduling', description: 'Availability and proposed times', may_ask: ['availability', 'propose'] },
+];
+
+/** Limits a person can put on an "always" (spec 02, 2.12). */
+export const LIMIT_OPTIONS: { value: string; label: string; limit?: { per_day?: number; days?: number } }[] = [
+  { value: 'none', label: 'No limit' },
+  { value: 'day5', label: 'Up to 5 a day', limit: { per_day: 5 } },
+  { value: 'day20', label: 'Up to 20 a day', limit: { per_day: 20 } },
+  { value: 'days30', label: 'For 30 days', limit: { days: 30 } },
+  { value: 'days7', label: 'For 7 days', limit: { days: 7 } },
+];

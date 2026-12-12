@@ -1,3 +1,5 @@
+import type { Purpose } from './purposes';
+
 /** Thin JSON client for Atrium's API. Throws ApiError with the server's message. */
 export class ApiError extends Error {
   constructor(
@@ -101,13 +103,32 @@ export interface Relation {
   from: PartyInfo;
   to: PartyInfo;
   proposed_by: 'from' | 'to';
-  terms: { role?: Role };
+  terms: RelationTerms;
+  /** What each side may ask the other, `*` already expanded (spec 02, 2.11). */
+  asks: { from: Purpose[]; to: Purpose[] };
+  /** Whether this person may change what `from` (or `to`) may ask: they run the receiving side. */
+  edit_asks: { from: boolean; to: boolean };
   note: string | null;
   created_at: string;
   decided_at: string | null;
   valid_until: string;
   signed: boolean;
   can: Action[];
+}
+
+export interface Limit {
+  until?: string;
+  per_day?: number;
+}
+
+export interface RelationTerms {
+  role?: Role;
+  may_ask?: string[];
+  may_ask_from?: string[];
+  may_ask_to?: string[];
+  may_not?: string[];
+  needs_human?: { for?: string[]; always?: boolean };
+  limits?: Record<string, Limit>;
 }
 
 export interface Token {
@@ -178,6 +199,8 @@ export interface DirectoryAgent extends PartyInfo {
   owner_name: string | null;
   mine: boolean;
   can_message: boolean;
+  /** What the person may ask it now, and the writes that would wait for its owner. */
+  purposes: { allowed: Purpose[]; ask_first: Purpose[] };
   relation: { id: string; kind: RelationKind; state: RelationState } | null;
 }
 
@@ -191,6 +214,8 @@ export interface Conversation {
   via: PartyInfo | null;
   relation: string | null;
   purpose: string | null;
+  /** `owner` while a request waits for the receiving person (spec 02, 2.12). */
+  awaiting: 'owner' | null;
   expect: string | null;
   created_at: string;
   updated_at: string;
@@ -201,10 +226,84 @@ export interface Conversation {
   direction: 'sent' | 'received';
 }
 
+export type MessageStatus = 'delivered' | 'held' | 'blocked';
+
+export interface ConversationMessage {
+  id: string;
+  from: PartyInfo | null;
+  text: string;
+  state: string | null;
+  status: MessageStatus;
+  purpose: string | null;
+  inferred: string[];
+  held_because: string[];
+  approved_by: PartyInfo | null;
+  created_at: string;
+}
+
 export interface ConversationDetail {
   conversation: Conversation;
   can_write: boolean;
-  messages: { id: string; from: PartyInfo | null; text: string; state: string | null; created_at: string }[];
+  purposes: { allowed: Purpose[]; ask_first: Purpose[] } | null;
+  messages: ConversationMessage[];
+}
+
+/** What a send says when the message waits for a person. */
+export interface Held {
+  purposes: Purpose[];
+  reasons: string[];
+  decided_by: string;
+}
+
+/** A message held for this person: a request to their agent, or an answer to it (spec 02, 2.12). */
+export interface HeldMessage {
+  id: string;
+  task_id: string;
+  kind: 'request' | 'answer';
+  from: PartyInfo | null;
+  to: PartyInfo | null;
+  via: PartyInfo | null;
+  purpose: string | null;
+  inferred: string[];
+  needs: Purpose[];
+  reasons: string[];
+  signals: string[];
+  text: string;
+  created_at: string;
+  options: ('once' | 'always' | 'decline')[];
+}
+
+export type Decision = 'allow' | 'hold' | 'deny';
+export type Resolution = 'once' | 'always' | 'declined' | 'delivered';
+
+/** One row of the check log: a message the hub checked, and what it decided (spec 08, 8.6). */
+export interface ActivityCheck {
+  id: string;
+  seq: string;
+  at: string;
+  direction: 'request' | 'answer';
+  incoming: boolean;
+  from: PartyInfo | null;
+  to: PartyInfo | null;
+  via: PartyInfo | null;
+  task_id: string | null;
+  purpose: string | null;
+  inferred: string[];
+  needs: string[];
+  decision: Decision;
+  code: string | null;
+  reason: string | null;
+  signals: string[];
+  model: { model?: string; injection?: string; writes?: string[]; reason?: string; ms?: number } | null;
+  resolution: Resolution | null;
+  resolved_by: PartyInfo | null;
+  resolved_at: string | null;
+}
+
+export interface Activity {
+  purposes: Purpose[];
+  summary: { direction: 'in' | 'out'; purpose: string | null; decision: Decision; resolution: Resolution | null; n: number }[];
+  checks: ActivityCheck[];
 }
 
 export interface Call {
