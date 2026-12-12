@@ -177,9 +177,9 @@ describe('OAuth for connectors', () => {
     expect(as.client_id_metadata_document_supported).toBe(true);
   });
 
-  async function authorize(clientId: string, redirectUri: string) {
+  async function authorize(clientId: string, redirectUri: string, resource = `${base}/mcp`) {
     const url = new URL(`${base}/oauth/authorize`);
-    for (const [k, v] of Object.entries({ response_type: 'code', client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state: 'xyz', resource: `${base}/mcp`, scope: 'atrium' })) {
+    for (const [k, v] of Object.entries({ response_type: 'code', client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state: 'xyz', resource, scope: 'atrium' })) {
       url.searchParams.set(k, v);
     }
     const res = await fetch(url, { redirect: 'manual' });
@@ -278,6 +278,65 @@ describe('OAuth for connectors', () => {
     const code = new URL(ok.redirect).searchParams.get('code')!;
     const exchanged = await token({ grant_type: 'authorization_code', code, client_id: CIMD_URL, code_verifier: verifier });
     expect(exchanged.status).toBe(200);
+  });
+
+  it("connects a connector added with an agent's own MCP URL to that agent, without a choice", async () => {
+    const { agent, mcp_url, connection_token } = await createAgent(ana, 'Ana Pineapple', 'duet');
+    expect(mcp_url).toBe(`${base}/mcp/${agent.id}`);
+    expect((await ana.call(`/api/agents/${agent.id}`)).mcp_url).toBe(mcp_url);
+
+    // Discovery: the agent's URL is its own protected resource.
+    const challengeRes = await fetch(mcp_url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: '{}' });
+    expect(challengeRes.status).toBe(401);
+    const meta = challengeRes.headers.get('www-authenticate')!.match(/resource_metadata="([^"]+)"/)![1]!;
+    expect(meta).toBe(`${base}/.well-known/oauth-protected-resource/mcp/${agent.id}`);
+    expect(((await (await fetch(meta)).json()) as { resource: string }).resource).toBe(mcp_url);
+
+    const clientId = await register(['https://good.example/cb']);
+    const requestId = await authorize(clientId, 'https://good.example/cb', mcp_url);
+    const info = await ana.call(`/api/consent/${requestId}`);
+    expect(info.for_agent).toMatchObject({ id: agent.id, name: 'Ana Pineapple', mine: true });
+    expect(info.agents.map((a: { id: string }) => a.id)).toEqual([agent.id]);
+
+    // Another agent, or a new one, is refused for this connector.
+    const { agent: other } = await createAgent(ana, 'Ana Other');
+    await ana.call(`/api/consent/${requestId}`, { decision: 'approve', agent_id: other.id }, { status: 400 });
+    await ana.call(`/api/consent/${requestId}`, { decision: 'approve', new_agent: { name: 'X', platform: 'duet' } }, { status: 400 });
+    const ok = await ana.call(`/api/consent/${requestId}`, { decision: 'approve' });
+    expect(ok.agent.id).toBe(agent.id);
+
+    const code = new URL(ok.redirect).searchParams.get('code')!;
+    const exchanged = await token({ grant_type: 'authorization_code', code, client_id: clientId, code_verifier: verifier, resource: mcp_url });
+    expect(exchanged.status).toBe(200);
+    const { access_token } = (await exchanged.json()) as { access_token: string };
+    const mcp = await mcpClient(base, access_token, 'atrium-test', mcp_url);
+    expect((await tool(mcp, 'whoami')).body.display_name).toBe('Ana Pineapple');
+    await mcp.close();
+
+    // The agent's URL takes only that agent's tokens; the shared URL takes any.
+    const { connection_token: otherToken } = await ana.call(`/api/agents/${other.id}/token`, {});
+    const wrong = await fetch(mcp_url, { method: 'POST', headers: { authorization: `Bearer ${otherToken}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: '{}' });
+    expect(wrong.status).toBe(401);
+    const shared = await mcpClient(base, connection_token);
+    expect((await tool(shared, 'whoami')).body.display_name).toBe('Ana Pineapple');
+    await shared.close();
+  });
+
+  it("refuses an agent's MCP URL that names nobody, and another owner's agent at consent", async () => {
+    const clientId = await register(['https://good.example/cb']);
+    const url = new URL(`${base}/oauth/authorize`);
+    url.search = new URLSearchParams({ response_type: 'code', client_id: clientId, redirect_uri: 'https://good.example/cb', code_challenge: challenge, code_challenge_method: 'S256', resource: `${base}/mcp/agt_0000000000000000` }).toString();
+    const res = await fetch(url, { redirect: 'manual' });
+    expect(new URL(res.headers.get('location')!).searchParams.get('error')).toBe('invalid_target');
+    expect((await fetch(`${base}/mcp/agt_0000000000000000`, { method: 'POST' })).status).toBe(404);
+
+    const bruno = await signInAs(base, 'Bruno Two');
+    const { agent, mcp_url } = await createAgent(bruno, 'Bruno Pineapple');
+    const requestId = await authorize(clientId, 'https://good.example/cb', mcp_url);
+    const info = await ana.call(`/api/consent/${requestId}`);
+    expect(info.for_agent).toMatchObject({ id: agent.id, mine: false });
+    expect(info.agents).toEqual([]);
+    await ana.call(`/api/consent/${requestId}`, { decision: 'approve', agent_id: agent.id }, { status: 400 });
   });
 
   it('never redirects to an unregistered address', async () => {

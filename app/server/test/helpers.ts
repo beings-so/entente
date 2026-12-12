@@ -84,9 +84,10 @@ export async function createAgent(s: Session, name: string, platform = 'other'):
   return s.call('/api/agents', { name, platform }, { status: 201 });
 }
 
-export async function mcpClient(base: string, token: string, name = 'atrium-test') {
+/** An MCP client with a token, on the shared MCP URL or on `url` (an agent's own). */
+export async function mcpClient(base: string, token: string, name = 'atrium-test', url = `${base}/mcp`) {
   const client = new Client({ name, version: '1.0.0' });
-  await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
+  await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
   return client;
 }
 
