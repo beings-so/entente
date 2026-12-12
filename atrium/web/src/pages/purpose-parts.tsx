@@ -7,7 +7,8 @@ import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control';
 import { Select } from '@/components/arc/select/select';
 import { api, errorText, type HeldMessage, type Limit, type Relation } from '@/lib/api';
-import { ASK_PRESETS, EVERYDAY, LIMIT_OPTIONS, PURPOSE_HINTS, PURPOSES, purposeLabel, isPurpose, isWrite, WRITES, type Purpose } from '@/lib/purposes';
+import { formatDate, messages, useT } from '@/lib/i18n';
+import { askPresets, EVERYDAY, limitOptions, purposeHint, PURPOSES, purposeLabel, isPurpose, isWrite, WRITES, type Purpose } from '@/lib/purposes';
 import { ago, useNow } from '@/lib/time';
 import { PartyChip } from './shared';
 
@@ -15,7 +16,7 @@ import { PartyChip } from './shared';
 export function PurposeBadge({ purpose, title }: { purpose: string; title?: string }) {
   const write = isWrite(purpose);
   return (
-    <Badge size="sm" color={write ? 'amber' : undefined} outline={!write} title={title ?? (isPurpose(purpose) ? PURPOSE_HINTS[purpose] : undefined)}>
+    <Badge size="sm" color={write ? 'amber' : undefined} outline={!write} title={title ?? (isPurpose(purpose) ? purposeHint(purpose) : undefined)}>
       {purposeLabel(purpose).toLowerCase()}
     </Badge>
   );
@@ -23,14 +24,16 @@ export function PurposeBadge({ purpose, title }: { purpose: string; title?: stri
 
 export function limitWords(limit: Limit | undefined): string | null {
   if (!limit) return null;
+  const t = messages().shared.asks;
   const parts = [];
-  if (limit.per_day) parts.push(`up to ${limit.per_day} a day`);
-  if (limit.until) parts.push(`until ${new Date(limit.until).toLocaleDateString()}`);
+  if (limit.per_day) parts.push(t.upToADay(limit.per_day));
+  if (limit.until) parts.push(t.until(formatDate(limit.until)));
   return parts.join(', ') || null;
 }
 
 /** What each side of a relation may ask, under the relation's sentence. */
 export function AsksSummary({ relation: r }: { relation: Relation }) {
+  const t = useT();
   if (r.kind === 'member_of') return null;
   // informs, reviews and authorizes carry one fixed purpose; only the others list purposes and hold writes.
   const listing = r.kind === 'consults' || r.kind === 'talks_to' || r.kind === 'delegates';
@@ -39,10 +42,10 @@ export function AsksSummary({ relation: r }: { relation: Relation }) {
     const shown = everyday ? list.filter((p) => isWrite(p)) : list;
     return (
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="muted">{who ? `${who} may ask:` : 'May ask:'}</span>
+        <span className="muted">{who ? t.shared.asks.whoMayAsk(who) : t.shared.asks.mayAsk}</span>
         {everyday && (
           <Badge size="sm" outline title={EVERYDAY.map((p) => purposeLabel(p)).join(', ')}>
-            everyday requests
+            {t.common.everydayRequests}
           </Badge>
         )}
         {shown.map((p) => {
@@ -54,8 +57,8 @@ export function AsksSummary({ relation: r }: { relation: Relation }) {
             </span>
           );
         })}
-        {!list.length && <span className="muted">nothing</span>}
-        {listing && !list.some((p) => isWrite(p)) && list.length > 0 && <span className="muted">· writes ask first</span>}
+        {!list.length && <span className="muted">{t.common.nothing}</span>}
+        {listing && !list.some((p) => isWrite(p)) && list.length > 0 && <span className="muted">{t.shared.asks.writesAskFirst}</span>}
       </div>
     );
   };
@@ -71,7 +74,7 @@ type Choice = 'yes' | 'no' | 'first';
 
 function limitChoice(limit: Limit | undefined): string {
   if (!limit) return 'none';
-  const match = LIMIT_OPTIONS.find((o) => o.limit?.per_day !== undefined && o.limit.per_day === limit.per_day && !limit.until);
+  const match = limitOptions().find((o) => o.limit?.per_day !== undefined && o.limit.per_day === limit.per_day && !limit.until);
   return match?.value ?? 'keep';
 }
 
@@ -93,6 +96,9 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
   const [limits, setLimits] = useState<Record<string, string>>(() => Object.fromEntries(WRITES.map((p) => [p, limitChoice(r.terms.limits?.[p])])));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
+  const td = t.shared.asksDialog;
+  const limitList = limitOptions();
 
   async function save() {
     setBusy(true);
@@ -101,13 +107,13 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
       const allowed = PURPOSES.filter((p) => choices[p] === 'yes');
       const everyday = EVERYDAY.every((p) => allowed.includes(p));
       const may_ask = everyday ? ['*', ...allowed.filter((p) => isWrite(p))] : allowed;
-      if (!may_ask.length) throw new Error('Allow at least one purpose, or suspend the relation instead.');
+      if (!may_ask.length) throw new Error(td.allowOne);
       const sent: Record<string, Limit | { days?: number; per_day?: number } | null> = {};
       for (const p of WRITES) {
         const choice = limits[p];
         if (choices[p] !== 'yes' || choice === 'none') sent[p] = null;
         else if (choice === 'keep') sent[p] = r.terms.limits?.[p] ?? null;
-        else sent[p] = LIMIT_OPTIONS.find((o) => o.value === choice)?.limit ?? null;
+        else sent[p] = limitList.find((o) => o.value === choice)?.limit ?? null;
       }
       await api(`/api/relations/${r.id}/asks`, { method: 'PUT', body: { side, may_ask, limits: sent } });
       onDone();
@@ -122,13 +128,13 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        title={`What ${asker.name} may ask`}
-        description={`Everyday purposes go through without you. A write ${asker.name} may not do yet waits for your OK the first time, and you can allow it from then on.`}
+        title={td.title(asker.name)}
+        description={td.description(asker.name)}
       >
         <div className="space-y-4">
           {sides.length > 1 && (
             <SegmentedControl
-              label="Which side"
+              label={td.whichSide}
               value={side}
               onValueChange={(v) => {
                 setSide(v as 'from' | 'to');
@@ -136,8 +142,8 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
                 setChoices(Object.fromEntries(PURPOSES.map((p) => [p, list.includes(p) ? 'yes' : isWrite(p) ? 'first' : 'no'])) as Record<Purpose, Choice>);
               }}
               options={[
-                { value: 'from', label: `${r.from.name} asks` },
-                { value: 'to', label: `${r.to.name} asks` },
+                { value: 'from', label: td.sideAsks(r.from.name) },
+                { value: 'to', label: td.sideAsks(r.to.name) },
               ]}
             />
           )}
@@ -149,38 +155,38 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
                     {purposeLabel(p)}
                     {isWrite(p) && (
                       <Badge size="sm" color="amber">
-                        write
+                        {td.write}
                       </Badge>
                     )}
                   </div>
-                  <div className="muted text-xs">{PURPOSE_HINTS[p]}</div>
+                  <div className="muted text-xs">{purposeHint(p)}</div>
                 </div>
                 <SegmentedControl
-                  label={`${purposeLabel(p)} for ${asker.name}`}
+                  label={td.purposeFor(purposeLabel(p), asker.name)}
                   value={choices[p]}
                   onValueChange={(v) => setChoices({ ...choices, [p]: v as Choice })}
                   options={
                     isWrite(p)
                       ? [
-                          { value: 'first', label: 'Ask me first' },
-                          { value: 'yes', label: 'Allowed' },
+                          { value: 'first', label: td.askMeFirst },
+                          { value: 'yes', label: td.allowed },
                         ]
                       : [
-                          { value: 'yes', label: 'Allowed' },
-                          { value: 'no', label: 'Not allowed' },
+                          { value: 'yes', label: td.allowed },
+                          { value: 'no', label: td.notAllowed },
                         ]
                   }
                 />
                 {isWrite(p) && choices[p] === 'yes' && (
                   <div className="w-full sm:w-56">
                     <Select
-                      label={`Limit on ${purposeLabel(p).toLowerCase()}`}
+                      label={td.limitOn(purposeLabel(p).toLowerCase())}
                       value={limits[p]}
                       onValueChange={(v) => setLimits({ ...limits, [p]: v })}
                       options={[
-                        ...LIMIT_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+                        ...limitList.map((o) => ({ value: o.value, label: o.label })),
                         ...(limits[p] === 'keep' || limitChoice(r.terms.limits?.[p]) === 'keep'
-                          ? [{ value: 'keep', label: `Keep: ${limitWords(r.terms.limits?.[p]) ?? 'as it is'}` }]
+                          ? [{ value: 'keep', label: td.keep(limitWords(r.terms.limits?.[p])) }]
                           : []),
                       ]}
                     />
@@ -189,16 +195,14 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
               </li>
             ))}
           </ul>
-          <p className="muted text-xs">
-            This changes the relation for {asker.name} asking {receiver.name}. The other side is told; it may narrow its own list, never widen it.
-          </p>
+          <p className="muted text-xs">{td.footnote(asker.name, receiver.name)}</p>
           {error && <Alert tone="danger" title={error} />}
           <div className="flex gap-2">
             <Button loading={busy} onClick={save}>
-              Save
+              {t.common.actions.save}
             </Button>
             <Button variant="ghost" onClick={onClose}>
-              Cancel
+              {t.common.actions.cancel}
             </Button>
           </div>
         </div>
@@ -217,22 +221,30 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
   const [limit, setLimit] = useState('none');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
+  const th = t.shared.held;
+  const limitList = limitOptions();
   const writes = h.needs.filter((p) => isWrite(p));
-  const sender = h.from?.name ?? 'the sender';
+  const writeWords = writes.map((p) => purposeLabel(p).toLowerCase()).join(', ');
+  const sender = h.from?.name ?? th.theSender;
   const noticed = h.signals.filter((s) => !h.reasons.includes(s));
 
   async function decide(decision: 'once' | 'always' | 'decline') {
     setBusy(decision);
     setError(null);
     try {
-      const chosen = LIMIT_OPTIONS.find((o) => o.value === limit)?.limit;
+      const chosen = limitList.find((o) => o.value === limit)?.limit;
       const r = await api<{ state: string; granted?: string[] }>(`/api/held/${h.id}`, { body: { decision, limit: decision === 'always' ? chosen : undefined } });
       onDone(
         r.state === 'declined'
-          ? `Declined. ${sender} was told.`
+          ? th.declined(sender)
           : r.granted?.length
-            ? `Delivered. ${sender} may ${r.granted.join(', ')} from now on${chosen ? ` (${LIMIT_OPTIONS.find((o) => o.value === limit)!.label.toLowerCase()})` : ''}.`
-            : 'Delivered this once.',
+            ? th.deliveredAlways(
+                sender,
+                r.granted.map((p) => purposeLabel(p).toLowerCase()).join(', '),
+                chosen ? limitList.find((o) => o.value === limit)!.label.toLowerCase() : null,
+              )
+            : th.deliveredOnce,
       );
     } catch (err) {
       setError(errorText(err));
@@ -242,24 +254,24 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
   }
 
   return (
-    <article className="panel space-y-3 p-4" aria-label={`Held ${h.kind} from ${sender}`}>
+    <article className="panel space-y-3 p-4" aria-label={th.label(h.kind, sender)}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {h.from && <PartyChip party={h.from} compact />}
         <span className="muted">→</span>
         {h.to && <PartyChip party={h.to} compact />}
-        {h.via && <span className="muted text-xs">through {h.via.name}</span>}
+        {h.via && <span className="muted text-xs">{th.through(h.via.name)}</span>}
         <span className="muted ml-auto text-xs">{ago(h.created_at, now)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         {h.kind === 'answer' ? (
-          <span className="muted">An answer to a task your agent sent</span>
+          <span className="muted">{th.answerToTask}</span>
         ) : (
           <>
-            <span className="muted">Declared</span>
+            <span className="muted">{th.declared}</span>
             {h.purpose && <PurposeBadge purpose={h.purpose} />}
             {h.inferred.length > 0 && (
               <>
-                <span className="muted">· the text also asks to</span>
+                <span className="muted">{th.alsoAsks}</span>
                 {h.inferred.map((p) => (
                   <PurposeBadge key={p} purpose={p} />
                 ))}
@@ -272,31 +284,31 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
         {h.text}
       </blockquote>
       <div className="space-y-1 text-xs">
-        <div className="font-medium">Why it waits</div>
+        <div className="font-medium">{th.whyItWaits}</div>
         <ul className="muted list-disc space-y-0.5 pl-4">
           {h.reasons.map((reason) => (
             <li key={reason}>{reason}</li>
           ))}
         </ul>
-        {noticed.length > 0 && <p className="muted">Also noticed: {noticed.join('; ')}.</p>}
+        {noticed.length > 0 && <p className="muted">{th.alsoNoticed(noticed.join('; '))}</p>}
       </div>
       {error && <Alert tone="danger" title={error} />}
       <div className="flex flex-wrap items-end gap-2">
         <Button size="sm" variant="secondary" loading={busy === 'once'} disabled={!!busy} onClick={() => decide('once')}>
-          {h.kind === 'answer' ? 'Deliver it' : writes.length ? 'Allow once' : 'Deliver anyway'}
+          {h.kind === 'answer' ? th.deliverIt : writes.length ? th.allowOnce : th.deliverAnyway}
         </Button>
         {h.options.includes('always') && writes.length > 0 && (
           <>
             <Button size="sm" loading={busy === 'always'} disabled={!!busy} onClick={() => decide('always')}>
-              Always allow {writes.join(', ')} from {sender}
+              {th.alwaysAllow(writeWords, sender)}
             </Button>
             <div className="w-44">
-              <Select label="Limit" value={limit} onValueChange={setLimit} options={LIMIT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))} />
+              <Select label={th.limit} value={limit} onValueChange={setLimit} options={limitList.map((o) => ({ value: o.value, label: o.label }))} />
             </div>
           </>
         )}
         <Button size="sm" variant="danger" loading={busy === 'decline'} disabled={!!busy} onClick={() => decide('decline')}>
-          {h.kind === 'answer' ? 'Block it' : 'Decline'}
+          {h.kind === 'answer' ? th.blockIt : th.decline}
         </Button>
       </div>
     </article>
@@ -305,13 +317,14 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
 
 /** Purposes for the composer: allowed ones first, then the writes that would wait for the owner. */
 export function purposeOptions(purposes: { allowed: Purpose[]; ask_first: Purpose[] } | null, ownerName?: string) {
-  if (!purposes) return PURPOSES.map((p) => ({ value: p, label: `${purposeLabel(p)} · ${PURPOSE_HINTS[p].toLowerCase()}` }));
+  const t = messages().shared.purposeOptions;
+  if (!purposes) return PURPOSES.map((p) => ({ value: p, label: `${purposeLabel(p)} · ${purposeHint(p).toLowerCase()}` }));
   return PURPOSES.map((p) => {
     const allowed = purposes.allowed.includes(p);
     const first = purposes.ask_first.includes(p);
     return {
       value: p,
-      label: `${purposeLabel(p)}${first ? ` · asks ${ownerName ?? 'its owner'} first` : allowed ? '' : ' · not allowed'}`,
+      label: `${purposeLabel(p)}${first ? t.asksFirst(ownerName) : allowed ? '' : t.notAllowed}`,
       disabled: !allowed && !first,
     };
   });
@@ -324,21 +337,20 @@ export function defaultPurpose(purposes: { allowed: Purpose[] } | null): Purpose
 
 /** What may be asked under a new relation. Writes are never granted up front. */
 export function AskPresetField({ value, onChange, receiver }: { value: string; onChange: (v: string) => void; receiver: string }) {
+  const t = useT().shared.askPreset;
   return (
     <div className="space-y-2">
-      <div className="text-sm font-medium">What may be asked</div>
+      <div className="text-sm font-medium">{t.title}</div>
       <RadioCards
         layout="grid"
         minColumnWidth={150}
         value={value}
         onValueChange={onChange}
-        options={ASK_PRESETS.map((p) => ({ value: p.value, label: p.label, description: p.description }))}
+        options={askPresets().map((p) => ({ value: p.value, label: p.label, description: p.description }))}
       />
-      <p className="muted text-xs">
-        Writes (schedule, send, change, transact) are asked of {receiver} the first time. {receiver} can allow them once, or always from then on.
-      </p>
+      <p className="muted text-xs">{t.note(receiver)}</p>
     </div>
   );
 }
 
-export const presetAsks = (value: string) => ASK_PRESETS.find((p) => p.value === value)?.may_ask ?? ['*'];
+export const presetAsks = (value: string) => askPresets().find((p) => p.value === value)?.may_ask ?? ['*'];

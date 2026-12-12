@@ -7,13 +7,15 @@ import { Alert } from '@/components/arc/alert/alert';
 import { CopyButton } from '@/components/arc/copy-button/copy-button';
 import { JsonViewer } from '@/components/arc/json-viewer/json-viewer';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
-import { api, errorText, PLATFORM_LABELS, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState, type TaskState } from '@/lib/api';
+import { api, errorText, platformLabel, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState, type TaskState } from '@/lib/api';
+import { formatDate, messages, useT } from '@/lib/i18n';
 import { ago, clock } from '@/lib/time';
 import { Link } from '@/lib/router';
 import { AsksDialog, AsksSummary } from './purpose-parts';
 
 /** A labelled value with a copy button, for URLs, tokens and codes. */
 export function Secret({ label, value, note }: { label: string; value: string; note?: string }) {
+  const t = useT();
   return (
     <div className="space-y-1.5">
       <div className="text-sm font-medium">{label}</div>
@@ -21,7 +23,7 @@ export function Secret({ label, value, note }: { label: string; value: string; n
         <code className="mono panel min-w-0 flex-1 truncate px-3 py-2" style={{ borderRadius: 'var(--radius-control)' }}>
           {value}
         </code>
-        <CopyButton value={value} label={`Copy ${label.toLowerCase()}`} iconOnly />
+        <CopyButton value={value} label={t.common.actions.copy(label.toLowerCase())} iconOnly />
       </div>
       {note && <p className="muted text-xs">{note}</p>}
     </div>
@@ -31,18 +33,19 @@ export function Secret({ label, value, note }: { label: string; value: string; n
 export function PlatformBadge({ platform }: { platform: Platform }) {
   return (
     <Badge size="sm" outline>
-      {PLATFORM_LABELS[platform] ?? platform}
+      {platformLabel(platform)}
     </Badge>
   );
 }
 
 export function SeenBadge({ lastSeen, revoked, now }: { lastSeen: string | null; revoked: string | null; now: number }) {
-  if (revoked) return <Badge size="sm" tone="danger">Revoked</Badge>;
-  if (!lastSeen) return <Badge size="sm" tone="neutral">Never connected</Badge>;
+  const t = useT().shared.seen;
+  if (revoked) return <Badge size="sm" tone="danger">{t.revoked}</Badge>;
+  if (!lastSeen) return <Badge size="sm" tone="neutral">{t.neverConnected}</Badge>;
   const recent = now - new Date(lastSeen).getTime() < 15 * 60 * 1000;
   return (
     <Badge size="sm" tone={recent ? 'success' : 'neutral'} dot={recent}>
-      Seen {ago(lastSeen, now)}
+      {t.seen(ago(lastSeen, now))}
     </Badge>
   );
 }
@@ -59,11 +62,13 @@ type CallRow = Call & Record<string, unknown>;
 /** The call log: one row per HTTP request, with the decoded detail one click away. */
 export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: boolean }) {
   const [selected, setSelected] = useState<Call | null>(null);
+  const t = useT();
+  const tc = t.shared.calls;
   const columns: DataColumn<CallRow>[] = [
-    { key: 'at', label: 'When', sortable: true, width: 150, render: (_v, r) => <span className="mono">{clock(r.at)}</span> },
+    { key: 'at', label: tc.when, sortable: true, width: 150, render: (_v, r) => <span className="mono">{clock(r.at)}</span> },
     {
       key: 'path',
-      label: 'Request',
+      label: tc.request,
       render: (_v, r) => (
         <span className="mono">
           {r.http_method} {r.path}
@@ -74,7 +79,7 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
     },
     {
       key: 'status',
-      label: 'Status',
+      label: tc.status,
       sortable: true,
       width: 80,
       render: (_v, r) => (
@@ -83,11 +88,11 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
         </Badge>
       ),
     },
-    { key: 'auth', label: 'Auth', sortable: true, width: 80 },
-    { key: 'protocol_version', label: 'Protocol', sortable: true, width: 110, render: (v) => <span className="mono">{(v as string) ?? '·'}</span> },
+    { key: 'auth', label: tc.auth, sortable: true, width: 80 },
+    { key: 'protocol_version', label: tc.protocol, sortable: true, width: 110, render: (v) => <span className="mono">{(v as string) ?? '·'}</span> },
     {
       key: 'client_name',
-      label: 'Client',
+      label: tc.client,
       render: (_v, r) => (
         <span title={r.user_agent ?? undefined}>{r.client_name ? `${r.client_name}${r.client_version ? ` ${r.client_version}` : ''}` : <span className="muted">{shortAgent(r.user_agent)}</span>}</span>
       ),
@@ -96,14 +101,14 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
       ? [
           {
             key: 'agent_id',
-            label: 'Agent',
+            label: tc.agent,
             render: (v: unknown) =>
               v ? (
                 <Link href={`/agents/${v as string}`} className="link mono">
                   {(v as string).slice(0, 10)}…
                 </Link>
               ) : (
-                <span className="muted">none yet</span>
+                <span className="muted">{tc.noneYet}</span>
               ),
           } satisfies DataColumn<CallRow>,
         ]
@@ -114,7 +119,7 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
       width: 90,
       render: (_v, r) => (
         <Button size="sm" variant="ghost" onClick={() => setSelected(selected?.id === r.id ? null : r)}>
-          {selected?.id === r.id ? 'Hide' : 'Details'}
+          {selected?.id === r.id ? t.common.actions.hide : t.common.actions.details}
         </Button>
       ),
     },
@@ -126,20 +131,20 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
         rows={calls as CallRow[]}
         columns={columns}
         rowKey="id"
-        caption="Calls"
-        emptyMessage="No calls yet. Connect the agent and run it once."
+        caption={tc.caption}
+        emptyMessage={tc.empty}
         defaultSort={{ key: 'at', direction: 'desc' }}
-        itemName={{ one: 'call', other: 'calls' }}
+        itemName={tc.itemName}
       />
       {selected && (
         <div className="panel p-4">
           <JsonViewer
             data={{ ...selected, detail: selected.detail }}
-            rootName={`call ${selected.id}`}
+            rootName={tc.rootName(selected.id)}
             defaultExpandDepth={3}
             copyable
             maxHeight={420}
-            label="Call detail"
+            label={tc.detail}
           />
         </div>
       )}
@@ -187,7 +192,6 @@ export function Section({ title, description, action, children }: { title: strin
 // ---- parties -----------------------------------------------------------------
 
 const KIND_ICONS = { person: User, agent: Bot, org: Building2, team: Users } as const;
-export const KIND_LABELS = { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team', routine: 'Routine' } as const;
 
 /** A party: picture or icon, name, and its Entente id. */
 export function PartyChip({ party, compact, href }: { party: PartyInfo; compact?: boolean; href?: string }) {
@@ -235,9 +239,10 @@ const STATE_TONES: Record<RelationState, 'success' | 'warning' | 'neutral' | 'da
 };
 
 export function StateBadge({ state }: { state: RelationState }) {
+  const t = useT();
   return (
     <Badge size="sm" tone={STATE_TONES[state]} dot={state === 'active'}>
-      {state}
+      {t.common.relationStates[state]}
     </Badge>
   );
 }
@@ -251,52 +256,30 @@ const TASK_TONES: Record<TaskState, 'success' | 'warning' | 'neutral' | 'danger'
   failed: 'danger',
   canceled: 'neutral',
 };
-const TASK_LABELS: Record<TaskState, string> = {
-  submitted: 'waiting for pickup',
-  working: 'read',
-  input_required: 'asks you something',
-  completed: 'answered',
-  rejected: 'refused',
-  failed: 'failed',
-  canceled: 'canceled',
-};
-
 export function TaskBadge({ state, awaiting }: { state: TaskState; awaiting?: 'owner' | null }) {
+  const t = useT().common;
   if (awaiting === 'owner') {
     return (
       <Badge size="sm" tone="warning" dot>
-        waiting for its owner
+        {t.waitingForOwner}
       </Badge>
     );
   }
   return (
     <Badge size="sm" tone={TASK_TONES[state]}>
-      {TASK_LABELS[state]}
+      {t.taskStates[state]}
     </Badge>
   );
 }
 
 /** What a relation means, in a sentence. */
 export function relationSentence(r: Relation): ReactNode {
+  const t = messages();
   const a = <strong>{r.from.name}</strong>;
   const b = <strong>{r.to.name}</strong>;
-  if (r.kind === 'consults') return <>{a} can ask {b}</>;
-  if (r.kind === 'talks_to') return <>{a} and {b} can ask each other</>;
-  if (r.kind === 'delegates') return <>{a} hands tasks to {b}, which acts on its behalf</>;
-  if (r.kind === 'informs') return <>{a} keeps {b} posted</>;
-  if (r.kind === 'reviews') return <>{a} hands in work for {b} to review</>;
-  if (r.kind === 'authorizes') return <>{b} asks {a} before it acts, and {a} approves or denies</>;
-  return <>{a} is {r.terms.role ? `${r.terms.role === 'admin' ? 'an' : 'a'} ${r.terms.role}` : 'a member'} of {b}</>;
+  if (r.kind === 'member_of') return t.shared.relations.sentence.member_of(a, b, r.terms.role ? t.common.roleWithArticle(r.terms.role) : null);
+  return t.shared.relations.sentence[r.kind](a, b);
 }
-
-const ACTION_LABELS: Record<Action, string> = {
-  accept: 'Accept',
-  reject: 'Reject',
-  withdraw: 'Withdraw',
-  suspend: 'Suspend',
-  resume: 'Resume',
-  revoke: 'Revoke',
-};
 
 /** Relations with the moves the person may make on each. */
 export function RelationList({
@@ -313,6 +296,8 @@ export function RelationList({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Relation | null>(null);
+  const t = useT();
+  const tr = t.shared.relations;
   if (!relations.length) return <p className="muted text-sm">{empty}</p>;
 
   async function act(r: Relation, action: Action) {
@@ -342,7 +327,7 @@ export function RelationList({
                 <StateBadge state={r.state} />
                 {r.kind !== 'member_of' && !r.signed && r.state === 'active' && (
                   <Badge size="sm" outline>
-                    not signed yet
+                    {tr.notSignedYet}
                   </Badge>
                 )}
               </div>
@@ -350,17 +335,17 @@ export function RelationList({
               <AsksSummary relation={r} />
               <p className="muted text-xs">
                 {r.state === 'proposed'
-                  ? `Proposed by ${r.proposed_by === 'from' ? r.from.name : r.to.name}`
+                  ? tr.proposedBy(r.proposed_by === 'from' ? r.from.name : r.to.name)
                   : r.state === 'active'
-                    ? `Valid until ${new Date(r.valid_until).toLocaleDateString()}`
-                    : `Since ${new Date(r.decided_at ?? r.created_at).toLocaleDateString()}`}
+                    ? tr.validUntil(formatDate(r.valid_until))
+                    : tr.since(formatDate(r.decided_at ?? r.created_at))}
                 {r.note ? ` · “${r.note}”` : ''}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               {(r.edit_asks?.from || r.edit_asks?.to) && (
                 <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>
-                  What they may ask
+                  {tr.whatTheyMayAsk}
                 </Button>
               )}
               {r.can.map((action) => (
@@ -371,7 +356,7 @@ export function RelationList({
                   loading={busy === `${r.id}:${action}`}
                   onClick={() => act(r, action)}
                 >
-                  {r.kind === 'member_of' && action === 'revoke' ? 'Remove' : ACTION_LABELS[action]}
+                  {r.kind === 'member_of' && action === 'revoke' ? t.common.actions.remove : t.common.relationActions[action]}
                 </Button>
               ))}
             </div>
@@ -383,3 +368,6 @@ export function RelationList({
   );
 }
 
+
+/** Interim: pages not yet translated still read this table; t.common.kinds replaces it. */
+export const KIND_LABELS = { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team', routine: 'Routine' } as const;
