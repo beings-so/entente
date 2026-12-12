@@ -19,7 +19,8 @@ export async function freePort(): Promise<number> {
 export async function startAtrium(env: Record<string, string> = {}, options: AppOptions = {}) {
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
-  const config = loadConfig({ PORT: String(port), PUBLIC_URL: base, ...env });
+  // The review of an agent's first messages is off unless a test turns it on.
+  const config = loadConfig({ PORT: String(port), PUBLIC_URL: base, TRUST_REVIEW: '0', ...env });
   const db = await openDb({});
   const built = createApp(config, db, options);
   const server = built.app.listen(port, '127.0.0.1');

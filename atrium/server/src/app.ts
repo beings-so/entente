@@ -22,6 +22,7 @@ import { Network } from './network.js';
 import { Webhooks, type WebhookOptions } from './webhooks.js';
 import { Sealer } from './secrets.js';
 import { Routines, type RoutineOptions } from './routines.js';
+import { Demo } from './demo.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
@@ -45,14 +46,15 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const relations = new Relations(db, parties);
   const groups = new Groups(db, relations, parties);
   const checks = new Checks(db);
-  const messages = new Messages(db, relations, parties, checks, options.screener);
+  const messages = new Messages(db, relations, parties, checks, options.screener, config.trustReview);
   const auth = new Auth(config, accounts, parties, options.fetch);
   const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
   const routines = new Routines(db, parties, relations, { sealer, ...options.routines });
   const network = new Network(db, relations, groups, parties, routines);
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   messages.onDeliver = (agentId) => webhooks.nudge(agentId);
-  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth };
+  const demo = new Demo(db, store, groups, relations);
+  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth, demo };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

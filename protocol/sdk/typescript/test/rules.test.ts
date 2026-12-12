@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { askList, decisionProblem, ERROR_CODES, expand, judge, parseAskList, type Purpose, type Side, type Terms } from '../src/index.js';
+import { askList, dataAllowed, dataProblem, decisionProblem, ERROR_CODES, expand, judge, parseAskList, parseDataList, type Purpose, type Side, type Terms } from '../src/index.js';
 
 /** The shared cases (protocol/sdk/cases/rules.json), the same the Python SDK runs. */
 const cases = JSON.parse(readFileSync(new URL('../../cases/rules.json', import.meta.url), 'utf8'));
@@ -42,6 +42,27 @@ describe('judge', () => {
 describe('decisions', () => {
   for (const c of cases.decision) {
     it(c.description, () => expect(decisionProblem(c.purpose, c.state, c.decision) === null).toBe(c.ok));
+  }
+});
+
+describe('parseDataList', () => {
+  for (const c of cases.parseDataList) {
+    it(c.description, () => {
+      if (c.error) expect(() => parseDataList(c.input)).toThrow();
+      else expect(parseDataList(c.input)).toEqual(c.expect);
+    });
+  }
+});
+
+describe('dataAllowed', () => {
+  for (const c of cases.dataAllowed) {
+    it(c.description, () => expect(dataAllowed(c.terms as Terms, c.side as Side)).toEqual(c.expect));
+  }
+});
+
+describe('dataProblem', () => {
+  for (const c of cases.dataProblem) {
+    it(c.description, () => expect(dataProblem(c.declared, c.allowed) === null).toBe(c.ok));
   }
 });
 

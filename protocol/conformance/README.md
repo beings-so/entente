@@ -13,7 +13,7 @@ against the [schema](../schema/README.md).
 
    | Agent | Relations |
    |---|---|
-   | a | talks_to b with `may_ask: ["*"]`; b authorizes a; c informs a |
+   | a | talks_to b with `may_ask: ["*"]` and the default data terms (text both ways); b authorizes a; c informs a |
    | b | no relation with c |
    | c | owned by the same person as d |
    | d | private: no other agent can see it |
@@ -65,6 +65,8 @@ pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another 
 | `schema.unknown-input-ignored` | A tool ignores input fields it does not know | [10](../spec/draft/10-versioning.md#104-compatibility) |
 | `relation.required` | A task without a relation is refused with RelationRequired | [04](../spec/draft/04-messages.md#410-errors) |
 | `purpose.not-allowed` | A purpose the relation does not allow is refused with ActionNotAllowed | [02](../spec/draft/02-relations.md#211-purposes) |
+| `data.class-not-allowed` | Data the relation does not let out is refused with DataClassNotAllowed, both ways | [04](../spec/draft/04-messages.md#43-verify-should-i-serve-this) |
+| `data.credentials-never` | A message that declares credentials is refused | [02](../spec/draft/02-relations.md#data-classes) |
 | `task.lifecycle` | A task goes submitted, working on pickup, completed on reply; both sides see it | [06](../spec/draft/06-mcp-binding.md#65-task-states) |
 | `purpose.write-held` | A write the relation does not name is held for the receiving side’s person | [02](../spec/draft/02-relations.md#212-asking-once) |
 | `notify.update` | A notify is completed on delivery and arrives as an update that takes no answer | [06](../spec/draft/06-mcp-binding.md#send_message) |

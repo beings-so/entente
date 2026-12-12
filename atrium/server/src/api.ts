@@ -1,14 +1,15 @@
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
-import type { Config } from './config.js';
+import { MAX_TRUST_REVIEW, type Config } from './config.js';
 import { agentMcpUrl } from './oauth.js';
 import type { User } from './accounts.js';
+import type { Demo } from './demo.js';
 import type { Auth } from './auth.js';
 import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visibility } from './store.js';
 import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
 import { groupKey, type Group, type Groups } from './groups.js';
 import { MAX_TEXT, type Held, type Messages, type Task } from './messages.js';
-import { LISTING_KINDS, askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
+import { LISTING_KINDS, askList, dataAllowed, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Network } from './network.js';
@@ -34,6 +35,7 @@ export interface Hub {
   webhooks: Webhooks;
   routines: Routines;
   auth: Auth;
+  demo: Demo;
 }
 
 /** Words for probes: the agent proves it read the message by sending the word back. */
@@ -53,7 +55,7 @@ const sayRuns = <T extends { last_error: string | null; runs: { error: string | 
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth, demo } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -112,6 +114,12 @@ export function apiRouter(hub: Hub): Router {
           edit_asks: {
             from: LISTING_KINDS.includes(r.kind as never) && (r.state === 'active' || r.state === 'suspended') && mine.has(r.to_party),
             to: r.kind === 'talks_to' && (r.state === 'active' || r.state === 'suspended') && mine.has(r.from_party),
+          },
+          // What may leave each side (spec 02, 2.3); the side whose data it is lets more out.
+          data: { from: dataAllowed(r.terms, 'from'), to: dataAllowed(r.terms, 'to') },
+          edit_data: {
+            from: ['proposed', 'active', 'suspended'].includes(r.state) && mine.has(r.from_party),
+            to: ['proposed', 'active', 'suspended'].includes(r.state) && mine.has(r.to_party),
           },
           note: r.note,
           created_at: r.created_at,
@@ -208,6 +216,8 @@ export function apiRouter(hub: Hub): Router {
       via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
       inbox: await messages.inboxSummary(agent.id),
       webhook: await webhookFor(req, agent.id),
+      /** What a null trust_review means: Atrium's default number of first messages to review. */
+      trust_review_default: config.trustReview,
     });
   });
 
@@ -290,7 +300,10 @@ export function apiRouter(hub: Hub): Router {
 
   router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
-    const { name, description, public_visibility } = (req.body ?? {}) as Record<string, unknown>;
+    const { name, description, public_visibility, trust_review } = (req.body ?? {}) as Record<string, unknown>;
+    if (trust_review !== undefined && trust_review !== null && (!Number.isInteger(trust_review) || (trust_review as number) < 0 || (trust_review as number) > MAX_TRUST_REVIEW)) {
+      throw fail('invalid_trust_review', `Review between 0 and ${MAX_TRUST_REVIEW} first messages, or null for Atrium's default.`);
+    }
     if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > 80)) throw fail('invalid_name', 'Give the agent a name, up to 80 characters.');
     if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 500)) {
       throw fail('invalid_description', 'The description takes up to 500 characters.');
@@ -302,6 +315,7 @@ export function apiRouter(hub: Hub): Router {
       name: typeof name === 'string' ? name.trim() : undefined,
       description: description === undefined ? undefined : typeof description === 'string' && description.trim() ? description.trim() : null,
       public_visibility: public_visibility as Visibility | undefined,
+      trust_review: trust_review as number | null | undefined,
     });
     res.json({ agent: updated });
   });
@@ -366,6 +380,29 @@ export function apiRouter(hub: Hub): Router {
         resolved_at: c.resolved_at,
       })),
     });
+  });
+
+  // ---- demo data (operators) ------------------------------------------------
+
+  function requireOperator(user: User) {
+    if (!auth.isOperator(user)) throw fail('forbidden', 'Only operators manage demo data.', 403);
+  }
+
+  router.get('/api/demo', auth.requireUser, async (_req, res) => {
+    requireOperator(me(res));
+    res.json(await demo.state());
+  });
+
+  /** Creates the demo company, owned by the operator who asks. Asking again changes nothing. */
+  router.post('/api/demo', auth.requireUser, async (_req, res) => {
+    const user = me(res);
+    requireOperator(user);
+    res.json(await demo.create(user));
+  });
+
+  router.delete('/api/demo', auth.requireUser, async (_req, res) => {
+    requireOperator(me(res));
+    res.json(await demo.remove());
   });
 
   router.get('/api/calls', auth.requireUser, async (req, res) => {
@@ -531,6 +568,14 @@ export function apiRouter(hub: Hub): Router {
     res.json({ relation: (await renderRelations([relation], me(res)))[0] });
   });
 
+  /** What data may leave one side of a relation (spec 02, 2.3). */
+  router.put('/api/relations/:id/data', auth.requireUser, async (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const side = body.side === 'to' ? 'to' : 'from';
+    const relation = await relations.setData(req.params.id as string, side as Side, body.data_classes, { type: 'user', user: me(res) });
+    res.json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
   /** Proposals to answer, and messages held for this person (spec 02, 2.12). */
   router.get('/api/approvals', auth.requireUser, async (req, res) => {
     const user = me(res);
@@ -545,6 +590,9 @@ export function apiRouter(hub: Hub): Router {
       const check = checksOf.get(m.id);
       const request = m.from_party === m.t_from;
       const needs = check?.needs ?? [];
+      // Data classes the sending side's person may let out; writes the receiving side's may allow.
+      const share = needs.filter((n) => !isPurpose(n));
+      const grant = needs.filter((n) => isPurpose(n));
       return {
         id: m.id,
         task_id: m.task_id,
@@ -559,7 +607,18 @@ export function apiRouter(hub: Hub): Router {
         signals: (check?.signals ?? []).map((sig) => say(req, sig.label)),
         text: m.text,
         created_at: m.created_at,
-        options: request && needs.length ? ['once', 'always', 'decline'] : ['once', 'decline'],
+        share,
+        grant,
+        /** Whose side this person is on: the side the message leaves (its data), or the side it goes to. */
+        side: m.hold_for === info.get(m.from_party)?.owner ? 'sending' : 'receiving',
+        /** One of the first messages its agent sends under this relation: Trust ends that review. */
+        trust_period: check?.trust_period ?? false,
+        options: [
+          'once',
+          ...(share.length || (request && grant.length) ? ['always'] : []),
+          ...(check?.trust_period ? ['trust'] : []),
+          'decline',
+        ],
       };
     });
   }
@@ -567,7 +626,9 @@ export function apiRouter(hub: Hub): Router {
   router.post('/api/held/:id', auth.requireUser, async (req, res) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const decision = body.decision;
-    if (decision !== 'once' && decision !== 'always' && decision !== 'decline') throw fail('invalid_decision', 'Decide once, always or decline.');
+    if (decision !== 'once' && decision !== 'always' && decision !== 'trust' && decision !== 'decline') {
+      throw fail('invalid_decision', 'Decide once, always, trust or decline.');
+    }
     res.json(await messages.decide(req.params.id as string, decision, me(res), parseLimit(body.limit)));
   });
 

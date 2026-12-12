@@ -197,6 +197,8 @@ create table if not exists login_states (
 alter table agents add column if not exists owner_id text references users(id);
 alter table agents add column if not exists description text;
 alter table agents add column if not exists public_visibility text not null default 'private';
+-- How many messages the agent sends under a new relation before its person stops reviewing them; null is the hub's default.
+alter table agents add column if not exists trust_review integer;
 
 -- ---- Organizations and teams ---------------------------------------------
 
@@ -244,6 +246,12 @@ create table if not exists relations (
 );
 create index if not exists relations_from on relations(from_party, state);
 create index if not exists relations_to on relations(to_party, state);
+-- When each side's person ended the review of the first messages its agent sends.
+-- Relations from before the review existed count as trusted: the default fills them once.
+alter table relations add column if not exists from_trusted_at timestamptz default now();
+alter table relations alter column from_trusted_at drop default;
+alter table relations add column if not exists to_trusted_at timestamptz default now();
+alter table relations alter column to_trusted_at drop default;
 
 create table if not exists relation_events (
   seq bigserial primary key,
@@ -311,6 +319,8 @@ alter table messages add column if not exists purpose text;
 alter table messages add column if not exists hold_for text;
 alter table messages add column if not exists approved_by text;
 alter table messages add column if not exists approved_at timestamptz;
+-- The second person of a two-step hold: the receiving side's, after the sending side's.
+alter table messages add column if not exists next_hold jsonb;
 create index if not exists messages_held on messages(hold_for) where status = 'held';
 
 -- Decisions on authorize and review tasks (spec 04, 4.11): approved, denied or changes_requested.
@@ -352,6 +362,14 @@ create table if not exists checks (
 create index if not exists checks_from on checks(from_party, seq desc);
 create index if not exists checks_to on checks(to_party, seq desc);
 create index if not exists checks_message on checks(message_id);
+-- The hold reviews one of the first messages an agent sends under a relation.
+alter table checks add column if not exists trust_period boolean not null default false;
+
+-- Parties an operator's demo data created (demo.ts), so it can be removed whole.
+create table if not exists demo_parties (
+  party text primary key,
+  created_at timestamptz not null default now()
+);
 create index if not exists checks_relation on checks(relation_id, created_at);
 
 -- Where each party sits on one person's network canvas. Each person sees a

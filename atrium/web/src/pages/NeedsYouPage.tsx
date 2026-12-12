@@ -11,7 +11,8 @@ import { HeldCard } from './purpose-parts';
 
 /**
  * What waits for the person: messages held for their OK (a write a relation
- * does not allow yet, or text that tries to instruct an agent), and relations
+ * does not allow yet, text that tries to instruct an agent, data their side
+ * does not share yet, an agent's first messages to someone new), and relations
  * proposed to them, their agents, or a group they run. Agents never accept on
  * their own; their owner does it here.
  */

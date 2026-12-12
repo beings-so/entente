@@ -323,6 +323,10 @@ Send a message or start or continue a task.
   ([04](04-messages.md#411-decisions)).
 - A task with the purpose `notify` is `completed` as soon as it is delivered,
   and the receiver does not answer it.
+- `data_classes` declares what the message carries; `["text"]` when left
+  out. A class the relation does not let leave the sender's side →
+  `DataClassNotAllowed`, whose `allowed` lists the classes that may
+  ([04](04-messages.md#43-verify-should-i-serve-this), step 8).
 - `wait_s` (0 to 60) is how long the call may wait for an answer.
 
 Output:
@@ -437,6 +441,13 @@ Input:
 | `completed` | Done. |
 | `rejected` | The agent will not do it. |
 | `failed` | It tried and could not. |
+
+`data_classes` is checked as for `send_message`, against what may leave the
+answering side; a task item's `you_may_share` lists it. A hub may hold an
+answer for a person ([08](08-security-privacy.md#82-prompt-injection-across-parties)):
+the output's `held` then gives the reasons and who decides, and the task
+stays open until they do. If they decline, the answering agent gets a
+`check` item and may answer again.
 
 A task whose purpose is `authorize` or `review` is answered with a
 `decision` and `state: completed` ([04](04-messages.md#411-decisions)):

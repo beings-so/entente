@@ -10,6 +10,7 @@ import { api, errorText, type HeldMessage, type Limit, type Relation } from '@/l
 import { formatDate, messages, useT } from '@/lib/i18n';
 import { askPresets, EVERYDAY, limitOptions, purposeHint, PURPOSES, purposeLabel, isPurpose, isWrite, WRITES, type Purpose } from '@/lib/purposes';
 import { ago, useNow } from '@/lib/time';
+import { DATA_CLASSES, DATA_HINTS, dataLabel } from '@/lib/data';
 import { PartyChip } from './shared';
 
 /** A purpose as a tag. Writes stand out: they change something in the receiver's world. */
@@ -66,7 +67,119 @@ export function AsksSummary({ relation: r }: { relation: Relation }) {
     <div className="space-y-1">
       {r.kind === 'authorizes' ? line(r.to.name, r.asks.to) : line(r.kind === 'talks_to' ? r.from.name : null, r.asks.from)}
       {r.kind === 'talks_to' && line(r.to.name, r.asks.to)}
+      <DataSummary relation={r} />
     </div>
+  );
+}
+
+/** What data may leave each side, when either side lets out more than text. */
+function DataSummary({ relation: r }: { relation: Relation }) {
+  if (!r.data) return null;
+  const plain = (list: string[]) => list.length === 1 && list[0] === 'text';
+  if (plain(r.data.from) && plain(r.data.to)) return null;
+  const line = (who: string, list: string[]) => (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="muted">{who} may share:</span>
+      {list.map((c) => (
+        <Badge key={c} size="sm" outline={c === 'text'} color={c === 'text' ? undefined : 'sky'} title={DATA_HINTS[c]}>
+          {dataLabel(c).toLowerCase()}
+        </Badge>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      {line(r.from.name, r.data.from)}
+      {line(r.to.name, r.data.to)}
+    </>
+  );
+}
+
+/**
+ * Chooses what data may leave the person's own side of a relation (spec 02,
+ * 2.3). Text always may; credentials never. A message that carries more
+ * waits for them first.
+ */
+export function DataDialog({ relation: r, onClose, onDone }: { relation: Relation; onClose: () => void; onDone: () => void }) {
+  const sides = (['from', 'to'] as const).filter((s) => r.edit_data[s]);
+  const [side, setSide] = useState<'from' | 'to'>(sides[0] ?? 'from');
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(r.data[sides[0] ?? 'from']));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const own = side === 'from' ? r.from : r.to;
+  const other = side === 'from' ? r.to : r.from;
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/api/relations/${r.id}/data`, { method: 'PUT', body: { side, data_classes: DATA_CLASSES.filter((c) => c === 'text' || chosen.has(c)) } });
+      onDone();
+      onClose();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        title={`What ${own.name} may share with ${other.name}`}
+        description="Plain text always goes. Anything else your side does not share here waits for you first, where you can let it go once or from then on. Passwords and keys never go."
+      >
+        <div className="space-y-4">
+          {sides.length > 1 && (
+            <SegmentedControl
+              label="Which side"
+              value={side}
+              onValueChange={(v) => {
+                setSide(v as 'from' | 'to');
+                setChosen(new Set(r.data[v as 'from' | 'to']));
+              }}
+              options={[
+                { value: 'from', label: `${r.from.name} shares` },
+                { value: 'to', label: `${r.to.name} shares` },
+              ]}
+            />
+          )}
+          <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
+            {DATA_CLASSES.filter((c) => c !== 'text').map((c) => (
+              <li key={c} className="flex flex-wrap items-center gap-3 py-2.5" style={{ borderColor: 'var(--border)' }}>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium">{dataLabel(c)}</div>
+                  <div className="muted text-xs">{DATA_HINTS[c]}</div>
+                </div>
+                <SegmentedControl
+                  label={`${dataLabel(c)} from ${own.name}`}
+                  value={chosen.has(c) ? 'yes' : 'no'}
+                  onValueChange={(v) => {
+                    const next = new Set(chosen);
+                    if (v === 'yes') next.add(c);
+                    else next.delete(c);
+                    setChosen(next);
+                  }}
+                  options={[
+                    { value: 'no', label: 'Ask me first' },
+                    { value: 'yes', label: 'Shared' },
+                  ]}
+                />
+              </li>
+            ))}
+          </ul>
+          {error && <Alert tone="danger" title={error} />}
+          <div className="flex gap-2">
+            <Button loading={busy} onClick={save}>
+              Save
+            </Button>
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -212,9 +325,11 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
 }
 
 /**
- * A message held for this person (spec 02, 2.12): allow it once, allow its
- * writes from this sender from now on, or decline. An answer held because it
- * tried to instruct the agent can be delivered or blocked.
+ * A message held for this person (spec 02, 2.12). On the receiving side:
+ * allow it once, allow its writes from this sender from now on, or decline.
+ * On the sending side, what their own agent sends: deliver it, let the data
+ * it carries go from now on, trust the agent under this relation after its
+ * first messages, or block it.
  */
 export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outcome: string) => void }) {
   const now = useNow(30000);
@@ -224,27 +339,40 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
   const t = useT();
   const th = t.shared.held;
   const limitList = limitOptions();
-  const writes = h.needs.filter((p) => isWrite(p));
+  const writes = h.grant.filter((p) => isWrite(p));
   const writeWords = writes.map((p) => purposeLabel(p).toLowerCase()).join(', ');
   const sender = h.from?.name ?? th.theSender;
+  const receiver = h.to?.name ?? th.theOtherSide;
+  const sending = h.side === 'sending';
   const noticed = h.signals.filter((s) => !h.reasons.includes(s));
+  const shareWords = h.share.map((c) => dataLabel(c).toLowerCase()).join(', ');
 
-  async function decide(decision: 'once' | 'always' | 'decline') {
+  async function decide(decision: 'once' | 'always' | 'trust' | 'decline') {
     setBusy(decision);
     setError(null);
     try {
       const chosen = limitList.find((o) => o.value === limit)?.limit;
-      const r = await api<{ state: string; granted?: string[] }>(`/api/held/${h.id}`, { body: { decision, limit: decision === 'always' ? chosen : undefined } });
+      const r = await api<{ state: string; granted?: string[]; shared?: string[] }>(`/api/held/${h.id}`, {
+        body: { decision, limit: decision === 'always' ? chosen : undefined },
+      });
       onDone(
         r.state === 'declined'
-          ? th.declined(sender)
-          : r.granted?.length
-            ? th.deliveredAlways(
-                sender,
-                r.granted.map((p) => purposeLabel(p).toLowerCase()).join(', '),
-                chosen ? limitList.find((o) => o.value === limit)!.label.toLowerCase() : null,
-              )
-            : th.deliveredOnce,
+          ? sending && h.kind === 'answer'
+            ? th.blocked(sender)
+            : th.declined(sender)
+          : r.state === 'held'
+            ? th.released(receiver)
+            : decision === 'trust'
+              ? th.deliveredTrusted(sender, receiver)
+              : r.shared?.length
+                ? th.deliveredShared(r.shared.map((c) => dataLabel(c).toLowerCase()).join(', '), receiver)
+                : r.granted?.length
+                  ? th.deliveredAlways(
+                      sender,
+                      r.granted.map((p) => purposeLabel(p).toLowerCase()).join(', '),
+                      chosen ? limitList.find((o) => o.value === limit)!.label.toLowerCase() : null,
+                    )
+                  : th.deliveredOnce,
       );
     } catch (err) {
       setError(errorText(err));
@@ -263,7 +391,12 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
         <span className="muted ml-auto text-xs">{ago(h.created_at, now)}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        {h.kind === 'answer' ? (
+        {sending ? (
+          <span className="muted">
+            {h.kind === 'answer' ? th.yourAnswerTo(receiver) : th.wantsToSend(receiver)}
+            {h.share.length > 0 && th.carries(shareWords)}
+          </span>
+        ) : h.kind === 'answer' ? (
           <span className="muted">{th.answerToTask}</span>
         ) : (
           <>
@@ -295,9 +428,19 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
       {error && <Alert tone="danger" title={error} />}
       <div className="flex flex-wrap items-end gap-2">
         <Button size="sm" variant="secondary" loading={busy === 'once'} disabled={!!busy} onClick={() => decide('once')}>
-          {h.kind === 'answer' ? th.deliverIt : writes.length ? th.allowOnce : th.deliverAnyway}
+          {sending || h.kind === 'answer' ? th.deliverIt : writes.length ? th.allowOnce : th.deliverAnyway}
         </Button>
-        {h.options.includes('always') && writes.length > 0 && (
+        {h.options.includes('always') && h.share.length > 0 && (
+          <Button size="sm" loading={busy === 'always'} disabled={!!busy} onClick={() => decide('always')}>
+            {th.alwaysShare(shareWords, receiver)}
+          </Button>
+        )}
+        {h.options.includes('trust') && (
+          <Button size="sm" loading={busy === 'trust'} disabled={!!busy} onClick={() => decide('trust')}>
+            {th.trust(sender, receiver)}
+          </Button>
+        )}
+        {h.options.includes('always') && writes.length > 0 && !h.share.length && (
           <>
             <Button size="sm" loading={busy === 'always'} disabled={!!busy} onClick={() => decide('always')}>
               {th.alwaysAllow(writeWords, sender)}

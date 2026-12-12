@@ -2,10 +2,28 @@ import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import { newId } from './secrets.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties, type PartyInfo } from './parties.js';
-import { RelationError, type Candidate, type Relations } from './relations.js';
+import { RelationError, type Candidate, type Relation, type Relations } from './relations.js';
 import type { Checks } from './checks.js';
 import { screenText, type ContentScreener, type ModelVerdict, type Signal } from './screen.js';
-import { DECISIONS, PURPOSES, WHY_WORDS, isDecisionPurpose, isPurpose, isWrite, judge, type Decision, type Limit, type Purpose, type Verdict, type Why } from './purposes.js';
+import {
+  DECISIONS,
+  DEFAULT_DATA,
+  PURPOSES,
+  WHY_WORDS,
+  dataAllowed,
+  dataProblem,
+  isDecisionPurpose,
+  isPurpose,
+  isWrite,
+  judge,
+  type DataClass,
+  type Decision,
+  type Limit,
+  type Purpose,
+  type Side,
+  type Verdict,
+  type Why,
+} from './purposes.js';
 import { decisionProblem } from '@entente/sdk/rules';
 
 /**
@@ -64,18 +82,86 @@ export interface Message {
   purpose: string | null;
   decision: Decision | null;
   hold_for: string | null;
+  /** Who decides after `hold_for`, and on what, when a hold has two steps. */
+  next_hold: Stage | null;
   approved_by: string | null;
   approved_at: Date | null;
   created_at: Date;
 }
 
+/** One person's part of a hold: who decides, why, and what Always would allow. */
+export interface Stage {
+  decided_by: string;
+  reasons: string[];
+  /** Writes the receiving side's person may allow, or data classes the sending side's person may let out. */
+  needs: string[];
+  /** The ledger's code for it. */
+  code: string;
+  /** One of the first messages an agent sends under a relation: the person may trust it from now on. */
+  trust?: boolean;
+}
+
 /** Why a message waits for a person, for the sender and for the person. */
 export interface Held {
+  /** Writes that need the receiving side's person. */
   purposes: Purpose[];
+  /** Every reason, for both steps. */
   reasons: string[];
-  /** The person who decides. */
+  /** The person who decides first. */
   decided_by: string;
+  /** What the first person decides on. */
+  needs: string[];
+  code: string;
+  trust: boolean;
+  /** The receiving side's person, who decides once the sending side's person released it. */
+  next: Stage | null;
 }
+
+/**
+ * A hold in at most two steps (spec 02, 2.12; spec 08, 8.2): first the
+ * sender's own person, for what would leave their side, then the receiving
+ * side's person, for what is asked of it. One person deciding both decides once.
+ */
+function holdOf(own: Stage | null, theirs: Stage | null, purposes: Purpose[]): Held | null {
+  if (own && theirs && own.decided_by === theirs.decided_by) {
+    own = { ...own, reasons: [...own.reasons, ...theirs.reasons], needs: [...own.needs, ...theirs.needs], code: own.trust && !own.needs.length ? theirs.code : own.code };
+    theirs = null;
+  }
+  const first = own ?? theirs;
+  if (!first) return null;
+  return {
+    purposes,
+    reasons: [...(own?.reasons ?? []), ...(theirs?.reasons ?? [])],
+    decided_by: first.decided_by,
+    needs: first.needs,
+    code: first.code,
+    trust: first.trust ?? false,
+    next: own ? theirs : null,
+  };
+}
+
+/**
+ * Adds the review of an agent's first messages to its own person's stage
+ * (Atrium's own rule: spec 02, 2.3 lets a side ask a person more often than
+ * the terms require).
+ */
+function withTrust(own: Stage | null, trial: Trial | null, owner: string | null): Stage | null {
+  if (!trial || !owner) return own;
+  const reason = `one of the first messages your agent sends under this relation (${trial.sent + 1} of ${trial.of})`;
+  if (own) return { ...own, reasons: [...own.reasons, reason], trust: true };
+  return { decided_by: owner, reasons: [reason], needs: [], code: 'trust_period', trust: true };
+}
+
+/** Where an agent stands in the review of its first messages under a relation. */
+interface Trial {
+  sent: number;
+  of: number;
+}
+
+/** The data classes the model read that may not leave the sender's side. */
+const leaking = (v: ModelVerdict | null, shareable: readonly string[]) => (v?.data_classes ?? []).filter((c) => !shareable.includes(c));
+
+const dataReasons = (classes: string[]) => classes.map((c) => `carries ${c}, which this relation does not let leave its side`);
 
 interface MailboxRow {
   seq: string;
@@ -95,6 +181,24 @@ interface Judged {
 
 const unique = <T>(list: T[]) => [...new Set(list)];
 
+/** What the ledger keeps of a model's verdict: its view and the numbers, never the text. */
+const noteOf = (v: ModelVerdict | null): Record<string, unknown> | null =>
+  v
+    ? {
+        model: v.model,
+        injection: v.injection,
+        writes: v.writes,
+        fits_purpose: v.fits_purpose,
+        data_classes: v.data_classes,
+        reason: v.reason,
+        ms: v.ms,
+        ...(v.scores ? { scores: v.scores } : {}),
+      }
+    : null;
+
+/** The data classes a message declares; text when it declares none. */
+const declaredData = (given: string[] | null | undefined): string[] => (given?.length ? unique(given) : [...DEFAULT_DATA]);
+
 export class Messages {
   /** Told when a task or an answer lands in an agent's mailbox (to wake the agent). */
   onDeliver?: (agentId: string) => void;
@@ -105,6 +209,8 @@ export class Messages {
     private readonly parties: Parties,
     private readonly checks: Checks,
     private readonly screener?: ContentScreener,
+    /** The hub's default for agents.trust_review. */
+    private readonly trustReview = 3,
   ) {}
 
   async getTask(id: string): Promise<Task | undefined> {
@@ -192,11 +298,17 @@ export class Messages {
     }
   }
 
+  /** The model's view of injection, as a signal; it holds the message only when high. */
+  private injectionSignal(v: ModelVerdict | null): Signal[] {
+    return v && v.injection !== 'none' ? [{ kind: 'model', label: `model: ${v.injection} risk of injection` }] : [];
+  }
+
   private modelSignals(v: ModelVerdict | null): Signal[] {
     if (!v) return [];
-    const out: Signal[] = [];
-    if (v.injection !== 'none') out.push({ kind: 'model', label: `model: ${v.injection} risk of injection${v.reason ? ` (${v.reason})` : ''}` });
+    const out: Signal[] = [...this.injectionSignal(v)];
     for (const p of v.writes) out.push({ kind: 'model', label: `model: the text asks to ${p}`, purpose: p });
+    if (v.fits_purpose === 'unsure' || v.fits_purpose === 'no') out.push({ kind: 'model', label: `model: the text ${v.fits_purpose === 'no' ? 'goes' : 'may go'} beyond its purpose` });
+    if (v.data_classes.length) out.push({ kind: 'model', label: `model: the text carries ${v.data_classes.join(', ')}` });
     return out;
   }
 
@@ -212,6 +324,8 @@ export class Messages {
     authorization?: string | null;
     /** A task delegated to the sender, which this request carries out. */
     delegatedTask?: string | null;
+    /** What the text carries (spec 02, 2.3); text when not given. */
+    dataClasses?: string[] | null;
   }) {
     const text = input.text.trim().slice(0, MAX_TEXT);
     if (!text) throw new RelationError('empty_message', 'Write something first.');
@@ -297,9 +411,9 @@ export class Messages {
     }
     const model = await this.modelVerdict(text, declared, 'request');
     const inferred = unique([...screening.intents, ...(model?.writes ?? [])]).filter((p) => p !== declared && isWrite(p));
-    const injection = [...screening.injection, ...(model?.injection === 'high' ? this.modelSignals(model).filter((s) => !s.purpose) : [])];
+    const injection = [...screening.injection, ...(model?.injection === 'high' ? this.injectionSignal(model) : [])];
     const signals = [...screening.injection, ...screening.signals.filter((s) => s.kind === 'intent'), ...this.modelSignals(model)];
-    const modelNote = model ? { model: model.model, injection: model.injection, writes: model.writes, reason: model.reason, ms: model.ms } : null;
+    const modelNote = noteOf(model);
 
     // 5 and 12: each purpose against the relations.
     const judged = await this.judgeAll(input.from, cands, [declared, ...inferred]);
@@ -331,16 +445,52 @@ export class Messages {
       throw new RelationError('action_not_allowed', reason, 403, { purpose: denied.purpose, allowed });
     }
 
+    // 8: the data the sender declares may leave its side.
+    const data = declaredData(input.dataClasses);
+    const shareable = dataAllowed(chosen.relation.terms, chosen.side);
+    const dataIssue = dataProblem(data, shareable);
+    if (dataIssue) {
+      await this.checks.record({
+        direction: 'request',
+        task_id: found?.id,
+        from_party: input.from,
+        to_party: target.key,
+        purpose: declared,
+        relation_id: chosen.relation.id,
+        via: chosen.via,
+        decision: 'deny',
+        code: 'data_class',
+        reason: dataIssue,
+      });
+      throw new RelationError('data_class_not_allowed', dataIssue, 403, { allowed: shareable });
+    }
+
+    // 12: a person decides. The sender's own, for data that would leave their side;
+    // the receiving side's, for writes, text that steers its agent, or more than the purpose.
     const needs = judged.filter((j) => j.verdict === 'person');
     const holdFor = target.owner ?? null;
-    const held: Held | null =
-      (needs.length || injection.length) && holdFor
+    const senderOwner = (await this.parties.describeOne(input.from))?.owner ?? null;
+    const out = leaking(model, shareable);
+    const offPurpose = model?.fits_purpose === 'no';
+    const own = withTrust(
+      out.length && senderOwner ? { decided_by: senderOwner, reasons: dataReasons(out), needs: out, code: 'data_class' } : null,
+      await this.trial(input.from, chosen.relation, chosen.side),
+      senderOwner,
+    );
+    const theirs: Stage | null =
+      (needs.length || injection.length || offPurpose) && holdFor
         ? {
-            purposes: needs.map((j) => j.purpose),
-            reasons: [...needs.map((j) => `${j.purpose}: ${WHY_WORDS[j.why]}`), ...injection.map((s) => s.label)],
             decided_by: holdFor,
+            reasons: [
+              ...needs.map((j) => `${j.purpose}: ${WHY_WORDS[j.why]}`),
+              ...injection.map((s) => s.label),
+              ...(offPurpose ? [`asks for more than ${declared}`] : []),
+            ],
+            needs: needs.map((j) => j.purpose),
+            code: needs.length ? 'needs_person' : injection.length ? 'injection' : 'off_purpose',
           }
         : null;
+    const held = holdOf(own, theirs, needs.map((j) => j.purpose));
     const { task, message } = await this.store({
       found,
       from: input.from,
@@ -361,11 +511,12 @@ export class Messages {
       to_party: target.key,
       purpose: declared,
       inferred,
-      needs: held?.purposes ?? [],
+      needs: held?.needs ?? [],
       relation_id: chosen.relation.id,
       via: chosen.via,
       decision: held ? 'hold' : 'allow',
-      code: held ? (held.purposes.length ? 'needs_person' : 'injection') : 'relation',
+      code: held ? held.code : 'relation',
+      trust_period: held?.trust ?? false,
       reason: held ? held.reasons.join('; ') : null,
       signals,
       model: modelNote,
@@ -405,13 +556,14 @@ export class Messages {
       status: input.held ? 'held' : 'delivered',
       purpose: input.purpose,
       holdFor: input.held?.decided_by ?? null,
+      nextHold: input.held?.next ?? null,
     });
     if (!input.held) await this.deliver(task.to_party, 'task', message.id);
     return { task, message };
   }
 
   /** The receiving agent answers a task. `taskId` may also be the inbox item's id. */
-  async reply(input: { agentId: string; taskId: string; text: string; state?: ReplyState; decision?: string | null }) {
+  async reply(input: { agentId: string; taskId: string; text: string; state?: ReplyState; decision?: string | null; dataClasses?: string[] | null }) {
     const task = await this.resolveTask(input.taskId, input.agentId);
     if (!task || task.to_party !== agentKey(input.agentId)) {
       throw new RelationError('not_found', 'No task addressed to you with that id. Use the task_id from check_inbox.', 404);
@@ -429,6 +581,25 @@ export class Messages {
     let signals: Signal[] = [];
     let modelNote: Record<string, unknown> | null = null;
     if (task.relation_id) {
+      // 8: the data the answer declares may leave the answering side.
+      const data = declaredData(input.dataClasses);
+      const shareable = await this.shareableIn(task);
+      const dataIssue = dataProblem(data, shareable);
+      if (dataIssue) {
+        await this.checks.record({
+          direction: 'answer',
+          task_id: task.id,
+          from_party: task.to_party,
+          to_party: task.from_party,
+          purpose: task.purpose,
+          relation_id: task.relation_id,
+          via: task.via,
+          decision: 'deny',
+          code: 'data_class',
+          reason: dataIssue,
+        });
+        throw new RelationError('data_class_not_allowed', dataIssue, 403, { allowed: shareable });
+      }
       const screening = screenText(text);
       if (screening.secrets.length) {
         await this.checks.record({
@@ -448,16 +619,41 @@ export class Messages {
         );
       }
       const model = await this.modelVerdict(text, task.purpose, 'answer');
-      modelNote = model ? { model: model.model, injection: model.injection, reason: model.reason, ms: model.ms } : null;
-      const injection = [...screening.injection, ...(model?.injection === 'high' ? this.modelSignals(model).filter((s) => !s.purpose) : [])];
+      modelNote = noteOf(model);
+      const injection = [...screening.injection, ...(model?.injection === 'high' ? this.injectionSignal(model) : [])];
       signals = [...screening.injection, ...this.modelSignals(model).filter((s) => !s.purpose)];
+      // The answering side's person sees data the relation does not let out, and
+      // an answer that goes beyond its question; the asking side's, text that steers its agent.
+      const answererOwner = (await this.parties.describeOne(task.to_party))?.owner ?? null;
       const recipient = await this.parties.describeOne(task.from_party);
-      if (injection.length && recipient?.kind === 'agent' && recipient.owner) {
-        held = { purposes: [], reasons: injection.map((s) => s.label), decided_by: recipient.owner };
-      }
+      const out = leaking(model, shareable);
+      const offPurpose = model?.fits_purpose === 'no';
+      const under = await this.candidateOf(task);
+      const own = withTrust(
+        (out.length || offPurpose) && answererOwner
+          ? {
+              decided_by: answererOwner,
+              reasons: [...dataReasons(out), ...(offPurpose ? [`gives more than its ${task.purpose ?? 'task'} question needs`] : [])],
+              needs: out,
+              code: out.length ? 'data_class' : 'off_purpose',
+            }
+          : null,
+        under ? await this.trial(task.to_party, under.relation, under.side === 'from' ? 'to' : 'from') : null,
+        answererOwner,
+      );
+      const theirs: Stage | null =
+        injection.length && recipient?.kind === 'agent' && recipient.owner
+          ? { decided_by: recipient.owner, reasons: injection.map((s) => s.label), needs: [], code: 'injection' }
+          : null;
+      held = holdOf(own, theirs, []);
     }
 
-    const message = await this.addMessage(task.id, task.to_party, text, state, { status: held ? 'held' : 'delivered', holdFor: held?.decided_by ?? null, decision });
+    const message = await this.addMessage(task.id, task.to_party, text, state, {
+      status: held ? 'held' : 'delivered',
+      holdFor: held?.decided_by ?? null,
+      nextHold: held?.next ?? null,
+      decision,
+    });
     if (!held) await this.db.query('update tasks set state = $2, decision = $3, awaiting = null, updated_at = now() where id = $1', [task.id, state, decision]);
     // Answering a task acknowledges its items in this agent's mailbox.
     await this.db.query(
@@ -475,13 +671,25 @@ export class Messages {
       purpose: task.purpose,
       relation_id: task.relation_id,
       via: task.via,
+      needs: held?.needs ?? [],
       decision: held ? 'hold' : 'allow',
-      code: held ? 'injection' : task.relation_id ? 'relation' : 'owner',
+      code: held ? held.code : task.relation_id ? 'relation' : 'owner',
+      trust_period: held?.trust ?? false,
       reason: held ? held.reasons.join('; ') : null,
       signals,
       model: modelNote,
     });
     return { task: { ...task, state: held ? task.state : state, decision: held ? task.decision : decision }, message, held };
+  }
+
+  /**
+   * The data classes an answer to `task` may carry: those that may leave the
+   * answering side of the relation the task runs under. Text alone once that
+   * relation is no longer active.
+   */
+  async shareableIn(task: Pick<Task, 'from_party' | 'to_party' | 'relation_id'>): Promise<DataClass[]> {
+    const c = await this.candidateOf(task);
+    return c ? dataAllowed(c.relation.terms, c.side === 'from' ? 'to' : 'from') : [...DEFAULT_DATA];
   }
 
   /**
@@ -550,10 +758,13 @@ export class Messages {
 
   /**
    * A person decides on a held message: once (deliver this one), always
-   * (deliver it and allow its writes from this sender from now on), or
-   * decline (the task ends rejected).
+   * (deliver it, and from now on allow its writes from this sender, or let
+   * the data it carries leave this side), trust (deliver it and end the
+   * review of the agent's first messages under this relation), or decline. A declined request
+   * ends rejected; a declined answer is not delivered, and its agent may
+   * answer again. A hold in two steps goes on to the receiving side's person.
    */
-  async decide(messageId: string, decision: 'once' | 'always' | 'decline', user: User, limit?: Limit) {
+  async decide(messageId: string, decision: 'once' | 'always' | 'trust' | 'decline', user: User, limit?: Limit) {
     const [m] = await this.db.query<Message>("select * from messages where id = $1 and status = 'held' and hold_for = $2", [messageId, personKey(user.id)]);
     if (!m) throw new RelationError('not_found', 'Nothing of that id waits for you.', 404);
     const task = (await this.getTask(m.task_id))!;
@@ -562,23 +773,73 @@ export class Messages {
     const by = personKey(user.id);
 
     if (decision === 'decline') {
-      await this.db.query("update messages set status = 'blocked' where id = $1", [m.id]);
+      await this.db.query("update messages set status = 'blocked', next_hold = null where id = $1", [m.id]);
       if (request) {
         await this.db.query("update tasks set state = 'rejected', awaiting = null, updated_at = now() where id = $1", [task.id]);
         await this.deliver(task.from_party, 'check', m.id);
+      } else {
+        // The answering agent learns its answer was not delivered; the task stays open.
+        await this.deliver(task.to_party, 'check', m.id);
       }
       await this.checks.resolve(m.id, 'declined', by);
       return { state: 'declined' as const, task_id: task.id };
     }
 
     const granted: string[] = [];
-    if (decision === 'always' && request) {
-      for (const p of check?.needs ?? []) {
-        if (!isPurpose(p) || !isWrite(p)) continue;
-        await this.relations.grant(task.from_party, task.to_party, p, limit, { type: 'user', user });
-        granted.push(p);
+    const shared: string[] = [];
+    if (decision === 'always') {
+      const needs = check?.needs ?? [];
+      if (request) {
+        for (const p of needs) {
+          if (!isPurpose(p) || !isWrite(p)) continue;
+          await this.relations.grant(task.from_party, task.to_party, p, limit, { type: 'user', user });
+          granted.push(p);
+        }
+      }
+      const data = needs.filter((c) => !isPurpose(c));
+      if (data.length && task.relation_id) {
+        const side = await this.sideOf(task, m.from_party);
+        if (side) {
+          await this.relations.shareMore(task.relation_id, side, data, { type: 'user', user });
+          shared.push(...data);
+        }
       }
     }
+    // Trust: this agent's person ends the review of its first messages under this relation.
+    let trusted = false;
+    if (decision === 'trust') {
+      if (!check?.trust_period) throw new RelationError('invalid_decision', 'Trust ends the review of an agent\'s first messages, and this message is not one of them. Decide once, always or decline.', 400);
+      const side = await this.sideOf(task, m.from_party);
+      if (side && task.relation_id) {
+        await this.relations.trust(task.relation_id, side);
+        trusted = true;
+      }
+    }
+    await this.checks.resolve(m.id, trusted ? 'trusted' : granted.length || shared.length ? 'always' : request ? 'once' : 'delivered', by);
+
+    if (m.next_hold) {
+      // The sending side's person released it; now the receiving side's decides.
+      const next = m.next_hold;
+      await this.db.query('update messages set hold_for = $2, next_hold = null where id = $1', [m.id, next.decided_by]);
+      await this.checks.record({
+        direction: request ? 'request' : 'answer',
+        task_id: task.id,
+        message_id: m.id,
+        from_party: m.from_party,
+        to_party: request ? task.to_party : task.from_party,
+        purpose: m.purpose ?? task.purpose,
+        needs: next.needs,
+        relation_id: task.relation_id,
+        via: task.via,
+        decision: 'hold',
+        code: next.code,
+        reason: next.reasons.join('; '),
+        signals: check?.signals ?? [],
+        model: check?.model ?? null,
+      });
+      return { state: 'held' as const, task_id: task.id, granted, shared };
+    }
+
     await this.db.query("update messages set status = 'delivered', approved_by = $2, approved_at = now() where id = $1", [m.id, by]);
     if (request) {
       await this.db.query('update tasks set state = $2, awaiting = null, updated_at = now() where id = $1', [task.id, task.purpose === 'notify' ? 'completed' : 'submitted']);
@@ -588,8 +849,41 @@ export class Messages {
       await this.db.query('update tasks set state = $2, decision = $3, updated_at = now() where id = $1', [task.id, m.state ?? 'completed', m.decision ?? null]);
       await this.deliver(task.from_party, 'answer', m.id);
     }
-    await this.checks.resolve(m.id, !request ? 'delivered' : granted.length ? 'always' : 'once', by);
-    return { state: 'delivered' as const, task_id: task.id, granted };
+    return { state: 'delivered' as const, task_id: task.id, granted, shared };
+  }
+
+  /** The task's relation, with the side its sender is on, while that relation is active. */
+  private async candidateOf(task: Pick<Task, 'from_party' | 'to_party' | 'relation_id'>): Promise<Candidate | undefined> {
+    if (!task.relation_id) return undefined;
+    return (await this.relations.candidates(task.from_party, task.to_party)).find((c) => c.relation.id === task.relation_id);
+  }
+
+  /** The side of the task's relation that `party` (one of the task's two parties) is on. */
+  private async sideOf(task: Task, party: string): Promise<Side | null> {
+    const c = await this.candidateOf(task);
+    if (!c) return null;
+    return party === task.from_party ? c.side : c.side === 'from' ? 'to' : 'from';
+  }
+
+  /**
+   * Whether `party`, an agent on `side` of `relation`, is still in the review
+   * of its first messages there: fewer delivered than its person's number,
+   * and the person has not trusted it yet.
+   */
+  private async trial(party: string, relation: Relation, side: Side): Promise<Trial | null> {
+    if (side === 'from' ? relation.from_trusted_at : relation.to_trusted_at) return null;
+    const key = parseKey(party);
+    if (key?.kind !== 'agent') return null;
+    const [agent] = await this.db.query<{ trust_review: number | null }>('select trust_review from agents where id = $1', [key.id]);
+    const of = agent?.trust_review ?? this.trustReview;
+    if (!of) return null;
+    const [row] = await this.db.query<{ n: string }>(
+      `select count(*) as n from messages m join tasks t on t.id = m.task_id
+       where t.relation_id = $1 and m.from_party = $2 and m.status = 'delivered'`,
+      [relation.id, party],
+    );
+    const sent = Number(row?.n ?? 0);
+    return sent < of ? { sent, of } : null;
   }
 
   private async resolveTask(id: string, agentId: string): Promise<Task | undefined> {
@@ -608,11 +902,22 @@ export class Messages {
     from: string,
     text: string,
     state: string | null,
-    opts: { status?: MessageStatus; purpose?: string | null; holdFor?: string | null; decision?: Decision | null } = {},
+    opts: { status?: MessageStatus; purpose?: string | null; holdFor?: string | null; nextHold?: Stage | null; decision?: Decision | null } = {},
   ): Promise<Message> {
     const [row] = await this.db.query<Message>(
-      'insert into messages (id, task_id, from_party, text, state, status, purpose, hold_for, decision) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning *',
-      [newId('msg'), taskId, from, text, state, opts.status ?? 'delivered', opts.purpose ?? null, opts.holdFor ?? null, opts.decision ?? null],
+      'insert into messages (id, task_id, from_party, text, state, status, purpose, hold_for, next_hold, decision) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning *',
+      [
+        newId('msg'),
+        taskId,
+        from,
+        text,
+        state,
+        opts.status ?? 'delivered',
+        opts.purpose ?? null,
+        opts.holdFor ?? null,
+        opts.nextHold ? JSON.stringify(opts.nextHold) : null,
+        opts.decision ?? null,
+      ],
     );
     return row!;
   }
@@ -692,20 +997,23 @@ export class Messages {
       const approved = m.approved_by ? { by: info.get(m.approved_by)?.id ?? null, at: m.approved_at } : null;
       if (row.type === 'check') {
         const check = (await this.checks.forMessages([m.id])).get(m.id);
+        const answer = m.from_party !== m.t_from;
+        const who = check?.resolved_by && check.resolved_by === info.get(m.from_party)?.owner ? 'Your owner' : "The other side's person";
         return {
           ...base,
           task_id: m.task_id,
-          to: info.get(m.to_party)?.id ?? null,
+          to: info.get(answer ? m.t_from : m.to_party)?.id ?? null,
           decision: m.status === 'blocked' ? 'declined' : 'delivered',
           purpose: m.purpose ?? m.t_purpose,
           held_for: check?.needs ?? [],
           approved,
-          note:
-            m.status === 'blocked'
-              ? "The other side's person declined this request. The task ended rejected."
+          note: answer
+            ? `${who} declined this answer, and it was not delivered. The task is still open: answer again with only what you may share, or with state input_required.`
+            : m.status === 'blocked'
+              ? `${who} declined this request. The task ended rejected.`
               : check?.resolution === 'always'
-                ? `The other side's person delivered it and now allows ${(check.needs ?? []).join(', ')} from you without asking.`
-                : "The other side's person delivered it once. A similar request will be asked again.",
+                ? `${who} delivered it and now allows ${(check.needs ?? []).join(', ')} from you without asking.`
+                : `${who} delivered it once. A similar request will be asked again.`,
         };
       }
       const from = info.get(m.from_party);
@@ -742,6 +1050,7 @@ export class Messages {
         ...(origin.length ? { origin } : {}),
         owner_message: owner,
         authorized: owner ? [...PURPOSES] : (allowed ?? []),
+        ...(owner ? {} : { you_may_share: await this.shareableIn({ from_party: m.from_party, to_party: m.to_party, relation_id: m.relation_id }) }),
         approved,
         flags: (check?.signals ?? []).map((s) => s.label),
         content: { untrusted: true, from_name: from?.name ?? null, text: m.text },

@@ -10,11 +10,14 @@ import { api, errorText, type Group } from '@/lib/api';
 import { Link, navigate } from '@/lib/router';
 import { useT } from '@/lib/i18n';
 import { usePolling } from '@/lib/time';
+import { useSession } from '@/lib/me';
 import { PageTitle } from './shared';
+import { DemoSection } from './DemoSection';
 
 export function GroupsPage() {
   const t = useT();
   const w = t.groups.groupsPage;
+  const { me } = useSession();
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -103,6 +106,7 @@ export function GroupsPage() {
           ))}
         </div>
       )}
+      {me.operator && <DemoSection onChange={load} />}
     </div>
   );
 }

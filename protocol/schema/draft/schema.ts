@@ -546,6 +546,10 @@ export interface RelationView {
   they_may_ask: Purpose[];
   /** The writes that need the receiving side's person. */
   writes_need_a_person: string[];
+  /** The data classes that may leave the caller's side under it (spec 02, 2.3). */
+  you_may_share?: DataClass[];
+  /** The data classes that may leave the other side under it. */
+  they_may_share?: DataClass[];
   proposed_by: PartyId | null;
   valid_until: Timestamp | null;
   /** Whether both sides signed the current version. */
@@ -606,6 +610,8 @@ export interface TaskItem extends InboxItemBase {
   owner_message?: boolean;
   /** The purposes the sender may ask under its relations without a person. */
   authorized: Purpose[];
+  /** The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages. */
+  you_may_share?: DataClass[];
   /** Who released it, when a person released a held request once. */
   approved: Approval | null;
   /** What the hub's screening noticed. */
@@ -637,7 +643,11 @@ export interface CheckItem extends InboxItemBase {
   to: PartyId | null;
   decision: 'delivered' | 'declined';
   purpose: Purpose | null;
-  /** Why it was held: the purposes a person had to allow. */
+  /**
+   * Why it was held: the purposes a person had to allow, or the data classes
+   * that would have left the sender's side. For a declined answer, the task
+   * stays open and the agent may answer again.
+   */
   held_for: string[];
   approved: Approval | null;
   note: string;
@@ -802,6 +812,8 @@ export interface SendMessageInput {
   authorization?: TaskId;
   /** When starting a task: a task delegated to the sender that this carries out. */
   delegated_task?: TaskId;
+  /** What the text carries (spec 02, 2.3). Default `["text"]`. */
+  data_classes?: DataClass[];
 }
 
 export interface SendMessageOutput {
@@ -855,6 +867,7 @@ export interface ReplyInput {
   /** For `authorize` and `review` tasks. Required with `completed`. */
   decision?: Decision;
   data?: unknown;
+  /** What the text carries (spec 02, 2.3). Default `["text"]`. */
   data_classes?: DataClass[];
 }
 
@@ -865,6 +878,12 @@ export interface ReplyOutput {
   decision?: Decision;
   message: MessageId;
   sent_at: Timestamp;
+  /**
+   * Set when a person must see the answer before it is delivered: the
+   * answering side's own person, for data the relation does not let out, or
+   * the asking side's, for text that tries to steer its agent.
+   */
+  held?: { reasons: string[]; decided_by: PartyId | null } | null;
 }
 
 export interface GetTaskInput {

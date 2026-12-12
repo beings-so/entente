@@ -84,6 +84,8 @@ export interface Agent {
   owner_id: string | null;
   description: string | null;
   public_visibility: Visibility;
+  /** First messages under each new relation that the owner reviews; null is Atrium's default. */
+  trust_review: number | null;
   created_at: string;
   revoked_at: string | null;
   last_seen_at: string | null;
@@ -123,6 +125,10 @@ export interface Relation {
   asks: { from: Purpose[]; to: Purpose[] };
   /** Whether this person may change what `from` (or `to`) may ask: they run the receiving side. */
   edit_asks: { from: boolean; to: boolean };
+  /** The data classes that may leave each side (spec 02, 2.3). */
+  data: { from: string[]; to: string[] };
+  /** Whether this person runs that side, and so chooses what leaves it. */
+  edit_data: { from: boolean; to: boolean };
   note: string | null;
   created_at: string;
   decided_at: string | null;
@@ -200,6 +206,8 @@ export interface AgentDetail {
   via_groups: Relation[];
   inbox: { unread: number; oldest: string | null };
   webhook: Webhook | null;
+  /** What a null trust_review means. */
+  trust_review_default: number;
 }
 
 /** A Claude Code cloud routine the person connected, and the agents that may start it. */
@@ -368,16 +376,25 @@ export interface HeldMessage {
   via: PartyInfo | null;
   purpose: string | null;
   inferred: string[];
-  needs: Purpose[];
+  /** Writes to allow, and data classes to let out. */
+  needs: string[];
   reasons: string[];
   signals: string[];
   text: string;
   created_at: string;
-  options: ('once' | 'always' | 'decline')[];
+  /** Data classes this person may let out from now on. */
+  share: string[];
+  /** Writes this person may allow from now on. */
+  grant: Purpose[];
+  /** sending: the message leaves this person's side; receiving: it comes to it. */
+  side: 'sending' | 'receiving';
+  /** One of the first messages this person's agent sends under the relation. */
+  trust_period: boolean;
+  options: ('once' | 'always' | 'trust' | 'decline')[];
 }
 
 export type Decision = 'allow' | 'hold' | 'deny';
-export type Resolution = 'once' | 'always' | 'declined' | 'delivered';
+export type Resolution = 'once' | 'always' | 'trusted' | 'declined' | 'delivered';
 
 /** One row of the check log: a message the hub checked, and what it decided (spec 08, 8.6). */
 export interface ActivityCheck {

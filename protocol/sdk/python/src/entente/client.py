@@ -114,14 +114,34 @@ class EntenteClient:
 
     # Messages and tasks
 
-    async def send_message(self, text: str, *, to: str | None = None, task_id: str | None = None, purpose: str | None = None, **fields: Any) -> m.SendMessageOutput:
-        return await self._typed(m.SendMessageOutput, "send_message", {"to": to, "task_id": task_id, "text": text, "purpose": purpose, **fields})
+    async def send_message(
+        self,
+        text: str,
+        *,
+        to: str | None = None,
+        task_id: str | None = None,
+        purpose: str | None = None,
+        data_classes: list[str] | None = None,
+        **fields: Any,
+    ) -> m.SendMessageOutput:
+        args = {"to": to, "task_id": task_id, "text": text, "purpose": purpose, "data_classes": data_classes, **fields}
+        return await self._typed(m.SendMessageOutput, "send_message", args)
 
     async def check_inbox(self, *, cursor: str | None = None, limit: int | None = None) -> m.CheckInboxOutput:
         return await self._typed(m.CheckInboxOutput, "check_inbox", {"cursor": cursor, "limit": limit})
 
-    async def reply(self, task_id: str, text: str, *, state: str | None = None, decision: str | None = None, **fields: Any) -> m.ReplyOutput:
-        return await self._typed(m.ReplyOutput, "reply", {"task_id": task_id, "text": text, "state": state, "decision": decision, **fields})
+    async def reply(
+        self,
+        task_id: str,
+        text: str,
+        *,
+        state: str | None = None,
+        decision: str | None = None,
+        data_classes: list[str] | None = None,
+        **fields: Any,
+    ) -> m.ReplyOutput:
+        args = {"task_id": task_id, "text": text, "state": state, "decision": decision, "data_classes": data_classes, **fields}
+        return await self._typed(m.ReplyOutput, "reply", args)
 
     async def get_task(self, task_id: str) -> m.GetTaskOutput:
         return await self._typed(m.GetTaskOutput, "get_task", {"task_id": task_id})

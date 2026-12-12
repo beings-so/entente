@@ -1,5 +1,5 @@
 {
-  "$comment": "Cases for Entente's rules (spec 02, 2.2, 2.11, 2.12; spec 04, 4.11). Every SDK runs all of them. `now` in judge cases is an RFC 3339 time.",
+  "$comment": "Cases for Entente's rules (spec 02, 2.2, 2.3, 2.11, 2.12; spec 04, 4.3, 4.11). Every SDK runs all of them. `now` in judge cases is an RFC 3339 time.",
   "parseAskList": [
     {
       "description": "sorts * first, then the specification's order",
@@ -739,6 +739,212 @@
       "purpose": "ask",
       "state": "completed",
       "decision": null,
+      "ok": true
+    }
+  ],
+  "parseDataList": [
+    {
+      "description": "sorts in the specification's order, namespaced classes last",
+      "input": [
+        "x-retail.sku",
+        "financial",
+        "text"
+      ],
+      "expect": [
+        "text",
+        "financial",
+        "x-retail.sku"
+      ]
+    },
+    {
+      "description": "drops repeats and reads a comma-separated string",
+      "input": "contact, text ,contact",
+      "expect": [
+        "text",
+        "contact"
+      ]
+    },
+    {
+      "description": "refuses an unknown class",
+      "input": [
+        "calendar"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses credentials",
+      "input": [
+        "text",
+        "credentials"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses an empty list",
+      "input": [],
+      "error": true
+    },
+    {
+      "description": "refuses a namespace without a name",
+      "input": [
+        "x-retail"
+      ],
+      "error": true
+    }
+  ],
+  "dataAllowed": [
+    {
+      "description": "text by default, both ways",
+      "terms": {},
+      "side": "from",
+      "expect": [
+        "text"
+      ]
+    },
+    {
+      "description": "text by default for the to side too",
+      "terms": {
+        "data_out": [
+          "text",
+          "contact"
+        ]
+      },
+      "side": "to",
+      "expect": [
+        "text"
+      ]
+    },
+    {
+      "description": "data_out leaves from",
+      "terms": {
+        "data_out": [
+          "text",
+          "contact"
+        ],
+        "data_in": [
+          "text",
+          "calendar.free_busy"
+        ]
+      },
+      "side": "from",
+      "expect": [
+        "text",
+        "contact"
+      ]
+    },
+    {
+      "description": "data_in leaves to",
+      "terms": {
+        "data_out": [
+          "text",
+          "contact"
+        ],
+        "data_in": [
+          "text",
+          "calendar.free_busy"
+        ]
+      },
+      "side": "to",
+      "expect": [
+        "text",
+        "calendar.free_busy"
+      ]
+    },
+    {
+      "description": "credentials never count, even if listed",
+      "terms": {
+        "data_in": [
+          "text",
+          "credentials"
+        ]
+      },
+      "side": "to",
+      "expect": [
+        "text"
+      ]
+    },
+    {
+      "description": "an empty list lets nothing out",
+      "terms": {
+        "data_out": []
+      },
+      "side": "from",
+      "expect": []
+    }
+  ],
+  "dataProblem": [
+    {
+      "description": "text under the default",
+      "declared": [
+        "text"
+      ],
+      "allowed": [
+        "text"
+      ],
+      "ok": true
+    },
+    {
+      "description": "nothing declared is fine",
+      "declared": [],
+      "allowed": [
+        "text"
+      ],
+      "ok": true
+    },
+    {
+      "description": "a class the terms allow",
+      "declared": [
+        "text",
+        "calendar.free_busy"
+      ],
+      "allowed": [
+        "text",
+        "calendar.free_busy"
+      ],
+      "ok": true
+    },
+    {
+      "description": "a class the terms do not allow",
+      "declared": [
+        "text",
+        "calendar.details"
+      ],
+      "allowed": [
+        "text",
+        "calendar.free_busy"
+      ],
+      "ok": false
+    },
+    {
+      "description": "credentials, never",
+      "declared": [
+        "credentials"
+      ],
+      "allowed": [
+        "text",
+        "credentials"
+      ],
+      "ok": false
+    },
+    {
+      "description": "an unknown class",
+      "declared": [
+        "calendar"
+      ],
+      "allowed": [
+        "text"
+      ],
+      "ok": false
+    },
+    {
+      "description": "a namespaced class the terms allow",
+      "declared": [
+        "x-retail.sku"
+      ],
+      "allowed": [
+        "text",
+        "x-retail.sku"
+      ],
       "ok": true
     }
   ],

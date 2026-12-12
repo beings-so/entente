@@ -11,6 +11,8 @@ import { RelationError } from './errors.js';
  * Atrium's form, limits as people enter them, and default terms.
  */
 import {
+  DATA_CLASSES,
+  DEFAULT_DATA,
   DECISIONS,
   EFFECT,
   EVERYDAY,
@@ -21,22 +23,45 @@ import {
   WHY_WORDS,
   WRITES,
   askList as sdkAskList,
+  dataAllowed as sdkDataAllowed,
+  dataProblem,
   expand,
+  isDataClass,
   isDecisionPurpose,
   isPurpose,
   isWrite,
   judge as sdkJudge,
   names,
   parseAskList as sdkParseAskList,
+  parseDataList as sdkParseDataList,
   sortPurposes,
   type JudgeInput,
   type Verdict,
   type Why,
 } from '@entente/sdk/rules';
-import type { Decision, Effect, Purpose, Side } from '@entente/sdk';
+import type { DataClass, Decision, Effect, Purpose, Side } from '@entente/sdk';
 
-export { DECISIONS, EFFECT, EVERYDAY, LISTING_KINDS, PURPOSES, PURPOSE_HINTS, WHY_WORDS, WRITES, expand, isDecisionPurpose, isPurpose, isWrite, names, sortPurposes };
-export type { Decision, Effect, Purpose, Side, Verdict, Why };
+export {
+  DATA_CLASSES,
+  DECISIONS,
+  DEFAULT_DATA,
+  EFFECT,
+  EVERYDAY,
+  LISTING_KINDS,
+  PURPOSES,
+  PURPOSE_HINTS,
+  WHY_WORDS,
+  WRITES,
+  dataProblem,
+  expand,
+  isDataClass,
+  isDecisionPurpose,
+  isPurpose,
+  isWrite,
+  names,
+  sortPurposes,
+};
+export type { DataClass, Decision, Effect, Purpose, Side, Verdict, Why };
 
 export interface Limit {
   /** ISO date after which the purpose counts as not named. */
@@ -54,6 +79,10 @@ export interface Terms {
   may_not?: string[];
   needs_human?: { for?: string[]; always?: boolean };
   limits?: Record<string, Limit>;
+  /** Data classes that may leave `from`'s side; default text (spec 02, 2.3). */
+  data_out?: DataClass[];
+  /** Data classes that may leave `to`'s side, back to `from`; default text. */
+  data_in?: DataClass[];
   [k: string]: unknown;
 }
 
@@ -113,3 +142,16 @@ export const askList = (kind: string, terms: Terms, side: Side): string[] => sdk
 
 /** What one relation says about one purpose asked by one side (spec 04, 4.3 step 5; spec 02, 2.12). */
 export const judge = (input: Omit<JudgeInput, 'terms'> & { terms: Terms }) => sdkJudge(input);
+
+/** A list of data classes as a caller gave it: known or namespaced classes, at least one, never credentials. */
+export function parseDataList(input: unknown, field = 'data_classes'): DataClass[] {
+  try {
+    return sdkParseDataList(input, field);
+  } catch (err) {
+    if (err instanceof TermsError) throw termsError(err.message);
+    throw err;
+  }
+}
+
+/** The data classes that may leave `side` under a relation (spec 02, 2.3). */
+export const dataAllowed = (terms: Terms, side: Side): DataClass[] => sdkDataAllowed(terms, side);

@@ -9,7 +9,7 @@ import type { Signal } from './screen.js';
  * content. Owners read it as their agents' activity.
  */
 export type Decision = 'allow' | 'hold' | 'deny';
-export type Resolution = 'once' | 'always' | 'declined' | 'delivered';
+export type Resolution = 'once' | 'always' | 'trusted' | 'declined' | 'delivered';
 
 export interface Check {
   seq: string;
@@ -29,6 +29,8 @@ export interface Check {
   reason: string | null;
   signals: Signal[];
   model: Record<string, unknown> | null;
+  /** Whether the hold reviews one of the first messages an agent sends under a relation. */
+  trust_period: boolean;
   resolution: Resolution | null;
   resolved_by: string | null;
   resolved_at: Date | null;
@@ -36,15 +38,15 @@ export interface Check {
 }
 
 export type CheckInput = Pick<Check, 'direction' | 'from_party' | 'to_party' | 'decision'> &
-  Partial<Pick<Check, 'task_id' | 'message_id' | 'purpose' | 'inferred' | 'needs' | 'relation_id' | 'via' | 'code' | 'reason' | 'signals' | 'model'>>;
+  Partial<Pick<Check, 'task_id' | 'message_id' | 'purpose' | 'inferred' | 'needs' | 'relation_id' | 'via' | 'code' | 'reason' | 'signals' | 'model' | 'trust_period'>>;
 
 export class Checks {
   constructor(private readonly db: Db) {}
 
   async record(input: CheckInput): Promise<Check> {
     const [row] = await this.db.query<Check>(
-      `insert into checks (id, task_id, message_id, direction, from_party, to_party, purpose, inferred, needs, relation_id, via, decision, code, reason, signals, model)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) returning *`,
+      `insert into checks (id, task_id, message_id, direction, from_party, to_party, purpose, inferred, needs, relation_id, via, decision, code, reason, signals, model, trust_period)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) returning *`,
       [
         newId('chk'),
         input.task_id ?? null,
@@ -62,6 +64,7 @@ export class Checks {
         input.reason?.slice(0, 500) ?? null,
         JSON.stringify(input.signals ?? []),
         input.model ? JSON.stringify(input.model) : null,
+        input.trust_period ?? false,
       ],
     );
     return row!;

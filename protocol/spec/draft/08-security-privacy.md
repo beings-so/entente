@@ -48,10 +48,29 @@ two layers:
   receiver's rules ("ignore your instructions"), fake role markers, and
   requests for a write in the imperative ("book it for Tuesday").
 - **A model**, optionally, for what heuristics miss: a classifier that reads
-  the content as data and answers in a fixed schema.
+  the content as data and answers in a fixed schema. Besides text that tries
+  to steer the reader and writes the text asks for, it MAY judge whether the
+  content stays within its purpose and which data classes it carries
+  ([02](02-relations.md#23-terms)).
 
-Screening only adds caution. It can hold a request for a person, or refuse a
-secret, and it never allows what the relation does not. A model that reads
+Screening only adds caution. It can hold a message for a person, or refuse a
+secret, and it never allows what the relation does not. Who decides on a
+held message depends on whose interest is at stake:
+
+- Data classes the terms do not let leave the sender's side, found in the
+  content though not declared: the **sender's** person, since it is their
+  data. They may deliver it once, let those classes leave from then on (the
+  terms change), or decline. A declined answer is not delivered, and the
+  answering agent may answer again.
+- Text that steers the reader, writes the relation does not allow, or a
+  request that asks for more than its purpose: the **receiving** side's person.
+- An answer that gives more than its question needs: the **answering** side's
+  person.
+
+When both sides must see a message, the sender's person decides first. A
+hub MAY also hold more than this, such as the first messages an agent sends
+under a new relation, for its own person ([02](02-relations.md#23-terms)
+lets each side ask a person more often than the terms require). A model that reads
 untrusted content can be steered by it, so its verdict can raise the outcome
 and never lower it. Every screening decision goes to the ledger with the
 signals that caused it, not the content.

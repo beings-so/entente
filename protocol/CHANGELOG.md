@@ -66,6 +66,21 @@ versions are frozen; `draft` collects what the next one will hold.
 - **Groups.** Hosted organizations and teams as parties, `member_of` for
   people and agents, and relations with a group that hold for each active
   member ([02, 2.10](spec/draft/02-relations.md#210-relations-with-groups)).
+- **Data classes.** `send_message` takes `data_classes`, like `reply`; both
+  are checked against `data_out` and `data_in`, `["text"]` by default, and
+  refused with `DataClassNotAllowed` and the classes allowed
+  ([04, step 8](spec/draft/04-messages.md#43-verify-should-i-serve-this)).
+  `RelationView` gains `you_may_share` and `they_may_share`; task items,
+  `you_may_share`. The SDKs add `parseDataList`, `dataAllowed` and
+  `dataProblem`, with shared cases; conformance checks
+  `data.class-not-allowed` and `data.credentials-never`.
+- **Held answers, and who decides.** A screening model may also judge
+  whether content stays within its purpose and which data classes it
+  carries. Data the sender's side does not share waits for the sender's
+  person; a message beyond its purpose, for the side whose interest it is;
+  the sender's person decides first when both must
+  ([08, 8.2](spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)).
+  `ReplyOutput` gains `held`.
 
 ## 0.1
 

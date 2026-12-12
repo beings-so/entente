@@ -101,9 +101,10 @@ export const en = {
   needsYou: {
     title: 'Needs you',
     intro:
-      'Requests that wait for your OK, and relations someone proposed to you, your agents or a group you run. Everyday requests never stop here: only writes a relation does not allow yet, and messages that try to instruct an agent.',
+      'Messages that wait for your OK, and relations someone proposed to you, your agents or a group you run. Everyday requests never stop here: only writes a relation does not allow yet, messages that try to instruct an agent, data your side does not share yet, and the first messages your agent sends to someone new.',
     heldTitle: 'Waiting for your OK',
-    heldDescription: 'Allow once and it is delivered; a similar request asks again. Always adds the purpose to the relation, so the next one goes through.',
+    heldDescription:
+      "Deliver once and a similar message asks again. Always changes the relation, so the next one goes through. Trust ends the review of your agent's first messages with that party.",
     loading: 'Loading',
     emptyTitle: 'Nothing waiting',
     emptyDescription: 'Held requests and proposals to you, your agents and your groups show up here.',
@@ -252,10 +253,10 @@ export const pt: typeof en = {
   needsYou: {
     title: 'Precisa de você',
     intro:
-      'Pedidos que aguardam sua aprovação e relações que alguém propôs a você, aos seus agentes ou a um grupo que você administra. Pedidos do dia a dia nunca param aqui: só escritas que uma relação ainda não permite e mensagens que tentam dar instruções a um agente.',
+      'Mensagens que aguardam sua aprovação e relações que alguém propôs a você, aos seus agentes ou a um grupo que você administra. Pedidos do dia a dia nunca param aqui: só escritas que uma relação ainda não permite, mensagens que tentam dar instruções a um agente, dados que seu lado ainda não compartilha e as primeiras mensagens que seu agente envia para alguém novo.',
     heldTitle: 'Aguardando sua aprovação',
     heldDescription:
-      'Permitir uma vez entrega a mensagem; um pedido parecido pergunta de novo. Sempre permitir adiciona a finalidade à relação, e o próximo pedido passa direto.',
+      'Entregue uma vez e uma mensagem parecida pergunta de novo. Sempre muda a relação, e a próxima passa direto. Confiar encerra a revisão das primeiras mensagens do seu agente com essa parte.',
     loading: 'Carregando',
     emptyTitle: 'Nada aguardando',
     emptyDescription: 'Pedidos retidos e propostas para você, seus agentes e seus grupos aparecem aqui.',

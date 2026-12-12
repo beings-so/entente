@@ -847,6 +847,18 @@ class CheckInboxInput(BaseModel):
     """
 
 
+class Held1(BaseModel):
+    """
+    Set when a person must see the answer before it is delivered: the answering side's own person, for data the relation does not let out, or the asking side's, for text that tries to steer its agent.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    reasons: list[str]
+    decided_by: PartyId | None
+
+
 class ReplyOutput(BaseModel):
     model_config = ConfigDict(
         extra='allow',
@@ -880,6 +892,10 @@ class ReplyOutput(BaseModel):
     sent_at: AwareDatetime
     """
     An RFC 3339 time.
+    """
+    held: Held1 | None = None
+    """
+    Set when a person must see the answer before it is delivered: the answering side's own person, for data the relation does not let out, or the asking side's, for text that tries to steer its agent.
     """
 
 
@@ -1402,6 +1418,44 @@ class RelationView(BaseModel):
     """
     The writes that need the receiving side's person.
     """
+    you_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes that may leave the caller's side under it (spec 02, 2.3).
+    """
+    they_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes that may leave the other side under it.
+    """
     proposed_by: PartyId | None
     valid_until: AwareDatetime | None
     signed: bool
@@ -1464,6 +1518,25 @@ class TaskItem(BaseModel):
     """
     The purposes the sender may ask under its relations without a person.
     """
+    you_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages.
+    """
     approved: Approval | None
     """
     Who released it, when a person released a held request once.
@@ -1523,6 +1596,25 @@ class UpdateItem(BaseModel):
     """
     The purposes the sender may ask under its relations without a person.
     """
+    you_may_share: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    The data classes the answer may carry under the relation (spec 02, 2.3); absent for the owner's own messages.
+    """
     approved: Approval | None
     """
     Who released it, when a person released a held request once.
@@ -1579,7 +1671,7 @@ class CheckItem(BaseModel):
     )
     held_for: list[str]
     """
-    Why it was held: the purposes a person had to allow.
+    Why it was held: the purposes a person had to allow, or the data classes that would have left the sender's side. For a declined answer, the task stays open and the agent may answer again.
     """
     approved: Approval | None
     note: str
@@ -1719,6 +1811,25 @@ class SendMessageInput(BaseModel):
     """
     When starting a task: a task delegated to the sender that this carries out.
     """
+    data_classes: (
+        list[
+            Literal['text']
+            | Literal['contact']
+            | Literal['calendar.free_busy']
+            | Literal['calendar.details']
+            | Literal['documents']
+            | Literal['financial']
+            | Literal['location']
+            | Literal['health']
+            | Literal['pii.sensitive']
+            | Literal['credentials']
+            | NamespacedDataClass
+        ]
+        | None
+    ) = None
+    """
+    What the text carries (spec 02, 2.3). Default `["text"]`.
+    """
 
 
 class Held(BaseModel):
@@ -1816,6 +1927,9 @@ class ReplyInput(BaseModel):
         ]
         | None
     ) = None
+    """
+    What the text carries (spec 02, 2.3). Default `["text"]`.
+    """
 
 
 class TaskMessageView(BaseModel):

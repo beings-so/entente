@@ -162,8 +162,12 @@ relation, never from what the sender says about it.
 6. **Scope.** The message's scope is inside the relation's. If several
    relations cover it, use the narrowest.
 7. **Mode.** `mode` is in `terms.modes`. Otherwise → `ModeNotAllowed`.
-8. **Data.** Every declared data class is in the terms for this direction.
-   Otherwise → `DataClassNotAllowed`.
+8. **Data.** Every declared data class is in the terms for this direction
+   (`data_out` for what leaves the `from` side, `data_in` for what leaves the
+   `to` side; `["text"]` when absent, and `text` when the message declares
+   nothing). Otherwise → `DataClassNotAllowed`, with the classes allowed. A
+   hub MAY read the content for classes it carries without declaring them;
+   those need the sender's person (step 12).
 9. **Content.** The hub screens what the sender wrote
    ([08](08-security-privacy.md#82-prompt-injection-across-parties)). An
    obvious secret → `DataClassNotAllowed`, since `credentials` is never
@@ -175,7 +179,7 @@ relation, never from what the sender says about it.
    `HopLimitExceeded`.
 11. **Rate and hours.** Within `rate`. Inside `hours`, or else hold it if the
     deadline allows. Otherwise → `RateLimited` or `OutsideHours`.
-12. **Human.** If `needs_human` applies, step 5 or step 9 asked for a person,
+12. **Human.** If `needs_human` applies, step 5, 8 or 9 asked for a person,
     or the effective autonomy level does not allow the action without a person,
     the answer is `confirm`.
 
