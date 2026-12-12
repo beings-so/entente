@@ -17,6 +17,7 @@ import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
 import { NetworkPage } from '@/pages/NetworkPage';
+import { RoutinesPage } from '@/pages/RoutinesPage';
 
 export function App() {
   const { path, search } = useLocation();
@@ -34,6 +35,7 @@ const NAV = [
   { href: '/conversations', label: 'Conversations', match: (p: string) => p.startsWith('/conversations') },
   { href: '/network', label: 'Network', match: (p: string) => p.startsWith('/network') },
   { href: '/directory', label: 'Directory', match: (p: string) => p.startsWith('/directory') },
+  { href: '/routines', label: 'Routines', match: (p: string) => p.startsWith('/routines') },
   { href: '/groups', label: 'Organizations', match: (p: string) => p.startsWith('/groups') },
 ];
 
@@ -70,6 +72,8 @@ function Shell({ path, search }: { path: string; search: string }) {
     <ConversationsPage id={conversation[1] ?? null} to={new URLSearchParams(search).get('to')} />
   ) : path === '/network' ? (
     <NetworkPage />
+  ) : path === '/routines' ? (
+    <RoutinesPage />
   ) : path === '/directory' ? (
     <DirectoryPage />
   ) : path === '/groups' ? (
