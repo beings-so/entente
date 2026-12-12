@@ -118,7 +118,7 @@ The web app uses React, Vite, Tailwind and uiarc components.
 | `ledger_entries` | Agent, sequence, previous hash, hash, entry, batch signature. |
 | `keys` | Party, kid, KMS reference, valid from, retired at, compromised since. |
 | `agent_webhooks` | Per agent, its wake webhook: URL, kind of authentication, the key sealed with `SECRETS_KEY` (AES-256-GCM) and its last four characters, on or paused, and the last call's outcome. |
-| `routines`, `routine_grants`, `routine_runs` | Claude Code routines a person connected: trigger id, the token sealed with `SECRETS_KEY`, on or paused, the last start. Which of the owner's agents may start each, with a daily limit. Each start: who, when, the session it opened or the error. The text sent with a start is not kept. |
+| `routines`, `routine_access`, `routine_runs` | Claude Code routines a person connected: trigger id, the token sealed with `SECRETS_KEY`, on or paused, the last start. Who may start each (an agent, a person, an organization or a team, whose members each may), with a daily limit. Each start: who, through which access, when, the session it opened or the error. The text sent with a start is not kept. `routine_grants`, the earlier table of the owner's agents only, is emptied into `routine_access`. |
 | `network_positions` | Per person, where each card sits on their **Network** canvas. Only the layout; the network itself is read from relations. |
 | `oauth_clients`, `oauth_grants` | OAuth clients (from metadata documents or registration) and grants, each bound to one agent. |
 

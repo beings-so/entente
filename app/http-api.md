@@ -268,28 +268,35 @@ or, for a person, an e-mail address of someone who has signed in.
 ### Cloud routines
 
 Claude Code routines with an API trigger, connected by a person, who picks
-which of their own agents may start each one.
+who else may start each one: an agent, a person, or an organization or a team,
+whose members each may. These are Atrium permissions, not Entente relations:
+there is nothing to accept, and only the owner changes them. Each routine also
+shows on the owner's **Network**, and on the network of whoever it is shared
+with.
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/routines` | The person's routines: `name`, `description`, `trigger_id`, `token_hint`, `enabled`, the last start (`last_fired_at`, `last_status`, `last_error`, `last_session_url`), `agents` (each with `per_day` and `used_today`) and `runs`, the latest ten starts. `secrets` says whether this Atrium can store tokens. The token is never returned. |
+| `GET /api/routines` | The person's routines: `name`, `description`, `trigger_id`, `token_hint`, `enabled`, the last start (`last_fired_at`, `last_status`, `last_error`, `last_session_url`), `access` (each a `party` with `per_day` and `used_today`) and `runs`, the latest ten starts, each with `by` and, when it went through a group, `via`. `shared`: other people's routines the person may start, each with `owner`, `via` (the group it was shared with, or null), `per_day` and `used_today`. `secrets` says whether this Atrium can store tokens. The token is never returned. |
 | `POST /api/routines` | Connect one. Body: `name`, `description` (agents read it to decide when to start the routine), `url` (the API trigger's URL, or its `trig_…` id), `token` (`sk-ant-oat01-…`, or the whole `Authorization: Bearer …` line). |
 | `PATCH /api/routines/{id}` | Change `name`, `description`, `url`, `token` (a new one replaces the old) or `enabled`. A paused routine cannot be started. |
 | `DELETE /api/routines/{id}` | Remove it, with its permissions and its starts. |
-| `PUT /api/routines/{id}/agents/{agent_id}` | Let one of the person's agents start it. Body: `per_day`, a limit from 1 to 100, or `null` for none. |
-| `DELETE /api/routines/{id}/agents/{agent_id}` | Take that away. |
-| `POST /api/routines/{id}/run` | Start it now, as its owner. Body: `text`, up to 8,000 characters. Returns `run_id`, `session_id` and `session_url`. |
+| `PUT /api/routines/{id}/access` | Let a party start it. Body: `party` (a key or public id) and `per_day`, a limit from 1 to 100, or `null` for none. The party is an agent the owner can see (`not_reachable`, 403, otherwise), a person who shares an organization or team with them, or an organization or team they belong to. For a group, the limit counts for each member. |
+| `DELETE /api/routines/{id}/access` | Take that away. Body: `party`. |
+| `PUT`, `DELETE /api/routines/{id}/agents/{agent_id}` | The same for one agent, by its id. |
+| `POST /api/routines/{id}/run` | Start it now, as its owner or as a person it is shared with (directly or through a group). Body: `text`, up to 8,000 characters. Returns `run_id`, `session_id` and `session_url`. |
 
 A start calls `POST https://api.anthropic.com/v1/claude_code/routines/{trig_…}/fire`
 with the routine's token, `anthropic-version: 2023-06-01` and
 `anthropic-beta: experimental-cc-routine-2026-04-01`. The `text` it sends
-begins with who started it (`Started from Atrium by agent:…`), followed by
+begins with who started it (`Started from Atrium by agent:…`, and `a member
+of org:…` when it went through a group), followed by
 the text the agent or person gave. It returns the Claude Code session the
 routine opened, not a result. A refusal comes back as `routine_failed` (502)
 with what the routine API said; Atrium never retries a start, because the API
 has no idempotency key and a retry opens a second session. Atrium stops at 30
-starts an hour per routine, the API's own limit, and at each agent's
-`per_day`.
+starts an hour per routine, the API's own limit, and at each starter's
+`per_day`. A party with its own access uses that; otherwise the most generous
+access of a group it belongs to.
 
 ### The webhook call
 
@@ -321,7 +328,7 @@ public internet at the time of the call.
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/network` | The person's network, as drawn on the **Network** page. `me`, the person's key; `nodes`, the parties around them (the person, everything they act for, their organizations and the teams of those, every party those hold relations with, agents' owners and teams' organizations), each a party with `mine` and, for a group, `role` (null when the person cannot open it); `edges`, each with `key`, `kind`, `src`, `dst` and `relation`; and `positions`, the places the person gave cards. Edge kinds are the relations (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` and `member_of`), rendered as in `GET /api/relations`, plus two drawn by the hub without a relation: `owns` (owner to agent) and `part_of` (team to organization). Pending `member_of` relations show only to the group's owners and admins and to whoever runs the member. |
+| `GET /api/network` | The person's network, as drawn on the **Network** page. `me`, the person's key; `nodes`, the parties around them (the person, everything they act for, their organizations and the teams of those, every party those hold relations with, agents' owners and teams' organizations), each a party with `mine` and, for a group, `role` (null when the person cannot open it); `edges`, each with `key`, `kind`, `src`, `dst` and `relation`; and `positions`, the places the person gave cards. Edge kinds are the relations (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` and `member_of`), rendered as in `GET /api/relations`, plus three drawn by the hub without a relation: `owns` (owner to agent, and owner to routine), `part_of` (team to organization) and `starts` (a party to a routine it may start, with `access`: `routine_id`, `party`, `per_day`, `used_today` and `can_edit`, true for the routine's owner). Routine nodes have `kind: routine`, the routine's name, `description`, `enabled`, `owner` and `mine`: the person's own routines, with every access, and others' routines shared with them, what they act for or a group they can open, with only those accesses. Pending `member_of` relations show only to the group's owners and admins and to whoever runs the member. |
 | `PUT /api/network/positions` | Save where cards sit, for this person only. Body: `positions`, up to 500 of `{ "ref": "agent:agt_…", "x": 120, "y": -40 }`. Entries with an unknown key or a number that is not finite are skipped. Returns `saved`, the count. |
 
 ### Conversations
