@@ -347,4 +347,14 @@ create index if not exists checks_from on checks(from_party, seq desc);
 create index if not exists checks_to on checks(to_party, seq desc);
 create index if not exists checks_message on checks(message_id);
 create index if not exists checks_relation on checks(relation_id, created_at);
+
+-- Where each party sits on one person's network canvas. Each person sees a
+-- different network, so the places are theirs alone.
+create table if not exists network_positions (
+  user_id text not null references users(id) on delete cascade,
+  party text not null,
+  x real not null,
+  y real not null,
+  primary key (user_id, party)
+);
 `;

@@ -18,6 +18,7 @@ import { Messages } from './messages.js';
 import { callLog } from './calllog.js';
 import { mcpServerFactory } from './mcp.js';
 import { Checks } from './checks.js';
+import { Network } from './network.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
@@ -39,7 +40,8 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const checks = new Checks(db);
   const messages = new Messages(db, relations, parties, checks, options.screener);
   const auth = new Auth(config, accounts, parties, options.fetch);
-  return { config, store, accounts, parties, relations, groups, messages, checks, auth };
+  const network = new Network(db, relations, groups, parties);
+  return { config, store, accounts, parties, relations, groups, messages, checks, network, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

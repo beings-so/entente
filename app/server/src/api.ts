@@ -10,6 +10,7 @@ import { MAX_TEXT, type Messages, type Task } from './messages.js';
 import { askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
+import type { Network } from './network.js';
 
 /**
  * The JSON API behind Atrium's pages. Every route needs a signed-in person,
@@ -25,6 +26,7 @@ export interface Hub {
   groups: Groups;
   messages: Messages;
   checks: Checks;
+  network: Network;
   auth: Auth;
 }
 
@@ -35,7 +37,7 @@ const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, auth } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, network, auth } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -519,6 +521,26 @@ export function apiRouter(hub: Hub): Router {
       groups: myGroups.map((g) => ({ ...renderGroup(g.group), role: g.role })),
       agents: [...agentIds].map((id) => info.get(agentKey(id))).filter(Boolean) as PartyInfo[],
     });
+  });
+
+  // ---- network -----------------------------------------------------------------
+
+  /** One person's network: the parties around them and the relations between them. */
+  router.get('/api/network', auth.requireUser, async (_req, res) => {
+    const user = me(res);
+    const view = await network.of(user);
+    const rendered = new Map((await renderRelations(view.edges.flatMap((e) => (e.relation ? [e.relation] : [])), user)).map((r) => [r.id, r]));
+    res.json({
+      me: view.me,
+      nodes: view.nodes,
+      edges: view.edges.map(({ relation, ...e }) => ({ ...e, relation: relation ? (rendered.get(relation.id) ?? null) : null })),
+      positions: view.positions,
+    });
+  });
+
+  /** Where the person put the cards on their network. */
+  router.put('/api/network/positions', auth.requireUser, async (req, res) => {
+    res.json({ saved: await network.savePositions(me(res).id, (req.body ?? {}).positions) });
   });
 
   // ---- conversations -----------------------------------------------------------
