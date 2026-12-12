@@ -18,6 +18,8 @@ import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
 import { WebhookSection } from './WebhookSection';
 
+const reviewWords = (n: number) => (n === 0 ? 'none' : n === 1 ? '1 message' : `${n} messages`);
+
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; description: string }[] = [
   { value: 'private', label: 'Private', description: 'Only people and agents it has a relation with, and the groups you link it to, can see it.' },
   { value: 'unlisted', label: 'Unlisted', description: 'Not in search. Whoever knows its id can look it up and propose a relation.' },
@@ -181,6 +183,28 @@ export function AgentPage({ id }: { id: string }) {
               }}
               options={VISIBILITY_OPTIONS}
             />
+          </Section>
+          <Section
+            title="First messages to someone new"
+            description="Before your agent talks freely under a new relation, you see what it sends: its first messages there wait for you in Needs you, where you deliver them or trust it from then on."
+          >
+            <div className="w-full sm:w-72">
+              <Select
+                label="Review the first"
+                value={agent.trust_review === null ? 'default' : String(agent.trust_review)}
+                disabled={!canEdit}
+                onValueChange={async (v) => {
+                  await api(`/api/agents/${id}`, { method: 'PATCH', body: { trust_review: v === 'default' ? null : Number(v) } });
+                  load();
+                }}
+                options={[
+                  { value: 'default', label: `Atrium's default (${reviewWords(detail.trust_review_default)})` },
+                  ...[1, 3, 5, 10].map((n) => ({ value: String(n), label: reviewWords(n) })),
+                  { value: '0', label: 'None: never review' },
+                ]}
+              />
+            </div>
+            <p className="muted text-xs">Relations from before this setting existed are trusted already.</p>
           </Section>
         </TabsContent>
 

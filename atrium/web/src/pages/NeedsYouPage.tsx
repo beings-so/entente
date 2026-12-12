@@ -10,7 +10,8 @@ import { HeldCard } from './purpose-parts';
 
 /**
  * What waits for the person: messages held for their OK (a write a relation
- * does not allow yet, or text that tries to instruct an agent), and relations
+ * does not allow yet, text that tries to instruct an agent, data their side
+ * does not share yet, an agent's first messages to someone new), and relations
  * proposed to them, their agents, or a group they run. Agents never accept on
  * their own; their owner does it here.
  */
@@ -42,14 +43,15 @@ export function NeedsYouPage() {
   return (
     <div className="space-y-8">
       <PageTitle title="Needs you">
-        Requests that wait for your OK, and relations someone proposed to you, your agents or a group you run. Everyday requests never stop here: only writes a
-        relation does not allow yet, and messages that try to instruct an agent.
+        Messages that wait for your OK, and relations someone proposed to you, your agents or a group you run. Everyday requests never stop here: only writes a
+        relation does not allow yet, messages that try to instruct an agent, data your side does not share yet, and the first messages your agent sends to
+        someone new.
       </PageTitle>
       {done && <Alert tone="success" title={done} onDismiss={() => setDone(null)} />}
       {held.length > 0 && (
         <Section
           title="Waiting for your OK"
-          description="Allow once and it is delivered; a similar request asks again. Always adds the purpose to the relation, so the next one goes through."
+          description="Deliver once and a similar message asks again. Always changes the relation, so the next one goes through. Trust ends the review of your agent's first messages with that party."
         >
           <div className="space-y-3">
             {held.map((h) => (

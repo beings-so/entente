@@ -10,7 +10,7 @@ import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-da
 import { api, errorText, PLATFORM_LABELS, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState, type TaskState } from '@/lib/api';
 import { ago, clock } from '@/lib/time';
 import { Link } from '@/lib/router';
-import { AsksDialog, AsksSummary } from './purpose-parts';
+import { AsksDialog, AsksSummary, DataDialog } from './purpose-parts';
 
 /** A labelled value with a copy button, for URLs, tokens and codes. */
 export function Secret({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -313,6 +313,7 @@ export function RelationList({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Relation | null>(null);
+  const [sharing, setSharing] = useState<Relation | null>(null);
   if (!relations.length) return <p className="muted text-sm">{empty}</p>;
 
   async function act(r: Relation, action: Action) {
@@ -363,6 +364,11 @@ export function RelationList({
                   What they may ask
                 </Button>
               )}
+              {r.kind !== 'member_of' && (r.edit_data?.from || r.edit_data?.to) && (
+                <Button size="sm" variant="ghost" onClick={() => setSharing(r)}>
+                  What may be shared
+                </Button>
+              )}
               {r.can.map((action) => (
                 <Button
                   key={action}
@@ -379,6 +385,7 @@ export function RelationList({
         ))}
       </ul>
       {editing && <AsksDialog relation={editing} onClose={() => setEditing(null)} onDone={onChange} />}
+      {sharing && <DataDialog relation={sharing} onClose={() => setSharing(null)} onDone={onChange} />}
     </div>
   );
 }

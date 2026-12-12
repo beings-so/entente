@@ -22,6 +22,9 @@ const CODE_WORDS: Record<string, string> = {
   not_allowed: 'purpose not allowed',
   may_not: 'purpose never allowed',
   relation_required: 'no relation',
+  data_class: 'data its side does not share',
+  off_purpose: 'more than its purpose',
+  trust_period: 'one of its first messages',
 };
 
 function Outcome({ c }: { c: ActivityCheck }) {
@@ -39,7 +42,7 @@ function Outcome({ c }: { c: ActivityCheck }) {
       </Badge>
     );
   }
-  const words = { once: 'allowed once', always: 'allowed always', declined: 'declined', delivered: 'delivered' } as const;
+  const words = { once: 'allowed once', always: 'allowed always', trusted: 'delivered, then trusted', declined: 'declined', delivered: 'delivered' } as const;
   return (
     <Badge size="sm" tone={c.resolution === 'declined' ? 'danger' : c.resolution ? 'success' : 'warning'} dot={!c.resolution}>
       {c.resolution ? words[c.resolution] : 'waiting for a person'}

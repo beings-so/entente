@@ -10,7 +10,7 @@ import { Select } from '@/components/arc/select/select';
 import { api, errorText, PLATFORM_LABELS, type Action, type NetEdge, type NetEdgeKind, type NetNode, type NetworkData, type PartyInfo, type Relation } from '@/lib/api';
 import { Link, navigate } from '@/lib/router';
 import { creatable, edgeShapes, findInNetwork, fitView, focusView, MUTUAL_KINDS, NET_SIZE, netLayout, type Creatable, type Point, type View } from '@/lib/network';
-import { AsksDialog, AsksSummary } from './purpose-parts';
+import { AsksDialog, AsksSummary, DataDialog } from './purpose-parts';
 import { KIND_LABELS, partyHref, relationSentence, StateBadge } from './shared';
 
 /**
@@ -131,6 +131,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
   const [ghost, setGhost] = useState<{ from: Point; to: Point } | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [editing, setEditing] = useState<Relation | null>(null);
+  const [sharing, setSharing] = useState<Relation | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!notice) return;
@@ -690,8 +691,19 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
           onSelect={setSelected}
           onAct={(action) => void act(edge, action)}
           onEditAsks={() => setEditing(edge.relation)}
+          onEditData={() => setSharing(edge.relation)}
           onLimit={(perDay) => void setLimit(edge, perDay)}
           onRemoveAccess={() => void removeAccess(edge)}
+        />
+      )}
+      {sharing && (
+        <DataDialog
+          relation={sharing}
+          onClose={() => setSharing(null)}
+          onDone={() => {
+            setSharing(null);
+            void reload();
+          }}
         />
       )}
       {editing && (
@@ -808,6 +820,7 @@ function EdgePanel({
   onSelect,
   onAct,
   onEditAsks,
+  onEditData,
   onLimit,
   onRemoveAccess,
 }: {
@@ -818,6 +831,7 @@ function EdgePanel({
   onSelect: (s: { node?: string; edge?: string } | null) => void;
   onAct: (action: Action) => void;
   onEditAsks: () => void;
+  onEditData: () => void;
   onLimit: (perDay: number | null) => void;
   onRemoveAccess: () => void;
 }) {
@@ -874,6 +888,11 @@ function EdgePanel({
       {r && (r.edit_asks.from || r.edit_asks.to) && (
         <Button size="sm" variant="secondary" onClick={onEditAsks}>
           Change what may be asked
+        </Button>
+      )}
+      {r && r.kind !== 'member_of' && (r.edit_data.from || r.edit_data.to) && (
+        <Button size="sm" variant="secondary" onClick={onEditData}>
+          Change what may be shared
         </Button>
       )}
       {r && r.can.length > 0 && (
