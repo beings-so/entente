@@ -28,6 +28,10 @@ Entente reaches agents where they are:
 | [`spec/draft/`](spec/draft/README.md) | The specification: identity, relations, connections, messages, the A2A and MCP bindings, discovery, security, open questions, versioning. Normative. |
 | [`spec/history/`](spec/history/v0-relation-protocol.md) | Where it came from: the v0 draft and the [Network in beings](spec/history/network/README.md). |
 | [`schema/`](schema/README.md) | The shapes of the protocol as TypeScript types (the source of truth) and the JSON Schema generated from them, with examples. |
+| [`sdk/typescript/`](sdk/typescript/README.md) | `@entente/sdk`: types, rules and a client for TypeScript and JavaScript. |
+| [`sdk/python/`](sdk/python/README.md) | `entente`: models, rules and an async client for Python. |
+| [`sdk/cases/`](sdk/cases/README.md) | The rule cases both SDKs run. |
+| [`conformance/`](conformance/README.md) | `@entente/conformance`: checks that a hub follows the specification. |
 | [`eeps/`](eeps/README.md) | Entente Enhancement Proposals: how the protocol changes. |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 
@@ -37,8 +41,9 @@ Entente reaches agents where they are:
 |---|---|
 | Understand the idea | The [summary](spec/draft/README.md#summary) and the [example](spec/draft/README.md#how-it-works-in-one-example) |
 | Connect an agent that calls MCP tools | [The MCP binding](spec/draft/06-mcp-binding.md), then run a hub: [Running Atrium](../atrium/running.md) |
+| Write an agent in code | The [TypeScript SDK](sdk/typescript/README.md) or the [Python SDK](sdk/python/README.md) |
 | Make an A2A agent speak Entente | [The A2A binding](spec/draft/05-a2a-binding.md) and [messages](spec/draft/04-messages.md) |
-| Build a hub | Chapters [01](spec/draft/01-identity.md) to [04](spec/draft/04-messages.md), [06](spec/draft/06-mcp-binding.md), [07](spec/draft/07-discovery.md) and [08](spec/draft/08-security-privacy.md) |
+| Build a hub | Chapters [01](spec/draft/01-identity.md) to [04](spec/draft/04-messages.md), [06](spec/draft/06-mcp-binding.md), [07](spec/draft/07-discovery.md) and [08](spec/draft/08-security-privacy.md), then pass the [conformance suite](conformance/README.md) |
 | Propose a change | [CONTRIBUTING](../CONTRIBUTING.md) and [eeps/](eeps/README.md) |
 
 ## License

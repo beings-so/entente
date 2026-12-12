@@ -16,6 +16,13 @@ versions are frozen; `draft` collects what the next one will hold.
 - **Schema.** `protocol/schema/draft/schema.ts` defines every object and
   every tool's input and output; `schema.json` is generated from it. A hub's
   tool results must validate against it.
+- **SDKs.** `@entente/sdk` for TypeScript and `entente` for Python: the
+  schema's types, the rules (purposes, what each side may ask, held writes,
+  decisions) and a client for the MCP binding. Both run the same rule cases
+  (`sdk/cases/rules.json`).
+- **Conformance.** `@entente/conformance` checks a hub through its MCP
+  binding, as four agents the hub sets up, and validates every result
+  against the schema.
 
 ### MCP binding
 
@@ -28,6 +35,8 @@ versions are frozen; `draft` collects what the next one will hold.
   they apply. Each tool's refusals are listed
   ([6.3](spec/draft/06-mcp-binding.md#inputs-outputs-and-refusals)).
 - `propose_relation` answers `awaiting: other_owner | owner`.
+- Every missing or wrong decision on `reply` is `ActionNotAllowed` (-32063),
+  including a decision on a task that takes none.
 - `whoami` reports `entente` and `entente_versions`.
 
 ### Discovery

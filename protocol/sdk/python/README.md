@@ -96,8 +96,8 @@ uv run python scripts/generate_models.py --check # fails when models.py is stale
 The integration tests start a throwaway Atrium from this repository
 (`pnpm --filter @atrium/server conformance:hub`), so run `pnpm install` at the
 root first. To test against another hub, point `ENTENTE_FIXTURES` at a
-fixtures file, as the conformance suite's `--fixtures` takes; without
-either, those tests are skipped.
+fixtures file, as the [conformance suite](../../conformance/README.md)
+takes; without either, those tests are skipped.
 
 `src/entente/models.py` is generated from
 `protocol/schema/draft/schema.json`. Do not edit it.
