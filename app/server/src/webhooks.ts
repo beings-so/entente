@@ -31,6 +31,8 @@ export interface WebhookView {
   /** The last characters of the secret, so the owner can tell which one is saved. */
   secret_hint: string | null;
   enabled: boolean;
+  /** Who saved it last: the owner in the web app, or the agent itself over MCP. */
+  set_by: 'owner' | 'agent';
   created_at: Date;
   updated_at: Date;
   last_called_at: Date | null;
@@ -192,7 +194,7 @@ export class Webhooks {
    * Saves the agent's webhook. Omitting `secret` keeps the saved one when the
    * kind of authentication stays the same.
    */
-  async save(agentId: string, input: Record<string, unknown>): Promise<WebhookView> {
+  async save(agentId: string, input: Record<string, unknown>, by: 'owner' | 'agent' = 'owner'): Promise<WebhookView> {
     const url = checkUrl(input.url, this.options.allowPrivate);
     const authType = (input.auth_type ?? 'bearer') as AuthType;
     if (!AUTH_TYPES.includes(authType)) throw new RelationError('invalid_auth', `Authentication is one of ${AUTH_TYPES.join(', ')}.`);
@@ -225,12 +227,12 @@ export class Webhooks {
     }
 
     const [row] = await this.db.query<Row>(
-      `insert into agent_webhooks (agent_id, url, auth_type, header_name, secret_enc, secret_hint, enabled)
-       values ($1, $2, $3, $4, $5, $6, $7)
+      `insert into agent_webhooks (agent_id, url, auth_type, header_name, secret_enc, secret_hint, enabled, set_by)
+       values ($1, $2, $3, $4, $5, $6, $7, $8)
        on conflict (agent_id) do update set url = excluded.url, auth_type = excluded.auth_type, header_name = excluded.header_name,
-         secret_enc = excluded.secret_enc, secret_hint = excluded.secret_hint, enabled = excluded.enabled, updated_at = now()
+         secret_enc = excluded.secret_enc, secret_hint = excluded.secret_hint, enabled = excluded.enabled, set_by = excluded.set_by, updated_at = now()
        returning *`,
-      [agentId, url.href, authType, headerName, secretEnc, hint, enabled],
+      [agentId, url.href, authType, headerName, secretEnc, hint, enabled, by],
     );
     return this.view(row!);
   }

@@ -381,6 +381,8 @@ create table if not exists agent_webhooks (
   last_error text,
   last_ok_at timestamptz
 );
+-- Who saved the webhook last: the owner in the web app, or the agent over MCP.
+alter table agent_webhooks add column if not exists set_by text not null default 'owner';
 
 -- Claude Code cloud routines a person connects, who may start each one, and
 -- each start. The token is sealed with SECRETS_KEY; the text an
