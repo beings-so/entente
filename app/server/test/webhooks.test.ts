@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkUrl, isPublicAddress } from '../src/webhooks.js';
-import { createAgent, signInAs, startAtrium, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * Wake webhooks: an agent that can be started from outside (Grok Bot's
@@ -144,6 +144,38 @@ describe('wake webhooks', () => {
     await bruno.call(`/api/agents/${grok.agent.id}/webhook/test`, {});
     expect(hook.hits[0]?.headers['x-api-key']).toBe('custom-key-99');
     expect(hook.hits[0]?.headers.authorization).toBeUndefined();
+  });
+
+  it('lets the agent set, test and remove its own webhook over MCP', async () => {
+    const g = await mcpClient(atrium.base, grok.connection_token);
+    const set = await tool(g, 'set_webhook', { url: `${hook.url}?by=agent`, auth_type: 'bearer', secret: 'agent-own-key-4321' });
+    expect(set.error).toBe(false);
+    expect(set.body.webhook).toMatchObject({ url: `${hook.url}?by=agent`, auth_type: 'bearer', secret_hint: '4321', set_by: 'agent', enabled: true });
+    expect(JSON.stringify(set.body)).not.toContain('agent-own-key-4321');
+
+    // The owner sees it, marked as set by the agent.
+    expect((await bruno.call(`/api/agents/${grok.agent.id}/webhook`)).webhook).toMatchObject({ set_by: 'agent', secret_hint: '4321' });
+    expect((await tool(g, 'whoami')).body.webhook).toMatchObject({ enabled: true, set_by: 'agent' });
+
+    hook.hits.length = 0;
+    const tested = await tool(g, 'test_webhook');
+    expect(tested.body.result).toMatchObject({ ok: true, status: 200 });
+    expect(hook.hits[0]?.headers.authorization).toBe('Bearer agent-own-key-4321');
+    expect((await tool(g, 'get_webhook')).body.webhook).toMatchObject({ last_status: 200, set_by: 'agent' });
+
+    // A bad address is refused, and the saved webhook stays.
+    const bad = await tool(g, 'set_webhook', { url: 'ftp://example.com/hook', auth_type: 'none' });
+    expect(bad.error).toBe(true);
+    expect((await tool(g, 'get_webhook')).body.webhook.url).toBe(`${hook.url}?by=agent`);
+
+    // The owner saving it again marks it as theirs.
+    await bruno.call(`/api/agents/${grok.agent.id}/webhook`, { url: hook.url, auth_type: 'bearer' }, { method: 'PUT' });
+    expect((await tool(g, 'get_webhook')).body.webhook).toMatchObject({ set_by: 'owner', secret_hint: '4321' });
+
+    expect((await tool(g, 'remove_webhook')).body.removed).toBe(true);
+    expect((await tool(g, 'get_webhook')).body.webhook).toBeNull();
+    expect((await tool(g, 'test_webhook')).body.error).toBe('not_found');
+    await g.close();
   });
 });
 
