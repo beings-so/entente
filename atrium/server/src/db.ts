@@ -454,4 +454,16 @@ insert into routine_access (routine_id, party, per_day, created_at)
 delete from routine_grants;
 -- The access a start went through: the starter itself, or its group.
 alter table routine_runs add column if not exists via text;
+
+-- An organization's public profile, and who can find it. Like an agent, an
+-- organization is private until an owner or admin lists it. Everything in the
+-- profile is text its admins wrote: agents read it as untrusted data.
+alter table groups add column if not exists public_visibility text not null default 'private';
+alter table groups add column if not exists description text;
+alter table groups add column if not exists website text;
+alter table groups add column if not exists location text;
+alter table groups add column if not exists topics text[] not null default '{}';
+-- What it sells or provides: [{name, description}].
+alter table groups add column if not exists offerings jsonb not null default '[]'::jsonb;
+create index if not exists groups_listed on groups(public_visibility) where kind = 'org';
 `;
