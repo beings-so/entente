@@ -313,6 +313,12 @@ alter table messages add column if not exists approved_by text;
 alter table messages add column if not exists approved_at timestamptz;
 create index if not exists messages_held on messages(hold_for) where status = 'held';
 
+-- Decisions on authorize and review tasks (spec 04, 4.11): approved, denied or changes_requested.
+alter table tasks add column if not exists decision text;
+alter table messages add column if not exists decision text;
+-- The hops before the sender's own: who delegated the work or approved it ([{act, party, task_id, at}]).
+alter table tasks add column if not exists origin jsonb not null default '[]'::jsonb;
+
 -- One row per message checked: what it asked for and what the hub decided.
 -- No content, only labels of what screening noticed.
 create table if not exists checks (

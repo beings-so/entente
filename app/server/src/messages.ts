@@ -5,7 +5,7 @@ import { agentKey, isGroupKey, parseKey, personKey, type Parties, type PartyInfo
 import { RelationError, type Candidate, type Relations } from './relations.js';
 import type { Checks } from './checks.js';
 import { screenText, type ContentScreener, type ModelVerdict, type Signal } from './screen.js';
-import { PURPOSES, WHY_WORDS, isPurpose, isWrite, judge, type Limit, type Purpose, type Verdict, type Why } from './purposes.js';
+import { DECISIONS, PURPOSES, WHY_WORDS, isDecisionPurpose, isPurpose, isWrite, judge, type Decision, type Limit, type Purpose, type Verdict, type Why } from './purposes.js';
 
 /**
  * Tasks and messages between parties, and the mailbox of each agent
@@ -34,8 +34,21 @@ export interface Task {
   state: TaskState;
   awaiting: 'owner' | null;
   expect: string | null;
+  /** The answer's decision, for authorize and review tasks (spec 04, 4.11). */
+  decision: Decision | null;
+  /** Who delegated or approved what this task carries out (spec 04, 4.2). */
+  origin: OriginHop[];
   created_at: Date;
   updated_at: Date;
+}
+
+/** A hop before the sender's own `sent` hop. */
+export interface OriginHop {
+  act: 'delegated' | 'authorized';
+  party: string;
+  /** The task that carried the delegation or the approval. */
+  task_id: string;
+  at: string;
 }
 
 export type MessageStatus = 'delivered' | 'held' | 'blocked';
@@ -48,6 +61,7 @@ export interface Message {
   state: string | null;
   status: MessageStatus;
   purpose: string | null;
+  decision: Decision | null;
   hold_for: string | null;
   approved_by: string | null;
   approved_at: Date | null;
@@ -186,7 +200,18 @@ export class Messages {
   }
 
   /** Starts a task, or adds the sender's next message to one. */
-  async send(input: { from: string; to?: string; taskId?: string; text: string; purpose?: string | null; expect?: string | null }) {
+  async send(input: {
+    from: string;
+    to?: string;
+    taskId?: string;
+    text: string;
+    purpose?: string | null;
+    expect?: string | null;
+    /** An approved authorize task the sender sent, which this request acts on. */
+    authorization?: string | null;
+    /** A task delegated to the sender, which this request carries out. */
+    delegatedTask?: string | null;
+  }) {
     const text = input.text.trim().slice(0, MAX_TEXT);
     if (!text) throw new RelationError('empty_message', 'Write something first.');
     if (isGroupKey(input.from)) throw new RelationError('invalid_sender', 'Groups do not send messages; their members do.');
@@ -197,6 +222,8 @@ export class Messages {
       found = await this.getTask(input.taskId);
       if (!found || found.from_party !== input.from) throw new RelationError('not_found', 'No such task started by you.', 404);
       if (found.state === 'canceled') throw new RelationError('wrong_state', 'That task was canceled.', 409);
+      if (found.decision) throw new RelationError('wrong_state', `A decision (${found.decision}) closed that task. Start a new one.`, 409);
+      if (input.authorization || input.delegatedTask) throw new RelationError('origin_invalid', 'Name the authorization or the delegated task when you start a task.', 400);
       target = await this.target(found.to_party);
     } else {
       if (!input.to) throw new RelationError('invalid_target', 'Say which agent the message is for.');
@@ -204,11 +231,12 @@ export class Messages {
       target = await this.target(input.to);
     }
     if (input.purpose && !isPurpose(input.purpose)) throw this.purposeError(input.purpose);
+    const origin = await this.originFor(input.from, input);
 
     // A person writing to their own agent.
     if (target.owner && target.owner === input.from) {
       const purpose = input.purpose ?? found?.purpose ?? 'ask';
-      const { task, message } = await this.store({ found, from: input.from, target, text, purpose, relation: null, via: null, expect: input.expect, held: null });
+      const { task, message } = await this.store({ found, from: input.from, target, text, purpose, relation: null, via: null, expect: input.expect, held: null, origin });
       await this.checks.record({
         direction: 'request',
         task_id: task.id,
@@ -322,6 +350,7 @@ export class Messages {
       via: chosen.via,
       expect: input.expect,
       held,
+      origin,
     });
     await this.checks.record({
       direction: 'request',
@@ -354,8 +383,10 @@ export class Messages {
     via: string | null;
     expect?: string | null;
     held: Held | null;
+    origin?: OriginHop[];
   }) {
-    const state: TaskState = input.held ? 'input_required' : 'submitted';
+    // An update asks for nothing: it is complete once delivered (spec 02, 2.11).
+    const state: TaskState = input.held ? 'input_required' : input.purpose === 'notify' ? 'completed' : 'submitted';
     const awaiting = input.held ? 'owner' : null;
     let task: Task;
     if (input.found) {
@@ -363,9 +394,9 @@ export class Messages {
       task = { ...input.found, state, awaiting };
     } else {
       const [created] = await this.db.query<Task>(
-        `insert into tasks (id, from_party, to_party, relation_id, via, purpose, state, awaiting, expect)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning *`,
-        [newId('tsk'), input.from, input.target.key, input.relation, input.via, input.purpose, state, awaiting, input.expect ?? null],
+        `insert into tasks (id, from_party, to_party, relation_id, via, purpose, state, awaiting, expect, origin)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning *`,
+        [newId('tsk'), input.from, input.target.key, input.relation, input.via, input.purpose, state, awaiting, input.expect ?? null, JSON.stringify(input.origin ?? [])],
       );
       task = created!;
     }
@@ -379,13 +410,16 @@ export class Messages {
   }
 
   /** The receiving agent answers a task. `taskId` may also be the inbox item's id. */
-  async reply(input: { agentId: string; taskId: string; text: string; state?: ReplyState }) {
+  async reply(input: { agentId: string; taskId: string; text: string; state?: ReplyState; decision?: string | null }) {
     const task = await this.resolveTask(input.taskId, input.agentId);
     if (!task || task.to_party !== agentKey(input.agentId)) {
       throw new RelationError('not_found', 'No task addressed to you with that id. Use the task_id from check_inbox.', 404);
     }
     if (task.state === 'canceled') throw new RelationError('wrong_state', 'The sender canceled that task.', 409);
+    if (task.purpose === 'notify') throw new RelationError('wrong_state', 'An update (notify) takes no answer.', 409);
+    if (task.decision) throw new RelationError('wrong_state', `This task already has a decision (${task.decision}). A new question is a new task.`, 409);
     const state = input.state ?? 'completed';
+    const decision = this.decisionFor(task, state, input.decision ?? null);
     const text = input.text.trim().slice(0, MAX_TEXT);
     if (!text) throw new RelationError('empty_message', 'The answer is empty.');
 
@@ -422,8 +456,8 @@ export class Messages {
       }
     }
 
-    const message = await this.addMessage(task.id, task.to_party, text, state, { status: held ? 'held' : 'delivered', holdFor: held?.decided_by ?? null });
-    if (!held) await this.db.query('update tasks set state = $2, awaiting = null, updated_at = now() where id = $1', [task.id, state]);
+    const message = await this.addMessage(task.id, task.to_party, text, state, { status: held ? 'held' : 'delivered', holdFor: held?.decided_by ?? null, decision });
+    if (!held) await this.db.query('update tasks set state = $2, decision = $3, awaiting = null, updated_at = now() where id = $1', [task.id, state, decision]);
     // Answering a task acknowledges its items in this agent's mailbox.
     await this.db.query(
       `update mailbox set delivered_at = now() where agent_id = $1 and type = 'task' and delivered_at is null
@@ -446,7 +480,60 @@ export class Messages {
       signals,
       model: modelNote,
     });
-    return { task: { ...task, state: held ? task.state : state }, message, held };
+    return { task: { ...task, state: held ? task.state : state, decision: held ? task.decision : decision }, message, held };
+  }
+
+  /**
+   * The decision an answer carries (spec 04, 4.11): required when it closes an
+   * authorize or review task, refused anywhere else.
+   */
+  private decisionFor(task: Task, state: ReplyState, given: string | null): Decision | null {
+    if (!isDecisionPurpose(task.purpose)) {
+      if (given) throw new RelationError('invalid_decision', 'Only authorize and review tasks take a decision.', 400);
+      return null;
+    }
+    const allowed: readonly string[] = DECISIONS[task.purpose];
+    if (state !== 'completed') {
+      if (given) throw new RelationError('invalid_decision', 'A decision closes the task: send it with state completed.', 400);
+      return null;
+    }
+    if (!given || !allowed.includes(given)) {
+      throw new RelationError('action_not_allowed', `Answer this ${task.purpose} with a decision, ${allowed.join(' or ')}, and state completed.`, 400, {
+        decisions: [...allowed],
+      });
+    }
+    return given as Decision;
+  }
+
+  /**
+   * The hops a new request adds before its own (spec 04, 4.11): the task
+   * delegated to the sender that it carries out, and the approval it acts on.
+   */
+  private async originFor(sender: string, input: { authorization?: string | null; delegatedTask?: string | null }): Promise<OriginHop[]> {
+    const hops: OriginHop[] = [];
+    if (input.delegatedTask) {
+      const t = await this.getTask(input.delegatedTask);
+      const rel = t?.relation_id ? await this.relations.get(t.relation_id) : undefined;
+      if (!t || t.to_party !== sender || rel?.kind !== 'delegates' || t.state === 'canceled') {
+        throw new RelationError('origin_invalid', 'delegated_task must be a task you received under a delegates relation, and not canceled.', 400);
+      }
+      hops.push(...(t.origin ?? []), { act: 'delegated', party: t.from_party, task_id: t.id, at: new Date(t.created_at).toISOString() });
+    }
+    if (input.authorization) {
+      const t = await this.getTask(input.authorization);
+      if (!t || t.from_party !== sender || t.purpose !== 'authorize' || t.decision !== 'approved') {
+        throw new RelationError('origin_invalid', 'authorization must be an authorize task you sent, answered approved.', 400);
+      }
+      hops.push({ act: 'authorized', party: t.to_party, task_id: t.id, at: new Date(t.updated_at).toISOString() });
+    }
+    return hops;
+  }
+
+  /** The hops for another party to read: who and what, never the other task. */
+  async renderOrigin(hops: OriginHop[] | null | undefined) {
+    if (!hops?.length) return [];
+    const info = await this.parties.describe(hops.map((h) => h.party));
+    return hops.map((h) => ({ act: h.act, party: info.get(h.party)?.id ?? null, name: info.get(h.party)?.name ?? null, at: h.at }));
   }
 
   /** The sender gives up on a task. Anything of theirs still held goes with it. */
@@ -504,11 +591,11 @@ export class Messages {
     }
     await this.db.query("update messages set status = 'delivered', approved_by = $2, approved_at = now() where id = $1", [m.id, by]);
     if (request) {
-      await this.db.query("update tasks set state = 'submitted', awaiting = null, updated_at = now() where id = $1", [task.id]);
+      await this.db.query('update tasks set state = $2, awaiting = null, updated_at = now() where id = $1', [task.id, task.purpose === 'notify' ? 'completed' : 'submitted']);
       await this.deliver(task.to_party, 'task', m.id);
       await this.deliver(task.from_party, 'check', m.id);
     } else {
-      await this.db.query('update tasks set state = $2, updated_at = now() where id = $1', [task.id, m.state ?? 'completed']);
+      await this.db.query('update tasks set state = $2, decision = $3, updated_at = now() where id = $1', [task.id, m.state ?? 'completed', m.decision ?? null]);
       await this.deliver(task.from_party, 'answer', m.id);
     }
     await this.checks.resolve(m.id, !request ? 'delivered' : granted.length ? 'always' : 'once', by);
@@ -531,11 +618,11 @@ export class Messages {
     from: string,
     text: string,
     state: string | null,
-    opts: { status?: MessageStatus; purpose?: string | null; holdFor?: string | null } = {},
+    opts: { status?: MessageStatus; purpose?: string | null; holdFor?: string | null; decision?: Decision | null } = {},
   ): Promise<Message> {
     const [row] = await this.db.query<Message>(
-      'insert into messages (id, task_id, from_party, text, state, status, purpose, hold_for) values ($1, $2, $3, $4, $5, $6, $7, $8) returning *',
-      [newId('msg'), taskId, from, text, state, opts.status ?? 'delivered', opts.purpose ?? null, opts.holdFor ?? null],
+      'insert into messages (id, task_id, from_party, text, state, status, purpose, hold_for, decision) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning *',
+      [newId('msg'), taskId, from, text, state, opts.status ?? 'delivered', opts.purpose ?? null, opts.holdFor ?? null, opts.decision ?? null],
     );
     return row!;
   }
@@ -580,13 +667,16 @@ export class Messages {
     const page = rows.slice(0, limit);
     const items = [];
     const authorized = new Map<string, Purpose[]>();
+    const updates = new Set<string>();
     for (const row of page) {
       const item = await this.renderItem(row, authorized);
       if (item) items.push(item);
+      if (item?.type === 'update') updates.add(row.id);
     }
-    const informational = page.filter((r) => r.type !== 'task').map((r) => r.id);
+    // Updates take no answer, so reading one acknowledges it.
+    const informational = page.filter((r) => r.type !== 'task' || updates.has(r.id)).map((r) => r.id);
     if (informational.length) await this.db.query('update mailbox set delivered_at = now() where id = any($1)', [informational]);
-    const unanswered = page.filter((r) => r.type === 'task').map((r) => r.ref);
+    const unanswered = page.filter((r) => r.type === 'task' && !updates.has(r.id)).map((r) => r.ref);
     if (unanswered.length) {
       await this.db.query(
         "update tasks set state = 'working', updated_at = now() where state = 'submitted' and id in (select task_id from messages where id = any($1))",
@@ -599,8 +689,10 @@ export class Messages {
   private async renderItem(row: MailboxRow, authorized: Map<string, Purpose[]>) {
     const base = { item: row.id, type: row.type, received_at: row.created_at };
     if (row.type === 'task' || row.type === 'answer' || row.type === 'check') {
-      const [m] = await this.db.query<Message & { t_state: string; relation_id: string | null; via: string | null; t_purpose: string | null; to_party: string; t_from: string }>(
-        `select m.*, t.state as t_state, t.relation_id, t.via, t.purpose as t_purpose, t.to_party, t.from_party as t_from
+      const [m] = await this.db.query<
+        Message & { t_state: string; relation_id: string | null; via: string | null; t_purpose: string | null; to_party: string; t_from: string; origin: OriginHop[] }
+      >(
+        `select m.*, t.state as t_state, t.relation_id, t.via, t.purpose as t_purpose, t.to_party, t.from_party as t_from, t.origin
          from messages m join tasks t on t.id = m.task_id where m.id = $1`,
         [row.ref],
       );
@@ -628,8 +720,16 @@ export class Messages {
       }
       const from = info.get(m.from_party);
       if (row.type === 'answer') {
-        return { ...base, task_id: m.task_id, from: from?.id ?? null, state: m.state, content: { untrusted: true, from_name: from?.name ?? null, text: m.text } };
+        return {
+          ...base,
+          task_id: m.task_id,
+          from: from?.id ?? null,
+          state: m.state,
+          ...(m.decision ? { decision: m.decision } : {}),
+          content: { untrusted: true, from_name: from?.name ?? null, text: m.text },
+        };
       }
+      const purpose = m.purpose ?? m.t_purpose;
       const owner = !m.relation_id;
       let allowed = authorized.get(m.from_party);
       if (!allowed && !owner) {
@@ -637,13 +737,19 @@ export class Messages {
         authorized.set(m.from_party, allowed);
       }
       const check = (await this.checks.forMessages([m.id])).get(m.id);
+      const origin = await this.renderOrigin(m.origin);
       return {
         ...base,
+        // An update takes no answer (spec 06, check_inbox).
+        type: purpose === 'notify' ? ('update' as const) : row.type,
         task_id: m.task_id,
         from: from?.id ?? null,
         relation: m.relation_id,
         via: m.via ? (info.get(m.via)?.id ?? null) : null,
-        purpose: m.purpose ?? m.t_purpose,
+        purpose,
+        ...(purpose === 'notify' ? { expects_answer: false } : {}),
+        ...(isDecisionPurpose(purpose) ? { answer_with: { state: 'completed', decision: [...DECISIONS[purpose]] } } : {}),
+        ...(origin.length ? { origin } : {}),
         owner_message: owner,
         authorized: owner ? [...PURPOSES] : (allowed ?? []),
         approved,
