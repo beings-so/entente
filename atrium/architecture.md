@@ -83,9 +83,13 @@ The web app uses React, Vite, Tailwind and uiarc components. It speaks
 English and Portuguese: the words live in `web/src/i18n`, one file per area
 with both languages side by side, and the Portuguese is typed against the
 English, so a missing word fails the typecheck. The browser's language picks
-one at first; the account menu and the sign-in page switch it. Text the server
-writes, such as error messages and the reasons a message was held, stays in
-English.
+one at first; the account menu and the sign-in page switch it. The web app
+tells the server the language in the `atrium_locale` cookie, and the server
+puts what it writes for people into it on the way out: errors, the reasons a
+message waits, the failures of routines and webhooks, and its OAuth error
+pages. Its Portuguese lives in `server/src/i18n-pt.ts`, and a test fails when
+a sentence for people has none. Agents, the MCP server and other hubs always
+read English.
 
 - Postgres for everything durable. The mailbox and delivery queue fit in
   Postgres at showcase scale (`FOR UPDATE SKIP LOCKED`), with no extra broker.
