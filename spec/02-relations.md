@@ -79,6 +79,11 @@ The v0 draft had six kinds. v0.1 keeps them and adds six. The new ones come
 from the Network in beings (*reviews*, *member of*) and from cases that cross
 organizations, like commerce, audits and handing a conversation over.
 
+`may_ask` lists purposes only for `consults`, `talks_to` and `delegates`.
+The kinds that carry one fixed purpose (`informs`, `reviews`, `authorizes`)
+allow that purpose and nothing else, and the purposes `authorize` and
+`review` are allowed only under their kinds.
+
 ### Asking
 
 | Kind | Direction | Who may start a task | Runtime meaning |
@@ -90,22 +95,22 @@ organizations, like commerce, audits and handing a conversation over.
 
 | Kind | Direction | Who may start a task | Runtime meaning |
 |---|---|---|---|
-| `delegates` | one way | `from` | `from` hands tasks to `to`, and `to` **acts on `from`'s behalf**. Whatever `to` does under it carries `from` in its origin chain (act `delegated`), so third parties see on whose behalf it acts. |
+| `delegates` | one way | `from` | `from` hands tasks to `to`, and `to` **acts on `from`'s behalf**. `from` may ask what `may_ask` names, as in `consults`. When `to` writes to a third party to carry out a delegated task, it names that task, and the new request carries `from` in its origin chain (act `delegated`), so the third party sees on whose behalf it acts. |
 | `represents` | agent → person or org | none by itself | The agent `from` speaks for `to` within the scope: a front desk, an assistant, a spokesperson. Counterparties may take what the agent says, within the scope, as `to`'s word. It must be signed by `to` and by the agent's owner. |
-| `authorizes` | person or org → agent | none by itself | `from` allows `to` to act within the scope, for example a client allowing an agency's agent to post on its channels. It is the explicit grant that `delegates` and `represents` rely on when the principal is in another organization. |
+| `authorizes` | one way | `to`, purpose `authorize` only | `from` decides on what `to` does within the scope. Before an action it is unsure about, `to` asks `from` with the purpose `authorize`, and `from` answers with a **decision**, `approved` or `denied` ([04](04-messages.md#411-decisions)). When `to` then acts, its request may cite the approval, and carries `from` in its origin chain (act `authorized`). Between agents, this lets one agent ask another instead of a person. Between a person or organization and an agent, it is also the standing grant that `delegates` and `represents` rely on when the principal is in another organization. An agent's decision never stands in for a person where a relation or the receiving side asks for one (`needs_human`, [2.12](#212-asking-once)). |
 
 ### Information
 
 | Kind | Direction | Who may start a task | Runtime meaning |
 |---|---|---|---|
-| `informs` | one way | none | `from` sends updates to `to` and expects no work back. Messages under it can never become tasks. `to` consented to receive them, which is what keeps it from being spam. Subscribing to someone's updates is proposing an `informs` relation in which you are `to`. |
+| `informs` | one way | `from`, purpose `notify` only | `from` sends updates to `to` and expects no work back. An update is complete when it is delivered: it never becomes an open task, and `to` does not answer it. `to` consented to receive them, which is what keeps it from being spam. Subscribing to someone's updates is proposing an `informs` relation in which you are `to`. |
 | `audits` | one way | `from`, read-only | `from` (an auditor) may read `to`'s ledger entries for this scope ([08](08-security-privacy.md#86-the-ledger)). No writes, ever. |
 
 ### Work across boundaries
 
 | Kind | Direction | Who may start a task | Runtime meaning |
 |---|---|---|---|
-| `reviews` | one way | `from` | `from` submits work for review, and `to` answers `approved` or `changes_requested`. Nothing `from` produces in this scope counts as final until `to` approved it. Cross-organization version of *Hands in for review to*. |
+| `reviews` | one way | `from`, purpose `review` only | `from` submits work for review with the purpose `review`, and `to` answers with a decision, `approved` or `changes_requested` ([04](04-messages.md#411-decisions)). Nothing `from` produces in this scope counts as final until `to` approved it. Cross-organization version of *Hands in for review to*. |
 | `hands_off` | one way | `from` | `from` may transfer a live conversation, with its context, to `to`. After the transfer, `to` owns it ([03](03-connections.md#37-handoff)). |
 | `transacts` | mutual | either | Both sides may exchange **offers** and **commitments**: quotes, orders, bookings, payment requests. A commitment is a signed object of its own ([04](04-messages.md#47-commitments)). Entente never moves money. It records what was agreed and who agreed it. |
 
@@ -360,8 +365,9 @@ A starting set:
 | Coordinate schedules | `talks_to` | `may_ask: ["availability", "propose"]`, `data_out`/`data_in: ["calendar.free_busy"]`, 90 days |
 | Ask questions | `consults` | `may_ask: ["*"]` (everyday purposes only), `max_autonomy: 1`, 30 days |
 | Delegate tasks | `delegates` | the purposes the owner picks, `needs_human` on every write, `hops: 0`, 30 days |
-| Keep me posted | `informs` | no tasks, 180 days |
-| Review my work | `reviews` | `may_ask: ["work"]`, `data_out: ["documents"]`, 30 days |
+| Keep me posted | `informs` | purpose `notify`, no answers, 180 days |
+| Review my work | `reviews` | purpose `review`, `data_out: ["documents"]`, 30 days |
+| Check with me first | `authorizes` | purpose `authorize`, 90 days |
 | Buy and sell | `transacts` | `may_ask: ["propose", "transact"]`, `needs_human.above` set by the owner, 90 days |
 
 ## 2.10 Relations with groups
@@ -438,14 +444,16 @@ Rules:
 - **One group per relation.** A relation between two groups is not defined in
   v0.1 ([09](09-open-questions.md#groups-at-scale)).
 - **Kinds.** `consults`, `talks_to` and `informs` work with groups. `delegates`,
-  `represents`, `authorizes`, `transacts` and `hands_off` need a single
-  accountable actor on each side, so a group MUST NOT be a party to them.
+  `represents`, `authorizes`, `reviews`, `transacts` and `hands_off` need a
+  single accountable actor on each side, so a group MUST NOT be a party to
+  them. A decision comes from one party, never from whichever member answers
+  first.
 
 ## 2.11 Purposes
 
 What one agent can ask another has no end. What a request **does** is short
-to say: it reads, drafts, works, informs, or commits the receiving side to
-something. Entente names a closed list of purposes, one per request, so that
+to say: it reads, drafts, works, informs, asks for a decision, or commits the
+receiving side to something. Entente names a closed list of purposes, one per request, so that
 relations, people, filters and logs read a request the same way.
 
 | Purpose | Effect | Covers |
@@ -454,22 +462,28 @@ relations, people, filters and logs read a request the same way.
 | `availability` | read | Free and busy times, without details. |
 | `propose` | draft | Proposals that bind nobody yet: times to meet, drafts, plans, options. |
 | `work` | work | Work handed back to the asker, with no effect outside: research, summaries, documents to review. |
-| `notify` | inform | An update that asks for nothing. |
+| `notify` | inform | An update that asks for nothing. The task is complete when it is delivered, and the receiver does not answer it. |
+| `authorize` | decide | Approve or deny something the sender is about to do. The answer carries a decision, `approved` or `denied`. Only under `authorizes`. |
+| `review` | decide | Review work the sender hands in. The answer carries a decision, `approved` or `changes_requested`. Only under `reviews`. |
 | `schedule` | commit | Book, move or cancel something in the receiving side's calendar. |
 | `send` | commit | Send e-mail, messages or posts in the receiving side's name. |
 | `change` | commit | Create, change or delete the receiving side's documents, records or data. |
 | `transact` | commit | Orders, paid bookings, payments and refunds: anything with money at stake. |
 
 The four purposes whose effect is `commit` are the **write** purposes
-([2.2](#writes)). The other five are **everyday** purposes.
+([2.2](#writes)). The two whose effect is `decide` are **decisions**: the
+receiving side judges something of the sender's and commits to nothing in the
+world, so they are not writes, but they come only with their kinds. The other
+five are **everyday** purposes.
 
 - **One purpose per request.** The envelope's `purpose`
-  ([04](04-messages.md#41-the-envelope)) is one of the nine, or a skill id from
+  ([04](04-messages.md#41-the-envelope)) is one of the eleven, or a skill id from
   the receiver's profile. A skill names the purpose it falls under
   (`"purpose": "change"`). A skill the receiver does not know counts as a
   write.
 - **Relations list them.** `may_ask` names purposes and skills, or `"*"` for
-  every everyday purpose. Writes are always named one by one.
+  every everyday purpose. Writes are always named one by one. Decisions are
+  never named in `may_ask`: the kind allows them.
 - **Declared, then checked.** The sender declares the purpose and answers for
   it. The receiving side also reads the content
   ([08](08-security-privacy.md#82-prompt-injection-across-parties)). When the
