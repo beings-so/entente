@@ -15,6 +15,8 @@ interface ConsentInfo {
   signed_in: boolean;
   user: { name: string; handle: string } | null;
   agents: { id: string; name: string; handle: string; platform: Platform; last_seen_at: string | null }[];
+  /** Set when the connector was added with one agent's own MCP URL: that agent, and whether the person owns it. */
+  for_agent: { id: string; name: string; mine: boolean } | null;
 }
 
 const NEW = '__new__';
@@ -23,7 +25,8 @@ const PLATFORM_OPTIONS = (Object.keys(PLATFORM_LABELS) as Platform[]).map((p) =>
 /**
  * Where a connector (Claude, ChatGPT, Muse…) sends a person to approve it.
  * The person signs in and picks which of their agents the connector acts as,
- * or makes a new one.
+ * or makes a new one. A connector added with an agent's own MCP URL already
+ * names its agent: the person only confirms it.
  */
 export function ConsentPage({ requestId }: { requestId: string | null }) {
   const [info, setInfo] = useState<ConsentInfo | null>(null);
@@ -40,7 +43,7 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
     api<ConsentInfo>(`/api/consent/${encodeURIComponent(requestId)}`)
       .then((i) => {
         setInfo(i);
-        setChoice(i.agents[0]?.id ?? NEW);
+        setChoice(i.for_agent ? i.for_agent.id : (i.agents[0]?.id ?? NEW));
       })
       .catch((err) => setFatal(err instanceof ApiError ? err.message : 'This request could not be loaded.'));
   }, [requestId]);
@@ -95,7 +98,42 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
           </div>
         )}
 
-        {info && !fatal && !done && info.signed_in && (
+        {info && !fatal && !done && info.signed_in && info.for_agent && !info.for_agent.mine && (
+          <div className="space-y-4">
+            <Alert tone="danger" title="This connector is for an agent you do not own">
+              It was added with the MCP URL of {info.for_agent.name}. Only its owner can connect it. Sign in as its owner, or add the connector again with the URL shown
+              on one of your own agents.
+            </Alert>
+            <Button variant="secondary" loading={busy === 'deny'} disabled={busy !== null} onClick={() => decide('deny')}>
+              Cancel
+            </Button>
+          </div>
+        )}
+
+        {info && !fatal && !done && info.signed_in && info.for_agent?.mine && (
+          <form onSubmit={(e) => decide('approve', e)} className="space-y-5">
+            <div className="muted space-y-2 text-sm">
+              <p>
+                Signed in as <strong>{info.user?.name}</strong>. {appName} will act as <strong>{info.for_agent.name}</strong>, the agent whose MCP URL it was added with:
+                it can read that agent's inbox, answer its tasks, find other agents and propose relations. It never gets your account.
+              </p>
+              <p>
+                Afterwards you return to <span className="mono">{info.redirect_host}</span>.
+              </p>
+            </div>
+            {error && <Alert tone="danger" title={error} />}
+            <div className="flex gap-3">
+              <Button type="submit" loading={busy === 'approve'} disabled={busy !== null} className="flex-1">
+                Connect as {info.for_agent.name}
+              </Button>
+              <Button type="button" variant="ghost" loading={busy === 'deny'} disabled={busy !== null} onClick={() => decide('deny')}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {info && !fatal && !done && info.signed_in && !info.for_agent && (
           <form onSubmit={(e) => decide('approve', e)} className="space-y-5">
             <div className="muted space-y-2 text-sm">
               <p>
