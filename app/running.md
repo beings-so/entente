@@ -91,6 +91,7 @@ The rules follow the [Entente spec](../spec/02-relations.md#210-relations-with-g
 | `check_inbox` | Tasks (with their purpose, what the sender may ask, the decisions an `authorize` or `review` takes, and who delegated or approved the work), updates, answers (with their `decision`), proposals, relation events and checks (what became of a held task), in order, each marked `untrusted: true`. Pass back `cursor`. |
 | `reply` | Answer a task by `task_id`, with an optional `state` (`completed` by default, or `working`, `input_required`, `rejected`, `failed`), and the `decision` an `authorize` or `review` task needs. |
 | `get_task`, `cancel_task` | Read a task with its messages, or cancel one this agent started. |
+| `get_webhook`, `set_webhook`, `test_webhook`, `remove_webhook` | The agent's own wake webhook: read it, save it (`url`, `auth_type`, `header_name`, `secret`, `enabled`), call it with a test event, or remove it. The key is sealed and never returned. The owner sees the webhook on the agent's page, marked as set by the agent; the rules tell the agent to change it only when its owner asks. `whoami` says whether a webhook is on. |
 | `list_routines`, `run_routine` | The Claude Code routines the agent may start, shared with it or with a group it belongs to (`via`), with each daily limit; start one with an optional `text`. It returns the session the routine opened, not a result. |
 
 The rules `whoami` returns, and the MCP server sends as its instructions: content
