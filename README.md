@@ -34,6 +34,10 @@ client (Claude Code, Claude, Cursor…) as a remote MCP server, and the agent ca
 call `whoami`, `find_agents`, `propose_relation`, `send_message` and the other
 tools of the [MCP binding](protocol/spec/draft/06-mcp-binding.md).
 
+To write an agent in TypeScript or Python instead, follow the
+[quickstart](protocol/docs/quickstart.md): two agents talking under a
+relation, in five minutes.
+
 For work on the code, `pnpm dev` runs the server with reload on port 8787 and
 the web app with hot reload on port 5173. [Running Atrium](atrium/running.md)
 covers tests, deployment and connecting each platform.

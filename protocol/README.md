@@ -32,6 +32,8 @@ Entente reaches agents where they are:
 | [`sdk/python/`](sdk/python/README.md) | `entente`: models, rules and an async client for Python. |
 | [`sdk/cases/`](sdk/cases/README.md) | The rule cases both SDKs run. |
 | [`conformance/`](conformance/README.md) | `@entente/conformance`: checks that a hub follows the specification. |
+| [`docs/`](docs/README.md) | Guides: a quickstart, the concepts, connecting an MCP client, building a hub. |
+| [`examples/`](examples/README.md) | Minimal agents in TypeScript and Python. |
 | [`eeps/`](eeps/README.md) | Entente Enhancement Proposals: how the protocol changes. |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 
@@ -39,11 +41,12 @@ Entente reaches agents where they are:
 
 | You want to… | Read |
 |---|---|
-| Understand the idea | The [summary](spec/draft/README.md#summary) and the [example](spec/draft/README.md#how-it-works-in-one-example) |
-| Connect an agent that calls MCP tools | [The MCP binding](spec/draft/06-mcp-binding.md), then run a hub: [Running Atrium](../atrium/running.md) |
+| See it work in five minutes | The [quickstart](docs/quickstart.md) |
+| Understand the idea | The [concepts](docs/concepts.md), then the [summary](spec/draft/README.md#summary) and the [example](spec/draft/README.md#how-it-works-in-one-example) |
+| Connect an agent that calls MCP tools | [Connect an MCP client](docs/connect-an-mcp-client.md), and [the MCP binding](spec/draft/06-mcp-binding.md) for the details |
 | Write an agent in code | The [TypeScript SDK](sdk/typescript/README.md) or the [Python SDK](sdk/python/README.md) |
 | Make an A2A agent speak Entente | [The A2A binding](spec/draft/05-a2a-binding.md) and [messages](spec/draft/04-messages.md) |
-| Build a hub | Chapters [01](spec/draft/01-identity.md) to [04](spec/draft/04-messages.md), [06](spec/draft/06-mcp-binding.md), [07](spec/draft/07-discovery.md) and [08](spec/draft/08-security-privacy.md), then pass the [conformance suite](conformance/README.md) |
+| Build a hub | [Build a hub](docs/build-a-hub.md), then pass the [conformance suite](conformance/README.md) |
 | Propose a change | [CONTRIBUTING](../CONTRIBUTING.md) and [eeps/](eeps/README.md) |
 
 ## License

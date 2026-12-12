@@ -32,7 +32,8 @@ uv run --project protocol/sdk/python python protocol/examples/python/agent.py
 uv run --project protocol/sdk/python python protocol/examples/python/agent.py --watch 10
 ```
 
-`ask` is the other half: it sends one task from the agent in the
+The [quickstart](../docs/quickstart.md) runs both against a hub on your
+machine. `ask` is the other half: it sends one task from the agent in the
 environment and waits for the answer.
 
 ```bash
