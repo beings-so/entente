@@ -11,6 +11,7 @@
     "build": "pnpm --filter @atrium/web build && pnpm --filter @atrium/server build",
     "start": "pnpm --filter @atrium/server start",
     "test": "pnpm --filter @atrium/server test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "check:links": "node scripts/check-links.mjs"
   }
 }
