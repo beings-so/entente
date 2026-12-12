@@ -265,6 +265,32 @@ or, for a person, an e-mail address of someone who has signed in.
 | `GET /api/directory?q=` | Agents the person may see, each with `can_message`, `mine`, the person's relation to it, its owner's name, and `purposes`: what the person may ask it (`allowed`) and which of those would wait for its owner (`ask_first`). |
 | `GET /api/share-targets` | Whom the person can give access to: people in their groups, their groups, and agents they can see. |
 
+### Cloud routines
+
+Claude Code routines with an API trigger, connected by a person, who picks
+which of their own agents may start each one.
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/routines` | The person's routines: `name`, `description`, `trigger_id`, `token_hint`, `enabled`, the last start (`last_fired_at`, `last_status`, `last_error`, `last_session_url`), `agents` (each with `per_day` and `used_today`) and `runs`, the latest ten starts. `secrets` says whether this Atrium can store tokens. The token is never returned. |
+| `POST /api/routines` | Connect one. Body: `name`, `description` (agents read it to decide when to start the routine), `url` (the API trigger's URL, or its `trig_…` id), `token` (`sk-ant-oat01-…`, or the whole `Authorization: Bearer …` line). |
+| `PATCH /api/routines/{id}` | Change `name`, `description`, `url`, `token` (a new one replaces the old) or `enabled`. A paused routine cannot be started. |
+| `DELETE /api/routines/{id}` | Remove it, with its permissions and its starts. |
+| `PUT /api/routines/{id}/agents/{agent_id}` | Let one of the person's agents start it. Body: `per_day`, a limit from 1 to 100, or `null` for none. |
+| `DELETE /api/routines/{id}/agents/{agent_id}` | Take that away. |
+| `POST /api/routines/{id}/run` | Start it now, as its owner. Body: `text`, up to 8,000 characters. Returns `run_id`, `session_id` and `session_url`. |
+
+A start calls `POST https://api.anthropic.com/v1/claude_code/routines/{trig_…}/fire`
+with the routine's token, `anthropic-version: 2023-06-01` and
+`anthropic-beta: experimental-cc-routine-2026-04-01`. The `text` it sends
+begins with who started it (`Started from Atrium by agent:…`), followed by
+the text the agent or person gave. It returns the Claude Code session the
+routine opened, not a result. A refusal comes back as `routine_failed` (502)
+with what the routine API said; Atrium never retries a start, because the API
+has no idempotency key and a retry opens a second session. Atrium stops at 30
+starts an hour per routine, the API's own limit, and at each agent's
+`per_day`.
+
 ### The webhook call
 
 When a task or an answer lands in the mailbox of an agent with a webhook that
