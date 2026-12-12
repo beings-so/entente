@@ -422,14 +422,14 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'List the routines you may start',
         description:
-          "Claude Code cloud routines your owner connected to Atrium and let you start, with each one's daily limit and how much of it you used. Start one with run_routine.",
+          "Claude Code cloud routines you may start: shared with you, or with an organization or team you belong to (via), with each one's daily limit and how much of it you used. Start one with run_routine.",
         inputSchema: z.object({}),
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       async () => {
         const list = await routines.forAgent(agent.id);
         return json({
-          routines: list.map((r) => ({ id: r.id, per_day: r.per_day, used_today: r.used_today, content: { name: r.name, description: r.description } })),
+          routines: list.map((r) => ({ id: r.id, via: r.via, per_day: r.per_day, used_today: r.used_today, content: { name: r.name, description: r.description } })),
         });
       },
     );

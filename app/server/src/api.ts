@@ -202,7 +202,8 @@ export function apiRouter(hub: Hub): Router {
   // ---- cloud routines ------------------------------------------------------------------
 
   router.get('/api/routines', auth.requireUser, async (_req, res) => {
-    res.json({ routines: await routines.listFor(me(res).id), secrets: !!config.secretsKey });
+    const user = me(res);
+    res.json({ routines: await routines.listFor(user.id), shared: await routines.sharedWith(user.id), secrets: !!config.secretsKey });
   });
 
   router.post('/api/routines', auth.requireUser, async (req, res) => {
@@ -218,13 +219,27 @@ export function apiRouter(hub: Hub): Router {
     res.json({ removed: true });
   });
 
+  /** Who may start a routine: an agent, a person, an organization or a team (`party` is its key). */
+  router.put('/api/routines/:id/access', auth.requireUser, async (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const party = (await parties.resolve(String(body.party ?? ''))) ?? String(body.party ?? '');
+    await routines.grant(me(res).id, req.params.id as string, party, body.per_day);
+    res.json({ ok: true });
+  });
+
+  router.delete('/api/routines/:id/access', auth.requireUser, async (req, res) => {
+    const party = String((req.body ?? {}).party ?? req.query.party ?? '');
+    res.json({ removed: await routines.revoke(me(res).id, req.params.id as string, party) });
+  });
+
+  // The earlier routes, for an agent only.
   router.put('/api/routines/:id/agents/:agentId', auth.requireUser, async (req, res) => {
-    await routines.grant(me(res).id, req.params.id as string, req.params.agentId as string, (req.body ?? {}).per_day);
+    await routines.grant(me(res).id, req.params.id as string, agentKey(req.params.agentId as string), (req.body ?? {}).per_day);
     res.json({ ok: true });
   });
 
   router.delete('/api/routines/:id/agents/:agentId', auth.requireUser, async (req, res) => {
-    res.json({ removed: await routines.revoke(me(res).id, req.params.id as string, req.params.agentId as string) });
+    res.json({ removed: await routines.revoke(me(res).id, req.params.id as string, agentKey(req.params.agentId as string)) });
   });
 
   router.post('/api/routines/:id/run', auth.requireUser, async (req, res) => {
