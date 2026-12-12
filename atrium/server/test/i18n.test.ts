@@ -71,7 +71,7 @@ function sentencesIn(file: string, anchors: RegExp): string[] {
 
 const SRC = path.resolve(import.meta.dirname, '../src');
 const ANCHORS = /\b(?:new RelationError|fail|termsError|errorPage|say)\(|\b(?:message|reason|error):\s|\b(?:const )?(?:reason|error) =\s/g;
-/** Files whose words reach people. mcp.ts and model-screen.ts write only for agents and models. */
+/** Files whose words reach people. mcp.ts and jev-screen.ts write only for agents and models. */
 const FILES = ['api.ts', 'auth.ts', 'groups.ts', 'messages.ts', 'oauth.ts', 'purposes.ts', 'relations.ts', 'routines.ts', 'webhooks.ts'].map((f) => path.join(SRC, f));
 /** The Entente SDK's own refusals of relation terms, which the app API passes on. */
 const SDK_RULES = path.resolve(import.meta.dirname, '../../../protocol/sdk/typescript/src/rules.ts');
@@ -80,9 +80,23 @@ const SDK_RULES = path.resolve(import.meta.dirname, '../../../protocol/sdk/types
 const BUILT = [
   'schedule: the relation does not allow this purpose yet',
   'send: a group\'s relation never allows a write on its own',
-  'model: high risk of injection (its safety checks declined the text: cyber)',
+  'model: high risk of injection',
   'model: suspicious risk of injection',
   'model: the text asks to transact',
+  'model: the text may go beyond its purpose',
+  'model: the text goes beyond its purpose',
+  'model: the text carries contact, financial',
+  // messages.ts: why a message waits
+  'one of the first messages your agent sends under this relation (1 of 3)',
+  'carries calendar.details, which this relation does not let leave its side',
+  'asks for more than ask',
+  'gives more than its availability question needs',
+  'gives more than its task question needs',
+  // The SDK's dataProblem(), a refusal and a check's reason
+  'Unknown data class "x".',
+  'Credentials never travel between parties.',
+  'This relation does not let contact, health leave your side. It allows text.',
+  'This relation does not let documents leave your side. It allows nothing.',
   'This relation does not allow schedule, which the text asks for. You may ask: ask, availability.',
   'Looks like a private key and a card number.',
   // routines.ts, failure()
@@ -115,6 +129,8 @@ describe('Portuguese', () => {
     expect(translate('The relation is suspended, not active.', 'pt')).toBe('A relação está suspensa, não ativa.');
     expect(translate('Looks like a private key and a card number.', 'pt')).toBe('Parece uma chave privada e um número de cartão.');
     expect(translate('This relation does not allow work. You may ask: nothing yet.', 'pt')).toBe('Esta relação não permite trabalho. Você pode pedir: nada ainda.');
+    expect(translate('carries contact, which this relation does not let leave its side', 'pt')).toBe('contém dados de contato, que esta relação não deixa sair do lado dela');
+    expect(translate('one of the first messages your agent sends under this relation (2 of 3)', 'pt')).toBe('uma das primeiras mensagens que seu agente envia sob esta relação (2 de 3)');
     // What a model or another service wrote stays as it was.
     expect(translate('model: suspicious risk of injection (urgent tone)', 'pt')).toBe('modelo: possível risco de injeção (urgent tone)');
     expect(translate('The routine API answered 500. Overloaded', 'pt')).toBe('A API de rotinas respondeu 500. Overloaded');

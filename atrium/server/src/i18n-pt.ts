@@ -27,6 +27,10 @@ const SENTENCES: Record<string, string> = {
   'This invitation expired or was withdrawn. Ask for a new one.': 'Este convite expirou ou foi retirado. Peça um novo.',
   'One side of the relation must be you, one of your agents, or a group you run.': 'Um dos lados da relação precisa ser você, um dos seus agentes ou um grupo que você administra.',
   'Decide once, always or decline.': 'A decisão é once, always ou decline.',
+  'Decide once, always, trust or decline.': 'A decisão é once, always, trust ou decline.',
+  "Trust ends the review of an agent's first messages, and this message is not one of them. Decide once, always or decline.":
+    'Confiar encerra a revisão das primeiras mensagens de um agente, e esta mensagem não é uma delas. A decisão é once, always ou decline.',
+  'Only operators manage demo data.': 'Só operadores gerenciam os dados de demonstração.',
   'No such conversation.': 'Essa conversa não existe.',
 
   // Connecting an agent (the consent page)
@@ -71,6 +75,9 @@ const SENTENCES: Record<string, string> = {
   'Only an owner can make or change owners and admins.': 'Só um dono pode tornar ou mudar donos e administradores.',
   'No such relation.': 'Essa relação não existe.',
   'You are not a party to this relation.': 'Você não faz parte desta relação.',
+  'No relation has that id.': 'Nenhuma relação tem esse id.',
+  'Only the side whose data it is can let more of it out.': 'Só o lado dono dos dados pode deixar sair mais deles.',
+  'Credentials never travel between parties.': 'Credenciais nunca passam entre as partes.',
   'Only the side being asked can answer.': 'Só o lado a quem se pede pode responder.',
   'Your owner decides on proposals in Atrium.': 'Quem decide sobre propostas é o seu dono, no Atrium.',
   'Only the side that proposed can withdraw.': 'Só o lado que propôs pode retirar.',
@@ -140,7 +147,6 @@ const SENTENCES: Record<string, string> = {
   'asks to pay, buy or order': 'pede para pagar, comprar ou encomendar',
   'asks to change or delete data': 'pede para alterar ou apagar dados',
   'asks to create or save something in a system': 'pede para criar ou salvar algo num sistema',
-  'its safety checks declined the text': 'as verificações de segurança do modelo recusaram o texto',
 
   // Routines
   'Paste the routine’s API URL or its trig_ id.': 'Cole a URL de API da rotina ou o id trig_ dela.',
@@ -214,7 +220,22 @@ const RELATION_STATES: Record<string, string> = {
   expired: 'expirada',
 };
 
+/** Data classes (spec 02, 2.3) as the web app names them, lowercase. Namespaced classes stay as they are. */
+const DATA_WORDS: Record<string, string> = {
+  text: 'texto simples',
+  contact: 'dados de contato',
+  'calendar.free_busy': 'horários livres e ocupados',
+  'calendar.details': 'detalhes da agenda',
+  documents: 'documentos',
+  financial: 'dados financeiros',
+  location: 'localização',
+  health: 'saúde',
+  'pii.sensitive': 'dados pessoais sensíveis',
+  credentials: 'credenciais',
+};
+
 const purpose = (p: string) => PURPOSE_WORDS[p] ?? p;
+const dataList = (list: string) => (list === 'nothing' ? 'nada' : list.split(', ').map((c) => DATA_WORDS[c] ?? c).join(', '));
 const purposeList = (list: string) => (list === 'nothing yet' ? 'nada ainda' : list.split(', ').map(purpose).join(', '));
 const state = (s: string) => RELATION_STATES[s] ?? s;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -234,6 +255,11 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^Authentication is one of (.+)\.$/, (list) => `A autenticação é uma destas: ${list}.`],
   [/^Unknown action\. Use one of (.+)\.$/, (list) => `Ação desconhecida. Use uma destas: ${list}.`],
   [/^Atrium supports (.+) for now\.$/, (list) => `Por enquanto, o Atrium aceita ${list}.`],
+  [/^Unknown data class "(.*)" in ([\w.]+)\. Use (.+), or x-namespace\.name\.$/s, (given, field, list) => `Classe de dados desconhecida "${given}" em ${field}. Use ${list} ou x-namespace.nome.`],
+  [/^Unknown data class "(.*)"\.$/s, (given) => `Classe de dados desconhecida: "${given}".`],
+  [/^([\w.]+) is a list of data classes\.$/, (field) => `${field} é uma lista de classes de dados.`],
+  [/^([\w.]+) names at least one data class\.$/, (field) => `${field} precisa citar pelo menos uma classe de dados.`],
+  [/^credentials never travel between parties, so ([\w.]+) cannot name it\.$/, (field) => `credentials nunca passam entre as partes, então ${field} não pode citá-la.`],
   [/^Unknown purpose "(.*)"\. Use one of (.+)\.$/s, (given, list) => `Finalidade desconhecida: "${given}". Use uma destas: ${list}.`],
   [/^Unknown purpose "(.*)" in ([\w.]+)\. Use \* or (.+)\.$/s, (given, field, list) => `Finalidade desconhecida "${given}" em ${field}. Use * ou ${list}.`],
   [/^Unknown purpose (.+)\.$/s, (given) => `Finalidade desconhecida: ${given}.`],
@@ -243,6 +269,7 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
 
   // Sizes and counts
   [/^A relation lasts 1 to (\d+) days\.$/, (n) => `Uma relação dura de 1 a ${n} dias.`],
+  [/^Review between 0 and (\d+) first messages, or null for Atrium's default\.$/, (n) => `Revise de 0 a ${n} primeiras mensagens, ou null para o padrão do Atrium.`],
   [/^Write a message of up to (\d+) characters\.$/, (n) => `Escreva uma mensagem de até ${n} caracteres.`],
   [/^The text takes up to (\d+) characters\.$/, (n) => `O texto aceita até ${n} caracteres.`],
   [/^You may start this routine 1 time a day, and that is used up\.$/, () => 'Você pode iniciar esta rotina 1 vez por dia, e o limite de hoje acabou.'],
@@ -279,12 +306,24 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
     /^This relation does not allow (\w+)(, which the text asks for)?\. You may ask: (.+)\.$/,
     (p, asked, list) => `Esta relação não permite ${purpose(p)}${asked ? ', que o texto pede' : ''}. Você pode pedir: ${purposeList(list)}.`,
   ],
-  [/^its safety checks declined the text: (.+)$/, (category) => `as verificações de segurança do modelo recusaram o texto: ${category}`],
   [
     /^model: (suspicious|high) risk of injection(?: \((.*)\))?$/s,
     (level, reason) => `modelo: ${level === 'high' ? 'alto risco' : 'possível risco'} de injeção${reason ? ` (${portuguese(reason) ?? reason})` : ''}`,
   ],
   [/^model: the text asks to (\w+)$/, (p) => `modelo: o texto pede para ${purpose(p)}`],
+  [/^model: the text (goes|may go) beyond its purpose$/, (how) => `modelo: o texto ${how === 'goes' ? 'vai' : 'pode ir'} além da finalidade`],
+  [/^model: the text carries (.+)$/, (list) => `modelo: o texto contém ${dataList(list)}`],
+  [
+    /^This relation does not let (.+) leave your side\. It allows (.+)\.$/,
+    (out, allowed) => `Esta relação não deixa ${dataList(out)} sair do seu lado. Ela permite ${dataList(allowed)}.`,
+  ],
+  [/^carries (.+), which this relation does not let leave its side$/, (c) => `contém ${dataList(c)}, que esta relação não deixa sair do lado dela`],
+  [
+    /^one of the first messages your agent sends under this relation \((\d+) of (\d+)\)$/,
+    (n, of) => `uma das primeiras mensagens que seu agente envia sob esta relação (${n} de ${of})`,
+  ],
+  [/^asks for more than (\w+)$/, (p) => `pede mais do que ${purpose(p)}`],
+  [/^gives more than its (\w+) question needs$/, (p) => `dá mais do que a pergunta de ${p === 'task' ? 'tarefa' : purpose(p)} precisa`],
   [new RegExp(`^${PURPOSE}: (.+)$`), (p, why) => `${capital(purpose(p))}: ${portuguese(why) ?? why}`],
 
   // Connecting agents, routines and webhooks
