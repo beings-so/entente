@@ -282,6 +282,10 @@ export function relationSentence(r: Relation): ReactNode {
   const b = <strong>{r.to.name}</strong>;
   if (r.kind === 'consults') return <>{a} can ask {b}</>;
   if (r.kind === 'talks_to') return <>{a} and {b} can ask each other</>;
+  if (r.kind === 'delegates') return <>{a} hands tasks to {b}, which acts on its behalf</>;
+  if (r.kind === 'informs') return <>{a} keeps {b} posted</>;
+  if (r.kind === 'reviews') return <>{a} hands in work for {b} to review</>;
+  if (r.kind === 'authorizes') return <>{b} asks {a} before it acts, and {a} approves or denies</>;
   return <>{a} is {r.terms.role ? `${r.terms.role === 'admin' ? 'an' : 'a'} ${r.terms.role}` : 'a member'} of {b}</>;
 }
 

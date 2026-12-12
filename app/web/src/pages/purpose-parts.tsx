@@ -32,6 +32,8 @@ export function limitWords(limit: Limit | undefined): string | null {
 /** What each side of a relation may ask, under the relation's sentence. */
 export function AsksSummary({ relation: r }: { relation: Relation }) {
   if (r.kind === 'member_of') return null;
+  // informs, reviews and authorizes carry one fixed purpose; only the others list purposes and hold writes.
+  const listing = r.kind === 'consults' || r.kind === 'talks_to' || r.kind === 'delegates';
   const line = (who: string | null, list: Purpose[]) => {
     const everyday = EVERYDAY.every((p) => list.includes(p));
     const shown = everyday ? list.filter((p) => isWrite(p)) : list;
@@ -53,13 +55,13 @@ export function AsksSummary({ relation: r }: { relation: Relation }) {
           );
         })}
         {!list.length && <span className="muted">nothing</span>}
-        {!list.some((p) => isWrite(p)) && list.length > 0 && <span className="muted">· writes ask first</span>}
+        {listing && !list.some((p) => isWrite(p)) && list.length > 0 && <span className="muted">· writes ask first</span>}
       </div>
     );
   };
   return (
     <div className="space-y-1">
-      {line(r.kind === 'talks_to' ? r.from.name : null, r.asks.from)}
+      {r.kind === 'authorizes' ? line(r.to.name, r.asks.to) : line(r.kind === 'talks_to' ? r.from.name : null, r.asks.from)}
       {r.kind === 'talks_to' && line(r.to.name, r.asks.to)}
     </div>
   );
