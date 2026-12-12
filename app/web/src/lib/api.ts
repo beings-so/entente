@@ -1,4 +1,4 @@
-import type { Purpose } from './purposes';
+import type { AnswerDecision, Purpose } from './purposes';
 
 /** Thin JSON client for Atrium's API. Throws ApiError with the server's message. */
 export class ApiError extends Error {
@@ -93,7 +93,16 @@ export interface AgentSummary extends Agent {
 }
 
 export type Action = 'accept' | 'reject' | 'withdraw' | 'suspend' | 'resume' | 'revoke';
-export type RelationKind = 'consults' | 'talks_to' | 'member_of';
+export type RelationKind = 'consults' | 'talks_to' | 'delegates' | 'informs' | 'reviews' | 'authorizes' | 'member_of';
+/** The kinds a person can propose between two parties (spec 02, 2.2). */
+export type ProposableKind = Exclude<RelationKind, 'member_of'>;
+
+/** A hop before the sender's: who delegated the work or approved it (spec 04, 4.2). */
+export interface OriginHop {
+  act: 'delegated' | 'authorized';
+  party: PartyInfo | null;
+  at: string;
+}
 export type RelationState = 'proposed' | 'active' | 'suspended' | 'rejected' | 'withdrawn' | 'revoked' | 'expired';
 
 export interface Relation {
@@ -276,6 +285,9 @@ export interface Conversation {
   via: PartyInfo | null;
   relation: string | null;
   purpose: string | null;
+  /** For authorize and review tasks, once answered. */
+  decision: AnswerDecision | null;
+  origin: OriginHop[];
   /** `owner` while a request waits for the receiving person (spec 02, 2.12). */
   awaiting: 'owner' | null;
   expect: string | null;
@@ -297,6 +309,7 @@ export interface ConversationMessage {
   state: string | null;
   status: MessageStatus;
   purpose: string | null;
+  decision: AnswerDecision | null;
   inferred: string[];
   held_because: string[];
   approved_by: PartyInfo | null;

@@ -4,6 +4,10 @@
 /* Colors of each kind of arrow: --k. */
 [data-kind='consults'] { --k: var(--tone-orchid); }
 [data-kind='talks_to'] { --k: var(--tone-teal); }
+[data-kind='delegates'] { --k: var(--tone-rose); }
+[data-kind='informs'] { --k: var(--tone-green); }
+[data-kind='reviews'] { --k: var(--tone-violet); }
+[data-kind='authorizes'] { --k: var(--tone-amber); }
 [data-kind='member_of'] { --k: var(--tone-sky); }
 [data-kind='owns'] { --k: var(--text-muted); }
 [data-kind='part_of'] { --k: var(--text-muted); }

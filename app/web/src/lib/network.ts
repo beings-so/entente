@@ -222,19 +222,24 @@ export function edgeShapes(edges: Pick<NetEdge, 'key' | 'src' | 'dst'>[], pos: M
   return out;
 }
 
-export type Creatable = 'consults' | 'talks_to' | 'member_of';
+export type Creatable = 'consults' | 'talks_to' | 'delegates' | 'informs' | 'reviews' | 'authorizes' | 'member_of';
 
 /**
  * What a person can start by dragging from `src` to `dst`. The hub still
  * checks everything; this only keeps the menu to what can work.
- * - consults and talks_to: one side must be the person's own, and not both groups;
+ * - consults, talks_to and informs: one side must be the person's own, and not both groups;
+ * - delegates: to an agent, with no group on either side;
+ * - reviews and authorizes: between two agents;
  * - member_of: the person's own agent into a group they can open.
  */
 export function creatable(src: NetNode | undefined, dst: NetNode | undefined): Creatable[] {
   if (!src || !dst || src.key === dst.key) return [];
   const out: Creatable[] = [];
   if (src.kind === 'agent' && src.mine && isGroup(dst.key) && dst.role) out.push('member_of');
-  if ((src.mine || dst.mine) && !(isGroup(src.key) && isGroup(dst.key))) out.push('consults', 'talks_to');
+  if (!(src.mine || dst.mine)) return out;
+  if (!(isGroup(src.key) && isGroup(dst.key))) out.push('consults', 'talks_to', 'informs');
+  if (dst.kind === 'agent' && !isGroup(src.key)) out.push('delegates');
+  if (src.kind === 'agent' && dst.kind === 'agent') out.push('reviews', 'authorizes');
   return out;
 }
 

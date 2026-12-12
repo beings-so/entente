@@ -26,6 +26,10 @@ import { KIND_LABELS, partyHref, relationSentence, StateBadge } from './shared';
 const KIND_TEXT: Record<NetEdgeKind, string> = {
   consults: 'Consults',
   talks_to: 'Talks to',
+  delegates: 'Delegates to',
+  informs: 'Informs',
+  reviews: 'Hands in for review to',
+  authorizes: 'Authorizes',
   member_of: 'Member of',
   owns: 'Owns',
   part_of: 'Part of',
@@ -33,6 +37,10 @@ const KIND_TEXT: Record<NetEdgeKind, string> = {
 const KIND_NOTE: Record<NetEdgeKind, string> = {
   consults: 'One way: the source may ask the target. The target decides what may be asked.',
   talks_to: 'Both ways: each side may ask the other, within what each allows.',
+  delegates: 'The source hands tasks to the target, which acts on its behalf. What the target does for it carries the source in its origin.',
+  informs: 'The source keeps the target posted. Updates take no answer.',
+  reviews: 'The source hands in work, and the target approves it or asks for changes.',
+  authorizes: 'The source decides on what the target does: before an action it is unsure about, the target asks, and the source approves or denies. A person is still asked where the hub asks for one.',
   member_of: 'Belongs to the group. Relations the group holds apply to its active members, but never for writes.',
   owns: 'The person the agent acts for. It comes with the agent and cannot change here.',
   part_of: 'The organization the team belongs to.',
@@ -40,6 +48,10 @@ const KIND_NOTE: Record<NetEdgeKind, string> = {
 const CREATE_NOTE: Record<Creatable, string> = {
   consults: 'The first may ask the second, one way.',
   talks_to: 'Each may ask the other.',
+  delegates: 'The first hands tasks to the second, which acts for it.',
+  informs: 'The first keeps the second posted.',
+  reviews: 'The first hands in work for the second to review.',
+  authorizes: 'The second asks the first before it acts.',
   member_of: 'Your agent joins the group and holds its relations.',
 };
 const ACTION_LABELS: Record<Action, string> = { accept: 'Accept', reject: 'Reject', withdraw: 'Withdraw', suspend: 'Suspend', resume: 'Resume', revoke: 'Revoke' };

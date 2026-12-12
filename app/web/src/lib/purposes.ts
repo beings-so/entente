@@ -3,7 +3,7 @@
  * go through under a relation that names them; writes change something in the
  * receiver's world and ask its person the first time.
  */
-export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'schedule', 'send', 'change', 'transact'] as const;
+export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const;
 export type Purpose = (typeof PURPOSES)[number];
 
 export const EVERYDAY: Purpose[] = ['ask', 'availability', 'propose', 'work', 'notify'];
@@ -17,6 +17,8 @@ export const PURPOSE_LABELS: Record<Purpose, string> = {
   propose: 'Propose',
   work: 'Work',
   notify: 'Notify',
+  authorize: 'Authorize',
+  review: 'Review',
   schedule: 'Schedule',
   send: 'Send',
   change: 'Change',
@@ -29,11 +31,17 @@ export const PURPOSE_HINTS: Record<Purpose, string> = {
   propose: 'Proposals that bind nobody yet: times, drafts, plans',
   work: 'Work handed back: research, summaries, documents',
   notify: 'An update that asks for nothing',
+  authorize: 'Approve or deny something the sender is about to do',
+  review: 'Review work the sender hands in',
   schedule: 'Book, move or cancel in the calendar',
   send: 'Send e-mail, messages or posts in their name',
   change: 'Create, change or delete documents or data',
   transact: 'Orders, payments, anything with money',
 };
+
+/** The decision an authorize or review answer carries (spec 04, 4.11). */
+export type AnswerDecision = 'approved' | 'denied' | 'changes_requested';
+export const DECISION_LABELS: Record<AnswerDecision, string> = { approved: 'Approved', denied: 'Denied', changes_requested: 'Changes requested' };
 
 export const purposeLabel = (p: string | null | undefined) => (p && isPurpose(p) ? PURPOSE_LABELS[p] : (p ?? 'message'));
 
