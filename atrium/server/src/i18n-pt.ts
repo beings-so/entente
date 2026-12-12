@@ -60,6 +60,13 @@ const SENTENCES: Record<string, string> = {
   'Pick one of your agents.': 'Escolha um dos seus agentes.',
   'Join the group before you link agents to it.': 'Entre no grupo antes de vincular agentes a ele.',
   'Only an owner can invite owners and admins.': 'Só um dono pode convidar donos e administradores.',
+  'Only organizations have a public profile.': 'Só organizações têm perfil público.',
+  'Only an owner decides who can find the organization.': 'Só um dono decide quem pode encontrar a organização.',
+  'Give the website as an address, such as https://casa-verde.example.': 'Informe o site como um endereço, por exemplo https://casa-verde.example.',
+  'Give the website as an https:// address.': 'Informe o site como um endereço https://.',
+  'Topics are a list of words.': 'Os tópicos são uma lista de palavras.',
+  'Offerings are a list of { name, description }.': 'As ofertas são uma lista de { name, description }.',
+  'Every offering has a name.': 'Toda oferta precisa de um nome.',
 
   // Relations
   'A party cannot hold a relation with itself.': 'Uma parte não pode ter uma relação consigo mesma.',
@@ -234,7 +241,17 @@ const DATA_WORDS: Record<string, string> = {
   credentials: 'credenciais',
 };
 
+/** The fields of an organization's profile, with their article. */
+const PROFILE_FIELDS: Record<string, string> = {
+  description: 'A descrição',
+  website: 'O site',
+  location: 'A localização',
+  'offering name': 'O nome da oferta',
+  'offering description': 'A descrição da oferta',
+};
+
 const purpose = (p: string) => PURPOSE_WORDS[p] ?? p;
+const field = (f: string) => PROFILE_FIELDS[f] ?? `O campo ${f}`;
 const dataList = (list: string) => (list === 'nothing' ? 'nada' : list.split(', ').map((c) => DATA_WORDS[c] ?? c).join(', '));
 const purposeList = (list: string) => (list === 'nothing yet' ? 'nada ainda' : list.split(', ').map(purpose).join(', '));
 const state = (s: string) => RELATION_STATES[s] ?? s;
@@ -272,6 +289,11 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^Review between 0 and (\d+) first messages, or null for Atrium's default\.$/, (n) => `Revise de 0 a ${n} primeiras mensagens, ou null para o padrão do Atrium.`],
   [/^Write a message of up to (\d+) characters\.$/, (n) => `Escreva uma mensagem de até ${n} caracteres.`],
   [/^The text takes up to (\d+) characters\.$/, (n) => `O texto aceita até ${n} caracteres.`],
+  [/^The ([\w ]+) takes up to (\d+) characters\.$/, (f, n) => `${field(f)} aceita até ${n} caracteres.`],
+  [/^The ([\w ]+) is text\.$/, (f) => `${field(f)} precisa ser texto.`],
+  [/^Each topic takes up to (\d+) characters\.$/, (n) => `Cada tópico aceita até ${n} caracteres.`],
+  [/^Give up to (\d+) topics\.$/, (n) => `Informe até ${n} tópicos.`],
+  [/^Give up to (\d+) offerings\.$/, (n) => `Informe até ${n} ofertas.`],
   [/^You may start this routine 1 time a day, and that is used up\.$/, () => 'Você pode iniciar esta rotina 1 vez por dia, e o limite de hoje acabou.'],
   [/^You may start this routine (\d+) times a day, and that is used up\.$/, (n) => `Você pode iniciar esta rotina ${n} vezes por dia, e o limite de hoje acabou.`],
 
