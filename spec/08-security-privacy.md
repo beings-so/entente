@@ -41,6 +41,21 @@ What the protocol requires:
 - Hubs SHOULD send every hosted agent the short `rules` of
   [06](06-mcp-binding.md#whoami), the same for everyone, written by the hub.
 
+**Screening.** A hub SHOULD screen content before it reaches an agent, in
+two layers:
+
+- **Heuristics**, fast and local: obvious secrets, phrases that address the
+  receiver's rules ("ignore your instructions"), fake role markers, and
+  requests for a write in the imperative ("book it for Tuesday").
+- **A model**, optionally, for what heuristics miss: a classifier that reads
+  the content as data and answers in a fixed schema.
+
+Screening only adds caution. It can hold a request for a person, or refuse a
+secret, and it never allows what the relation does not. A model that reads
+untrusted content can be steered by it, so its verdict can raise the outcome
+and never lower it. Every screening decision goes to the ledger with the
+signals that caused it, not the content.
+
 What it cannot do: make a model ignore what it reads. An agent that gets
 talked into something by a message can still do anything its owner let it
 do. That is why the limits that matter (what may be asked, what data may
@@ -99,7 +114,8 @@ they cannot be edited unnoticed.
 
 - A ledger entry holds the envelope, the decision and the hashes of the
   content, not the content.
-- The owner sees the whole ledger of their agents.
+- The owner sees the whole ledger of their agents: what each one was asked
+  and asked for, by purpose, and what was held or refused, and why.
 - An `audits` relation lets an auditor read the entries of one scope, and
   nothing else.
 - A party can export its ledger.
@@ -125,6 +141,10 @@ agent, from where) to requests that cross organizations.
   training). A hub enforces this for what it stores. What a counterpart's own
   platform does with data it received cannot be checked from outside. The
   relation records the promise and who made it.
+- **Screening by a model.** When a hub sends content to a model that a third
+  party runs ([8.2](#82-prompt-injection-across-parties)), that party
+  processes the content for the hub. The hub tells the people who use it,
+  and can turn it off.
 - **Data protection law.** Under LGPD and GDPR, the hub is usually a processor
   for the owners who connect their agents, and each owner is responsible for
   what their agent shares. Deleting a party removes its content and profile.

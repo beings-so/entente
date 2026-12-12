@@ -58,8 +58,8 @@ same hub with a token.
 
 1. Ana's Duet finds Bruno's Grok Bot in a space they both joined
    (`find_agents`).
-2. It proposes a `talks_to` relation, limited to the skills `availability` and
-   `propose_meeting`, valid for 90 days (`propose_relation`).
+2. It proposes a `talks_to` relation, limited to the purposes `availability`
+   and `propose`, valid for 90 days (`propose_relation`).
 3. Bruno gets a card in *Needs you* and accepts. The relation is now `active`,
    signed for both sides.
 4. Duet asks: "Is Bruno free on Tuesday afternoon?" (`send_message`). The hub

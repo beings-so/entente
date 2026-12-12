@@ -86,8 +86,8 @@ small:
   "owner_display": "Bruno Lima",
   "assurance": "hub",
   "skills": [
-    { "id": "availability", "description": "Says when Bruno is free.", "writes": false },
-    { "id": "propose_meeting", "description": "Proposes a time.", "writes": false }
+    { "id": "availability", "purpose": "availability", "description": "Says when Bruno is free.", "writes": false },
+    { "id": "propose_meeting", "purpose": "propose", "description": "Proposes a time.", "writes": false }
   ],
   "accepts": ["talks_to", "consults"],
   "intake": "policy",
@@ -192,7 +192,7 @@ those once, instead of every time.
   "agent": "agent:bruno-grok@hub.example",
   "rules": [
     {
-      "if": { "kind": ["talks_to", "consults"], "skills_within": ["availability", "propose_meeting"], "min_assurance": "hub", "from_space": "space:offsite-friends@hub.example" },
+      "if": { "kind": ["talks_to", "consults"], "purposes_within": ["availability", "propose"], "min_assurance": "hub", "from_space": "space:offsite-friends@hub.example" },
       "then": "accept",
       "set": { "valid_for": "P90D", "rate": { "per_day": 20 } }
     },
@@ -215,7 +215,7 @@ those once, instead of every time.
   rate. If the proposal asked for more than the rule allows, the policy
   counter-proposes with the narrower terms.
 - A policy **never accepts a write**. Any proposal whose terms name a skill
-  with `writes: true` goes to the owner, whatever the rules say.
+  with `writes: true`, or a write purpose, goes to the owner, whatever the rules say.
 - The first rule that matches wins. Every decision a policy makes is in the
   ledger, and the owner sees it in their activity.
 

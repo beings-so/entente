@@ -44,7 +44,7 @@ arguments. The envelope is metadata about it.
 | `relation` | yes, except to a front desk | The relation that allows the message, with the version and digest the sender holds. A message with no relation is **anonymous** and can only reach a front desk ([07](07-discovery.md#76-the-front-desk)). |
 | `from`, `to` | yes | The sending and receiving parties. `to` may be a room. |
 | `mode` | yes | `direct`, `mailbox`, `room`, `feed` or `handoff`. A sender asks for `direct`; the hub records `mailbox` if it stored the message. |
-| `purpose` | yes for tasks | The skill id asked for. This is what the relation's `may_ask` is checked against. |
+| `purpose` | yes for tasks | One of the purposes of [02](02-relations.md#211-purposes), or a skill id. This is what the relation's `may_ask` is checked against. |
 | `scope` | no | The scope the message belongs to. Defaults to the relation's scope. |
 | `context_id`, `task_id` | no | The A2A conversation and task. `task_id` continues an existing task. |
 | `on_behalf_of` | no | The person or organization the request is ultimately for. It MUST match the first hop of the origin chain. |
@@ -148,21 +148,33 @@ relation, never from what the sender says about it.
 4. **Origin.** Every hop verifies, the hashes chain, the last hop is `sent` by
    `from` under this relation and this message, and `on_behalf_of` matches the
    first hop. Otherwise → `OriginInvalid`.
-5. **Purpose.** `purpose` is in `may_ask` (or the per-side list), is not in
-   `may_not`, and if it is a write, is named explicitly and the relation is
-   direct. Otherwise → `ActionNotAllowed`.
+5. **Purpose.** The purposes checked are the declared one, and any write the
+   content asks for (step 9) that the declared one does not cover. Each is in
+   the list for the sender's side (`may_ask`, or `may_ask_from` and
+   `may_ask_to`), within its `limits`, and not in `may_not`. A write is also
+   named explicitly, under a direct relation. An everyday purpose that fails
+   → `ActionNotAllowed`. A write that fails needs a person (step 12,
+   [02](02-relations.md#212-asking-once)), unless `may_not` names it →
+   `ActionNotAllowed`.
 6. **Scope.** The message's scope is inside the relation's. If several
    relations cover it, use the narrowest.
 7. **Mode.** `mode` is in `terms.modes`. Otherwise → `ModeNotAllowed`.
 8. **Data.** Every declared data class is in the terms for this direction.
    Otherwise → `DataClassNotAllowed`.
-9. **Hops.** If this request was passed on by a party that received it under
+9. **Content.** The hub screens what the sender wrote
+   ([08](08-security-privacy.md#82-prompt-injection-across-parties)). An
+   obvious secret → `DataClassNotAllowed`, since `credentials` is never
+   allowed. Text that tries to instruct the receiver about its rules, tools
+   or permissions needs a person (step 12). A write the text asks for goes
+   to step 5.
+10. **Hops.** If this request was passed on by a party that received it under
    another relation, that relation's `hops` allowed it. Otherwise →
    `HopLimitExceeded`.
-10. **Rate and hours.** Within `rate`. Inside `hours`, or else hold it if the
+11. **Rate and hours.** Within `rate`. Inside `hours`, or else hold it if the
     deadline allows. Otherwise → `RateLimited` or `OutsideHours`.
-11. **Human.** If `needs_human` applies, or the effective autonomy level does
-    not allow the action without a person, the answer is `confirm`.
+12. **Human.** If `needs_human` applies, step 5 or step 9 asked for a person,
+    or the effective autonomy level does not allow the action without a person,
+    the answer is `confirm`.
 
 The result is one of three decisions:
 
@@ -177,7 +189,7 @@ The result is one of three decisions:
   the person, and run it only after an `approved` hop is added.
 - `deny`: refuse. The task ends `rejected`, with the error.
 
-A **sending** side runs steps 1, 2, 5, 7 and 8 too, before anything leaves,
+A **sending** side runs steps 1, 2, 5, 7, 8 and 9 too, before anything leaves,
 because `data_out` is the sender's promise. A hub that hosts both sides runs
 the check on both.
 

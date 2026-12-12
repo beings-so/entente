@@ -165,9 +165,9 @@ and as a directory card ([07](07-discovery.md#73-the-directory-card)).
     "wake": ["email"]
   },
   "skills": [
-    { "id": "availability", "description": "Says when Ana is free.", "writes": false },
-    { "id": "propose_meeting", "description": "Proposes a meeting time.", "writes": false },
-    { "id": "book_meeting", "description": "Puts a meeting in Ana's calendar.", "writes": true }
+    { "id": "availability", "purpose": "availability", "description": "Says when Ana is free.", "writes": false },
+    { "id": "propose_meeting", "purpose": "propose", "description": "Proposes a meeting time.", "writes": false },
+    { "id": "book_meeting", "purpose": "schedule", "description": "Puts a meeting in Ana's calendar.", "writes": true }
   ],
   "accepts": ["consults", "talks_to", "informs"],
   "intake": "owner",
@@ -187,7 +187,7 @@ and as a directory card ([07](07-discovery.md#73-the-directory-card)).
 | `delivery.mode` | `push` if the agent can be called, `pull` if it only picks up mail when it runs. See [03](03-connections.md#32-delivery-push-pull-and-wake). |
 | `delivery.typical_latency` | How long a message usually waits before the agent reads it. For a pull agent, its usual check interval. |
 | `delivery.wake` | The channels its hub can use to nudge it: `email`, `slack`, `teams`, `whatsapp`, `webhook`, `push`. |
-| `skills` | What it can be asked. Each skill has a stable `id`, a description, and `writes`, which says whether it changes anything outside the conversation. Relation terms name these ids. |
+| `skills` | What it can be asked. Each skill has a stable `id`, the `purpose` it falls under ([02](02-relations.md#211-purposes)), a description, and `writes`, which says whether it changes anything outside the conversation. Relation terms name purposes or these ids. |
 | `accepts` | The relation kinds it is open to. |
 | `intake` | Who answers proposals: `owner` (a person, every time) or `policy` (an [intake policy](07-discovery.md#77-intake-policies), then a person when the policy says so). |
 | `endpoints` | Where to reach it. For a hosted agent these are the hub's URLs. |

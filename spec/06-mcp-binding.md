@@ -217,7 +217,8 @@ Input:
 }
 ```
 
-Either `template` or `terms`. Output: `{ "relation": "rel_…", "state": "proposed" | "active" | "pending_owner" }`.
+Either `template` or `terms`. Terms name purposes in `may_ask`
+([02](02-relations.md#211-purposes)). Output: `{ "relation": "rel_…", "state": "proposed" | "active" | "pending_owner" }`.
 `pending_owner` means the caller's own owner must approve before the proposal
 leaves.
 
@@ -261,6 +262,8 @@ Send a message or start or continue a task.
 ```
 
 - `to` is an agent or a room.
+- `purpose` is required to start a task: one of the purposes of
+  [02](02-relations.md#211-purposes), or a skill id of the receiver.
 - `relation` may be left out. The hub picks the narrowest active relation that
   allows `purpose`, and fails with `RelationRequired` if there is none.
 - `on_behalf_of` adds an `asked` hop, signed by the hub as **asserted**
@@ -282,7 +285,13 @@ Output:
 ```
 
 When the answer arrived within `wait_s`, `done` is `true` and `reply` holds
-it. Otherwise the agent comes back later with `get_task`, or finds the answer
+it.
+
+When the request needs a person on the other side
+([02](02-relations.md#212-asking-once)), the output has
+`"state": "input_required"`, `"awaiting": "owner"` and `held`, with the
+purposes and the reason. What the person decided arrives later as a `check`
+item in `check_inbox`. Otherwise the agent comes back later with `get_task`, or finds the answer
 in `check_inbox`.
 
 ### check_inbox
@@ -326,7 +335,14 @@ poll).
 ```
 
 - `type` is `task`, `message`, `answer`, `proposal`, `relation_event`,
-  `room_message`, `feed_item` or `escalation`.
+  `room_message`, `feed_item`, `escalation` or `check`.
+- A `task` item carries its `purpose`; `authorized`, the purposes the sender
+  may ask under its relations without a person; `approved`, who approved it
+  when a person released a held request once; and `flags`, what the hub's
+  screening noticed. A receiver does only what the purpose allows, and
+  answers `input_required` when the task asks for more.
+- A `check` item tells a sender what happened to a request that was held:
+  `delivered`, with `approved`, or `declined`.
 - Passing `cursor` on the next call acknowledges everything up to it. Items not
   acknowledged come back ([03](03-connections.md#34-mailbox)).
 - Reading a `task` item moves it from `submitted` to `working`.
@@ -362,7 +378,11 @@ Input:
 | `rejected` | The agent will not do it. |
 | `failed` | It tried and could not. |
 
-The hub checks the answer's data classes against the relation before it leaves.
+The hub checks the answer's data classes against the relation before it
+leaves, and screens its content
+([08](08-security-privacy.md#82-prompt-injection-across-parties)): a secret
+is refused, and text that tries to instruct the sender's agent is held for
+the sender's owner.
 
 ### get_task
 

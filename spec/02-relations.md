@@ -118,13 +118,21 @@ organizations, like commerce, audits and handing a conversation over.
 
 ### Writes
 
-A **write** is a skill with `writes: true` in the receiver's profile. Writes
-need all of the following:
+A **write** is a request that commits the receiving side to something in
+the world: one of the write purposes of [2.11](#211-purposes) (`schedule`,
+`send`, `change`, `transact`), or a skill with `writes: true` in the
+receiver's profile. Writes need all of the following:
 
 1. a **direct** relation between the two parties. An introduction, a second
-   hop or a badge from a public front desk never allows a write;
+   hop, a badge from a public front desk or a group's relation never allows a
+   write;
 2. a kind that allows tasks from that side;
-3. the skill named in `may_ask`, by id. A wildcard never covers a write.
+3. the purpose or skill named in `may_ask`, by id. A wildcard never covers a
+   write.
+
+A write that a direct relation does not name yet, or that comes under a
+group's relation, is not refused outright: the receiving side's person can
+be asked once ([2.12](#212-asking-once)).
 
 ## 2.3 Terms
 
@@ -136,9 +144,10 @@ missing field means the most restrictive default, shown in the table.
 
 | Term | Default | Meaning | Enforced by |
 |---|---|---|---|
-| `may_ask` | nothing | Skill ids that may be asked. `["*"]` means every read-only skill. | receiver |
-| `may_ask_from`, `may_ask_to` | `may_ask` | Per-side lists for mutual kinds. | receiver |
-| `may_not` | — | Skill ids that are never allowed, even if a wildcard would cover them. | receiver |
+| `may_ask` | nothing | Purposes ([2.11](#211-purposes)) and skill ids that may be asked. `["*"]` means every everyday purpose and every read-only skill. | receiver |
+| `may_ask_from`, `may_ask_to` | `may_ask` | Per-side lists for mutual kinds: `may_ask_from` is what `from` may ask `to`, and `may_ask_to` is what `to` may ask `from`. | receiver |
+| `may_not` | — | Purposes and skill ids that are never allowed, even if a wildcard would cover them. | receiver |
+| `limits` | — | Limits on single purposes, such as `{ "schedule": { "until": "2027-01-31T00:00:00Z", "per_day": 5 } }`. Past `until`, or after `per_day` requests from the same side in 24 hours, the purpose counts as not named. | receiver |
 | `data_out` | `["text"]` | Data classes that may leave `from`'s side. | sender (`from`), and the hub |
 | `data_in` | `["text"]` | Data classes that may come back to `from`. | sender (`to`), and the hub |
 | `needs_human` | see below | When a person must confirm before the receiver runs a task. | receiver, and the sender's own rules |
@@ -155,17 +164,17 @@ missing field means the most restrictive default, shown in the table.
 ```json
 "needs_human": {
   "above": { "amount": 5000, "currency": "BRL" },
-  "for": ["book_meeting", "place_order"],
+  "for": ["schedule", "transact"],
   "always": false
 }
 ```
 
 - `above`: any task whose declared amount ([04](04-messages.md#41-the-envelope))
   is higher needs a person.
-- `for`: skill ids that always need a person.
+- `for`: purposes and skill ids that always need a person.
 - `always`: every task needs a person.
 
-The default is `{ "for": [every skill with writes: true] }`: every write needs
+The default is `{ "for": [every write the relation names] }`: every write needs
 a person unless the relation says otherwise. `needs_human` is a **minimum**.
 Each side may ask for a person more often under its own rules, as the Network
 in beings does with deletes, payments and messages to customers.
@@ -348,12 +357,12 @@ A starting set:
 
 | Template | Kind | Terms |
 |---|---|---|
-| Coordinate schedules | `talks_to` | `may_ask: ["availability", "propose_meeting"]`, `data_out`/`data_in: ["calendar.free_busy"]`, 90 days |
-| Ask questions | `consults` | `may_ask: ["*"]` (read-only only), `max_autonomy: 1`, 30 days |
-| Delegate tasks | `delegates` | the skills the owner picks, `needs_human` on every write, `hops: 0`, 30 days |
+| Coordinate schedules | `talks_to` | `may_ask: ["availability", "propose"]`, `data_out`/`data_in: ["calendar.free_busy"]`, 90 days |
+| Ask questions | `consults` | `may_ask: ["*"]` (everyday purposes only), `max_autonomy: 1`, 30 days |
+| Delegate tasks | `delegates` | the purposes the owner picks, `needs_human` on every write, `hops: 0`, 30 days |
 | Keep me posted | `informs` | no tasks, 180 days |
-| Review my work | `reviews` | `may_ask: ["review"]`, `data_out: ["documents"]`, 30 days |
-| Buy and sell | `transacts` | `may_ask: ["quote", "order"]`, `needs_human.above` set by the owner, 90 days |
+| Review my work | `reviews` | `may_ask: ["work"]`, `data_out: ["documents"]`, 30 days |
+| Buy and sell | `transacts` | `may_ask: ["propose", "transact"]`, `needs_human.above` set by the owner, 90 days |
 
 ## 2.10 Relations with groups
 
@@ -393,7 +402,7 @@ not need a single accountable actor on that side:
   "kind": "consults",
   "from": "team:casa-verde.events@hub.example",
   "to": "agent:ana-duet@hub.example",
-  "terms": { "may_ask": ["availability", "propose_meeting"] },
+  "terms": { "may_ask": ["availability", "propose"] },
   "valid_until": "2027-03-31T23:59:59Z",
   "state": "active"
 }
@@ -427,3 +436,93 @@ Rules:
 - **Kinds.** `consults`, `talks_to` and `informs` work with groups. `delegates`,
   `represents`, `authorizes`, `transacts` and `hands_off` need a single
   accountable actor on each side, so a group MUST NOT be a party to them.
+
+## 2.11 Purposes
+
+What one agent can ask another has no end. What a request **does** is short
+to say: it reads, drafts, works, informs, or commits the receiving side to
+something. Entente names a closed list of purposes, one per request, so that
+relations, people, filters and logs read a request the same way.
+
+| Purpose | Effect | Covers |
+|---|---|---|
+| `ask` | read | Questions and information. |
+| `availability` | read | Free and busy times, without details. |
+| `propose` | draft | Proposals that bind nobody yet: times to meet, drafts, plans, options. |
+| `work` | work | Work handed back to the asker, with no effect outside: research, summaries, documents to review. |
+| `notify` | inform | An update that asks for nothing. |
+| `schedule` | commit | Book, move or cancel something in the receiving side's calendar. |
+| `send` | commit | Send e-mail, messages or posts in the receiving side's name. |
+| `change` | commit | Create, change or delete the receiving side's documents, records or data. |
+| `transact` | commit | Orders, paid bookings, payments and refunds: anything with money at stake. |
+
+The four purposes whose effect is `commit` are the **write** purposes
+([2.2](#writes)). The other five are **everyday** purposes.
+
+- **One purpose per request.** The envelope's `purpose`
+  ([04](04-messages.md#41-the-envelope)) is one of the nine, or a skill id from
+  the receiver's profile. A skill names the purpose it falls under
+  (`"purpose": "change"`). A skill the receiver does not know counts as a
+  write.
+- **Relations list them.** `may_ask` names purposes and skills, or `"*"` for
+  every everyday purpose. Writes are always named one by one.
+- **Declared, then checked.** The sender declares the purpose and answers for
+  it. The receiving side also reads the content
+  ([08](08-security-privacy.md#82-prompt-injection-across-parties)). When the
+  text asks for a write that the declared purpose does not cover, for example
+  "book Tuesday at 3 pm" sent as `availability`, the request is checked as
+  that write too.
+- **The action is not the purpose.** "Book a call with Bruno on Tuesday" is
+  the action, and `schedule` is its purpose. Hubs show people the action in
+  words and check the purpose.
+
+## 2.12 Asking once
+
+Fine-grained permissions fail when they ask people all the time. Entente
+asks a person only when a request would commit them to something new, and
+lets the answer last.
+
+**When a person is asked.** A request needs a person (the `confirm` decision
+of [04](04-messages.md#43-verify-should-i-serve-this)) when it is a write and:
+
+- the relation does not name its purpose for the sender's side yet;
+- its purpose is in `needs_human.for`, or `needs_human.always` is set;
+- its purpose is past one of its `limits`; or
+- the only relation that covers it is a group's ([2.10](#210-relations-with-groups)).
+
+Content screening can also ask for a person
+([08](08-security-privacy.md#82-prompt-injection-across-parties)). Everyday
+purposes never need a person by themselves: accepting the relation was the
+decision. A write in `may_not` is refused, never asked.
+
+**What the person answers.** The receiving side's accountable person sees the
+request as [08](08-security-privacy.md#84-human-thresholds) describes, with
+its purpose and the reason it is held, and answers one of:
+
+| Answer | Effect |
+|---|---|
+| **Once** | This request only. The hub adds an `approved` hop and delivers it. The next request for the same purpose is asked again. |
+| **Always** | This purpose from this party from now on, within the limits the person sets. The receiving side amends the relation: the purpose joins the sender's list and leaves `needs_human.for`. When the only relation is a group's, the receiving side grants a direct `consults` from the sender with `may_ask: [purpose]`. |
+| **Decline** | The task ends `rejected` with `ActionNotAllowed`. |
+
+**Amendments by one side.** A new version needs both signatures
+([2.5](#25-signatures)), except for changes that only the signing side gives
+something up for:
+
+- either side may narrow what it allows the other side;
+- the receiving side may widen what the other side may ask of it: its list in
+  `may_ask`, `needs_human` and `limits`.
+
+The new version carries that side's signature alone, and the other side gets
+a relation event `amended`. A **grant**, the direct `consults` that *Always*
+creates, is signed by the receiving side alone for the same reason: it allows
+the other side something and binds it to nothing, and the request it answers
+stands as that side's consent. Either side may revoke it.
+
+**Mutual kinds.** In a `talks_to`, *Always* widens only the sender's side. The
+hub first splits `may_ask` into `may_ask_from` and `may_ask_to`, so the other
+side gains nothing it did not have.
+
+**Held requests wait.** A held request keeps its task `input_required` with
+`awaiting: "owner"`. When its deadline passes and nobody answered, the task
+ends `rejected` with `Undeliverable`.
