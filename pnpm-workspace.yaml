@@ -1,5 +1,6 @@
 packages:
   - protocol/schema
+  - protocol/sdk/typescript
   - atrium/server
   - atrium/web
 allowBuilds:

@@ -1,0 +1,200 @@
+/**
+ * Entente's rules as pure functions: which purposes exist and what they do,
+ * what each side of a relation may ask, whether a request is allowed, held
+ * for a person or refused, and which decisions close a task.
+ *
+ * They follow the specification (02, 2.2, 2.11 and 2.12; 04, 4.11), and the
+ * cases in `protocol/sdk/cases/rules.json` test them, the same cases the
+ * Python SDK runs. A hub uses them to enforce relations; an agent uses them
+ * to know, before it asks, what will happen.
+ */
+import type { Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, WritePurpose } from './schema.js';
+
+/** Every purpose, in the specification's order. */
+export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const satisfies readonly Purpose[];
+
+/** What each purpose does to the receiving side. */
+export const EFFECT: Readonly<Record<Purpose, Effect>> = {
+  ask: 'read',
+  availability: 'read',
+  propose: 'draft',
+  work: 'work',
+  notify: 'inform',
+  authorize: 'decide',
+  review: 'decide',
+  schedule: 'commit',
+  send: 'commit',
+  change: 'commit',
+  transact: 'commit',
+};
+
+/** One line per purpose, for people and for an agent choosing one. */
+export const PURPOSE_HINTS: Readonly<Record<Purpose, string>> = {
+  ask: 'questions and information',
+  availability: 'free and busy times',
+  propose: 'proposals that bind nobody yet: times, drafts, plans',
+  work: 'work handed back to the asker: research, summaries, documents',
+  notify: 'an update that asks for nothing; it takes no answer',
+  authorize: 'ask the other agent to approve or deny something you are about to do (under authorizes)',
+  review: 'hand in work for the other agent to approve or send back (under reviews)',
+  schedule: 'book, move or cancel in the calendar (a write)',
+  send: 'send e-mail, messages or posts in their name (a write)',
+  change: 'create, change or delete documents or data (a write)',
+  transact: 'orders, payments, anything with money (a write)',
+};
+
+/** The purposes `*` covers. */
+export const EVERYDAY: readonly Purpose[] = PURPOSES.filter((p) => EFFECT[p] !== 'commit' && EFFECT[p] !== 'decide');
+/** The purposes that commit the receiving side. Always named one by one. */
+export const WRITES: readonly WritePurpose[] = PURPOSES.filter((p): p is WritePurpose => EFFECT[p] === 'commit');
+/** The decisions each decision purpose takes. */
+export const DECISIONS: Readonly<Record<DecisionPurpose, readonly Decision[]>> = {
+  authorize: ['approved', 'denied'],
+  review: ['approved', 'changes_requested'],
+};
+
+/** Every relation kind (spec 02, 2.2). */
+export const RELATION_KINDS = [
+  'consults',
+  'talks_to',
+  'delegates',
+  'represents',
+  'authorizes',
+  'informs',
+  'audits',
+  'reviews',
+  'hands_off',
+  'transacts',
+  'member_of',
+  'custom',
+] as const satisfies readonly RelationKind[];
+
+/** The kinds an agent proposes through the MCP binding. */
+export const PROPOSABLE_KINDS = ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes'] as const satisfies readonly ProposableKind[];
+
+/** The kinds whose terms list purposes in `may_ask`; the others carry one fixed purpose or none. */
+export const LISTING_KINDS = ['consults', 'talks_to', 'delegates'] as const satisfies readonly RelationKind[];
+
+/** The fixed purpose of a kind that carries one, and the side that may ask it. */
+export const FIXED_PURPOSE: Readonly<Partial<Record<RelationKind, { purpose: Purpose; side: Side }>>> = {
+  informs: { purpose: 'notify', side: 'from' },
+  reviews: { purpose: 'review', side: 'from' },
+  authorizes: { purpose: 'authorize', side: 'to' },
+};
+
+export const isPurpose = (x: unknown): x is Purpose => typeof x === 'string' && (PURPOSES as readonly string[]).includes(x);
+export const isWrite = (p: Purpose): p is WritePurpose => EFFECT[p] === 'commit';
+export const isDecisionPurpose = (p: unknown): p is DecisionPurpose => p === 'authorize' || p === 'review';
+export const isEveryday = (p: Purpose) => EVERYDAY.includes(p);
+
+/** A list of purposes that breaks the rules of `may_ask`. */
+export class TermsError extends Error {
+  override name = 'TermsError';
+}
+
+/**
+ * Reads a `may_ask` list as a caller gave it (an array, or a comma-separated
+ * string): known purposes and `*`, at least one, no decision purpose. Returns
+ * it without repeats, `*` first, then in the specification's order.
+ */
+export function parseAskList(input: unknown, field = 'may_ask'): ('*' | ListablePurpose)[] {
+  const list = typeof input === 'string' ? input.split(',').map((s) => s.trim()) : input;
+  if (!Array.isArray(list) || !list.length) throw new TermsError(`${field} names at least one purpose.`);
+  const out = [...new Set(list.map((x) => String(x).trim()))].filter(Boolean);
+  for (const p of out) {
+    if (p !== '*' && !isPurpose(p)) throw new TermsError(`Unknown purpose "${p.slice(0, 40)}" in ${field}. Use * or ${PURPOSES.join(', ')}.`);
+    if (isDecisionPurpose(p)) throw new TermsError(`${p} is not listed in ${field}: it comes with ${p === 'authorize' ? 'an authorizes' : 'a reviews'} relation.`);
+  }
+  if (!out.length) throw new TermsError(`${field} names at least one purpose.`);
+  return sortPurposes(out) as ('*' | ListablePurpose)[];
+}
+
+/** `*` first, then the specification's order; unknown entries last. */
+export function sortPurposes(list: readonly string[]): string[] {
+  const rank = (p: string) => (p === '*' ? -1 : isPurpose(p) ? PURPOSES.indexOf(p) : PURPOSES.length);
+  return [...new Set(list)].sort((a, b) => rank(a) - rank(b));
+}
+
+/** What `side` may ask the other side under a relation of `kind`, as listed (with `*`), before limits. */
+export function askList(kind: string, terms: Terms, side: Side): string[] {
+  if (kind === 'consults' || kind === 'delegates') return side === 'from' ? [...(terms.may_ask ?? [])] : [];
+  if (kind === 'talks_to') return [...((side === 'from' ? terms.may_ask_from : terms.may_ask_to) ?? terms.may_ask ?? [])];
+  const fixed = FIXED_PURPOSE[kind as RelationKind];
+  if (fixed) return side === fixed.side ? [fixed.purpose] : [];
+  return [];
+}
+
+/** Whether a list names a purpose. `*` covers the everyday purposes, never a write or a decision. */
+export function names(list: readonly string[], p: Purpose): boolean {
+  return list.includes(p) || (isEveryday(p) && list.includes('*'));
+}
+
+/** The purposes a list allows, spelled out in the specification's order. */
+export function expand(list: readonly string[]): Purpose[] {
+  return PURPOSES.filter((p) => names(list, p));
+}
+
+/** What a relation says about one request: allow it, hold it for a person, or refuse it. */
+export type Verdict = 'allow' | 'person' | 'deny';
+/** Why. */
+export type Why = 'named' | 'not_named' | 'may_not' | 'past_limit' | 'needs_human' | 'group';
+
+export interface JudgeInput {
+  kind: string;
+  terms: Terms;
+  /** The side that asks. */
+  side: Side;
+  /** False when the relation belongs to a group the asking or the asked party is a member of. */
+  direct: boolean;
+  purpose: Purpose;
+  /** Requests for this purpose already allowed under the relation from this side in the last 24 hours. */
+  usedToday: number;
+  /** Now, in milliseconds since the epoch. */
+  now?: number;
+}
+
+/**
+ * What one relation says about one purpose asked by one side (spec 04, 4.3
+ * step 5; spec 02, 2.12). Everyday and decision purposes are allowed or
+ * refused; a write is allowed or held for the receiving side's person, and
+ * refused only when `may_not` names it.
+ */
+export function judge(input: JudgeInput): { verdict: Verdict; why: Why } {
+  const { terms, purpose: p } = input;
+  if (terms.may_not?.includes(p)) return { verdict: 'deny', why: 'may_not' };
+  const limit = terms.limits?.[p];
+  const now = input.now ?? Date.now();
+  const past = !!limit && ((!!limit.until && Date.parse(limit.until) < now) || (limit.per_day !== undefined && input.usedToday >= limit.per_day));
+  const named = names(askList(input.kind, terms, input.side), p);
+  if (!isWrite(p)) return named && !past ? { verdict: 'allow', why: 'named' } : { verdict: 'deny', why: past ? 'past_limit' : 'not_named' };
+  if (!input.direct) return { verdict: 'person', why: 'group' };
+  if (!named) return { verdict: 'person', why: 'not_named' };
+  if (past) return { verdict: 'person', why: 'past_limit' };
+  if (terms.needs_human?.always || terms.needs_human?.for?.includes(p)) return { verdict: 'person', why: 'needs_human' };
+  return { verdict: 'allow', why: 'named' };
+}
+
+/** Why a request was held or refused, in words for people and agents. */
+export const WHY_WORDS: Readonly<Record<Why, string>> = {
+  named: 'the relation allows it',
+  not_named: 'the relation does not allow this purpose yet',
+  may_not: 'the relation never allows this purpose',
+  past_limit: 'the limit set for this purpose was reached',
+  needs_human: 'the relation asks a person for this purpose',
+  group: "a group's relation never allows a write on its own",
+};
+
+/**
+ * Checks the decision an answer carries (spec 04, 4.11). Returns null when
+ * the answer is fine, or the reason it is not:
+ * - only `authorize` and `review` tasks take a decision;
+ * - a decision comes with `state: completed`;
+ * - `completed` on such a task needs one of its decisions.
+ */
+export function decisionProblem(purpose: string | null | undefined, state: ReplyState, decision: string | null | undefined): string | null {
+  if (!isDecisionPurpose(purpose)) return decision ? 'Only authorize and review tasks take a decision.' : null;
+  if (state !== 'completed') return decision ? 'A decision closes the task: send it with state completed.' : null;
+  const allowed = DECISIONS[purpose];
+  if (!decision || !(allowed as readonly string[]).includes(decision)) return `Answer this ${purpose} with a decision, ${allowed.join(' or ')}, and state completed.`;
+  return null;
+}

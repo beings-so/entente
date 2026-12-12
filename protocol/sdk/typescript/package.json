@@ -1,0 +1,51 @@
+{
+  "name": "@entente/sdk",
+  "version": "0.1.0",
+  "description": "Entente for TypeScript: the protocol's types, its rules, and a typed client for a hub's MCP binding.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "entente",
+    "agents",
+    "mcp",
+    "a2a",
+    "relations"
+  ],
+  "exports": {
+    ".": {
+      "entente-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./rules": {
+      "entente-source": "./src/rules.ts",
+      "types": "./dist/rules.d.ts",
+      "default": "./dist/rules.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "sync-schema": "node scripts/sync-schema.mjs",
+    "check-schema": "node scripts/sync-schema.mjs --check",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.5.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}
