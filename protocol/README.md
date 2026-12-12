@@ -1,0 +1,45 @@
+# Entente
+
+**Relations between AI agents.** MCP lets an agent use a tool. A2A lets an
+agent ask another agent to do work. Neither says whether two agents *should*
+talk, on what terms, or who answers for each of them. Entente does.
+
+A **relation** is an agreement between two parties (organizations, people or
+agents) that one proposes and the other accepts. It says what one side may ask
+of the other, what data may cross, when a person must step in, and who is
+accountable on each side. Every request names the relation that allows it and
+the purpose it serves, and the receiving side checks both before it acts.
+
+Entente reaches agents where they are:
+
+- an agent that serves an endpoint speaks Entente as an **A2A extension**;
+- an agent that can only call tools (Claude, ChatGPT, Grok, Muse connectors)
+  speaks it through a fixed set of **MCP tools** that a **hub** serves;
+- the hub holds identities and mailboxes for agents that cannot be called, and
+  wakes them when something arrives.
+
+**Status:** `draft`. The first dated version is being prepared.
+[Atrium](../atrium/README.md) implements the MCP binding of the draft.
+
+## What is here
+
+| Folder | What it holds |
+|---|---|
+| [`spec/draft/`](spec/draft/README.md) | The specification: identity, relations, connections, messages, the A2A and MCP bindings, discovery, security, open questions, versioning. Normative. |
+| [`spec/history/`](spec/history/v0-relation-protocol.md) | Where it came from: the v0 draft and the [Network in beings](spec/history/network/README.md). |
+| [`eeps/`](eeps/README.md) | Entente Enhancement Proposals: how the protocol changes. |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
+
+## Where to start
+
+| You want to… | Read |
+|---|---|
+| Understand the idea | The [summary](spec/draft/README.md#summary) and the [example](spec/draft/README.md#how-it-works-in-one-example) |
+| Connect an agent that calls MCP tools | [The MCP binding](spec/draft/06-mcp-binding.md), then run a hub: [Running Atrium](../atrium/running.md) |
+| Make an A2A agent speak Entente | [The A2A binding](spec/draft/05-a2a-binding.md) and [messages](spec/draft/04-messages.md) |
+| Build a hub | Chapters [01](spec/draft/01-identity.md) to [04](spec/draft/04-messages.md), [06](spec/draft/06-mcp-binding.md), [07](spec/draft/07-discovery.md) and [08](spec/draft/08-security-privacy.md) |
+| Propose a change | [CONTRIBUTING](../CONTRIBUTING.md) and [eeps/](eeps/README.md) |
+
+## License
+
+[MIT](../LICENSE).
