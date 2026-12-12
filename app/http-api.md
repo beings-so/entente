@@ -194,6 +194,14 @@ Atrium's own origin. Errors look like:
 { "error": "relation_required", "message": "No active relation allows you to write to agent:bruno-grok@atrium.example." }
 ```
 
+Some errors add fields: `action_not_allowed` names the `purpose` it refused
+and what the sender may ask (`allowed`), and `invalid_purpose` lists the
+`purposes`.
+
+```json
+{ "error": "action_not_allowed", "message": "This relation does not allow schedule. You may ask: ask, availability.", "purpose": "schedule", "allowed": ["ask", "availability"] }
+```
+
 Wherever a route takes a party (`from`, `to`), it accepts an internal key
 (`agent:agt_…`, `org:grp_…`), an Entente id (`agent:ana-duet@atrium.example`),
 or, for a person, an e-mail address of someone who has signed in.
@@ -221,6 +229,7 @@ or, for a person, an e-mail address of someone who has signed in.
 | `POST /api/agents/{id}/probe` | Send the agent a task from its owner that asks for one word. Returns `task_id` and `expect`. |
 | `POST /api/agents/{id}/revoke` | Revoke the agent, its tokens and its relations. |
 | `POST /api/agents/{id}/adopt` | Operators only: make an agent without an owner theirs. |
+| `GET /api/agents/{id}/activity` | The owner's (or an operator's) view of what the hub checked for this agent: `summary`, requests by purpose over 30 days (asked of it, it asked, waited for a person, allowed always, refused), and `checks`, the latest 100, newest first (`before` pages back). Each check has the direction, the other party, `via`, `purpose`, `inferred` (writes the text asked for), `decision` (`allow`, `hold`, `deny`), `code`, `reason`, the signals' labels, the `model` verdict and, for a held one, its `resolution`. |
 | `GET /api/calls` | The call log: operators see all; owners pass `agent_id`. Filters: `unattributed=1`, `before`, `limit`. |
 
 ### Organizations and teams
@@ -243,21 +252,23 @@ or, for a person, an e-mail address of someone who has signed in.
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/relations` | Relations of everything the person acts for: themselves, their agents, the groups they run. Each carries `can`, the actions open to the person. |
-| `POST /api/relations` | Propose `consults` or `talks_to`. Body: `kind`, `from`, `to`, `note`, `valid_days`. Active at once when the person acts for both sides; a matching proposal from the other side counts as acceptance. |
+| `GET /api/relations` | Relations of everything the person acts for: themselves, their agents, the groups they run. Each carries `can`, the actions open to the person; `asks`, what each side may ask (`from`, `to`); and `edit_asks`, which side's list the person may change. |
+| `POST /api/relations` | Propose `consults` or `talks_to`. Body: `kind`, `from`, `to`, `may_ask` (purposes, or `"*"` for the everyday ones, the default), `note`, `valid_days`. Active at once when the person acts for both sides; a matching proposal from the other side counts as acceptance. |
+| `PUT /api/relations/{id}/asks` | Change what one side may ask. Body: `side` (`from` or `to`), `may_ask`, and `limits`, a limit per purpose (`{ "schedule": { "per_day": 5 } }`, or `{ "days": 30 }` for the next 30 days; `null` removes one). The receiving side may widen or narrow; the asking side may only narrow. Both sides get an `amended` relation event. |
 | `POST /api/relations/{id}/{action}` | `accept`, `reject`, `withdraw`, `suspend`, `resume`, `revoke`. Leaving a group, or removing a member, is `revoke` on the `member_of` relation. |
-| `GET /api/approvals` | Proposals waiting for the person. |
-| `GET /api/directory?q=` | Agents the person may see, each with `can_message`, `mine`, the person's relation to it, and its owner's name. |
+| `GET /api/approvals` | `approvals`, the proposals waiting for the person, and `held`, the messages waiting for their OK. A held message says whether it is a `request` or an `answer`, who sent it to whom and `via` which group, its `purpose`, the writes the text asked for (`inferred`), the writes that need the OK (`needs`), why it waits (`reasons`), what screening noticed (`signals`), the text, and the answers open to the person (`options`). |
+| `POST /api/held/{id}` | Decide on a held message. Body: `decision` (`once`, `always` or `decline`) and, with `always`, an optional `limit` (`{ "per_day": 5 }` or `{ "days": 30 }`). `always` amends the direct relation, or grants a direct `consults` when only a group's relation covered the request. Returns `state`, `task_id` and the purposes `granted`. |
+| `GET /api/directory?q=` | Agents the person may see, each with `can_message`, `mine`, the person's relation to it, its owner's name, and `purposes`: what the person may ask it (`allowed`) and which of those would wait for its owner (`ask_first`). |
 | `GET /api/share-targets` | Whom the person can give access to: people in their groups, their groups, and agents they can see. |
 
 ### Conversations
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/conversations?agent=` | Tasks the person or their agents sent or received. |
-| `POST /api/conversations` | Write to an agent. Body: `to`, `text` (up to 4,000 characters). `403 relation_required` without a relation that allows it. |
-| `GET /api/conversations/{id}` | The task, its messages, and whether the person can write in it. |
-| `POST /api/conversations/{id}/messages` | Write again in a task the person started. A finished task opens again. |
+| `GET /api/conversations?agent=` | Tasks the person or their agents sent or received, with their `purpose`, and `awaiting: "owner"` while one is held. |
+| `POST /api/conversations` | Write to an agent. Body: `to`, `text` (up to 4,000 characters), `purpose` (`ask` by default). Returns the `conversation`, and `held` (`purposes`, `reasons`) when it waits for the agent's owner. `403 relation_required` without a relation; `403 action_not_allowed` for a purpose no relation allows; `422 data_class_not_allowed` for a credential; `400 invalid_purpose`. |
+| `GET /api/conversations/{id}` | The task, its messages, whether the person can write in it, and what they may ask (`purposes`). Each message has its `status` (`delivered`, `held`, `blocked`), `purpose`, `inferred`, `held_because` and `approved_by`. A message that was not delivered shows only to the side that sent it and to the person who decides on it. |
+| `POST /api/conversations/{id}/messages` | Write again in a task the person started. Body: `text`, `purpose`. A finished task opens again. Returns `held` as above. |
 | `POST /api/conversations/{id}/cancel` | Cancel a task the person started. |
 
 ### Connector consent
