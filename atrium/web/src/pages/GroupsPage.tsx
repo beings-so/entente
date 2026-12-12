@@ -8,10 +8,13 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { api, errorText, type Group } from '@/lib/api';
 import { Link, navigate } from '@/lib/router';
+import { useT } from '@/lib/i18n';
 import { usePolling } from '@/lib/time';
 import { PageTitle } from './shared';
 
 export function GroupsPage() {
+  const t = useT();
+  const w = t.groups.groupsPage;
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,15 +46,12 @@ export function GroupsPage() {
 
   return (
     <div className="space-y-8">
-      <PageTitle title="Organizations">
-        An organization groups people and agents. Teams live inside it. Give a team or the whole organization access to an agent, and every member can use it while
-        they are a member.
-      </PageTitle>
+      <PageTitle title={w.title}>{w.intro}</PageTitle>
 
       <form onSubmit={create} className="panel grid gap-4 p-6 md:grid-cols-[1fr_auto] md:items-end">
-        <Input label="New organization" placeholder="Casa Verde" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+        <Input label={w.newLabel} placeholder={w.newPlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
         <Button type="submit" loading={busy} disabled={!name.trim()}>
-          Create organization
+          {w.create}
         </Button>
         {error && (
           <div className="md:col-span-2">
@@ -61,9 +61,9 @@ export function GroupsPage() {
       </form>
 
       {groups === null ? (
-        <Skeleton lines={4} label="Loading organizations" />
+        <Skeleton lines={4} label={w.loading} />
       ) : groups.length === 0 ? (
-        <EmptyState title="No organizations yet" description="Create one, or open an invitation link someone sent you." />
+        <EmptyState title={w.emptyTitle} description={w.emptyDescription} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {orgs.map((org) => (
@@ -76,29 +76,29 @@ export function GroupsPage() {
                   </Link>
                   <div className="muted mono truncate">{org.party}</div>
                 </div>
-                <Badge size="sm">{org.role}</Badge>
+                <Badge size="sm">{org.role && t.common.roles[org.role]}</Badge>
               </div>
               {teamsOf(org).length > 0 && (
                 <ul className="space-y-1 pl-8 text-sm">
-                  {teamsOf(org).map((t) => (
-                    <li key={t.id} className="flex items-center gap-2">
+                  {teamsOf(org).map((team) => (
+                    <li key={team.id} className="flex items-center gap-2">
                       <Users size={14} strokeWidth={1.75} aria-hidden="true" />
-                      <Link href={`/groups/${t.id}`} className="link">
-                        {t.name}
+                      <Link href={`/groups/${team.id}`} className="link">
+                        {team.name}
                       </Link>
-                      <span className="muted text-xs">{t.role}</span>
+                      <span className="muted text-xs">{team.role && t.common.roles[team.role]}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </article>
           ))}
-          {loose.map((t) => (
-            <article key={t.id} className="panel space-y-1 p-5">
-              <Link href={`/groups/${t.id}`} className="link font-semibold">
-                {t.name}
+          {loose.map((team) => (
+            <article key={team.id} className="panel space-y-1 p-5">
+              <Link href={`/groups/${team.id}`} className="link font-semibold">
+                {team.name}
               </Link>
-              <div className="muted mono">{t.party}</div>
+              <div className="muted mono">{team.party}</div>
             </article>
           ))}
         </div>

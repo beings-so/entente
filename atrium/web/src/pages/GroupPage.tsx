@@ -7,19 +7,19 @@ import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs';
-import { api, errorText, type AgentSummary, type GroupDetail, type Member, type Role } from '@/lib/api';
+import { api, errorText, type AgentSummary, type Group, type GroupDetail, type Member, type Role } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link } from '@/lib/router';
 import { usePolling } from '@/lib/time';
 import { PageTitle, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
 
-const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: 'member', label: 'Member' },
-  { value: 'admin', label: 'Admin' },
-  { value: 'owner', label: 'Owner' },
-];
+/** Roles in the order a role picker lists them. */
+const ROLES: Role[] = ['member', 'admin', 'owner'];
 
 export function GroupPage({ id }: { id: string }) {
+  const t = useT();
+  const w = t.groups.groupPage;
   const { me, refresh } = useSession();
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [missing, setMissing] = useState(false);
@@ -43,23 +43,23 @@ export function GroupPage({ id }: { id: string }) {
     }
   };
 
-  if (missing) return <Alert tone="warning" title="This group does not exist, or you are not a member." />;
-  if (!detail) return <Skeleton lines={6} label="Loading group" />;
+  if (missing) return <Alert tone="warning" title={w.missing} />;
+  if (!detail) return <Skeleton lines={6} label={w.loading} />;
   const { group, org, role } = detail;
   const admin = role === 'owner' || role === 'admin';
   const people = detail.members.filter((m) => m.party.kind === 'person');
   const agents = detail.members.filter((m) => m.party.kind === 'agent');
-  const kind = group.kind === 'org' ? 'organization' : 'team';
+  const kind = group.kind;
 
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <PageTitle title={group.name} back={group.kind === 'team' && org ? { href: `/groups/${org.id}`, label: org.name } : { href: '/groups', label: 'Organizations' }} />
+        <PageTitle title={group.name} back={group.kind === 'team' && org ? { href: `/groups/${org.id}`, label: org.name } : { href: '/groups', label: t.groups.groupsPage.title }} />
         <div className="flex flex-wrap items-center gap-2">
           <Badge size="sm" color={group.kind === 'org' ? 'violet' : 'teal'}>
-            {group.kind === 'org' ? 'Organization' : 'Team'}
+            {t.common.kinds[group.kind]}
           </Badge>
-          <Badge size="sm">you are {role === 'admin' ? 'an' : 'a'} {role}</Badge>
+          <Badge size="sm">{w.youAre(role)}</Badge>
           <span className="muted mono">{group.party}</span>
         </div>
       </div>
@@ -67,25 +67,22 @@ export function GroupPage({ id }: { id: string }) {
       {error && <Alert tone="danger" title={error} onDismiss={() => setError(null)} />}
 
       <Tabs defaultValue="members">
-        <TabsList aria-label="Group sections">
-          <TabsTrigger value="members">People</TabsTrigger>
-          <TabsTrigger value="agents">Agents</TabsTrigger>
-          {group.kind === 'org' && <TabsTrigger value="teams">Teams</TabsTrigger>}
-          <TabsTrigger value="access">Access</TabsTrigger>
+        <TabsList aria-label={w.sections}>
+          <TabsTrigger value="members">{w.tabs.people}</TabsTrigger>
+          <TabsTrigger value="agents">{w.tabs.agents}</TabsTrigger>
+          {group.kind === 'org' && <TabsTrigger value="teams">{w.tabs.teams}</TabsTrigger>}
+          <TabsTrigger value="access">{w.tabs.access}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="members" className="space-y-6 pt-6">
-          <Section title="People" description={`Members can see the ${kind}'s agents and use what it has access to. Owners and admins decide for the ${kind}.`}>
+          <Section title={w.peopleTitle} description={w.peopleDescription(kind)}>
             <MemberList members={people} admin={admin} owner={role === 'owner'} self={me.user.key} run={run} />
           </Section>
           {admin && <AddPeople groupId={group.id} kind={kind} owner={role === 'owner'} onChange={load} needsOrg={group.kind === 'team'} />}
         </TabsContent>
 
         <TabsContent value="agents" className="space-y-6 pt-6">
-          <Section
-            title="Agents"
-            description={`Agents linked to the ${kind}. They are listed in its space and hold what it holds. A member's agent waits for an admin.`}
-          >
+          <Section title={w.agentsTitle} description={w.agentsDescription(kind)}>
             <MemberList members={agents} admin={admin} owner={role === 'owner'} self={me.user.key} run={run} />
             <LinkAgent groupId={group.id} linked={new Set(agents.map((a) => a.party.key))} run={run} />
           </Section>
@@ -93,26 +90,26 @@ export function GroupPage({ id }: { id: string }) {
 
         {group.kind === 'org' && (
           <TabsContent value="teams" className="space-y-6 pt-6">
-            <Section title="Teams" description="Teams take members of the organization. Give a team access to an agent to share it with just those people.">
+            <Section title={w.teamsTitle} description={w.teamsDescription}>
               {detail.teams.length ? (
                 <ul className="space-y-2">
-                  {detail.teams.map((t) => (
-                    <li key={t.id} className="flex items-center gap-2">
+                  {detail.teams.map((team) => (
+                    <li key={team.id} className="flex items-center gap-2">
                       <Users size={14} strokeWidth={1.75} aria-hidden="true" />
-                      <Link href={`/groups/${t.id}`} className="link font-medium">
-                        {t.name}
+                      <Link href={`/groups/${team.id}`} className="link font-medium">
+                        {team.name}
                       </Link>
-                      <span className="muted mono text-xs">{t.party}</span>
-                      {t.member && (
+                      <span className="muted mono text-xs">{team.party}</span>
+                      {team.member && (
                         <Badge size="sm" tone="success">
-                          member
+                          {w.memberBadge}
                         </Badge>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="muted text-sm">No teams yet.</p>
+                <p className="muted text-sm">{w.noTeams}</p>
               )}
               {admin && <NewTeam orgId={group.id} run={run} />}
             </Section>
@@ -120,11 +117,8 @@ export function GroupPage({ id }: { id: string }) {
         )}
 
         <TabsContent value="access" className="space-y-6 pt-6">
-          <Section
-            title={`What the ${kind} holds`}
-            description={`Relations with the ${kind} as a side. Each member holds them in their own name while they are a member. Give access from an agent's page.`}
-          >
-            <RelationList relations={detail.relations} onChange={load} empty={`No relations yet. Open one of your agents and give this ${kind} access.`} />
+          <Section title={w.holdsTitle(kind)} description={w.holdsDescription(kind)}>
+            <RelationList relations={detail.relations} onChange={load} empty={w.holdsEmpty(kind)} />
           </Section>
         </TabsContent>
       </Tabs>
@@ -133,7 +127,10 @@ export function GroupPage({ id }: { id: string }) {
 }
 
 function MemberList({ members, admin, owner, self, run }: { members: Member[]; admin: boolean; owner: boolean; self: string; run: (fn: () => Promise<unknown>) => void }) {
-  if (!members.length) return <p className="muted text-sm">Nobody yet.</p>;
+  const t = useT();
+  const w = t.groups.memberList;
+  const roleOptions = ROLES.map((value) => ({ value, label: t.groups.roleOptions[value] }));
+  if (!members.length) return <p className="muted text-sm">{w.nobody}</p>;
   return (
     <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
       {members.map((m) => {
@@ -143,36 +140,36 @@ function MemberList({ members, admin, owner, self, run }: { members: Member[]; a
           <li key={m.membership} className="flex flex-wrap items-center gap-3 py-3" style={{ borderColor: 'var(--border)' }}>
             <div className="min-w-0 flex-1">
               <PartyChip party={m.party} href={m.party.kind === 'agent' && m.party.owner === self ? `/agents/${m.party.key.split(':')[1]}` : undefined} />
-              {m.party.kind === 'agent' && m.party.owner && <span className="muted ml-9 block text-xs">{m.party.owner === self ? 'your agent' : 'agent of a member'}</span>}
+              {m.party.kind === 'agent' && m.party.owner && <span className="muted ml-9 block text-xs">{m.party.owner === self ? w.yourAgent : w.memberAgent}</span>}
             </div>
             {m.state !== 'active' && <StateBadge state={m.state} />}
-            {m.state === 'proposed' && <span className="muted text-xs">{m.proposed_by === 'group' ? 'invited, waiting for them' : 'asked to join, waiting for an admin'}</span>}
+            {m.state === 'proposed' && <span className="muted text-xs">{m.proposed_by === 'group' ? w.invited : w.askedToJoin}</span>}
             {m.party.kind === 'person' && m.state === 'active' && admin && owner ? (
               <div className="w-36">
-                <Select label="Role" options={ROLE_OPTIONS} value={m.role ?? 'member'} onValueChange={(role) => run(() => api(`/api/memberships/${m.membership}`, { method: 'PATCH', body: { role } }))} />
+                <Select label={t.groups.role} options={roleOptions} value={m.role ?? 'member'} onValueChange={(role) => run(() => api(`/api/memberships/${m.membership}`, { method: 'PATCH', body: { role } }))} />
               </div>
             ) : (
-              m.role && <Badge size="sm">{m.role}</Badge>
+              m.role && <Badge size="sm">{t.common.roles[m.role]}</Badge>
             )}
             <div className="flex gap-2">
               {m.state === 'proposed' && m.proposed_by === 'member' && admin && (
                 <>
                   <Button size="sm" onClick={() => act('accept')}>
-                    Accept
+                    {t.common.relationActions.accept}
                   </Button>
                   <Button size="sm" variant="danger" onClick={() => act('reject')}>
-                    Reject
+                    {t.common.relationActions.reject}
                   </Button>
                 </>
               )}
               {m.state === 'proposed' && ((m.proposed_by === 'group' && admin) || (m.proposed_by === 'member' && mine)) && (
                 <Button size="sm" variant="secondary" onClick={() => act('withdraw')}>
-                  Withdraw
+                  {t.common.relationActions.withdraw}
                 </Button>
               )}
               {m.state === 'active' && (admin || mine) && (
                 <Button size="sm" variant={mine && m.party.key === self ? 'secondary' : 'danger'} onClick={() => act('revoke')}>
-                  {m.party.key === self ? 'Leave' : 'Remove'}
+                  {m.party.key === self ? w.leave : t.common.actions.remove}
                 </Button>
               )}
             </div>
@@ -183,14 +180,16 @@ function MemberList({ members, admin, owner, self, run }: { members: Member[]; a
   );
 }
 
-function AddPeople({ groupId, kind, owner, onChange, needsOrg }: { groupId: string; kind: string; owner: boolean; onChange: () => void; needsOrg: boolean }) {
+function AddPeople({ groupId, kind, owner, onChange, needsOrg }: { groupId: string; kind: Group['kind']; owner: boolean; onChange: () => void; needsOrg: boolean }) {
+  const t = useT();
+  const w = t.groups.addPeople;
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('member');
   const [inviteRole, setInviteRole] = useState<Role>('member');
   const [invite, setInvite] = useState<string | null>(null);
   const [busy, setBusy] = useState<'email' | 'link' | null>(null);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
-  const roles = owner ? ROLE_OPTIONS : ROLE_OPTIONS.filter((r) => r.value === 'member');
+  const roles = (owner ? ROLES : ROLES.filter((r) => r === 'member')).map((value) => ({ value, label: t.groups.roleOptions[value] }));
 
   async function byEmail(e: FormEvent) {
     e.preventDefault();
@@ -198,7 +197,7 @@ function AddPeople({ groupId, kind, owner, onChange, needsOrg }: { groupId: stri
     setMessage(null);
     try {
       await api(`/api/groups/${groupId}/members`, { body: { email, role } });
-      setMessage({ tone: 'success', text: `Invited. They accept in Needs you.` });
+      setMessage({ tone: 'success', text: w.invited });
       setEmail('');
       onChange();
     } catch (err) {
@@ -222,31 +221,32 @@ function AddPeople({ groupId, kind, owner, onChange, needsOrg }: { groupId: stri
   }
 
   return (
-    <Section title="Add people" description={needsOrg ? 'Teams only take members of the organization.' : undefined}>
+    <Section title={w.title} description={needsOrg ? w.teamsOnlyMembers : undefined}>
       <form onSubmit={byEmail} className="grid gap-3 md:grid-cols-[1fr_160px_auto] md:items-end">
-        <Input label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} description="Of someone who has signed in to Atrium." required />
-        <Select label="Role" options={roles} value={role} onValueChange={(v) => setRole(v as Role)} />
+        <Input label={w.email} type="email" value={email} onChange={(e) => setEmail(e.target.value)} description={w.emailDescription} required />
+        <Select label={t.groups.role} options={roles} value={role} onValueChange={(v) => setRole(v as Role)} />
         <Button type="submit" loading={busy === 'email'} disabled={!email.includes('@')}>
-          Invite
+          {w.invite}
         </Button>
       </form>
       <div className="grid gap-3 border-t pt-4 md:grid-cols-[1fr_160px_auto] md:items-end" style={{ borderColor: 'var(--border)' }}>
         <div className="text-sm">
-          <div className="font-medium">Invitation link</div>
-          <p className="muted">Anyone with the link can join the {kind} for 7 days. Send it yourself.</p>
+          <div className="font-medium">{w.linkTitle}</div>
+          <p className="muted">{w.linkDescription(kind)}</p>
         </div>
-        <Select label="Role" options={roles} value={inviteRole} onValueChange={(v) => setInviteRole(v as Role)} />
+        <Select label={t.groups.role} options={roles} value={inviteRole} onValueChange={(v) => setInviteRole(v as Role)} />
         <Button variant="secondary" loading={busy === 'link'} onClick={link}>
-          Make a link
+          {w.makeLink}
         </Button>
       </div>
-      {invite && <Secret label="Invitation link" value={invite} note="Shown only now. Anyone who opens it while signed in can join." />}
+      {invite && <Secret label={w.linkTitle} value={invite} note={w.linkNote} />}
       {message && <Alert tone={message.tone} title={message.text} />}
     </Section>
   );
 }
 
 function LinkAgent({ groupId, linked, run }: { groupId: string; linked: Set<string>; run: (fn: () => Promise<unknown>) => void }) {
+  const w = useT().groups.linkAgent;
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [choice, setChoice] = useState('');
   useEffect(() => {
@@ -259,7 +259,7 @@ function LinkAgent({ groupId, linked, run }: { groupId: string; linked: Set<stri
   return (
     <div className="flex flex-wrap items-end gap-3 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
       <div className="min-w-64 flex-1">
-        <Select label="Link one of your agents" options={options} value={choice} onValueChange={setChoice} placeholder="Pick an agent" />
+        <Select label={w.label} options={options} value={choice} onValueChange={setChoice} placeholder={w.placeholder} />
       </div>
       <Button
         disabled={!choice}
@@ -270,13 +270,14 @@ function LinkAgent({ groupId, linked, run }: { groupId: string; linked: Set<stri
           })
         }
       >
-        Link
+        {w.link}
       </Button>
     </div>
   );
 }
 
 function NewTeam({ orgId, run }: { orgId: string; run: (fn: () => Promise<unknown>) => void }) {
+  const w = useT().groups.newTeam;
   const [name, setName] = useState('');
   return (
     <form
@@ -291,10 +292,10 @@ function NewTeam({ orgId, run }: { orgId: string; run: (fn: () => Promise<unknow
       }}
     >
       <div className="min-w-64 flex-1">
-        <Input label="New team" placeholder="Events" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+        <Input label={w.label} placeholder={w.placeholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
       </div>
       <Button type="submit" disabled={!name.trim()}>
-        Create team
+        {w.create}
       </Button>
     </form>
   );
