@@ -53,7 +53,7 @@ export function DirectoryPage() {
       {orgs.length > 0 && (
         <section className="space-y-3" aria-labelledby="directory-orgs">
           <h2 id="directory-orgs" className="text-xl font-semibold">
-            Organizations
+            {t.organizations}
           </h2>
           <ul className="grid gap-4 md:grid-cols-2">
             {orgs.map((o) => (
@@ -62,7 +62,7 @@ export function DirectoryPage() {
           </ul>
         </section>
       )}
-      {orgs.length > 0 && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">Agents</h2>}
+      {orgs.length > 0 && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
       {agents === null ? (
         <Skeleton lines={5} label={t.loading} />
       ) : agents.length === 0 ? (
@@ -162,6 +162,7 @@ export function DirectoryPage() {
 
 /** An organization's card: its profile, and the agents of it the person can see. */
 function OrgCard({ org }: { org: DirectoryOrg }) {
+  const t = useT().conversations.directory;
   return (
     <li className="panel flex flex-col gap-3 p-5">
       <div className="flex items-start gap-3">
@@ -177,17 +178,17 @@ function OrgCard({ org }: { org: DirectoryOrg }) {
         </div>
         {org.member ? (
           <Badge size="sm" color="violet">
-            yours
+            {t.yourOrg}
           </Badge>
         ) : (
           <Badge size="sm" color="violet" outline>
-            Organization
+            {t.organization}
           </Badge>
         )}
       </div>
       <OrgProfileView profile={org.profile} />
       <div className="mt-auto space-y-2 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
-        <div className="muted text-xs">{org.agents.length ? 'Its agents you can see' : 'None of its agents is visible to you.'}</div>
+        <div className="muted text-xs">{org.agents.length ? t.itsAgents : t.noAgentsVisible}</div>
         {org.agents.length > 0 && (
           <ul className="flex flex-col gap-2">
             {org.agents.map((a) => (
