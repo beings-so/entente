@@ -79,7 +79,13 @@ Decided in December 2026: TypeScript on Node, with Postgres. TypeScript
 matches beings, so code and people move between the two. People sign in with
 GitHub or Google, through OAuth 2 with PKCE written in the server, with
 sessions in Postgres; e-mail links come later ([decisions](decisions.md)).
-The web app uses React, Vite, Tailwind and uiarc components.
+The web app uses React, Vite, Tailwind and uiarc components. It speaks
+English and Portuguese: the words live in `web/src/i18n`, one file per area
+with both languages side by side, and the Portuguese is typed against the
+English, so a missing word fails the typecheck. The browser's language picks
+one at first; the account menu and the sign-in page switch it. Text the server
+writes, such as error messages and the reasons a message was held, stays in
+English.
 
 - Postgres for everything durable. The mailbox and delivery queue fit in
   Postgres at showcase scale (`FOR UPDATE SKIP LOCKED`), with no extra broker.
