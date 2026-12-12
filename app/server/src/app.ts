@@ -8,7 +8,13 @@ import type { Config } from './config.js';
 import type { Db } from './db.js';
 import { Store } from './store.js';
 import { oauthRouter, SCOPE } from './oauth.js';
-import { adminRouter } from './admin.js';
+import { apiRouter, type Hub } from './api.js';
+import { Auth, type Fetch } from './auth.js';
+import { Accounts } from './accounts.js';
+import { Parties } from './parties.js';
+import { Relations } from './relations.js';
+import { Groups } from './groups.js';
+import { Messages } from './messages.js';
 import { callLog } from './calllog.js';
 import { mcpServerFactory } from './mcp.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
@@ -16,10 +22,24 @@ import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 export interface AppOptions {
   /** Replaces the network fetch of client metadata documents (tests). */
   fetchMetadata?: MetadataFetcher;
+  /** Replaces the network fetch used to talk to GitHub and Google (tests). */
+  fetch?: Fetch;
+}
+
+export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub {
+  const store = new Store(db);
+  const accounts = new Accounts(db);
+  const parties = new Parties(db, config.publicUrl.host);
+  const relations = new Relations(db, parties);
+  const groups = new Groups(db, relations, parties);
+  const messages = new Messages(db, relations, parties);
+  const auth = new Auth(config, accounts, parties, options.fetch);
+  return { config, store, accounts, parties, relations, groups, messages, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {
-  const store = new Store(db);
+  const hub = createHub(config, db, options);
+  const { store } = hub;
   const app = express();
   app.disable('x-powered-by');
   if (config.production) app.set('trust proxy', 1);
@@ -43,8 +63,9 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
   const logged = callLog(store);
   app.use(['/mcp', '/oauth', '/.well-known', '/api/consent'], logged);
 
-  app.use(oauthRouter(config, store, options.fetchMetadata ?? fetchClientMetadata));
-  app.use(adminRouter(config, store));
+  app.use(hub.auth.router());
+  app.use(oauthRouter(config, store, options.fetchMetadata ?? fetchClientMetadata, hub.auth));
+  app.use(apiRouter(hub));
 
   // ---- MCP endpoint ------------------------------------------------------
 
@@ -63,7 +84,7 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     },
   };
 
-  const mcpHandler = createMcpHandler(mcpServerFactory(config, store), {
+  const mcpHandler = createMcpHandler(mcpServerFactory(hub), {
     legacy: 'stateless',
     onerror: (err) => console.error('mcp', err.message),
   });
@@ -95,5 +116,5 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     if (!res.headersSent) res.status(500).json({ error: 'server_error' });
   });
 
-  return { app, store, close: () => mcpHandler.close() };
+  return { app, hub, store, close: () => mcpHandler.close() };
 }

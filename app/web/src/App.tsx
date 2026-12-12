@@ -1,79 +1,132 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Badge } from '@/components/arc/badge/badge';
-import { Button } from '@/components/arc/button/button';
-import { api, ApiError } from '@/lib/api';
+import { UserMenu } from '@/components/arc/user-menu/user-menu';
+import { api, ApiError, type Me } from '@/lib/api';
+import { SessionContext } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
+import { usePolling } from '@/lib/time';
 import { LoginPage } from '@/pages/LoginPage';
 import { AgentsPage } from '@/pages/AgentsPage';
 import { AgentPage } from '@/pages/AgentPage';
 import { CallsPage } from '@/pages/CallsPage';
 import { ConsentPage } from '@/pages/ConsentPage';
-
-interface Me {
-  hub: string;
-  mcp_url: string;
-  production: boolean;
-}
+import { DirectoryPage } from '@/pages/DirectoryPage';
+import { ConversationsPage } from '@/pages/ConversationsPage';
+import { GroupsPage } from '@/pages/GroupsPage';
+import { GroupPage } from '@/pages/GroupPage';
+import { InvitePage } from '@/pages/InvitePage';
+import { NeedsYouPage } from '@/pages/NeedsYouPage';
 
 export function App() {
   const { path, search } = useLocation();
 
-  // The consent page is public: connectors send people there.
+  // Pages anyone can open: connectors send people to consent, invitations arrive by link.
   if (path === '/consent') return <ConsentPage requestId={new URLSearchParams(search).get('request')} />;
   if (path === '/login') return <LoginPage />;
-  return <Admin path={path} />;
+  const invite = /^\/invite\/([^/]+)$/.exec(path);
+  if (invite) return <InvitePage token={invite[1]!} />;
+  return <Shell path={path} search={search} />;
 }
 
-function Admin({ path }: { path: string }) {
+const NAV = [
+  { href: '/', label: 'My agents', match: (p: string) => p === '/' || p.startsWith('/agents') },
+  { href: '/conversations', label: 'Conversations', match: (p: string) => p.startsWith('/conversations') },
+  { href: '/directory', label: 'Directory', match: (p: string) => p.startsWith('/directory') },
+  { href: '/groups', label: 'Organizations', match: (p: string) => p.startsWith('/groups') },
+];
+
+function Shell({ path, search }: { path: string; search: string }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [waiting, setWaiting] = useState(0);
 
   useEffect(() => {
-    api<Me>('/api/admin/me')
+    api<Me>('/api/me')
       .then(setMe)
       .catch((err) => {
-        if (err instanceof ApiError && err.status === 401) navigate(`/login?next=${encodeURIComponent(path)}`, true);
+        if (err instanceof ApiError && err.status === 401) navigate(`/login?next=${encodeURIComponent(path + search)}`, true);
       });
-  }, [path]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const refresh = useCallback(() => {
+    api<{ approvals: unknown[] }>('/api/approvals')
+      .then((r) => setWaiting(r.approvals.length))
+      .catch(() => {});
+  }, []);
+  usePolling(refresh, 15000, [path]);
 
   if (!me) return null;
 
-  const agentMatch = /^\/agents\/([^/]+)$/.exec(path);
-  const page = agentMatch ? <AgentPage id={agentMatch[1]!} /> : path === '/calls' ? <CallsPage /> : <AgentsPage mcpUrl={me.mcp_url} />;
+  const agent = /^\/agents\/([^/]+)$/.exec(path);
+  const group = /^\/groups\/([^/]+)$/.exec(path);
+  const conversation = /^\/conversations(?:\/([^/]+))?$/.exec(path);
+  const page = agent ? (
+    <AgentPage key={agent[1]} id={agent[1]!} />
+  ) : group ? (
+    <GroupPage key={group[1]} id={group[1]!} />
+  ) : conversation ? (
+    <ConversationsPage id={conversation[1] ?? null} to={new URLSearchParams(search).get('to')} />
+  ) : path === '/directory' ? (
+    <DirectoryPage />
+  ) : path === '/groups' ? (
+    <GroupsPage />
+  ) : path === '/needs-you' ? (
+    <NeedsYouPage />
+  ) : path === '/calls' && me.operator ? (
+    <CallsPage />
+  ) : (
+    <AgentsPage />
+  );
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-3">
-          <Link href="/" className="flex items-center gap-2" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
-              Atrium
-            </span>
-            <Badge size="sm" color="violet" pill>
-              Phase 0 probe
-            </Badge>
-          </Link>
-          <nav className="ml-4 flex gap-4 text-sm">
-            <Link href="/" className="link">
-              Agents
+    <SessionContext.Provider value={{ me, waiting, refresh }}>
+      <div className="min-h-screen">
+        <header className="border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
+            <Link href="/" className="flex items-center gap-2" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
+                Atrium
+              </span>
+              <Badge size="sm" color="violet" pill>
+                Entente 0.1
+              </Badge>
             </Link>
-            <Link href="/calls" className="link">
-              All calls
-            </Link>
-          </nav>
-          <span className="muted mono ml-auto hidden sm:inline">{me.hub}</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={async () => {
-              await api('/api/admin/logout', { method: 'POST', body: {} });
-              navigate('/login');
-            }}
-          >
-            Sign out
-          </Button>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-6 py-8">{page}</main>
-    </div>
+            <nav className="flex flex-wrap items-center gap-4 text-sm" aria-label="Main">
+              {NAV.map((item) => (
+                <Link key={item.href} href={item.href} className="link" aria-current={item.match(path) ? 'page' : undefined} style={{ fontWeight: item.match(path) ? 600 : 400 }}>
+                  {item.label}
+                </Link>
+              ))}
+              <Link href="/needs-you" className="link inline-flex items-center gap-1.5" aria-current={path === '/needs-you' ? 'page' : undefined} style={{ fontWeight: path === '/needs-you' ? 600 : 400 }}>
+                Needs you
+                {waiting > 0 && (
+                  <Badge size="sm" tone="warning" pill>
+                    {waiting}
+                  </Badge>
+                )}
+              </Link>
+              {me.operator && (
+                <Link href="/calls" className="link" style={{ fontWeight: path === '/calls' ? 600 : 400 }}>
+                  All calls
+                </Link>
+              )}
+            </nav>
+            <div className="ml-auto">
+              <UserMenu
+                user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? 'Operator' : undefined }}
+                showName
+                showTheme={false}
+                items={[{ label: 'My agents', onSelect: () => navigate('/') }, { label: 'Organizations', onSelect: () => navigate('/groups') }]}
+                onSignOut={async () => {
+                  await api('/api/auth/logout', { body: {} });
+                  navigate('/login');
+                }}
+              />
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto max-w-6xl px-6 py-8">{page}</main>
+      </div>
+    </SessionContext.Provider>
   );
 }

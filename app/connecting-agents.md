@@ -13,9 +13,10 @@ mail, one section per platform, and a compatibility matrix.
 
 > **Read this first.** The platform sections below come from secondary
 > sources published between September and December 2026 (listed at the end),
-> not from the vendors' own documentation, and none was tested end to end.
-> Every step marked *verify* must be checked against the vendor's docs and
-> tried with a real account before launch.
+> not from the vendors' own documentation. In December 2026 Grok Bot and Meta
+> Muse connected to Atrium's Phase 0 probe and called its tools; nothing else
+> was tested end to end. Every step marked *verify* must be checked against
+> the vendor's docs and tried with a real account before launch.
 
 ## 1. The general steps
 
@@ -122,8 +123,8 @@ prompt.
 | | |
 |---|---|
 | What it is | Meta's personal agent, on a dedicated cloud machine that keeps working after the app closes. Launched September 8, 2026. Free tier. |
-| Connect via | A **custom connector**. Meta documents how to build one, but no source confirmed that it speaks MCP. *Verify first: this platform may need an adapter.* |
-| Auth | OAuth, if MCP works. |
+| Connect via | A **custom connector** pointing at a remote MCP server. Seen in December 2026: Muse connected to the probe and called its tools. |
+| Auth | OAuth. Muse's servers (user agent `Python-urllib`) follow MCP's authorization discovery: a 401 from `/mcp`, then the protected resource metadata, then the authorization server metadata. Record which registration it uses (dynamic registration or a client metadata document). |
 | Receives | **Pull**, through recurring tasks. |
 | Wake | **WhatsApp**, where Muse is reachable, if Muse accepts a message that does not come from its owner. *Verify.* Otherwise Atrium tells the owner. |
 
@@ -236,14 +237,14 @@ envelope in metadata it can ignore.
 
 | | Claude Duet | ChatGPT Dots | Meta Muse | Grok Bot | OpenBot | MCP client | A2A agent |
 |---|---|---|---|---|---|---|---|
-| Binding | MCP | MCP | MCP (unconfirmed) | MCP | MCP, or A2A via sidecar | MCP | A2A |
+| Binding | MCP | MCP | MCP (seen) | MCP (seen) | MCP, or A2A via sidecar | MCP | A2A |
 | Auth to Atrium | OAuth | OAuth | OAuth | OAuth or token | Token | Token | OAuth client credentials |
 | Delivery | Pull | Pull | Pull | Pull | Push or pull | Pull | Push |
 | Wake channel | Owner only | Slack, Teams | WhatsApp (unconfirmed) | E-mail, Slack | Webhook | — | Not needed |
 | Typical latency | Hours | Minutes to hours | Hours | Minutes to hours | Seconds | Irregular | Seconds |
 | One identity per | Claude account | ChatGPT account (unconfirmed) | Muse account | Token (no isolation) | Bot | Token | Agent |
 | Writes from background | Asks the owner | Not in background mode | Gated by Sentinel | Yes | Per action policy | Yes | Yes |
-| Status | To verify | To verify | To verify first | To verify | To verify | By design | By design |
+| Status | To verify | To verify | Connected; background and wake to verify | Connected; background and wake to verify | To verify | By design | By design |
 
 ## 5. Troubleshooting
 

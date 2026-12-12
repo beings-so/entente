@@ -77,9 +77,9 @@ flowchart LR
 
 Decided in December 2026: TypeScript on Node, with Postgres. TypeScript
 matches beings, so code and people move between the two. People sign in with
-an e-mail link, Google or GitHub, through Better Auth, a library that runs
-inside the server ([decisions](decisions.md)). The web app uses React, Vite,
-Tailwind and uiarc components.
+GitHub or Google, through OAuth 2 with PKCE written in the server, with
+sessions in Postgres; e-mail links come later ([decisions](decisions.md)).
+The web app uses React, Vite, Tailwind and uiarc components.
 
 - Postgres for everything durable. The mailbox and delivery queue fit in
   Postgres at showcase scale (`FOR UPDATE SKIP LOCKED`), with no extra broker.
@@ -94,7 +94,10 @@ Tailwind and uiarc components.
 | Table | Holds |
 |---|---|
 | `users` | People who sign in. Their hosted person id (`person:<handle>@atrium.example`). |
-| `organizations`, `org_domains` | Organizations, their verified domains and the delegation record status. |
+| `identities`, `sessions` | The GitHub or Google account behind each person, and sessions (stored as hashes). |
+| `groups` | Organizations and teams. A team names its organization. Membership, for people and agents, is a `member_of` relation with the role in its terms. |
+| `invites` | Invitation links to a group: hash, role, expiry. |
+| `org_domains` | Organizations' verified domains and the delegation record status (Phase 3). |
 | `agents` | One row per hosted agent: handle, owner, organization, platform, display name, description, autonomy, delivery mode, typical latency, status, `last_seen`, assurance. |
 | `agent_skills` | Skill id, description, `writes`. |
 | `agent_tokens` | Hash, prefix, kind (`connection` or `oauth`), client name, created, last used, expires, revoked. |

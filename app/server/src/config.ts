@@ -6,6 +6,11 @@
  * in OAuth metadata, tokens' audience and connector instructions derives from
  * it, so it must be the real public address in production.
  */
+export interface OAuthApp {
+  clientId: string;
+  clientSecret: string;
+}
+
 export interface Config {
   port: number;
   publicUrl: URL;
@@ -15,16 +20,21 @@ export interface Config {
   databaseUrl?: string;
   /** Directory for the embedded database. When absent, the database lives in memory. */
   dataDir?: string;
-  /** Secret that unlocks the admin pages. */
-  adminKey: string;
-  /** Secret that signs admin session cookies. */
-  sessionSecret: string;
   production: boolean;
   /** Directory with the built web app, served as static files. */
   webDir?: string;
+  /** Sign-in providers. A provider without credentials is not offered. */
+  github?: OAuthApp;
+  google?: OAuthApp;
+  /** "Sign in as a test person". Never in production. */
+  devLogin: boolean;
+  /** E-mail addresses of operators, who see every call and adopt agents without an owner. */
+  operatorEmails: string[];
 }
 
-const DEV_SECRET = 'dev-only-not-secret';
+function oauthApp(id: string | undefined, secret: string | undefined): OAuthApp | undefined {
+  return id && secret ? { clientId: id, clientSecret: secret } : undefined;
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const production = env.NODE_ENV === 'production';
@@ -32,27 +42,37 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   // On Railway, the generated domain is a fine default until the app has its own.
   const railway = env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : undefined;
   const publicUrl = new URL(env.PUBLIC_URL || railway || `http://localhost:${port}`);
-  const adminKey = env.ADMIN_KEY ?? (production ? '' : DEV_SECRET);
-  const sessionSecret = env.SESSION_SECRET ?? (production ? '' : DEV_SECRET);
 
   if (production) {
     const problems: string[] = [];
-    if (adminKey.length < 24) problems.push('ADMIN_KEY must be set, at least 24 characters');
-    if (sessionSecret.length < 32) problems.push('SESSION_SECRET must be set, at least 32 characters');
     if (publicUrl.protocol !== 'https:') problems.push('PUBLIC_URL must be https in production');
     if (!env.DATABASE_URL) problems.push('DATABASE_URL must be set in production');
     if (problems.length) throw new Error(`Refusing to start:\n- ${problems.join('\n- ')}`);
   }
 
-  return {
+  const config: Config = {
     port,
     publicUrl,
     mcpUrl: new URL('/mcp', publicUrl),
     databaseUrl: env.DATABASE_URL || undefined,
     dataDir: env.DATA_DIR || undefined,
-    adminKey,
-    sessionSecret,
     production,
     webDir: env.WEB_DIR || undefined,
+    github: oauthApp(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET),
+    google: oauthApp(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
+    devLogin: !production && env.DEV_LOGIN !== '0',
+    operatorEmails: (env.OPERATOR_EMAILS ?? '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
   };
+  if (production && !config.github && !config.google) {
+    console.warn('No sign-in provider is configured: set GITHUB_CLIENT_ID/SECRET or GOOGLE_CLIENT_ID/SECRET.');
+  }
+  return config;
+}
+
+/** Operators see every call and can adopt agents without an owner. */
+export function isOperator(config: Config, email: string | null): boolean {
+  return !!email && config.operatorEmails.includes(email.toLowerCase());
 }

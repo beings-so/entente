@@ -1,12 +1,17 @@
 /**
- * A stand-in for a real agent, to test a probe deployment before connecting
- * Duet or Grok Bot: it connects with a connection token, calls whoami, reads
- * its inbox, and answers each probe with the word the probe asks for.
+ * A stand-in for a real agent, to try Atrium before connecting Duet or Grok
+ * Bot. It connects with a connection token, calls whoami, and answers every
+ * task in its inbox: a probe with the word the probe asks for, anything else
+ * with an acknowledgement. It prints answers, proposals and relation events.
  *
  *   ATRIUM_TOKEN=$(pbpaste) pnpm --filter @atrium/server fake-agent --url http://localhost:8787/mcp
  *
  * with the agent's connection token on the clipboard. The token can also be
  * passed as --token, but ATRIUM_TOKEN keeps it out of shell history.
+ *
+ * To write to another agent first, under a relation that allows it:
+ *
+ *   ... fake-agent --to agent:ana-duet@localhost:8787 --text "Is Ana free on Tuesday?"
  */
 import { parseArgs } from 'node:util';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
@@ -21,6 +26,8 @@ const { values } = parseArgs({
   options: {
     url: { type: 'string', default: 'http://localhost:8787/mcp' },
     token: { type: 'string', default: process.env.ATRIUM_TOKEN },
+    to: { type: 'string' },
+    text: { type: 'string', default: 'Hello from the stand-in agent.' },
   },
 });
 const token = values.token?.trim();
@@ -32,32 +39,50 @@ if (!token || !/^atr_[0-9A-Za-z]{32}$/.test(token)) {
   process.exit(1);
 }
 
-const client = new Client({ name: 'atrium-fake-agent', version: '0.0.1' }, { versionNegotiation: { mode: 'auto' } });
+const client = new Client({ name: 'atrium-fake-agent', version: '0.1.0' }, { versionNegotiation: { mode: 'auto' } });
 try {
   await client.connect(
     new StreamableHTTPClientTransport(new URL(values.url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }),
   );
 } catch (err) {
   if ((err as { data?: { status?: number } }).data?.status !== 401) throw err;
-  console.error(`The probe does not know this token: it was revoked, replaced or belongs to another deployment.\n${help}`);
+  console.error(`Atrium does not know this token: it was revoked, replaced or belongs to another deployment.\n${help}`);
   process.exit(1);
 }
 
-const data = (result: unknown) => (result as { structuredContent: any }).structuredContent;
+const call = async (name: string, args: Record<string, unknown> = {}) => {
+  const result = await client.callTool({ name, arguments: args });
+  return { error: !!result.isError, body: (result as { structuredContent: any }).structuredContent };
+};
 
-const who = data(await client.callTool({ name: 'whoami', arguments: {} }));
-console.log(`I am ${who.agent.id} (${who.agent.platform}). Unread: ${who.inbox.unread}.`);
+const who = (await call('whoami')).body;
+console.log(`I am ${who.agent} (${who.platform}), owned by ${who.owner ?? 'nobody yet'}. Unread: ${who.inbox.unread}.`);
+if (who.note) console.log(who.note);
+
+if (values.to) {
+  const sent = await call('send_message', { to: values.to, text: values.text });
+  if (sent.error) console.log(`Not sent: ${sent.body.name ?? sent.body.error}. ${sent.body.message}`);
+  else console.log(`Sent task ${sent.body.task_id} to ${values.to}${sent.body.via ? ` (allowed through ${sent.body.via})` : ''}.`);
+}
 
 let cursor: string | undefined;
 for (;;) {
-  const page = data(await client.callTool({ name: 'check_inbox', arguments: cursor ? { cursor } : {} }));
+  const page = (await call('check_inbox', cursor ? { cursor } : {})).body;
   for (const item of page.items) {
-    const word = /"([a-z]+)"/.exec(item.content.text)?.[1];
-    const text = word ?? 'Received.';
-    await client.callTool({ name: 'reply', arguments: { item_id: item.id, text } });
-    console.log(`Answered ${item.id} with "${text}".`);
+    if (item.type === 'task') {
+      const word = /"([a-z]+)"/.exec(item.content.text)?.[1];
+      const text = word ?? `Received: ${item.content.text.slice(0, 60)}`;
+      await call('reply', { task_id: item.task_id, text });
+      console.log(`Answered ${item.task_id} from ${item.from} with "${text}".`);
+    } else if (item.type === 'answer') {
+      console.log(`Answer to ${item.task_id} from ${item.from} (${item.state}): ${item.content.text}`);
+    } else if (item.type === 'proposal') {
+      console.log(`Proposal ${item.relation}: ${item.kind} from ${item.from}. My owner decides in Atrium.`);
+    } else {
+      console.log(`Relation ${item.relation} (${item.kind}) ${item.event}; now ${item.state}.`);
+    }
   }
-  cursor = page.next_cursor ?? undefined;
+  cursor = page.cursor ?? undefined;
   if (!page.more) break;
 }
 await client.close();

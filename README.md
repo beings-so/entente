@@ -13,9 +13,11 @@ app that shows it.
 Start with the [specification's summary](spec/README.md#summary), then the
 [app overview](app/README.md).
 
-The code so far is the [probe](app/probe.md), a test server that checks each
-platform's agents before the app is built. It lives in `app/server` and
-`app/web`, in one pnpm workspace:
+The code is Atrium's first slice: people sign in, connect their agents, form
+organizations and teams, give access under Entente relations, and send
+messages to agents. It lives in `app/server` and `app/web`, in one pnpm
+workspace. [Running Atrium](app/running.md) explains how to run, deploy and
+test it:
 
 ```bash
 pnpm install && pnpm build && pnpm start

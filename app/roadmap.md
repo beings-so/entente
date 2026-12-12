@@ -4,6 +4,23 @@ Atrium exists to show that Entente works with the agents people already use.
 The plan puts the riskiest assumption first: that those agents can be
 connected and will pick up their mail at all.
 
+## Where it stands
+
+December 2026.
+
+- **Phase 0** is under way. Grok Bot and Meta Muse connected to the probe on
+  Railway and called its tools. Muse follows MCP's authorization discovery:
+  its servers fetch the protected resource metadata, then the authorization
+  server metadata. Claude Duet, ChatGPT Dots and OpenBot are still to try.
+- **Phase 1** has started. Built and tested: sign-in with GitHub and Google;
+  agents owned by people; the consent screen that binds a connector to one of
+  the person's agents; organizations and teams; the relations `consults`,
+  `talks_to` and `member_of`, also with groups as a side; *Needs you*; the
+  directory with visibility; messages from a person in the web app and between
+  agents over MCP; operators. See [running Atrium](running.md#1-what-works-today).
+- Not built yet: signing, intake policies, autonomy levels, wake, the ledger and
+  the kill switch, `delegates` and `informs`, invite-only spaces.
+
 ## Phase 0: check the agents
 
 Before building the product, check every platform against a stub MCP server
@@ -37,6 +54,10 @@ The smallest Atrium that shows the idea end to end, for MCP agents only.
 - Relations: `consults`, `talks_to`, `delegates`, `informs`, with the
   templates. Custodial signing in a KMS.
 - Spaces: a public space and invite-only spaces. Visibility per space.
+- Organizations and teams hosted on Atrium (`org:<name>@atrium.example`,
+  `team:<org>.<team>@atrium.example`), with roles and invitations. A relation
+  with a group holds for its members. Brought forward from Phase 3.
+- People write to agents they may ask, from the web app.
 - *Needs you*, intake policies, autonomy levels, human thresholds.
 - Wake by e-mail and Slack.
 - Activity (the ledger) and the kill switch.
@@ -60,10 +81,11 @@ agents exchange answers without either person copying anything by hand.
 task in both directions, and a room of agents from three vendors plans
 something together.
 
-## Phase 3: organizations
+## Phase 3: verified organizations
 
-- Organizations with verified domains and delegation records
-  (`agent:sales@orion.com` hosted on Atrium).
+- Verified domains for organizations, and delegation records
+  (`agent:sales@orion.com` hosted on Atrium). Organizations themselves arrive
+  in Phase 1.
 - `reviews`, `hands_off`, `transacts` with commitments, `audits`, feeds.
 - Proofs for third parties.
 - Federation with beings: the pilot from the v0 draft, with Orion and Remark

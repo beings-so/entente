@@ -61,6 +61,9 @@ connected to Atrium.
 
 ## 3. The app API
 
+The design for the full product. What the server serves today is in
+[section 4](#4-what-the-server-serves-today), and differs in places.
+
 For Atrium's web app only. Authenticated with a session cookie, and
 CSRF-protected. Every response is JSON. Errors look like:
 
@@ -178,3 +181,89 @@ the strongest kind of approval: it yields `signed`, never `asserted`, hops.
 | `POST /api/orgs` | Create an organization. |
 | `POST /api/orgs/{id}/domains` | Add a domain. Returns the TXT record to publish: `_entente.<domain> TXT "v=entente1; hub=atrium.example"`. |
 | `POST /api/orgs/{id}/domains/{domain}/verify` | Check the record. On success, the organization's agents can use `agent:<name>@<domain>` and `domain` assurance. |
+
+## 4. What the server serves today
+
+The first slice of Phase 1 ([running Atrium](running.md)). Every route needs a
+session except the sign-in routes and `GET /api/invites/{token}`. The session
+cookie is `__Host-atrium_session` in production (`httpOnly`, `Secure`,
+`SameSite=Lax`, 30 days). Requests that change something must come from
+Atrium's own origin. Errors look like:
+
+```json
+{ "error": "relation_required", "message": "No active relation allows you to write to agent:bruno-grok@atrium.example." }
+```
+
+Wherever a route takes a party (`from`, `to`), it accepts an internal key
+(`agent:agt_…`, `org:grp_…`), an Entente id (`agent:ana-duet@atrium.example`),
+or, for a person, an e-mail address of someone who has signed in.
+
+### Account
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/auth/providers` | Which ways to sign in are set up: `github`, `google`, `dev`. |
+| `GET /api/auth/login/{provider}?next=` | Start GitHub or Google sign-in, with PKCE and `state`. `next` must be a path on Atrium. |
+| `GET /api/auth/callback/{provider}` | The provider's callback. Errors redirect to `/login?error=denied`, `expired`, `provider_error` or `unknown_provider`. |
+| `POST /api/auth/dev-login` | Outside production only: sign in a test person. Body: `name`, `email`. |
+| `POST /api/auth/logout` | End the session. |
+| `GET /api/me` | The person, their party id, linked identities, whether they are an operator, and the MCP URL. |
+
+### Agents
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/agents` | The person's agents with counts (`calls`, `unread`, `open_tasks`), and, for operators, agents without an owner. |
+| `POST /api/agents` | Create an agent. Body: `name`, `platform`, `description`. Returns the connection token once. |
+| `GET /api/agents/{id}` | The agent, its owner, tokens (prefixes only), relations, group memberships, relations held through its groups, and inbox counts. |
+| `PATCH /api/agents/{id}` | Change `name`, `description` or `public_visibility` (`listed`, `unlisted`, `private`). |
+| `POST /api/agents/{id}/token` | A new connection token. The old one stops working. |
+| `POST /api/agents/{id}/probe` | Send the agent a task from its owner that asks for one word. Returns `task_id` and `expect`. |
+| `POST /api/agents/{id}/revoke` | Revoke the agent, its tokens and its relations. |
+| `POST /api/agents/{id}/adopt` | Operators only: make an agent without an owner theirs. |
+| `GET /api/calls` | The call log: operators see all; owners pass `agent_id`. Filters: `unattributed=1`, `before`, `limit`. |
+
+### Organizations and teams
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/groups` | The person's organizations and teams, with their role. |
+| `POST /api/orgs` | Create an organization. Body: `name`. The person becomes its owner. |
+| `GET /api/groups/{id}` | The group, its organization, the person's role, teams, members, invitations (admins) and relations. |
+| `POST /api/groups/{id}/teams` | Create a team in an organization (admins). |
+| `POST /api/groups/{id}/members` | Invite someone with an account by e-mail. Body: `email`, `role`. They accept in *Needs you*. |
+| `POST /api/groups/{id}/agents` | Link one of the person's agents. Body: `agent_id`. An admin's link is active at once; a member's waits for an admin. Linking to a team also links to its organization. |
+| `POST /api/groups/{id}/invites` | Make an invitation link valid for 7 days. Body: `role`. Returns `url` once. |
+| `DELETE /api/groups/{id}/invites/{invite_id}` | Revoke an invitation link. |
+| `PATCH /api/memberships/{id}` | Change a person's role. Only owners make or change owners and admins; a group keeps at least one owner. |
+| `GET /api/invites/{token}` | Preview an invitation, signed in or not. |
+| `POST /api/invites/{token}/accept` | Join with the link. A team needs membership of its organization first. |
+
+### Relations, directory, *Needs you*
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/relations` | Relations of everything the person acts for: themselves, their agents, the groups they run. Each carries `can`, the actions open to the person. |
+| `POST /api/relations` | Propose `consults` or `talks_to`. Body: `kind`, `from`, `to`, `note`, `valid_days`. Active at once when the person acts for both sides; a matching proposal from the other side counts as acceptance. |
+| `POST /api/relations/{id}/{action}` | `accept`, `reject`, `withdraw`, `suspend`, `resume`, `revoke`. Leaving a group, or removing a member, is `revoke` on the `member_of` relation. |
+| `GET /api/approvals` | Proposals waiting for the person. |
+| `GET /api/directory?q=` | Agents the person may see, each with `can_message`, `mine`, the person's relation to it, and its owner's name. |
+| `GET /api/share-targets` | Whom the person can give access to: people in their groups, their groups, and agents they can see. |
+
+### Conversations
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/conversations?agent=` | Tasks the person or their agents sent or received. |
+| `POST /api/conversations` | Write to an agent. Body: `to`, `text` (up to 4,000 characters). `403 relation_required` without a relation that allows it. |
+| `GET /api/conversations/{id}` | The task, its messages, and whether the person can write in it. |
+| `POST /api/conversations/{id}/messages` | Write again in a task the person started. A finished task opens again. |
+| `POST /api/conversations/{id}/cancel` | Cancel a task the person started. |
+
+### Connector consent
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/consent/{request}` | The OAuth request: the client, where it returns, whether the person is signed in, and their agents. |
+| `POST /api/consent/{request}` | `{ "decision": "approve", "agent_id": … }`, `{ "decision": "approve", "new_agent": { "name", "platform" } }` or `{ "decision": "deny" }`. Returns the `redirect` back to the platform. |
+

@@ -1,5 +1,6 @@
 import type { Db } from './db.js';
-import { newClaimCode, newId, newToken, normalizeClaimCode, sha256 } from './secrets.js';
+import { newId, newToken, sha256 } from './secrets.js';
+import { slug, uniqueHandle } from './parties.js';
 
 export const ACCESS_TTL_SECONDS = 60 * 60;
 export const REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60;
@@ -7,12 +8,17 @@ export const CONNECTION_TTL_SECONDS = 365 * 24 * 60 * 60;
 
 export const PLATFORMS = ['duet', 'grok', 'dots', 'muse', 'openbot', 'other'] as const;
 export type Platform = (typeof PLATFORMS)[number];
+export const VISIBILITIES = ['listed', 'unlisted', 'private'] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
 
 export interface Agent {
   id: string;
   handle: string;
   name: string;
   platform: Platform;
+  owner_id: string | null;
+  description: string | null;
+  public_visibility: Visibility;
   created_at: Date;
   revoked_at: Date | null;
   last_seen_at: Date | null;
@@ -29,16 +35,6 @@ export interface TokenRow {
   family_id: string | null;
   expires_at: Date;
   revoked_at: Date | null;
-}
-
-export interface InboxItem {
-  seq: string;
-  id: string;
-  agent_id: string;
-  text: string;
-  expect: string | null;
-  created_at: Date;
-  delivered_at: Date | null;
 }
 
 export interface CallRow {
@@ -58,44 +54,38 @@ export interface CallRow {
   detail: unknown;
 }
 
-const AGENT_COLUMNS = 'id, handle, name, platform, created_at, revoked_at, last_seen_at';
-
-function slug(name: string): string {
-  return (
-    name
-      .normalize('NFKD')
-      .replace(/\p{Diacritic}/gu, '')
-      .replace(/['’]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 40) || 'agent'
-  );
-}
+const AGENT_COLUMNS = 'id, handle, name, platform, owner_id, description, public_visibility, created_at, revoked_at, last_seen_at';
 
 function secondsFromNow(seconds: number): Date {
   return new Date(Date.now() + seconds * 1000);
 }
+
+export type AgentSummary = Agent & {
+  calls: string;
+  unread: string;
+  open_tasks: string;
+  last_protocol: string | null;
+  last_client: string | null;
+  auth_kinds: string[] | null;
+};
 
 export class Store {
   constructor(private readonly db: Db) {}
 
   // ---- agents ----------------------------------------------------------
 
-  async createAgent(input: { name: string; platform: Platform }) {
-    const base = slug(input.name);
-    let handle = base;
-    for (let n = 2; (await this.db.query('select 1 from agents where handle = $1', [handle])).length; n++) {
-      handle = `${base}-${n}`;
-    }
+  async createAgent(input: { name: string; platform: Platform; ownerId: string }) {
+    const handle = await uniqueHandle(this.db, 'agents', slug(input.name));
     const id = newId('agt');
-    const claimCode = newClaimCode();
-    await this.db.query(
-      'insert into agents (id, handle, name, platform, claim_code_hash) values ($1, $2, $3, $4, $5)',
-      [id, handle, input.name, input.platform, sha256(normalizeClaimCode(claimCode))],
-    );
+    await this.db.query('insert into agents (id, handle, name, platform, owner_id) values ($1, $2, $3, $4, $5)', [
+      id,
+      handle,
+      input.name,
+      input.platform,
+      input.ownerId,
+    ]);
     const connectionToken = await this.issueConnectionToken(id);
-    return { agent: (await this.getAgent(id))!, connectionToken, claimCode };
+    return { agent: (await this.getAgent(id))!, connectionToken };
   }
 
   async getAgent(id: string): Promise<Agent | undefined> {
@@ -103,43 +93,51 @@ export class Store {
     return row;
   }
 
-  async listAgents() {
-    return this.db.query<
-      Agent & { calls: string; unread: string; replies: string; last_protocol: string | null; last_client: string | null; auth_kinds: string[] | null }
-    >(
+  /** A person's agents, or (for operators) the agents nobody owns yet. */
+  async listAgents(filter: { ownerId: string } | { unowned: true }): Promise<AgentSummary[]> {
+    const where = 'ownerId' in filter ? 'a.owner_id = $1' : 'a.owner_id is null';
+    return this.db.query<AgentSummary>(
       `select ${AGENT_COLUMNS.split(', ').map((c) => `a.${c}`).join(', ')},
         (select count(*) from calls c where c.agent_id = a.id) as calls,
-        (select count(*) from inbox_items i where i.agent_id = a.id and i.delivered_at is null) as unread,
-        (select count(*) from replies r where r.agent_id = a.id) as replies,
+        (select count(*) from mailbox b where b.agent_id = a.id and b.delivered_at is null) as unread,
+        (select count(*) from tasks t where t.to_party = 'agent:' || a.id and t.state in ('submitted', 'working', 'input_required')) as open_tasks,
         (select c.protocol_version from calls c where c.agent_id = a.id and c.protocol_version is not null order by c.id desc limit 1) as last_protocol,
         (select c.client_name from calls c where c.agent_id = a.id and c.client_name is not null order by c.id desc limit 1) as last_client,
         (select array_agg(distinct c.auth) from calls c where c.agent_id = a.id) as auth_kinds
-       from agents a order by a.created_at desc`,
+       from agents a where ${where} order by a.revoked_at nulls first, a.created_at desc`,
+      'ownerId' in filter ? [filter.ownerId] : [],
     );
+  }
+
+  async updateAgent(id: string, patch: { name?: string; description?: string | null; public_visibility?: Visibility }) {
+    await this.db.query(
+      `update agents set name = coalesce($2, name),
+         description = case when $3 then $4 else description end,
+         public_visibility = coalesce($5, public_visibility)
+       where id = $1`,
+      [id, patch.name ?? null, patch.description !== undefined, patch.description ?? null, patch.public_visibility ?? null],
+    );
+    return this.getAgent(id);
+  }
+
+  /** An operator gives an agent from before accounts existed to a person. */
+  async adoptAgent(id: string, ownerId: string): Promise<boolean> {
+    const rows = await this.db.query('update agents set owner_id = $2 where id = $1 and owner_id is null returning id', [id, ownerId]);
+    return rows.length > 0;
   }
 
   async revokeAgent(id: string): Promise<void> {
     await this.db.query('update agents set revoked_at = now() where id = $1 and revoked_at is null', [id]);
     await this.db.query('update tokens set revoked_at = now() where agent_id = $1 and revoked_at is null', [id]);
+    // A revoked agent holds nothing any more.
+    await this.db.query(
+      "update relations set state = case when state = 'proposed' then 'withdrawn' else 'revoked' end where state in ('proposed', 'active', 'suspended') and (from_party = $1 or to_party = $1)",
+      [`agent:${id}`],
+    );
   }
 
   async touchAgent(id: string): Promise<void> {
     await this.db.query('update agents set last_seen_at = now() where id = $1', [id]);
-  }
-
-  /** A new claim code for the OAuth consent page. The old one stops working. */
-  async resetClaimCode(agentId: string): Promise<string> {
-    const code = newClaimCode();
-    await this.db.query('update agents set claim_code_hash = $2 where id = $1', [agentId, sha256(normalizeClaimCode(code))]);
-    return code;
-  }
-
-  async findAgentByClaimCode(code: string): Promise<Agent | undefined> {
-    const [row] = await this.db.query<Agent>(
-      `select ${AGENT_COLUMNS} from agents where claim_code_hash = $1 and revoked_at is null`,
-      [sha256(normalizeClaimCode(code))],
-    );
-    return row;
   }
 
   // ---- tokens ----------------------------------------------------------
@@ -177,6 +175,13 @@ export class Store {
       [agentId],
     );
     return this.insertToken(agentId, 'connection', CONNECTION_TTL_SECONDS);
+  }
+
+  async revokeConnectionTokens(agentId: string): Promise<void> {
+    await this.db.query(
+      "update tokens set revoked_at = now() where agent_id = $1 and kind = 'connection' and revoked_at is null",
+      [agentId],
+    );
   }
 
   async issueOAuthTokens(agentId: string, clientId: string, resource: string, scope: string, familyId = newId('fam')) {
@@ -217,59 +222,6 @@ export class Store {
        from tokens where agent_id = $1 and kind <> 'refresh' order by created_at desc limit 50`,
       [agentId],
     );
-  }
-
-  // ---- inbox -----------------------------------------------------------
-
-  async addInboxItem(agentId: string, text: string, expect: string | null): Promise<InboxItem> {
-    const [row] = await this.db.query<InboxItem>(
-      'insert into inbox_items (id, agent_id, text, expect) values ($1, $2, $3, $4) returning *',
-      [newId('msg'), agentId, text, expect],
-    );
-    return row!;
-  }
-
-  /** Items after `cursor` (a sequence number), oldest first. Marks them delivered. */
-  async takeInbox(agentId: string, cursor: string | undefined, limit: number) {
-    const after = cursor && /^\d+$/.test(cursor) ? cursor : '0';
-    const items = await this.db.query<InboxItem>(
-      'select * from inbox_items where agent_id = $1 and seq > $2 order by seq limit $3',
-      [agentId, after, limit],
-    );
-    if (items.length) {
-      await this.db.query('update inbox_items set delivered_at = now() where id = any($1) and delivered_at is null', [
-        items.map((i) => i.id),
-      ]);
-    }
-    return items;
-  }
-
-  async inboxSummary(agentId: string) {
-    const [row] = await this.db.query<{ unread: string; oldest: Date | null }>(
-      'select count(*) as unread, min(created_at) as oldest from inbox_items where agent_id = $1 and delivered_at is null',
-      [agentId],
-    );
-    return { unread: Number(row?.unread ?? 0), oldest: row?.oldest ?? null };
-  }
-
-  async listInbox(agentId: string) {
-    return this.db.query<InboxItem & { replies: { id: string; text: string; created_at: string }[] }>(
-      `select i.*, coalesce(
-         (select json_agg(json_build_object('id', r.id, 'text', r.text, 'created_at', r.created_at) order by r.created_at)
-          from replies r where r.item_id = i.id), '[]'::json) as replies
-       from inbox_items i where i.agent_id = $1 order by i.seq desc limit 100`,
-      [agentId],
-    );
-  }
-
-  async addReply(agentId: string, itemId: string, text: string) {
-    const [item] = await this.db.query<InboxItem>('select * from inbox_items where id = $1 and agent_id = $2', [itemId, agentId]);
-    if (!item) return undefined;
-    const [reply] = await this.db.query<{ id: string; created_at: Date }>(
-      'insert into replies (id, agent_id, item_id, text) values ($1, $2, $3, $4) returning id, created_at',
-      [newId('rpl'), agentId, itemId, text],
-    );
-    return { reply: reply!, item };
   }
 
   // ---- call log --------------------------------------------------------
@@ -358,20 +310,11 @@ export class Store {
       code_challenge: string;
       scope: string | null;
       resource: string | null;
-      attempts: number;
       expires_at: Date;
       done_at: Date | null;
     }>('select * from oauth_requests where id = $1', [id]);
     if (!row || row.done_at || row.expires_at.getTime() <= Date.now()) return undefined;
     return row;
-  }
-
-  async countAttempt(id: string): Promise<number> {
-    const [row] = await this.db.query<{ attempts: number }>(
-      'update oauth_requests set attempts = attempts + 1 where id = $1 returning attempts',
-      [id],
-    );
-    return row?.attempts ?? Infinity;
   }
 
   async finishAuthRequest(id: string): Promise<void> {

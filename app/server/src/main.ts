@@ -7,9 +7,10 @@ const db = await openDb({ databaseUrl: config.databaseUrl, dataDir: config.dataD
 const { app, close } = createApp(config, db);
 
 const server = app.listen(config.port, () => {
-  console.log(`Atrium probe on ${config.publicUrl.origin} (port ${config.port})`);
+  console.log(`Atrium on ${config.publicUrl.origin} (port ${config.port})`);
   console.log(`MCP endpoint: ${config.mcpUrl.href}`);
-  if (!config.production) console.log('Admin key (development only): dev-only-not-secret');
+  const providers = [config.github && 'GitHub', config.google && 'Google', config.devLogin && 'test persons'].filter(Boolean);
+  console.log(`Sign-in: ${providers.join(', ') || 'none configured'}`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

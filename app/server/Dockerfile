@@ -1,5 +1,5 @@
-# The Atrium probe: one container serving the MCP endpoint, the OAuth server,
-# the admin API and the built web app. Build from the repository root, since
+# Atrium: one container serving the MCP endpoint, the OAuth server, the app
+# API and the built web app. Build from the repository root, since
 # the server and the web app share one pnpm workspace and lockfile:
 #
 #   docker build -f app/server/Dockerfile .

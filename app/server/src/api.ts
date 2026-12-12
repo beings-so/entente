@@ -1,0 +1,489 @@
+import express, { type NextFunction, type Request, type Response, type Router } from 'express';
+import type { Config } from './config.js';
+import type { User } from './accounts.js';
+import type { Auth } from './auth.js';
+import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visibility } from './store.js';
+import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
+import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
+import { groupKey, type Group, type Groups } from './groups.js';
+import { MAX_TEXT, type Messages, type Task } from './messages.js';
+import type { Accounts } from './accounts.js';
+
+/**
+ * The JSON API behind Atrium's pages. Every route needs a signed-in person,
+ * except the preview of an invitation link. A person sees and changes only
+ * what they act for: themself, their agents and the groups they run.
+ */
+export interface Hub {
+  config: Config;
+  store: Store;
+  accounts: Accounts;
+  parties: Parties;
+  relations: Relations;
+  groups: Groups;
+  messages: Messages;
+  auth: Auth;
+}
+
+/** Words for probes: the agent proves it read the message by sending the word back. */
+const WORDS = ['amber', 'basil', 'cedar', 'delta', 'ember', 'fjord', 'garnet', 'harbor', 'indigo', 'juniper', 'kestrel', 'lagoon', 'meadow', 'nectar', 'onyx', 'pepper', 'quartz', 'raven', 'saffron', 'tundra', 'umber', 'violet', 'willow', 'zephyr'];
+
+const me = (res: Response) => res.locals.user as User;
+const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
+
+export function apiRouter(hub: Hub): Router {
+  const { config, store, accounts, parties, relations, groups, messages, auth } = hub;
+  const router = express.Router();
+  router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
+
+  // ---- helpers ---------------------------------------------------------------
+
+  async function ownAgent(user: User, id: string, opts: { operator?: boolean } = {}) {
+    const agent = await store.getAgent(id);
+    if (!agent) throw fail('not_found', 'No such agent.', 404);
+    if (agent.owner_id === user.id) return agent;
+    if (opts.operator && auth.isOperator(user)) return agent;
+    throw fail('not_found', 'No such agent.', 404);
+  }
+
+  /** What the caller typed for a party: a key, a public id, or the e-mail of a person with an account. */
+  async function resolveParty(input: unknown): Promise<string> {
+    if (typeof input !== 'string' || !input.trim()) throw fail('invalid_party', 'Say who the relation is with.');
+    const text = input.trim();
+    if (/^[^:\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+      const user = await accounts.findByEmail(text);
+      if (!user) throw fail('no_account', 'Nobody with that e-mail has signed in to Atrium yet. Ask them to sign in first.', 404);
+      return personKey(user.id);
+    }
+    const key = await parties.resolve(text);
+    if (!key) throw fail('unknown_party', 'That party does not exist on this hub.', 404);
+    return key;
+  }
+
+  async function renderRelations(rows: Relation[], user: User) {
+    const mine = new Set(await relations.controlledBy(user));
+    const info = await parties.describe(rows.flatMap((r) => [r.from_party, r.to_party]));
+    return rows
+      .filter((r) => info.has(r.from_party) && info.has(r.to_party))
+      .map((r) => {
+        const asked = r.proposed_by === r.from_party ? r.to_party : r.from_party;
+        const either = mine.has(r.from_party) || mine.has(r.to_party);
+        const can: Action[] = [];
+        if (r.state === 'proposed') {
+          if (mine.has(asked)) can.push('accept', 'reject');
+          if (mine.has(r.proposed_by)) can.push('withdraw');
+        } else if (r.state === 'active' && either) {
+          if (r.kind !== 'member_of') can.push('suspend');
+          can.push('revoke');
+        } else if (r.state === 'suspended') {
+          if (r.suspended_by && mine.has(r.suspended_by)) can.push('resume');
+          if (either) can.push('revoke');
+        }
+        return {
+          id: r.id,
+          kind: r.kind,
+          state: r.state,
+          from: info.get(r.from_party)!,
+          to: info.get(r.to_party)!,
+          proposed_by: r.proposed_by === r.from_party ? 'from' : 'to',
+          terms: r.terms,
+          note: r.note,
+          created_at: r.created_at,
+          decided_at: r.decided_at,
+          valid_until: r.valid_until,
+          signed: false,
+          can,
+        };
+      });
+  }
+
+  async function renderTasks(rows: (Task & { last_text?: string | null; last_from?: string | null; last_at?: Date | null; count?: string })[], user: User) {
+    const mine = new Set(await relations.controlledBy(user));
+    const info = await parties.describe(rows.flatMap((t) => [t.from_party, t.to_party, ...(t.via ? [t.via] : [])]));
+    return rows.map((t) => ({
+      id: t.id,
+      state: t.state,
+      from: info.get(t.from_party) ?? null,
+      to: info.get(t.to_party) ?? null,
+      via: t.via ? (info.get(t.via) ?? null) : null,
+      relation: t.relation_id,
+      purpose: t.purpose,
+      expect: t.expect,
+      created_at: t.created_at,
+      updated_at: t.updated_at,
+      last_text: t.last_text ?? null,
+      last_from: t.last_from ?? null,
+      last_at: t.last_at ?? null,
+      count: Number(t.count ?? 0),
+      direction: mine.has(t.from_party) ? 'sent' : 'received',
+    }));
+  }
+
+  const renderGroup = (g: Group) => ({ key: groupKey(g), id: g.id, party: parties.publicId(g.kind, g.handle), kind: g.kind, name: g.name, handle: g.handle, org_id: g.org_id });
+
+  // ---- agents ----------------------------------------------------------------
+
+  router.get('/api/agents', auth.requireUser, async (_req, res) => {
+    const user = me(res);
+    const summarize = (rows: Awaited<ReturnType<Store['listAgents']>>) =>
+      rows.map((a) => ({
+        ...a,
+        key: agentKey(a.id),
+        party: partyId(a, config.publicUrl),
+        calls: Number(a.calls),
+        unread: Number(a.unread),
+        open_tasks: Number(a.open_tasks),
+        auth_kinds: (a.auth_kinds ?? []).filter((k) => k !== 'none'),
+      }));
+    res.json({
+      agents: summarize(await store.listAgents({ ownerId: user.id })),
+      unowned: auth.isOperator(user) ? summarize(await store.listAgents({ unowned: true })) : [],
+    });
+  });
+
+  router.post('/api/agents', auth.requireUser, async (req, res) => {
+    const { name, platform, description } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof name !== 'string' || !name.trim() || name.length > 80) throw fail('invalid_name', 'Give the agent a name, up to 80 characters.');
+    if (typeof platform !== 'string' || !PLATFORMS.includes(platform as Platform)) {
+      throw fail('invalid_platform', `Platform must be one of ${PLATFORMS.join(', ')}.`);
+    }
+    const { agent, connectionToken } = await store.createAgent({ name: name.trim(), platform: platform as Platform, ownerId: me(res).id });
+    const saved = typeof description === 'string' && description.trim() ? await store.updateAgent(agent.id, { description: description.trim().slice(0, 500) }) : agent;
+    res.status(201).json({
+      agent: { ...saved, key: agentKey(agent.id), party: partyId(agent, config.publicUrl) },
+      mcp_url: config.mcpUrl.href,
+      connection_token: connectionToken,
+    });
+  });
+
+  router.get('/api/agents/:id', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const agent = await ownAgent(user, req.params.id as string, { operator: true });
+    const key = agentKey(agent.id);
+    const groupKeys = await relations.groupsOf(key);
+    const [tokens, direct, memberships, viaGroups, owner] = await Promise.all([
+      store.listTokens(agent.id),
+      relations.involving([key]),
+      relations.involving([key], { kinds: ['member_of'], states: ['active', 'proposed'] }),
+      groupKeys.length ? relations.involving(groupKeys) : Promise.resolve([]),
+      agent.owner_id ? parties.describeOne(personKey(agent.owner_id)) : Promise.resolve(undefined),
+    ]);
+    res.json({
+      agent: { ...agent, key, party: partyId(agent, config.publicUrl) },
+      owner: owner ?? null,
+      mine: agent.owner_id === user.id,
+      mcp_url: config.mcpUrl.href,
+      tokens,
+      relations: await renderRelations(direct, user),
+      memberships: await renderRelations(memberships, user),
+      via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
+      inbox: await messages.inboxSummary(agent.id),
+    });
+  });
+
+  router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string);
+    const { name, description, public_visibility } = (req.body ?? {}) as Record<string, unknown>;
+    if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > 80)) throw fail('invalid_name', 'Give the agent a name, up to 80 characters.');
+    if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 500)) {
+      throw fail('invalid_description', 'The description takes up to 500 characters.');
+    }
+    if (public_visibility !== undefined && !VISIBILITIES.includes(public_visibility as Visibility)) {
+      throw fail('invalid_visibility', `Visibility is one of ${VISIBILITIES.join(', ')}.`);
+    }
+    const updated = await store.updateAgent(agent.id, {
+      name: typeof name === 'string' ? name.trim() : undefined,
+      description: description === undefined ? undefined : typeof description === 'string' && description.trim() ? description.trim() : null,
+      public_visibility: public_visibility as Visibility | undefined,
+    });
+    res.json({ agent: updated });
+  });
+
+  router.post('/api/agents/:id/token', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string);
+    if (agent.revoked_at) throw fail('revoked', 'This agent was revoked.', 409);
+    res.json({ connection_token: await store.issueConnectionToken(agent.id), mcp_url: config.mcpUrl.href });
+  });
+
+  router.post('/api/agents/:id/revoke', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string, { operator: true });
+    await store.revokeAgent(agent.id);
+    res.json({ ok: true });
+  });
+
+  router.post('/api/agents/:id/adopt', auth.requireOperator, async (req, res) => {
+    if (!(await store.adoptAgent(req.params.id as string, me(res).id))) throw fail('not_unowned', 'That agent already has an owner.', 409);
+    res.json({ agent: await store.getAgent(req.params.id as string) });
+  });
+
+  /** A probe is a message from the owner with a word the agent must send back. */
+  router.post('/api/agents/:id/probe', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const agent = await ownAgent(user, req.params.id as string);
+    const expect = WORDS[Math.floor(Math.random() * WORDS.length)]!;
+    const text = `Probe from Atrium. Reply to this task with the single word "${expect}" so your owner knows you can read and answer from where you run.`;
+    const { task } = await messages.send({ from: personKey(user.id), to: agentKey(agent.id), text, purpose: 'probe', expect });
+    res.status(201).json({ task_id: task.id, expect });
+  });
+
+  router.get('/api/calls', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const q = req.query as Record<string, string | undefined>;
+    if (!auth.isOperator(user)) {
+      if (!q.agent_id) throw fail('forbidden', 'Only operators see every call.', 403);
+      await ownAgent(user, q.agent_id);
+    }
+    const calls = await store.listCalls({
+      agentId: q.agent_id,
+      unattributed: q.unattributed === '1' && auth.isOperator(user),
+      before: q.before,
+      limit: Math.min(Number(q.limit ?? 100) || 100, 500),
+    });
+    res.json({ calls: calls.map((c) => ({ ...c, id: String(c.id) })) });
+  });
+
+  // ---- organizations and teams ------------------------------------------------
+
+  router.get('/api/groups', auth.requireUser, async (_req, res) => {
+    const list = await groups.listFor(me(res));
+    res.json({ groups: list.map((g) => ({ ...renderGroup(g.group), role: g.role })) });
+  });
+
+  router.post('/api/orgs', auth.requireUser, async (req, res) => {
+    const group = await groups.createOrg(me(res), (req.body ?? {}).name);
+    res.status(201).json({ group: renderGroup(group) });
+  });
+
+  async function groupById(id: string) {
+    const org = await groups.get(`org:${id}`);
+    const found = org ?? (await groups.get(`team:${id}`));
+    if (!found) throw fail('not_found', 'No such group.', 404);
+    return found;
+  }
+
+  router.get('/api/groups/:id', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const group = await groupById(req.params.id as string);
+    const key = groupKey(group);
+    const role = await relations.roleIn(user.id, key);
+    if (!role) throw fail('not_found', 'No such group.', 404);
+    const admin = role === 'owner' || role === 'admin';
+    const orgKey = group.kind === 'org' ? key : `org:${group.org_id}`;
+    const [org, teams, members, invites, rels] = await Promise.all([
+      groups.get(orgKey),
+      groups.teams(orgKey),
+      groups.members(key),
+      admin ? groups.listInvites(key) : Promise.resolve([]),
+      relations.involving([key]),
+    ]);
+    const myTeams = new Set(await relations.groupsOf(personKey(user.id)));
+    res.json({
+      group: renderGroup(group),
+      org: org ? renderGroup(org) : null,
+      role,
+      teams: teams.map((t) => ({ ...renderGroup(t), member: myTeams.has(groupKey(t)) })),
+      members: members.filter((m) => m.state === 'active' || admin || m.party.key === personKey(user.id) || m.party.owner === personKey(user.id)),
+      invites: invites.map((i) => ({ id: i.id, role: i.role, created_at: i.created_at, expires_at: i.expires_at, uses: i.uses })),
+      relations: await renderRelations(rels, user),
+    });
+  });
+
+  router.post('/api/groups/:id/teams', auth.requireUser, async (req, res) => {
+    const org = await groupById(req.params.id as string);
+    const team = await groups.createTeam(me(res), groupKey(org), (req.body ?? {}).name);
+    res.status(201).json({ group: renderGroup(team) });
+  });
+
+  router.post('/api/groups/:id/members', auth.requireUser, async (req, res) => {
+    const group = await groupById(req.params.id as string);
+    const { email, role } = (req.body ?? {}) as Record<string, unknown>;
+    const relation = await groups.addPerson(me(res), groupKey(group), email, role);
+    res.status(201).json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
+  router.post('/api/groups/:id/agents', auth.requireUser, async (req, res) => {
+    const group = await groupById(req.params.id as string);
+    const relation = await groups.linkAgent(me(res), groupKey(group), (req.body ?? {}).agent_id);
+    res.status(201).json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
+  router.patch('/api/memberships/:id', auth.requireUser, async (req, res) => {
+    const relation = await relations.setRole(req.params.id as string, (req.body ?? {}).role, me(res));
+    res.json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
+  router.post('/api/groups/:id/invites', auth.requireUser, async (req, res) => {
+    const group = await groupById(req.params.id as string);
+    const invite = await groups.createInvite(me(res), groupKey(group), (req.body ?? {}).role);
+    res.status(201).json({ ...invite, url: new URL(`/invite/${invite.token}`, config.publicUrl).href });
+  });
+
+  router.delete('/api/groups/:id/invites/:invite', auth.requireUser, async (req, res) => {
+    const group = await groupById(req.params.id as string);
+    await groups.revokeInvite(me(res), groupKey(group), req.params.invite as string);
+    res.json({ ok: true });
+  });
+
+  router.get('/api/invites/:token', async (req, res) => {
+    const preview = await groups.previewInvite(req.params.token as string, await auth.user(req));
+    if (!preview) throw fail('invalid_invite', 'This invitation expired or was withdrawn. Ask for a new one.', 404);
+    res.json({ ...preview, signed_in: !!(await auth.user(req)) });
+  });
+
+  router.post('/api/invites/:token/accept', auth.requireUser, async (req, res) => {
+    const group = await groups.acceptInvite(req.params.token as string, me(res));
+    res.json({ group: renderGroup(group) });
+  });
+
+  // ---- relations ---------------------------------------------------------------
+
+  router.get('/api/relations', auth.requireUser, async (_req, res) => {
+    const user = me(res);
+    const rows = await relations.involving(await relations.controlledBy(user));
+    res.json({ relations: await renderRelations(rows, user) });
+  });
+
+  router.post('/api/relations', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    if (!PROPOSABLE_KINDS.includes(body.kind as never)) throw fail('invalid_kind', `Kind is one of ${PROPOSABLE_KINDS.join(', ')}.`);
+    const from = await resolveParty(body.from);
+    const to = await resolveParty(body.to);
+    const actor = { type: 'user' as const, user };
+    const side = (await relations.controls(actor, from)) ? 'from' : (await relations.controls(actor, to)) ? 'to' : undefined;
+    if (!side) throw fail('not_yours', 'One side of the relation must be you, one of your agents, or a group you run.', 403);
+    const days = body.valid_days === undefined ? undefined : Number(body.valid_days);
+    if (days !== undefined && !(days >= 1 && days <= MAX_DAYS)) throw fail('invalid_days', `A relation lasts 1 to ${MAX_DAYS} days.`);
+    const { relation, created } = await relations.propose({
+      kind: body.kind as 'consults' | 'talks_to',
+      from,
+      to,
+      side,
+      actor,
+      note: typeof body.note === 'string' ? body.note : null,
+      validDays: days,
+    });
+    res.status(created ? 201 : 200).json({ relation: (await renderRelations([relation], user))[0], created });
+  });
+
+  router.post('/api/relations/:id/:action', auth.requireUser, async (req, res) => {
+    const action = req.params.action as Action;
+    if (!ACTIONS.includes(action)) throw fail('invalid_action', `Action is one of ${ACTIONS.join(', ')}.`);
+    const relation = await relations.act(req.params.id as string, action, { type: 'user', user: me(res) }, (req.body ?? {}).note ?? null);
+    res.json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
+  router.get('/api/approvals', auth.requireUser, async (_req, res) => {
+    const user = me(res);
+    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user) });
+  });
+
+  // ---- directory -------------------------------------------------------------
+
+  router.get('/api/directory', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const viewer = personKey(user.id);
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
+    const ids = await relations.visibleAgents(viewer);
+    const info = await parties.describe([...ids].map(agentKey));
+    const agents = await Promise.all([...ids].map((id) => store.getAgent(id)));
+    const own = agents.filter((a) => a?.owner_id === user.id).map((a) => agentKey(a!.id));
+    const mine = await relations.involving([viewer, ...(await relations.groupsOf(viewer)), ...own]);
+    const owners = await parties.describe(agents.flatMap((a) => (a?.owner_id ? [personKey(a.owner_id)] : [])));
+    const out = [];
+    for (const a of agents) {
+      if (!a) continue;
+      const key = agentKey(a.id);
+      const text = `${a.name} ${a.handle} ${a.description ?? ''} ${a.platform}`.toLowerCase();
+      if (q && !text.includes(q)) continue;
+      const party = info.get(key)!;
+      const rel = a.owner_id === user.id ? undefined : mine.find((r) => r.from_party === key || r.to_party === key);
+      out.push({
+        ...party,
+        description: a.description,
+        public_visibility: a.owner_id === user.id ? a.public_visibility : undefined,
+        owner_name: a.owner_id ? (owners.get(personKey(a.owner_id))?.name ?? null) : null,
+        mine: a.owner_id === user.id,
+        can_message: !!(await messages.permission(viewer, party)),
+        relation: rel ? { id: rel.id, kind: rel.kind, state: rel.state } : null,
+      });
+    }
+    out.sort((x, y) => Number(y.mine) - Number(x.mine) || x.name.localeCompare(y.name));
+    res.json({ agents: out });
+  });
+
+  /** Who a person can share with or connect to: people in their groups, their groups, and agents they can see. */
+  router.get('/api/share-targets', auth.requireUser, async (_req, res) => {
+    const user = me(res);
+    const viewer = personKey(user.id);
+    const [people, myGroups, agentIds] = await Promise.all([relations.peopleNear(user.id), groups.listFor(user), relations.visibleAgents(viewer)]);
+    const info = await parties.describe([...people, ...[...agentIds].map(agentKey)]);
+    res.json({
+      people: people.map((k) => info.get(k)).filter(Boolean) as PartyInfo[],
+      groups: myGroups.map((g) => ({ ...renderGroup(g.group), role: g.role })),
+      agents: [...agentIds].map((id) => info.get(agentKey(id))).filter(Boolean) as PartyInfo[],
+    });
+  });
+
+  // ---- conversations -----------------------------------------------------------
+
+  router.get('/api/conversations', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    let keys = await relations.controlledBy(user);
+    keys = keys.filter((k) => k.startsWith('person:') || k.startsWith('agent:'));
+    if (typeof req.query.agent === 'string') keys = keys.filter((k) => k === agentKey(req.query.agent as string));
+    res.json({ conversations: await renderTasks(await messages.conversations(keys), user) });
+  });
+
+  router.post('/api/conversations', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const { to, text } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
+    const target = await resolveParty(to);
+    const { task } = await messages.send({ from: personKey(user.id), to: target, text });
+    res.status(201).json({ conversation: (await renderTasks([task], user))[0] });
+  });
+
+  async function visibleTask(user: User, id: string) {
+    const task = await messages.getTask(id);
+    if (!task) throw fail('not_found', 'No such conversation.', 404);
+    const mine = new Set(await relations.controlledBy(user));
+    if (!mine.has(task.from_party) && !mine.has(task.to_party)) throw fail('not_found', 'No such conversation.', 404);
+    return task;
+  }
+
+  router.get('/api/conversations/:id', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const task = await visibleTask(user, req.params.id as string);
+    const msgs = await messages.messagesOf(task.id);
+    const info = await parties.describe(msgs.map((m) => m.from_party));
+    res.json({
+      conversation: (await renderTasks([task], user))[0],
+      can_write: task.from_party === personKey(user.id) && task.state !== 'canceled',
+      messages: msgs.map((m) => ({ id: m.id, from: info.get(m.from_party) ?? null, text: m.text, state: m.state, created_at: m.created_at })),
+    });
+  });
+
+  router.post('/api/conversations/:id/messages', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const task = await visibleTask(user, req.params.id as string);
+    const { text } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
+    await messages.send({ from: personKey(user.id), taskId: task.id, text });
+    res.status(201).json({ ok: true });
+  });
+
+  router.post('/api/conversations/:id/cancel', auth.requireUser, async (req, res) => {
+    const user = me(res);
+    const task = await visibleTask(user, req.params.id as string);
+    await messages.cancel(task.id, personKey(user.id));
+    res.json({ ok: true });
+  });
+
+  router.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: err.message });
+    next(err);
+  });
+
+  return router;
+}

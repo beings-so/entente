@@ -1,6 +1,7 @@
 import express, { type Request, type Response, type Router } from 'express';
 import type { Config } from './config.js';
-import type { ClientMetadata, Store } from './store.js';
+import { PLATFORMS, type ClientMetadata, type Platform, type Store } from './store.js';
+import type { Auth } from './auth.js';
 import {
   isAllowedRedirectUri,
   isValidMetadataUrl,
@@ -19,12 +20,10 @@ import { newId, newOpaque, pkceChallenge, safeEqual, sha256 } from './secrets.js
  *   Registration (RFC 7591, kept for clients that still use it).
  * - Authorization code with PKCE S256 only. Refresh tokens rotate; reusing an
  *   old one ends the whole family.
- * - Consent: in Phase 0 a person binds the connector to an agent by typing
- *   that agent's claim code. Phase 1 replaces this with sign-in and a choice
- *   among the person's own agents.
+ * - Consent: the person signs in and picks one of their own agents, or makes
+ *   a new one, for the connector to act as.
  */
 export const SCOPE = 'atrium';
-const MAX_CLAIM_ATTEMPTS = 5;
 const CIMD_CACHE_MS = 60 * 60 * 1000;
 
 export function protectedResourceMetadata(config: Config) {
@@ -73,7 +72,7 @@ class OAuthFailure extends Error {
   }
 }
 
-export function oauthRouter(config: Config, store: Store, fetchMetadata: MetadataFetcher): Router {
+export function oauthRouter(config: Config, store: Store, fetchMetadata: MetadataFetcher, auth: Auth): Router {
   const router = express.Router();
   const form = express.urlencoded({ extended: false, limit: '16kb' });
   const json = express.json({ limit: '16kb' });
@@ -191,6 +190,8 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
     if (!request) return res.status(404).json({ error: 'expired', message: 'This request expired. Start again from your agent.' });
     const client = await store.getClient(request.client_id);
     res.locals.clientId = request.client_id;
+    const user = await auth.user(req);
+    const agents = user ? (await store.listAgents({ ownerId: user.id })).filter((a) => !a.revoked_at) : [];
     res.json({
       client: {
         name: client?.metadata.client_name ?? null,
@@ -201,60 +202,67 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
       redirect_host: new URL(request.redirect_uri).host || request.redirect_uri,
       scope: SCOPE,
       expires_at: request.expires_at,
-      attempts_left: Math.max(0, MAX_CLAIM_ATTEMPTS - request.attempts),
+      signed_in: !!user,
+      user: user ? { name: user.name, handle: user.handle } : null,
+      agents: agents.map((a) => ({ id: a.id, name: a.name, handle: a.handle, platform: a.platform, last_seen_at: a.last_seen_at })),
     });
   });
 
-  router.post('/api/consent/:id', json, async (req, res) => {
+  router.post('/api/consent/:id', auth.checkOrigin, json, async (req, res) => {
     const request = await store.getAuthRequest(req.params.id);
     if (!request) return res.status(404).json({ error: 'expired', message: 'This request expired. Start again from your agent.' });
     res.locals.clientId = request.client_id;
-    const { decision, claim_code: claimCode } = (req.body ?? {}) as { decision?: string; claim_code?: string };
+    const user = await auth.user(req);
+    if (!user) return res.status(401).json({ error: 'signed_out', message: 'Sign in first.' });
+    const body = (req.body ?? {}) as { decision?: string; agent_id?: unknown; new_agent?: { name?: unknown; platform?: unknown } };
 
-    if (decision === 'deny') {
+    if (body.decision === 'deny') {
       await store.finishAuthRequest(request.id);
       res.locals.oauthError = 'access_denied';
       return res.json({ redirect: errorRedirect(config, request.redirect_uri, request.state, 'access_denied', 'the person declined') });
     }
-    if (decision !== 'approve' || typeof claimCode !== 'string') {
-      return res.status(400).json({ error: 'invalid_request', message: 'Send decision "approve" with a claim_code, or "deny".' });
+    if (body.decision !== 'approve') {
+      return res.status(400).json({ error: 'invalid_request', message: 'Send decision "approve" with an agent_id or a new_agent, or "deny".' });
     }
 
-    const attempts = await store.countAttempt(request.id);
-    const agent = attempts <= MAX_CLAIM_ATTEMPTS ? await store.findAgentByClaimCode(claimCode) : undefined;
-    if (!agent) {
-      if (attempts >= MAX_CLAIM_ATTEMPTS) {
-        await store.finishAuthRequest(request.id);
-        res.locals.oauthError = 'access_denied';
-        return res.status(429).json({
-          error: 'too_many_attempts',
-          message: 'Too many wrong codes. Start again from your agent.',
-          redirect: errorRedirect(config, request.redirect_uri, request.state, 'access_denied', 'too many wrong claim codes'),
-        });
+    let agentId: string;
+    if (body.new_agent) {
+      const { name, platform } = body.new_agent;
+      if (typeof name !== 'string' || !name.trim() || name.length > 80) {
+        return res.status(400).json({ error: 'invalid_name', message: 'Give the agent a name, up to 80 characters.' });
       }
-      return res.status(400).json({
-        error: 'invalid_claim_code',
-        message: 'That code does not match any agent.',
-        attempts_left: MAX_CLAIM_ATTEMPTS - attempts,
-      });
+      if (typeof platform !== 'string' || !PLATFORMS.includes(platform as Platform)) {
+        return res.status(400).json({ error: 'invalid_platform', message: `Platform must be one of ${PLATFORMS.join(', ')}.` });
+      }
+      const created = await store.createAgent({ name: name.trim(), platform: platform as Platform, ownerId: user.id });
+      // The connector gets its own OAuth tokens; the connection token made with the agent is not needed.
+      await store.revokeConnectionTokens(created.agent.id);
+      agentId = created.agent.id;
+    } else {
+      const agent = typeof body.agent_id === 'string' ? await store.getAgent(body.agent_id) : undefined;
+      if (!agent || agent.owner_id !== user.id || agent.revoked_at) {
+        return res.status(400).json({ error: 'invalid_agent', message: 'Pick one of your own agents.' });
+      }
+      agentId = agent.id;
     }
 
     const code = newOpaque();
     await store.createCode(code, {
       clientId: request.client_id,
-      agentId: agent.id,
+      agentId,
       redirectUri: request.redirect_uri,
       codeChallenge: request.code_challenge,
       scope: request.scope,
       resource: request.resource,
     });
     await store.finishAuthRequest(request.id);
-    res.locals.agentId = agent.id;
+    res.locals.agentId = agentId;
+    const agent = (await store.getAgent(agentId))!;
     const target = new URL(request.redirect_uri);
     target.searchParams.set('code', code);
     if (request.state !== null) target.searchParams.set('state', request.state);
     target.searchParams.set('iss', config.publicUrl.origin);
-    res.json({ redirect: target.href, agent: { name: agent.name, handle: agent.handle } });
+    res.json({ redirect: target.href, agent: { id: agent.id, name: agent.name, handle: agent.handle } });
   });
 
   // ---- Token endpoint --------------------------------------------------
