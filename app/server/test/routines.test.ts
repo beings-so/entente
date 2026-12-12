@@ -86,14 +86,14 @@ describe('cloud routines', () => {
 
   it('lets only the agents its owner picked see and start it', async () => {
     await bruno.call(`/api/routines/${routine.id}/agents/${grok.agent.id}`, { per_day: 2 }, { method: 'PUT' });
-    // Not someone else's agent, and not someone else's routine.
-    await bruno.call(`/api/routines/${routine.id}/agents/${dots.agent.id}`, {}, { method: 'PUT', status: 404 });
+    // Not an agent Bruno cannot see, and not someone else's routine.
+    await bruno.call(`/api/routines/${routine.id}/agents/${dots.agent.id}`, {}, { method: 'PUT', status: 403 });
     await dana.call(`/api/routines/${routine.id}/agents/${dots.agent.id}`, {}, { method: 'PUT', status: 404 });
 
     const g = await mcpClient(atrium.base, grok.connection_token);
     const m = await mcpClient(atrium.base, muse.connection_token);
     const listed = await tool(g, 'list_routines');
-    expect(listed.body.routines).toEqual([{ id: routine.id, per_day: 2, used_today: 0, content: { name: 'Weekly report', description: 'Writes the weekly report.' } }]);
+    expect(listed.body.routines).toEqual([{ id: routine.id, via: null, per_day: 2, used_today: 0, content: { name: 'Weekly report', description: 'Writes the weekly report.' } }]);
     expect((await tool(m, 'list_routines')).body.routines).toEqual([]);
 
     const refused = await tool(m, 'run_routine', { routine_id: routine.id, text: 'go' });
@@ -121,7 +121,7 @@ describe('cloud routines', () => {
     const [listed] = (await bruno.call('/api/routines')).routines;
     expect(listed.last_session_url).toBe('https://claude.ai/code/session_1');
     expect(listed.runs[0]).toMatchObject({ status: 'started', by: { key: grok.agent.key } });
-    expect(listed.agents[0]).toMatchObject({ agent: { key: grok.agent.key }, per_day: 2, used_today: 1 });
+    expect(listed.access[0]).toMatchObject({ party: { key: grok.agent.key }, per_day: 2, used_today: 1 });
     await g.close();
   });
 
