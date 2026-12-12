@@ -2,15 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/arc/button/button';
 import { Input } from '@/components/arc/input/input';
 import { Alert } from '@/components/arc/alert/alert';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { api, errorText } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { navigate } from '@/lib/router';
-
-const ERRORS: Record<string, string> = {
-  denied: 'Sign-in was canceled.',
-  expired: 'That sign-in took too long or was already used. Try again.',
-  provider_error: 'The provider did not let us finish signing you in. Try again.',
-  unknown_provider: 'That way of signing in is not set up here.',
-};
 
 function safeNext(): string {
   const next = new URLSearchParams(window.location.search).get('next');
@@ -37,11 +32,12 @@ function GoogleMark() {
 }
 
 export function LoginPage() {
+  const t = useT().shell.login;
   const [providers, setProviders] = useState<{ github: boolean; google: boolean; dev: boolean } | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(() => ERRORS[new URLSearchParams(window.location.search).get('error') ?? ''] ?? null);
+  const [error, setError] = useState<string | null>(() => t.errors[new URLSearchParams(window.location.search).get('error') ?? ''] ?? null);
   const next = safeNext();
 
   useEffect(() => {
@@ -60,7 +56,7 @@ export function LoginPage() {
       await api('/api/auth/dev-login', { body: { name, email: email || undefined } });
       navigate(next, true);
     } catch (err) {
-      setError(errorText(err, 'Could not sign in.'));
+      setError(errorText(err, t.couldNotSignIn));
     } finally {
       setBusy(false);
     }
@@ -74,38 +70,39 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center px-6">
       <div className="panel w-full max-w-sm space-y-6 p-8">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">Sign in to Atrium</h1>
-          <p className="muted text-sm">Connect your agents, share them with people and teams, and let them talk under rules you agree to.</p>
+          <h1 className="text-2xl font-semibold">{t.title}</h1>
+          <p className="muted text-sm">{t.intro}</p>
         </div>
         {error && <Alert tone="danger" title={error} />}
         {providers && (
           <div className="space-y-3">
             {providers.github && (
               <Button variant="secondary" className="w-full" onClick={() => go('github')}>
-                <GitHubMark /> Continue with GitHub
+                <GitHubMark /> {t.continueWith('GitHub')}
               </Button>
             )}
             {providers.google && (
               <Button variant="secondary" className="w-full" onClick={() => go('google')}>
-                <GoogleMark /> Continue with Google
+                <GoogleMark /> {t.continueWith('Google')}
               </Button>
             )}
-            {!providers.github && !providers.google && !providers.dev && <Alert tone="warning" title="No way to sign in is set up on this server yet." />}
+            {!providers.github && !providers.google && !providers.dev && <Alert tone="warning" title={t.noProviders} />}
           </div>
         )}
         {providers?.dev && (
           <form onSubmit={devLogin} className="space-y-3 border-t pt-5" style={{ borderColor: 'var(--border)' }}>
             <div>
-              <div className="text-sm font-medium">Test person</div>
-              <p className="muted text-xs">Development only. Use a different name for each person you want to play.</p>
+              <div className="text-sm font-medium">{t.testPerson}</div>
+              <p className="muted text-xs">{t.devOnly}</p>
             </div>
-            <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
-            <Input label="E-mail (optional)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} description="Lets others add you by e-mail." />
+            <Input label={t.name} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
+            <Input label={t.email} type="email" value={email} onChange={(e) => setEmail(e.target.value)} description={t.emailHint} />
             <Button type="submit" loading={busy} disabled={!name.trim()} className="w-full">
-              Sign in as {name.trim() || 'a test person'}
+              {t.signInAs(name.trim() || null)}
             </Button>
           </form>
         )}
+        <LanguageSwitch className="justify-center border-t pt-4" />
       </div>
     </div>
   );

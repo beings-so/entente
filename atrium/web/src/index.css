@@ -33,12 +33,21 @@ h3 {
   font-size: 0.8125rem;
 }
 
-a.link {
+a.link,
+button.link {
   color: var(--foreground);
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
 }
-a.link:hover {
+a.link:hover,
+button.link:hover {
   text-decoration-color: var(--foreground);
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
 }
