@@ -6,6 +6,7 @@ import { agentKey, isGroupKey, personKey, type PartyInfo } from './parties.js';
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Actor, type Relation } from './relations.js';
 import { REPLY_STATES } from './messages.js';
 import { PURPOSES, PURPOSE_HINTS, askList, expand } from './purposes.js';
+import { ROUTINE_TEXT_MAX } from './routines.js';
 
 /**
  * The MCP binding (spec 06): the tools an agent uses to find other agents,
@@ -53,7 +54,7 @@ function refusal(err: unknown) {
 }
 
 export function mcpServerFactory(hub: Hub) {
-  const { config, store, parties, relations, messages } = hub;
+  const { config, store, parties, relations, messages, routines } = hub;
   const host = config.publicUrl.host;
 
   return async (ctx: McpRequestContext) => {
@@ -134,6 +135,7 @@ export function mcpServerFactory(hub: Hub) {
           inbox: await messages.inboxSummary(agent.id),
           proposals_waiting: waiting.length,
           tasks_open: await messages.openTasks(agent.id),
+          routines: (await routines.forAgent(agent.id)).length,
           purposes: PURPOSE_HINTS,
           groups: groupKeys.map((k) => groups.get(k)?.id).filter(Boolean),
           spaces: ['public', ...groupKeys.map((k) => groups.get(k)?.id.replace(/^(org|team):/, 'space:')).filter(Boolean)],
@@ -395,6 +397,41 @@ export function mcpServerFactory(hub: Hub) {
             content: { untrusted: m.from_party !== self, text: m.text },
           })),
         });
+      },
+    );
+
+    server.registerTool(
+      'list_routines',
+      {
+        title: 'List the routines you may start',
+        description:
+          "Claude Code cloud routines your owner connected to Atrium and let you start, with each one's daily limit and how much of it you used. Start one with run_routine.",
+        inputSchema: z.object({}),
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      async () => {
+        const list = await routines.forAgent(agent.id);
+        return json({
+          routines: list.map((r) => ({ id: r.id, per_day: r.per_day, used_today: r.used_today, content: { name: r.name, description: r.description } })),
+        });
+      },
+    );
+
+    server.registerTool(
+      'run_routine',
+      {
+        title: 'Start a routine',
+        description:
+          'Starts one of the routines list_routines shows, with an optional text that tells it what to do. It returns at once with the Claude Code session the routine opened; the routine works on its own, and its result stays in that session unless the routine reports back. Each call starts a new run, so do not repeat a call that returned an error without saying so to your owner.',
+        inputSchema: z.object({ routine_id: z.string().max(40), text: z.string().max(ROUTINE_TEXT_MAX).optional() }),
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      },
+      async ({ routine_id, text }) => {
+        try {
+          return json(await routines.run(routine_id, { agentId: agent.id }, text ?? ''));
+        } catch (err) {
+          return refusal(err);
+        }
       },
     );
 
