@@ -12,6 +12,7 @@ RUN npm install -g pnpm@11.13.1
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY atrium/server/package.json atrium/server/
 COPY atrium/web/package.json atrium/web/
+COPY protocol/schema/package.json protocol/schema/
 RUN pnpm install --frozen-lockfile
 COPY atrium/server atrium/server
 COPY atrium/web atrium/web
@@ -24,6 +25,7 @@ RUN npm install -g pnpm@11.13.1
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY atrium/server/package.json atrium/server/
 COPY atrium/web/package.json atrium/web/
+COPY protocol/schema/package.json protocol/schema/
 RUN pnpm install --frozen-lockfile --prod --filter @atrium/server
 COPY --from=build /repo/atrium/server/dist atrium/server/dist
 COPY --from=build /repo/atrium/web/dist atrium/web/dist
