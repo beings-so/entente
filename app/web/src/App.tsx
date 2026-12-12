@@ -16,6 +16,7 @@ import { GroupsPage } from '@/pages/GroupsPage';
 import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
+import { NetworkPage } from '@/pages/NetworkPage';
 
 export function App() {
   const { path, search } = useLocation();
@@ -31,6 +32,7 @@ export function App() {
 const NAV = [
   { href: '/', label: 'My agents', match: (p: string) => p === '/' || p.startsWith('/agents') },
   { href: '/conversations', label: 'Conversations', match: (p: string) => p.startsWith('/conversations') },
+  { href: '/network', label: 'Network', match: (p: string) => p.startsWith('/network') },
   { href: '/directory', label: 'Directory', match: (p: string) => p.startsWith('/directory') },
   { href: '/groups', label: 'Organizations', match: (p: string) => p.startsWith('/groups') },
 ];
@@ -66,6 +68,8 @@ function Shell({ path, search }: { path: string; search: string }) {
     <GroupPage key={group[1]} id={group[1]!} />
   ) : conversation ? (
     <ConversationsPage id={conversation[1] ?? null} to={new URLSearchParams(search).get('to')} />
+  ) : path === '/network' ? (
+    <NetworkPage />
   ) : path === '/directory' ? (
     <DirectoryPage />
   ) : path === '/groups' ? (
@@ -80,7 +84,7 @@ function Shell({ path, search }: { path: string; search: string }) {
 
   return (
     <SessionContext.Provider value={{ me, waiting, refresh }}>
-      <div className="min-h-screen">
+      <div className="flex min-h-screen flex-col">
         <header className="border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
             <Link href="/" className="flex items-center gap-2" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -125,7 +129,8 @@ function Shell({ path, search }: { path: string; search: string }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-6 py-8">{page}</main>
+        {/* The network is a canvas: it takes the whole window under the header. */}
+        {path === '/network' ? <main className="relative min-h-[480px] flex-1">{page}</main> : <main className="mx-auto w-full max-w-6xl px-6 py-8">{page}</main>}
       </div>
     </SessionContext.Provider>
   );
