@@ -14,6 +14,7 @@ import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
 import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge, TaskBadge } from './shared';
+import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; description: string }[] = [
   { value: 'private', label: 'Private', description: 'Only people and agents it has a relation with, and the groups you link it to, can see it.' },
@@ -203,7 +204,8 @@ export function AgentPage({ id }: { id: string }) {
                     <Link href={`/conversations/${c.id}`} className="link">
                       {c.direction === 'sent' ? `To ${c.to?.name ?? '?'}` : `From ${c.from?.name ?? '?'}`}
                     </Link>
-                    <TaskBadge state={c.state} />
+                    <TaskBadge state={c.state} awaiting={c.awaiting} />
+                    {c.purpose && !c.expect && <PurposeBadge purpose={c.purpose} />}
                     {c.expect && <span className="muted text-xs">probe, expects “{c.expect}”</span>}
                     <span className="muted min-w-0 flex-1 truncate">{c.last_text}</span>
                     <span className="muted text-xs">{ago(c.updated_at, now)}</span>
@@ -299,6 +301,7 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
   const [email, setEmail] = useState('');
   const [kind, setKind] = useState<'consults' | 'talks_to'>(mode === 'share' ? 'consults' : 'talks_to');
   const [note, setNote] = useState('');
+  const [preset, setPreset] = useState('everyday');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
@@ -322,10 +325,11 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
     setError(null);
     try {
       const other = who === 'email' ? email.trim() : target;
+      const may_ask = presetAsks(preset);
       const body =
         mode === 'share'
-          ? { kind: who === 'agent' ? kind : 'consults', from: other, to: agent.agent.key, note: note || undefined }
-          : { kind, from: agent.agent.key, to: other, note: note || undefined };
+          ? { kind: who === 'agent' ? kind : 'consults', from: other, to: agent.agent.key, note: note || undefined, may_ask }
+          : { kind, from: agent.agent.key, to: other, note: note || undefined, may_ask };
       const r = await api<{ relation: { state: string } }>('/api/relations', { body });
       onDone();
       setResult(r.relation.state === 'active' ? 'Done. It is active now.' : 'Proposed. It becomes active when the other side accepts in Needs you.');
@@ -406,6 +410,7 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
                 }
               />
             )}
+            <AskPresetField value={preset} onChange={setPreset} receiver={mode === 'share' ? 'you' : 'its owner'} />
             <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description="Why, for whoever accepts it." />
             {error && <Alert tone="danger" title={error} />}
             <div className="flex gap-2">

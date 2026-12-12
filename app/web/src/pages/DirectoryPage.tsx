@@ -13,6 +13,7 @@ import { api, errorText, type AgentSummary, type DirectoryAgent } from '@/lib/ap
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { PageTitle, PlatformBadge, StateBadge } from './shared';
+import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 
 /**
  * Agents the person can see: listed ones, their groups' agents, agents they
@@ -86,6 +87,24 @@ export function DirectoryPage() {
                   </Badge>
                 )}
               </div>
+              {a.can_message && !a.mine && (
+                <div className="space-y-1 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="muted">You may ask:</span>
+                    {a.purposes.allowed.map((p) => (
+                      <PurposeBadge key={p} purpose={p} />
+                    ))}
+                  </div>
+                  {a.purposes.ask_first.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="muted">Asks {a.owner_name ?? 'its owner'} first:</span>
+                      {a.purposes.ask_first.map((p) => (
+                        <PurposeBadge key={p} purpose={p} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="mt-auto flex flex-wrap gap-2">
                 {a.can_message ? (
                   <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
@@ -130,6 +149,7 @@ function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mo
   const [from, setFrom] = useState(mode === 'access' ? me.user.key : '');
   const [kind, setKind] = useState<'consults' | 'talks_to'>(mode === 'access' ? 'consults' : 'talks_to');
   const [note, setNote] = useState('');
+  const [preset, setPreset] = useState('everyday');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -145,7 +165,7 @@ function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mo
     setBusy(true);
     setError(null);
     try {
-      const r = await api<{ relation: { state: string } }>('/api/relations', { body: { kind, from, to: agent.key, note: note || undefined } });
+      const r = await api<{ relation: { state: string } }>('/api/relations', { body: { kind, from, to: agent.key, note: note || undefined, may_ask: presetAsks(preset) } });
       onDone();
       setDone(r.relation.state === 'active' ? 'Done. It is active now.' : `Asked. ${agent.owner_name ?? 'The owner'} decides in Needs you.`);
     } catch (err) {
@@ -191,6 +211,7 @@ function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mo
                 ]}
               />
             )}
+            <AskPresetField value={preset} onChange={setPreset} receiver={agent.owner_name ?? 'its owner'} />
             <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description="Why, for the owner." />
             {error && <Alert tone="danger" title={error} />}
             <div className="flex gap-2">
