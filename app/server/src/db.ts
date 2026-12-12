@@ -382,8 +382,8 @@ create table if not exists agent_webhooks (
   last_ok_at timestamptz
 );
 
--- Claude Code cloud routines a person connects, the agents that may start
--- each one, and each start. The token is sealed with SECRETS_KEY; the text an
+-- Claude Code cloud routines a person connects, who may start each one, and
+-- each start. The token is sealed with SECRETS_KEY; the text an
 -- agent sends with a start is not kept.
 create table if not exists routines (
   id text primary key,
@@ -422,4 +422,22 @@ create table if not exists routine_runs (
   created_at timestamptz not null default now()
 );
 create index if not exists routine_runs_routine on routine_runs(routine_id, created_at desc);
+
+-- Who may start each routine besides its owner: an agent, a person, an
+-- organization or a team (whose members may). Replaces routine_grants, which
+-- only held the owner's agents; its rows move here once.
+create table if not exists routine_access (
+  routine_id text not null references routines(id) on delete cascade,
+  party text not null,
+  per_day integer,
+  created_at timestamptz not null default now(),
+  primary key (routine_id, party)
+);
+create index if not exists routine_access_party on routine_access(party);
+insert into routine_access (routine_id, party, per_day, created_at)
+  select routine_id, 'agent:' || agent_id, per_day, created_at from routine_grants
+  on conflict (routine_id, party) do nothing;
+delete from routine_grants;
+-- The access a start went through: the starter itself, or its group.
+alter table routine_runs add column if not exists via text;
 `;

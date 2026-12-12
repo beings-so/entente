@@ -1,14 +1,16 @@
 import type { Db } from './db.js';
 import { RelationError } from './errors.js';
-import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
+import { agentKey, isGroupKey, parseKey, personKey, type Parties, type PartyInfo } from './parties.js';
+import type { Relations } from './relations.js';
 import { newId, secretHint, type Sealer } from './secrets.js';
 
 /**
  * Claude Code cloud routines that a person connects to Atrium. A routine is
  * not an agent: it is a saved Claude Code task that an API call can start
  * (POST /v1/claude_code/routines/{trig_…}/fire, with the routine's own bearer
- * token). Its owner picks which of their agents may start it; those agents
- * see it through `list_routines` and start it with `run_routine`.
+ * token). Its owner picks who else may start it: agents, people, and the
+ * organizations and teams whose members may. Agents see it through
+ * `list_routines` and start it with `run_routine`; people start it in Atrium.
  *
  * Starting a routine returns the Claude Code session it opened, not a result.
  * The routine works on its own; whatever it reports stays in that session
@@ -40,17 +42,22 @@ interface Row extends Routine {
   token_enc: string;
 }
 
-export interface Grant {
+/** One party that may start a routine; for a group, each member may. */
+export interface Access {
   routine_id: string;
-  agent_id: string;
+  party: string;
   per_day: number | null;
   created_at: Date;
 }
+
+/** The routine's key on the network canvas. */
+export const routineKey = (id: string) => `routine:${id}`;
 
 export interface Run {
   id: string;
   routine_id: string;
   by_party: string;
+  via: string | null;
   status: 'started' | 'failed';
   session_url: string | null;
   error: string | null;
@@ -109,6 +116,7 @@ export class Routines {
   constructor(
     private readonly db: Db,
     private readonly parties: Parties,
+    private readonly relations: Relations,
     private readonly options: RoutineOptions,
   ) {
     this.baseUrl = (options.baseUrl ?? 'https://api.anthropic.com').replace(/\/$/, '');
@@ -129,31 +137,93 @@ export class Routines {
 
   // ---- the owner's side ------------------------------------------------------------
 
-  /** The person's routines, each with the agents that may start it and its latest runs. */
+  /** Access rows with how many starts went through each in the last day. */
+  private async accessOf(ids: string[]) {
+    return this.db.query<Access & { used_today: string }>(
+      `select a.*, (select count(*) from routine_runs x where x.routine_id = a.routine_id and x.via = a.party
+                      and x.status = 'started' and x.created_at > now() - interval '1 day') as used_today
+         from routine_access a where a.routine_id = any($1) order by a.created_at`,
+      [ids],
+    );
+  }
+
+  /** The person's routines, each with who may start it and its latest runs. */
   async listFor(userId: string) {
     const rows = await this.db.query<Row>('select * from routines where owner_id = $1 order by created_at', [userId]);
     if (!rows.length) return [];
     const ids = rows.map((r) => r.id);
-    const grants = await this.db.query<Grant & { used_today: string }>(
-      `select g.*, (select count(*) from routine_runs x where x.routine_id = g.routine_id and x.by_party = 'agent:' || g.agent_id
-                      and x.status = 'started' and x.created_at > now() - interval '1 day') as used_today
-         from routine_grants g where g.routine_id = any($1) order by g.created_at`,
-      [ids],
-    );
+    const grants = await this.accessOf(ids);
     const runs = await this.db.query<Run>(
       `select * from (select r.*, row_number() over (partition by routine_id order by created_at desc) as n from routine_runs r where routine_id = any($1)) x
         where n <= 10 order by created_at desc`,
       [ids],
     );
-    const info = await this.parties.describe([...grants.map((g) => agentKey(g.agent_id)), ...runs.map((r) => r.by_party)]);
+    const info = await this.parties.describe([...grants.map((g) => g.party), ...runs.flatMap((r) => [r.by_party, ...(r.via ? [r.via] : [])])]);
     return rows.map((r) => ({
       ...this.view(r),
-      agents: grants
-        .filter((g) => g.routine_id === r.id)
-        .map((g) => ({ agent: info.get(agentKey(g.agent_id)) ?? null, per_day: g.per_day, used_today: Number(g.used_today) })),
+      access: grants
+        .filter((g) => g.routine_id === r.id && info.get(g.party) && !info.get(g.party)!.revoked)
+        .map((g) => ({ party: info.get(g.party)!, per_day: g.per_day, used_today: Number(g.used_today) })),
       runs: runs
         .filter((x) => x.routine_id === r.id)
-        .map((x) => ({ id: x.id, by: info.get(x.by_party) ?? null, status: x.status, session_url: x.session_url, error: x.error, created_at: x.created_at })),
+        .map((x) => ({
+          id: x.id,
+          by: info.get(x.by_party) ?? null,
+          via: x.via && x.via !== x.by_party ? (info.get(x.via) ?? null) : null,
+          status: x.status,
+          session_url: x.session_url,
+          error: x.error,
+          created_at: x.created_at,
+        })),
+    }));
+  }
+
+  /**
+   * The access that lets `party` start a routine: its own row first, then the
+   * most generous row of a group it belongs to.
+   */
+  private async accessFor(routineId: string, party: string): Promise<Access | undefined> {
+    const sides = [party, ...(await this.relations.groupsOf(party))];
+    const rows = await this.db.query<Access>('select * from routine_access where routine_id = $1 and party = any($2)', [routineId, sides]);
+    return pickAccess(rows, party);
+  }
+
+  /** Routines that `party` (an agent or a person) may start, other than its own, with its daily use. */
+  private async startableBy(party: string, excludeOwner?: string) {
+    const sides = [party, ...(await this.relations.groupsOf(party))];
+    const rows = await this.db.query<Row & { a_party: string; per_day: number | null }>(
+      `select r.*, a.party as a_party, a.per_day from routine_access a join routines r on r.id = a.routine_id
+        where a.party = any($1) and ($2::text is null or r.owner_id <> $2) order by r.name`,
+      [sides, excludeOwner ?? null],
+    );
+    const byRoutine = new Map<string, typeof rows>();
+    for (const r of rows) byRoutine.set(r.id, [...(byRoutine.get(r.id) ?? []), r]);
+    const out = [];
+    for (const list of byRoutine.values()) {
+      const access = pickAccess(list.map((r) => ({ routine_id: r.id, party: r.a_party, per_day: r.per_day, created_at: r.created_at })), party)!;
+      const [used] = await this.db.query<{ n: string }>(
+        `select count(*) as n from routine_runs where routine_id = $1 and by_party = $2 and via = $3 and status = 'started'
+           and created_at > now() - interval '1 day'`,
+        [list[0]!.id, party, access.party],
+      );
+      out.push({ routine: this.view(list[0]!), via: access.party === party ? null : access.party, per_day: access.per_day, used_today: Number(used?.n ?? 0) });
+    }
+    return out;
+  }
+
+  /** Someone else's routines a person may start in Atrium, directly or through a group. */
+  async sharedWith(userId: string) {
+    const list = await this.startableBy(personKey(userId), userId);
+    const info = await this.parties.describe([...list.map((x) => personKey(x.routine.owner_id)), ...list.flatMap((x) => (x.via ? [x.via] : []))]);
+    return list.map((x) => ({
+      id: x.routine.id,
+      name: x.routine.name,
+      description: x.routine.description,
+      enabled: x.routine.enabled,
+      owner: info.get(personKey(x.routine.owner_id)) ?? null,
+      via: x.via ? (info.get(x.via) ?? null) : null,
+      per_day: x.per_day,
+      used_today: x.used_today,
     }));
   }
 
@@ -200,74 +270,116 @@ export class Routines {
     await this.db.query('delete from routines where id = $1', [id]);
   }
 
-  /** Lets one of the person's own agents start the routine, at most `per_day` times a day when set. */
-  async grant(userId: string, id: string, agentId: string, perDay: unknown): Promise<void> {
+  /**
+   * Lets a party start the routine, at most `per_day` times a day each when
+   * set: an agent the owner can see, a person who shares a group with them,
+   * or an organization or team they belong to (then each member may).
+   */
+  async grant(userId: string, id: string, party: string, perDay: unknown): Promise<void> {
     await this.own(userId, id);
-    const [agent] = await this.db.query<{ id: string }>('select id from agents where id = $1 and owner_id = $2 and revoked_at is null', [agentId, userId]);
-    if (!agent) throw new RelationError('not_found', 'No such agent of yours.', 404);
+    const parsed = parseKey(party);
+    const owner = personKey(userId);
+    if (!parsed || party === owner) throw new RelationError('invalid_party', 'Pick an agent, a person, an organization or a team.');
+    const info = await this.parties.describeOne(party);
+    if (!info || info.revoked) throw new RelationError('not_found', 'No such party.', 404);
+    const reachable =
+      parsed.kind === 'agent'
+        ? (await this.relations.visibleAgents(owner)).has(parsed.id)
+        : parsed.kind === 'person'
+          ? (await this.relations.peopleNear(userId)).includes(party)
+          : !!(await this.relations.roleIn(userId, party));
+    if (!reachable) {
+      throw new RelationError(
+        'not_reachable',
+        parsed.kind === 'agent'
+          ? 'That agent is not visible to you.'
+          : parsed.kind === 'person'
+            ? 'You can share a routine with people who share an organization or team with you.'
+            : 'You can share a routine with organizations and teams you belong to.',
+        403,
+      );
+    }
     const limit = perDay === undefined || perDay === null || perDay === '' ? null : Number(perDay);
     if (limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 100)) throw new RelationError('invalid_limit', 'A daily limit is a whole number from 1 to 100.');
     await this.db.query(
-      `insert into routine_grants (routine_id, agent_id, per_day) values ($1, $2, $3)
-       on conflict (routine_id, agent_id) do update set per_day = excluded.per_day`,
-      [id, agentId, limit],
+      `insert into routine_access (routine_id, party, per_day) values ($1, $2, $3)
+       on conflict (routine_id, party) do update set per_day = excluded.per_day`,
+      [id, party, limit],
     );
   }
 
-  async revoke(userId: string, id: string, agentId: string): Promise<boolean> {
+  async revoke(userId: string, id: string, party: string): Promise<boolean> {
     await this.own(userId, id);
-    const rows = await this.db.query('delete from routine_grants where routine_id = $1 and agent_id = $2 returning agent_id', [id, agentId]);
+    const rows = await this.db.query('delete from routine_access where routine_id = $1 and party = $2 returning party', [id, party]);
     return rows.length > 0;
+  }
+
+  /**
+   * The routines on one person's network: their own with every access, and
+   * the routines shared with any of `sides` (what they act for and the groups
+   * they can open) with only those accesses.
+   */
+  async network(userId: string, sides: string[]) {
+    const own = await this.db.query<Row>('select * from routines where owner_id = $1', [userId]);
+    const shared = await this.db.query<Row>(
+      'select distinct r.* from routines r join routine_access a on a.routine_id = r.id where a.party = any($1) and r.owner_id <> $2',
+      [sides, userId],
+    );
+    const all = [...own, ...shared];
+    const access = all.length ? await this.accessOf(all.map((r) => r.id)) : [];
+    const ownIds = new Set(own.map((r) => r.id));
+    return {
+      routines: all.map((r) => ({ ...this.view(r), mine: ownIds.has(r.id) })),
+      access: access.filter((a) => ownIds.has(a.routine_id) || sides.includes(a.party)).map((a) => ({ ...a, used_today: Number(a.used_today) })),
+    };
   }
 
   // ---- the agent's side ------------------------------------------------------------
 
   /** The routines an agent may start, with what is left of its daily limit. */
   async forAgent(agentId: string) {
-    const rows = await this.db.query<Row & { per_day: number | null; used_today: string }>(
-      `select r.*, g.per_day,
-              (select count(*) from routine_runs x where x.routine_id = r.id and x.by_party = $2 and x.status = 'started'
-                 and x.created_at > now() - interval '1 day') as used_today
-         from routine_grants g join routines r on r.id = g.routine_id
-         join agents a on a.id = g.agent_id and a.owner_id = r.owner_id
-        where g.agent_id = $1 and r.enabled order by r.name`,
-      [agentId, agentKey(agentId)],
-    );
-    return rows.map((r) => ({ id: r.id, name: r.name, description: r.description, per_day: r.per_day, used_today: Number(r.used_today) }));
+    const list = await this.startableBy(agentKey(agentId));
+    const info = await this.parties.describe(list.flatMap((x) => (x.via ? [x.via] : [])));
+    return list
+      .filter((x) => x.routine.enabled)
+      .map((x) => ({
+        id: x.routine.id,
+        name: x.routine.name,
+        description: x.routine.description,
+        via: x.via ? (info.get(x.via)?.id ?? null) : null,
+        per_day: x.per_day,
+        used_today: x.used_today,
+      }));
   }
 
   // ---- starting a routine ----------------------------------------------------------------
 
   /**
-   * Starts the routine for one of the agents allowed to, or for its owner.
+   * Starts the routine for its owner, or for an agent or a person allowed to
+   * (directly or through a group).
    * There is no retry: the routine API has no idempotency key, and a retry
    * would open a second session.
    */
   async run(id: string, by: { agentId: string } | { userId: string }, input: unknown) {
     const text = typeof input === 'string' ? input.trim() : '';
     if (text.length > ROUTINE_TEXT_MAX) throw new RelationError('invalid_text', `The text takes up to ${ROUTINE_TEXT_MAX} characters.`);
-    let row: Row | undefined;
-    let party: string;
-    if ('agentId' in by) {
-      party = agentKey(by.agentId);
-      [row] = await this.db.query<Row>(
-        `select r.* from routines r join routine_grants g on g.routine_id = r.id join agents a on a.id = g.agent_id and a.owner_id = r.owner_id
-          where r.id = $1 and g.agent_id = $2`,
-        [id, by.agentId],
-      );
-      if (!row) throw new RelationError('not_found', 'No routine with that id that you may start. See list_routines.', 404);
-      const [limit] = await this.db.query<{ per_day: number | null; used: string }>(
-        `select g.per_day, (select count(*) from routine_runs x where x.routine_id = g.routine_id and x.by_party = $3 and x.status = 'started'
-                             and x.created_at > now() - interval '1 day') as used
-           from routine_grants g where g.routine_id = $1 and g.agent_id = $2`,
-        [id, by.agentId, party],
-      );
-      if (limit?.per_day && Number(limit.used) >= limit.per_day) {
-        throw new RelationError('limit_reached', `You may start this routine ${limit.per_day} ${limit.per_day === 1 ? 'time' : 'times'} a day, and that is used up.`, 429);
+    const party = 'agentId' in by ? agentKey(by.agentId) : personKey(by.userId);
+    const [row] = await this.db.query<Row>('select * from routines where id = $1', [id]);
+    let via: string | null = null;
+    if (!row || !('userId' in by && row.owner_id === by.userId)) {
+      const access = row ? await this.accessFor(id, party) : undefined;
+      if (!row || !access) {
+        throw new RelationError('not_found', 'agentId' in by ? 'No routine with that id that you may start. See list_routines.' : 'No such routine that you may start.', 404);
       }
-    } else {
-      party = personKey(by.userId);
-      row = await this.own(by.userId, id);
+      via = access.party;
+      const [used] = await this.db.query<{ n: string }>(
+        `select count(*) as n from routine_runs where routine_id = $1 and by_party = $2 and via = $3 and status = 'started'
+           and created_at > now() - interval '1 day'`,
+        [id, party, via],
+      );
+      if (access.per_day && Number(used?.n ?? 0) >= access.per_day) {
+        throw new RelationError('limit_reached', `You may start this routine ${access.per_day} ${access.per_day === 1 ? 'time' : 'times'} a day, and that is used up.`, 429);
+      }
     }
     if (!row.enabled) throw new RelationError('paused', 'Its owner paused this routine.', 409);
     const [hour] = await this.db.query<{ n: string }>(
@@ -284,7 +396,11 @@ export class Routines {
       throw new RelationError('token_unreadable', 'The saved token cannot be read; its owner must paste it again.', 409);
     }
     const who = (await this.parties.describeOne(party)) as PartyInfo | undefined;
-    const payload = [`Started from Atrium by ${who?.id ?? party}${who ? ` (${who.name})` : ''}.`, text ? `\n${text}` : ''].join('');
+    const group = via && isGroupKey(via) ? await this.parties.describeOne(via) : undefined;
+    const payload = [
+      `Started from Atrium by ${who?.id ?? party}${who ? ` (${who.name})` : ''}${group ? `, a member of ${group.id} (${group.name})` : ''}.`,
+      text ? `\n${text}` : '',
+    ].join('');
 
     let status = 0;
     let body: { claude_code_session_id?: string; claude_code_session_url?: string; error?: { message?: string } } = {};
@@ -311,10 +427,11 @@ export class Routines {
 
     const sessionUrl = !error && typeof body.claude_code_session_url === 'string' ? body.claude_code_session_url : null;
     const runId = newId('run');
-    await this.db.query('insert into routine_runs (id, routine_id, by_party, status, session_url, error) values ($1, $2, $3, $4, $5, $6)', [
+    await this.db.query('insert into routine_runs (id, routine_id, by_party, via, status, session_url, error) values ($1, $2, $3, $4, $5, $6, $7)', [
       runId,
       id,
       party,
+      via,
       error ? 'failed' : 'started',
       sessionUrl,
       error,
@@ -327,4 +444,11 @@ export class Routines {
     if (error) throw new RelationError('routine_failed', error, 502, { run_id: runId });
     return { run_id: runId, routine: row.name, state: 'started' as const, session_id: body.claude_code_session_id ?? null, session_url: sessionUrl };
   }
+}
+
+/** A party's own access first; otherwise the most generous of its groups' (no limit beats any limit). */
+function pickAccess(rows: Access[], party: string): Access | undefined {
+  const own = rows.find((r) => r.party === party);
+  if (own) return own;
+  return [...rows].sort((a, b) => (a.per_day ?? Infinity) - (b.per_day ?? Infinity)).at(-1);
 }

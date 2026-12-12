@@ -51,7 +51,7 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   messages.onDeliver = (agentId) => webhooks.nudge(agentId);
-  const routines = new Routines(db, parties, { sealer, ...options.routines });
+  const routines = new Routines(db, parties, relations, { sealer, ...options.routines });
   return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth };
 }
 
