@@ -7,7 +7,7 @@ import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js'
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
 import { groupKey, type Group, type Groups } from './groups.js';
 import { MAX_TEXT, type Messages, type Task } from './messages.js';
-import { askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
+import { LISTING_KINDS, askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Network } from './network.js';
@@ -98,7 +98,7 @@ export function apiRouter(hub: Hub): Router {
           terms: r.terms,
           asks: { from: expand(askList(r.kind, r.terms, 'from')), to: expand(askList(r.kind, r.terms, 'to')) },
           edit_asks: {
-            from: r.kind !== 'member_of' && (r.state === 'active' || r.state === 'suspended') && mine.has(r.to_party),
+            from: LISTING_KINDS.includes(r.kind as never) && (r.state === 'active' || r.state === 'suspended') && mine.has(r.to_party),
             to: r.kind === 'talks_to' && (r.state === 'active' || r.state === 'suspended') && mine.has(r.from_party),
           },
           note: r.note,
@@ -113,7 +113,7 @@ export function apiRouter(hub: Hub): Router {
 
   async function renderTasks(rows: (Task & { last_text?: string | null; last_from?: string | null; last_at?: Date | null; count?: string })[], user: User) {
     const mine = new Set(await relations.controlledBy(user));
-    const info = await parties.describe(rows.flatMap((t) => [t.from_party, t.to_party, ...(t.via ? [t.via] : [])]));
+    const info = await parties.describe(rows.flatMap((t) => [t.from_party, t.to_party, ...(t.via ? [t.via] : []), ...(t.origin ?? []).map((h) => h.party)]));
     return rows.map((t) => ({
       id: t.id,
       state: t.state,
@@ -122,6 +122,8 @@ export function apiRouter(hub: Hub): Router {
       via: t.via ? (info.get(t.via) ?? null) : null,
       relation: t.relation_id,
       purpose: t.purpose,
+      decision: t.decision ?? null,
+      origin: (t.origin ?? []).map((h) => ({ act: h.act, party: info.get(h.party) ?? null, at: h.at })),
       awaiting: t.awaiting ?? null,
       expect: t.expect,
       created_at: t.created_at,
@@ -462,7 +464,7 @@ export function apiRouter(hub: Hub): Router {
     const days = body.valid_days === undefined ? undefined : Number(body.valid_days);
     if (days !== undefined && !(days >= 1 && days <= MAX_DAYS)) throw fail('invalid_days', `A relation lasts 1 to ${MAX_DAYS} days.`);
     const { relation, created } = await relations.propose({
-      kind: body.kind as 'consults' | 'talks_to',
+      kind: body.kind as (typeof PROPOSABLE_KINDS)[number],
       from,
       to,
       side,
@@ -641,7 +643,7 @@ export function apiRouter(hub: Hub): Router {
     const visible = msgs.filter((m) => m.status === 'delivered' || mine.has(m.from_party) || m.hold_for === personKey(user.id));
     res.json({
       conversation: (await renderTasks([task], user))[0],
-      can_write: task.from_party === personKey(user.id) && task.state !== 'canceled',
+      can_write: task.from_party === personKey(user.id) && task.state !== 'canceled' && !task.decision,
       purposes: task.from_party === personKey(user.id) ? await messages.purposesFor(task.from_party, task.to_party) : null,
       messages: visible.map((m) => {
         const check = checksOf.get(m.id);
@@ -652,6 +654,7 @@ export function apiRouter(hub: Hub): Router {
           state: m.state,
           status: m.status,
           purpose: m.purpose,
+          decision: m.decision ?? null,
           inferred: check?.inferred ?? [],
           held_because: m.status === 'held' && check?.reason ? check.reason.split('; ') : [],
           approved_by: m.approved_by ? (info.get(m.approved_by) ?? null) : null,
