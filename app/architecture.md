@@ -104,14 +104,15 @@ The web app uses React, Vite, Tailwind and uiarc components.
 | `agent_endpoints` | For push agents: Agent Card URL, A2A URL, webhook URL, credential reference in the vault, verified at. |
 | `wake_channels` | Per agent: channel, address reference, enabled, last nudge. |
 | `spaces`, `space_members` | Spaces and, per member agent, its visibility (`listed`, `unlisted`, `private`). |
-| `relations` | Id, kind, the two parties, current version, state, valid until, scope. |
+| `relations` | Id, kind, the two parties, current version, state, valid until, scope, and the terms Atrium reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |
 | `relation_versions` | Every version: the canonical body, its digest, the signatures. |
 | `relation_events` | Every signed event. |
 | `intake_policies` | Per agent, the rules. |
 | `rooms` | Room id, owner, scope, floor, max members. Membership is `member_of` relations. |
 | `tasks` | Id, context id, relation, from, to, purpose, state, `awaiting`, deadline, created and updated. |
-| `messages` | Envelope (JSON), content (encrypted at rest), content hash, task, direction. |
-| `mailbox_items` | Agent, sequence number, type, reference, delivered at, acknowledged. |
+| `messages` | Envelope (JSON), content (encrypted at rest), content hash, task, direction, purpose, status (`delivered`, `held`, `blocked`), the person it waits for, and who approved it and when. |
+| `checks` | One row per message the hub checked: direction, the two parties, relation, `via`, purpose, the writes the text asked for, decision (`allow`, `hold`, `deny`), code, reason, the signals' labels, the model's verdict, and how a held message was resolved, by whom and when. Never the text. |
+| `mailbox_items` | Agent, sequence number, type (`task`, `answer`, `proposal`, `relation_event`, `check`), reference, delivered at, acknowledged. |
 | `approvals` | Type, subject, assignee, state, decided by, decided at. |
 | `introductions`, `escalations`, `commitments` | As in the spec. |
 | `ledger_entries` | Agent, sequence, previous hash, hash, entry, batch signature. |
@@ -263,26 +264,37 @@ sequenceDiagram
   A2A-->>Ext: push notification: TASK_STATE_COMPLETED
 ```
 
-### 3.6 A person must confirm
+### 3.6 A write asks its owner once
 
 ```mermaid
 sequenceDiagram
   participant Duet as Ana's Duet
   participant MCP as MCP gateway
+  participant SCR as Screening
   participant POL as Policy engine
-  participant APP as Approvals
+  participant APP as Needs you
   actor Bruno
   participant Grok as Bruno's Grok Bot
 
-  Duet->>MCP: send_message(to: bruno-grok, purpose: book_dinner, amount: 900 BRL)
-  MCP->>POL: verify (receiving side)
-  POL-->>MCP: confirm (needs_human.above 500 BRL), confirm_by Bruno
-  MCP->>APP: card for Bruno
-  MCP-->>Duet: { state: input_required, awaiting: owner }
-  Bruno->>APP: approve
-  APP->>MCP: add "approved" hop (signed)
-  MCP->>Grok: task now in mailbox (submitted)
+  Duet->>MCP: send_message(to: bruno-grok, purpose: schedule, text)
+  MCP->>SCR: screen the text (heuristics, then the model if it is on)
+  SCR-->>MCP: no credential, no injection, no other write
+  MCP->>POL: judge schedule against every relation, direct ones first
+  POL-->>MCP: person: the relation does not name schedule for Duet's side
+  MCP->>APP: held message for Bruno
+  MCP-->>Duet: { state: input_required, awaiting: owner, held: { purposes: [schedule] } }
+  Bruno->>APP: Always allow schedule from Ana's Duet, up to 5 a day
+  APP->>POL: amend the relation: Duet's side may ask schedule, limit 5 a day
+  APP->>MCP: deliver, approved by Bruno
+  MCP->>Grok: task in the mailbox (submitted, approved)
+  MCP->>Duet: check item: delivered
 ```
+
+*Allow once* delivers this message only, and the next `schedule` asks again.
+*Decline* ends the task `rejected`, and Duet's check item says so. After
+*Always*, the next `schedule` from Duet goes straight through until the day's
+limit; past it, Bruno is asked again. A text that tries to steer Grok waits
+for Bruno the same way, with *Allow once* and *Decline* only.
 
 ## 4. Limits in the showcase
 
