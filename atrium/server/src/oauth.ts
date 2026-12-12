@@ -2,7 +2,7 @@ import express, { type Request, type Response, type Router } from 'express';
 import type { Config } from './config.js';
 import { PLATFORMS, type ClientMetadata, type Platform, type Store } from './store.js';
 import type { Auth } from './auth.js';
-import { say } from './i18n.js';
+import { localeOf, say, translate } from './i18n.js';
 import {
   isAllowedRedirectUri,
   isValidMetadataUrl,
@@ -181,11 +181,11 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
       client = clientId ? await loadClient(clientId) : undefined;
     } catch (err) {
       res.locals.oauthError = 'invalid_client';
-      return errorPage(res, 'This app could not be identified', `Its client metadata could not be read: ${(err as Error).message}.`);
+      return errorPage(req, res, 'This app could not be identified', `Its client metadata could not be read: ${(err as Error).message}.`);
     }
     if (!client) {
       res.locals.oauthError = 'invalid_client';
-      return errorPage(res, 'This app is not registered', 'The connector sent an unknown client_id. Remove the connector and add it again.');
+      return errorPage(req, res, 'This app is not registered', 'The connector sent an unknown client_id. Remove the connector and add it again.');
     }
     res.locals.clientName = client.metadata.client_name;
 
@@ -193,7 +193,7 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
     const redirectUri = q.redirect_uri ?? (registered.length === 1 ? registered[0] : undefined);
     if (!redirectUri || !redirectUriMatches(registered, redirectUri)) {
       res.locals.oauthError = 'invalid_redirect_uri';
-      return errorPage(res, 'The redirect address does not match', 'The connector asked to return to an address it did not register.');
+      return errorPage(req, res, 'The redirect address does not match', 'The connector asked to return to an address it did not register.');
     }
 
     // From here on, errors go back to the client.
@@ -417,15 +417,17 @@ function errorRedirect(config: Config, redirectUri: string, state: string | null
   return url.href;
 }
 
-/** A plain error page for problems that must not redirect (unknown client, bad redirect URI). */
-function errorPage(res: Response, title: string, detail: string) {
+/** A plain error page for problems that must not redirect (unknown client, bad redirect URI), in the person's language. */
+function errorPage(req: Request, res: Response, title: string, detail: string) {
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const locale = localeOf(req);
+  const heading = esc(translate(title, locale));
   res
     .status(400)
     .type('html')
     .send(
-      `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title>` +
+      `<!doctype html><html lang="${locale === 'pt' ? 'pt-BR' : 'en'}"><meta charset="utf-8"><title>${heading}</title>` +
         `<body style="font:16px system-ui;max-width:32rem;margin:4rem auto;padding:0 1rem">` +
-        `<h1 style="font-size:1.25rem">${esc(title)}</h1><p>${esc(detail)}</p></body>`,
+        `<h1 style="font-size:1.25rem">${heading}</h1><p>${esc(translate(detail, locale))}</p></body></html>`,
     );
 }
