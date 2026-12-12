@@ -1,0 +1,99 @@
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { createMcpHandler, OAuthError, OAuthErrorCode, type OAuthTokenVerifier } from '@modelcontextprotocol/server';
+import { requireBearerAuth } from '@modelcontextprotocol/express';
+import { toNodeHandler } from '@modelcontextprotocol/node';
+import type { Config } from './config.js';
+import type { Db } from './db.js';
+import { Store } from './store.js';
+import { oauthRouter, SCOPE } from './oauth.js';
+import { adminRouter } from './admin.js';
+import { callLog } from './calllog.js';
+import { mcpServerFactory } from './mcp.js';
+import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
+
+export interface AppOptions {
+  /** Replaces the network fetch of client metadata documents (tests). */
+  fetchMetadata?: MetadataFetcher;
+}
+
+export function createApp(config: Config, db: Db, options: AppOptions = {}) {
+  const store = new Store(db);
+  const app = express();
+  app.disable('x-powered-by');
+  if (config.production) app.set('trust proxy', 1);
+
+  // Pages must not be framed (clickjacking on the consent page).
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "frame-ancestors 'none'",
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    });
+    next();
+  });
+
+  app.get('/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
+  // Everything an agent or a connector touches is logged.
+  const logged = callLog(store);
+  app.use(['/mcp', '/oauth', '/.well-known', '/api/consent'], logged);
+
+  app.use(oauthRouter(config, store, options.fetchMetadata ?? fetchClientMetadata));
+  app.use(adminRouter(config, store));
+
+  // ---- MCP endpoint ------------------------------------------------------
+
+  const verifier: OAuthTokenVerifier = {
+    async verifyAccessToken(token: string) {
+      const found = await store.findToken(token, ['connection', 'access']);
+      if (!found) throw new OAuthError(OAuthErrorCode.InvalidToken, 'unknown, revoked or expired token');
+      return {
+        token,
+        clientId: found.client_id ?? 'connection-token',
+        scopes: [SCOPE],
+        expiresAt: Math.floor(found.expires_at.getTime() / 1000),
+        resource: config.mcpUrl,
+        extra: { agentId: found.agent_id, authKind: found.kind === 'access' ? 'oauth' : 'token' },
+      };
+    },
+  };
+
+  const mcpHandler = createMcpHandler(mcpServerFactory(config, store), {
+    legacy: 'stateless',
+    onerror: (err) => console.error('mcp', err.message),
+  });
+  const serveMcp = toNodeHandler(mcpHandler, { onerror: (err) => console.error('mcp adapter', err.message) });
+
+  app.all(
+    '/mcp',
+    express.json({ limit: '1mb' }),
+    requireBearerAuth({
+      verifier,
+      expectedResource: config.mcpUrl,
+      resourceMetadataUrl: new URL('/.well-known/oauth-protected-resource/mcp', config.publicUrl).href,
+    }),
+    (req, res) => serveMcp(req, res, req.body),
+  );
+
+  // ---- Web app -----------------------------------------------------------
+
+  const webDir = config.webDir ?? path.resolve(import.meta.dirname, '../../web/dist');
+  if (existsSync(webDir)) {
+    app.use(express.static(webDir, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/|oauth\/|mcp$|\.well-known\/).*/, (_req, res) => {
+      res.set('Cache-Control', 'no-cache').sendFile(path.join(webDir, 'index.html'));
+    });
+  }
+
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error(err);
+    if (!res.headersSent) res.status(500).json({ error: 'server_error' });
+  });
+
+  return { app, store, close: () => mcpHandler.close() };
+}

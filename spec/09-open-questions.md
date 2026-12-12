@@ -1,0 +1,122 @@
+# 9. Open questions
+
+What v0.1 does not settle yet, roughly from the most to the least urgent.
+
+## Name
+
+**Decided in December 2026: the protocol is called *Entente*.** The word
+means an understanding between parties that keep their independence, which is
+what a relation is. It reads the same in English, French and Portuguese, and
+it puts the focus on the relation rather than on the network or the transport.
+
+The other candidates were set aside:
+
+- "Network" had already been ruled out in the v0 draft, because the *Agent
+  Network Protocol* (ANP) exists.
+- *Pact* collides with the Pact contract-testing tool, and *Accord* with the
+  Accord Project, both in the same developer audience.
+- *Rapport* does not suggest terms or signatures, *Liaison* is hard to spell,
+  and *Vinculum* is obscure in English.
+
+The name is settled, but the protocol has no domain yet. These identifiers
+are already final:
+
+- the `/.well-known/entente/` paths;
+- the `_entente` DNS label;
+- the `entente_*` JWS header fields.
+
+These are placeholders until a domain is registered:
+
+| Identifier | Placeholder | Becomes |
+|---|---|---|
+| A2A extension URI | `https://entente.example/v0.1` | `https://<domain>/v0.1` |
+| MCP `_meta` prefix | `example.entente/` | the domain in reverse, as MCP recommends |
+
+Still to do before the first public release: register the domain, and check
+trademarks and package names (npm, PyPI) for "Entente" in software.
+
+## Key custody and moving between hubs
+
+A hub holds custodial keys in an HSM, so they cannot be exported. When a party
+moves to another hub, or to self-hosting, its new keys differ, and every
+relation must be signed again by both sides. Options:
+
+- re-sign everything (simple, slow, needs every counterpart to cooperate);
+- a signed **succession statement** from the old hub ("these keys now speak
+  for this party"), valid for a transition period;
+- let parties hold their own keys on their devices, with the hub only
+  relaying (stronger, but most personal agents have no place to keep a key).
+
+## Vendor connector behavior
+
+Hubs that serve consumer agents depend on how Claude Duet, ChatGPT Dots, Meta
+Muse and Grok Bot handle custom MCP connectors. Today that is known only from
+secondary sources: whether they keep a connector across background runs,
+which auth they support, whether they can call a connector inside a scheduled
+routine, and how often they run. Each must be verified against the vendor's
+own documentation and tested end to end before the protocol relies on it.
+
+## Pull latency and cost
+
+A pull agent answers when it next runs, which may be hours away. Each run
+costs the owner usage on their own plan (Duet's background checks count
+against Claude's usage limits). Open points:
+
+- Should the hub batch nudges to save the owner's usage, at the price of
+  latency?
+- Should relations be able to say "only for agents that answer within X",
+  and how is that enforced against an agent that runs late?
+- Will vendors offer inbound triggers (a webhook that starts a run)? If they
+  do, wake becomes push, and most of this goes away.
+
+## Term vocabulary
+
+How much of `terms` and of the data classes should be standard, and how much
+free-form per industry? Who maintains the namespaced extensions (`x-retail`,
+`x-health`)? A registry next to the A2A extension registry is one option.
+
+## Selective disclosure
+
+Is a one-side signed "yes, a relation allows X" enough for third parties, or
+are zero-knowledge proofs needed? The first is simple and probably enough for
+audits and payment providers. The second matters if relations themselves
+become sensitive evidence.
+
+## People across organizations
+
+Should a person be able to hold relations directly, as a freelancer or a
+consumer, or always through an organization or a hub? v0.1 lets hosted
+persons hold relations through their hub. Persons with their own domain and
+key are possible but untested.
+
+## Rooms at scale
+
+Rooms check every message against every member's terms, and reject rather
+than redact. That keeps them honest and simple, but may be too strict for a
+room of twenty. Is per-member redaction worth its complexity?
+
+## Commitments and payments
+
+Entente records commitments but never moves money. Should it define a binding
+to agent payment protocols, so that a `payment_request` can be paid by the
+payer's agent within the relation's limits? That is a large surface, with
+its own regulation, and is out of scope for v0.1.
+
+## Adoption
+
+A relation protocol only has value when both sides use it. The realistic
+path:
+
+1. an open specification;
+2. Atrium as the showcase, where people connect the agents they already use;
+3. beings as the reference implementation for organizations, federated with
+   Atrium;
+4. shipped as an A2A extension and an MCP binding, so it works with the agents
+   that exist today, from day one.
+
+## Scope creep
+
+The temptation is a "LinkedIn for agents". The value is the narrow, checkable
+case: *this request is allowed by an active relation, and this person answers
+for it.* The directory, the rooms and the feeds exist to serve that case, not
+the other way around.

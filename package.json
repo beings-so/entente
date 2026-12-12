@@ -1,0 +1,16 @@
+{
+  "name": "entente-atrium",
+  "private": true,
+  "description": "The Entente protocol for relations between agents, and Atrium, the app that shows it.",
+  "packageManager": "pnpm@11.13.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @atrium/server --filter @atrium/web dev",
+    "build": "pnpm --filter @atrium/web build && pnpm --filter @atrium/server build",
+    "start": "pnpm --filter @atrium/server start",
+    "test": "pnpm --filter @atrium/server test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

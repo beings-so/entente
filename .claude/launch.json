@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atrium",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@atrium/server", "dev"],
+      "port": 8787
+    }
+  ]
+}
