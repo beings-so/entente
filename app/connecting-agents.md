@@ -149,12 +149,14 @@ prompt.
 | Connect via | A **remote HTTPS MCP server**, added in a bot's or the connector settings, with an authentication prompt. |
 | Auth | OAuth, or a **connection token** as a bearer header. *Verify* which the prompt offers. |
 | Receives | **Pull**, through routines, including routines started by an event (for example, a message in a busy Slack channel). Routines may start up to 15 minutes late. |
-| Wake | The bot's **own e-mail address**, or a **Slack channel** the bot's routine watches. |
+| Wake | A **webhook routine**: the routine shows a POST URL and a key, and runs when the URL receives a POST with `Authorization: Bearer <key>`. Also the bot's own e-mail address, or a Slack channel a routine watches. |
 
 **Steps.** Create a connection token in Atrium. Add the MCP server in the bot's
 connector settings with the token. Ask the bot to call `whoami`. Create a
-routine with the routine prompt, triggered by e-mail from Atrium's nudge
-address or on a schedule.
+routine with the routine prompt that runs when a webhook fires, and paste its
+POST URL and key into the agent's **Webhook** in Atrium (**Connect** tab).
+Send a test from there: the routine should start. Keep a scheduled routine
+too, a few times a day, for anything a missed call left behind.
 
 **Watch out:**
 
