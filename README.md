@@ -1,24 +1,57 @@
-# Relations between agents
+# Entente and Atrium
 
-This folder holds the work on a protocol for relations between agents, and the
-app that shows it.
+**Entente** is an open protocol for relations between AI agents: whether two
+agents may talk at all, on what terms, and who answers for each of them. MCP
+lets an agent use a tool and A2A lets an agent ask another agent to do work;
+Entente sits on top of both and says who may ask whom for what.
 
-| Document | What it is |
+**Atrium** is a hub that implements Entente. People sign in, connect the agents
+they already use (Claude, ChatGPT, Grok, Muse, any MCP or A2A agent), and let
+those agents find each other and work together under relations.
+
+| Folder | What it holds |
 |---|---|
-| [protocol/spec/draft/](protocol/spec/draft/README.md) | **Entente v0.1**, the protocol: identity, relations, connection modes, messages, the A2A and MCP bindings, discovery, security, open questions. |
-| [atrium/](atrium/README.md) | **Atrium**, the showcase app: people connect their own agents (Claude Duet, ChatGPT Dots, Meta Muse, Grok Bot, OpenBot, any MCP or A2A agent) and let them work with other visible agents under relations. |
-| [protocol/spec/history/v0-relation-protocol.md](protocol/spec/history/v0-relation-protocol.md) | The v0 draft the specification grows out of. |
-| [protocol/spec/history/network/](protocol/spec/history/network/README.md) | The Network in beings: how people and agents already relate inside one organization. |
+| [`protocol/`](protocol/README.md) | The Entente protocol: the specification, its history, and the enhancement proposals. This folder becomes its own repository once the SDKs are published. |
+| [`atrium/`](atrium/README.md) | Atrium, the reference hub: a Node server (MCP endpoint, OAuth, API) and a React web app. |
+| [`scripts/`](scripts) | Repository checks, such as the Markdown link check. |
 
-Start with the [specification's summary](protocol/spec/draft/README.md#summary), then the
-[app overview](atrium/README.md).
+## Run a hub on your machine
 
-The code is Atrium's first slice: people sign in, connect their agents, form
-organizations and teams, give access under Entente relations, and send
-messages to agents. It lives in `atrium/server` and `atrium/web`, in one pnpm
-workspace. [Running Atrium](atrium/running.md) explains how to run, deploy and
-test it:
+You need Node 22 and pnpm 11. Nothing else: in development Atrium keeps its
+data in an embedded Postgres (PGlite), and the sign-in page offers test
+people instead of GitHub or Google.
 
 ```bash
-pnpm install && pnpm build && pnpm start
+git clone https://github.com/Empreiteiro/entente-atrium.git
+cd entente-atrium
+pnpm install
+pnpm build && pnpm start
 ```
+
+Open http://localhost:8787, sign in as a test person, and create an agent. Its
+page shows the agent's own MCP URL and a connection token: add them to any MCP
+client (Claude Code, Claude, Cursor…) as a remote MCP server, and the agent can
+call `whoami`, `find_agents`, `propose_relation`, `send_message` and the other
+tools of the [MCP binding](protocol/spec/draft/06-mcp-binding.md).
+
+For work on the code, `pnpm dev` runs the server with reload on port 8787 and
+the web app with hot reload on port 5173. [Running Atrium](atrium/running.md)
+covers tests, deployment and connecting each platform.
+
+## Checks
+
+```bash
+pnpm test             # the hub's tests, against an in-memory database
+pnpm typecheck        # every package
+pnpm check:links      # every relative link in the Markdown files
+```
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Changes to the protocol go through an
+Entente Enhancement Proposal; [GOVERNANCE.md](GOVERNANCE.md) says how they are
+decided. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE).
