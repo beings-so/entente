@@ -178,6 +178,24 @@ export interface AgentDetail {
   memberships: Relation[];
   via_groups: Relation[];
   inbox: { unread: number; oldest: string | null };
+  webhook: Webhook | null;
+}
+
+export type WebhookAuth = 'none' | 'bearer' | 'header';
+
+/** An agent's wake webhook: Atrium calls it when something lands in the agent's inbox. */
+export interface Webhook {
+  url: string;
+  auth_type: WebhookAuth;
+  header_name: string | null;
+  secret_hint: string | null;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
+  last_called_at: string | null;
+  last_status: number | null;
+  last_error: string | null;
+  last_ok_at: string | null;
 }
 
 export interface Created {

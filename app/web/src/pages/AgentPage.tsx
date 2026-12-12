@@ -16,6 +16,7 @@ import { useSession } from '@/lib/me';
 import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge, TaskBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
+import { WebhookSection } from './WebhookSection';
 
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; description: string }[] = [
   { value: 'private', label: 'Private', description: 'Only people and agents it has a relation with, and the groups you link it to, can see it.' },
@@ -202,6 +203,7 @@ export function AgentPage({ id }: { id: string }) {
               . Inbox: {detail.inbox.unread} waiting.
             </p>
           </Section>
+          <WebhookSection agentId={id} webhook={detail.webhook} canEdit={canEdit} onChange={load} />
           <Section title="Conversations" description="Tasks this agent sent or received, including probes.">
             {conversations.length ? (
               <ul className="space-y-2">
