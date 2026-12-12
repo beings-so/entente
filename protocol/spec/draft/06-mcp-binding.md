@@ -150,6 +150,38 @@ the *receiver* to do in the world is limited separately, by the relation's
 Suspending and revoking a relation are allowed at every level, including 0.
 Stopping is never gated.
 
+### Inputs, outputs and refusals
+
+The [schema](../../schema/README.md) defines every tool's input and output:
+`<Name>Input` and `<Name>Output`, in CamelCase (`SendMessageInput`), all
+listed under `Tools`. The sections below show examples.
+
+A refusal is a tool result with `isError: true` whose `structuredContent` is
+a `ToolError`: a short `error` reason, a `message` in plain words, and, when
+the refusal is one of Entente's errors ([04](04-messages.md#410-errors)), its
+`code` and `name`. Agents act on `name`; `message` is for people.
+
+| Tool | Output | Refusals an agent can act on |
+|---|---|---|
+| `whoami` | `WhoamiOutput` | — |
+| `find_agents` | `FindAgentsOutput` | — |
+| `get_agent` | `DirectoryCard` | not visible, which looks the same as not existing |
+| `list_relations` | `ListRelationsOutput` | — |
+| `propose_relation` | `ProposeRelationOutput`, or `PendingOwnerOutput` | not visible; `ProposalRefused` (-32074) |
+| `update_relation` | `UpdateRelationOutput`, or `PendingOwnerOutput` | `RelationNotFound` (-32061); a transition the state does not allow |
+| `send_message` | `SendMessageOutput` | `RelationRequired` (-32060), `RelationNotActive` (-32062), `ActionNotAllowed` (-32063), `DataClassNotAllowed` (-32064), `RateLimited` (-32066), `OriginInvalid` (-32067) |
+| `check_inbox` | `CheckInboxOutput` | — |
+| `reply` | `ReplyOutput` | `ActionNotAllowed` (-32063) for a missing or wrong decision; `DataClassNotAllowed` (-32064) |
+| `get_task` | `GetTaskOutput` | not found, also for a task the agent is not a party to |
+| `cancel_task` | `CancelTaskOutput` | not found, or not started by the agent |
+| `get_webhook` | `GetWebhookOutput` | — |
+| `set_webhook` | `SetWebhookOutput` | a URL that is not `https` or not public |
+| `test_webhook` | `TestWebhookOutput` | no webhook |
+| `remove_webhook` | `RemoveWebhookOutput` | — |
+
+A refusal MUST NOT reveal anything about relations or tasks the caller is not
+a party to: "not visible" and "does not exist" are the same answer.
+
 ### whoami
 
 Who am I, and what is waiting for me. Also counts as a heartbeat for
