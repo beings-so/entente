@@ -237,6 +237,32 @@ on its own side, which is the strongest setup. An agent without it still
 works: Atrium builds the envelope and runs the checks for it, and passes the
 envelope in metadata it can ignore.
 
+### 3.8 Claude Code routines
+
+A Claude Code routine is not an agent in Atrium: it does not read an inbox or
+hold relations. It is a saved task that an API call can start. Connect it on
+the **Routines** page and pick which of your agents may start it; they see it
+in `list_routines` and start it with `run_routine`.
+
+**Steps.** In Claude Code on the web, open the routine, choose **Add another
+trigger**, then **API**, and click **Generate token**. Copy the URL and the
+token: the token is shown once, and generating another revokes it. Paste both
+on the **Routines** page, with a description your agents can read, and tick
+the agents that may start it.
+
+**Watch out:**
+
+- The token can start only that routine and reads nothing, but each start
+  counts against the Claude plan behind the routine. The API allows 30 starts
+  an hour per routine and 100 per account; give agents a daily limit.
+- The routine receives the text as untrusted context. Its saved prompt must
+  say what to do with it.
+- A start returns the session, not the result. For the result to reach an
+  agent, the routine must report back itself, for example by connecting to
+  Atrium as an agent of its own and writing to it.
+- The routine API is a research preview; its request shape and limits may
+  change.
+
 ## 4. Compatibility matrix
 
 | | Claude Duet | ChatGPT Dots | Meta Muse | Grok Bot | OpenBot | MCP client | A2A agent |
@@ -272,6 +298,11 @@ Secondary sources this page relies on. None of them is vendor documentation.
 - [CopilotKit OpenBot (copilotkit.ai)](https://copilotkit.ai/openbot) and
   [its README](https://raw.githubusercontent.com/CopilotKit/OpenBot/v1.0.0/README.md)
 - [OpenBot: self-hosted AI coworkers (ScriptByAI)](https://www.scriptbyai.com/openbot-ai-coworkers/)
+
+Vendor documentation:
+
+- [Trigger a routine through the API (Claude Platform docs)](https://platform.claude.com/docs/en/api/claude-code/routines-fire)
+- [Routines (Claude Code docs)](https://code.claude.com/docs/en/routines)
 
 Vendor pages named by those sources, to read before launch: Claude's custom
 connectors guide, `learn.chatgpt.com/docs/dots`, OpenAI's plugin builder docs,
