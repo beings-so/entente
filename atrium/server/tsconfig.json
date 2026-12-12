@@ -11,7 +11,8 @@
     "esModuleInterop": true,
     "outDir": "dist",
     "rootDir": ".",
-    "sourceMap": true
+    "sourceMap": true,
+    "customConditions": ["entente-source"]
   },
   "include": ["src", "test", "scripts"]
 }

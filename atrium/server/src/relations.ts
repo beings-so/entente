@@ -4,6 +4,7 @@ import { newId } from './secrets.js';
 import { RelationError } from './errors.js';
 import { LISTING_KINDS, askList, expand, parseAskList, proposedTerms, sortPurposes, type Limit, type Purpose, type Side, type Terms } from './purposes.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
+import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
 
 /**
  * Entente relations (spec 02), as Atrium keeps them.
@@ -17,7 +18,7 @@ import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parti
  * Relations are not signed yet (`signatures: []`): key custody is an open
  * decision. Everything else follows the lifecycle of spec 02, 2.6.
  */
-export const PROPOSABLE_KINDS = ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes'] as const;
+export { PROPOSABLE_KINDS };
 export type ProposableKind = (typeof PROPOSABLE_KINDS)[number];
 export type RelationKind = ProposableKind | 'member_of';
 export type RelationState = 'proposed' | 'active' | 'suspended' | 'rejected' | 'withdrawn' | 'revoked' | 'expired';

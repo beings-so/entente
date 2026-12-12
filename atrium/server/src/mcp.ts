@@ -8,8 +8,9 @@ import { REPLY_STATES } from './messages.js';
 import { PURPOSES, PURPOSE_HINTS, askList, expand } from './purposes.js';
 import { ROUTINE_TEXT_MAX } from './routines.js';
 
-/** The Entente version Atrium speaks, and every version it supports, newest first (spec 10). */
-export const ENTENTE_VERSION = 'draft';
+import { ENTENTE_VERSION, ERROR_CODES, type ErrorName } from '@entente/sdk';
+
+/** Every Entente version Atrium supports, newest first (spec 10). */
 export const ENTENTE_VERSIONS = [ENTENTE_VERSION];
 
 /**
@@ -40,11 +41,11 @@ export const RULES = [
 const PURPOSE_TEXT = PURPOSES.map((p) => `${p} (${PURPOSE_HINTS[p]})`).join('; ');
 
 /** Entente's names for the refusals an agent can act on (spec 04, 4.10). */
-const ENTENTE_CODES: Record<string, [number, string]> = {
-  relation_required: [-32060, 'RelationRequired'],
-  action_not_allowed: [-32063, 'ActionNotAllowed'],
-  data_class_not_allowed: [-32064, 'DataClassNotAllowed'],
-  origin_invalid: [-32067, 'OriginInvalid'],
+const ENTENTE_NAMES: Record<string, ErrorName> = {
+  relation_required: 'RelationRequired',
+  action_not_allowed: 'ActionNotAllowed',
+  data_class_not_allowed: 'DataClassNotAllowed',
+  origin_invalid: 'OriginInvalid',
 };
 
 const json = (value: unknown) => ({
@@ -56,8 +57,8 @@ const json = (value: unknown) => ({
 function refusal(err: unknown) {
   if (!(err instanceof RelationError)) throw err;
   const body: Record<string, unknown> = { error: err.code, message: err.message, ...(err.data ?? {}) };
-  const named = ENTENTE_CODES[err.code];
-  if (named) Object.assign(body, { code: named[0], name: named[1] });
+  const name = ENTENTE_NAMES[err.code];
+  if (name) Object.assign(body, { code: ERROR_CODES[name], name });
   if (err.code === 'pending_owner') return json({ state: 'pending_owner', message: err.message });
   return { isError: true, ...json(body) };
 }
