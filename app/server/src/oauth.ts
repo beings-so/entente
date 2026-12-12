@@ -21,14 +21,36 @@ import { newId, newOpaque, pkceChallenge, safeEqual, sha256 } from './secrets.js
  * - Authorization code with PKCE S256 only. Refresh tokens rotate; reusing an
  *   old one ends the whole family.
  * - Consent: the person signs in and picks one of their own agents, or makes
- *   a new one, for the connector to act as.
+ *   a new one, for the connector to act as. A connector added with an agent's
+ *   own MCP URL (`/mcp/{agent_id}`) names that agent as its resource
+ *   (RFC 8707), and the person only confirms it.
  */
 export const SCOPE = 'atrium';
 const CIMD_CACHE_MS = 60 * 60 * 1000;
 
-export function protectedResourceMetadata(config: Config) {
+const AGENT_ID = /^agt_[0-9A-Za-z]{16}$/;
+
+/** One agent's own MCP URL. A connector added with it can only act as that agent. */
+export function agentMcpUrl(config: Config, agentId: string): string {
+  return `${config.mcpUrl.href.replace(/\/$/, '')}/${agentId}`;
+}
+
+/**
+ * The agent a resource names: an id for an agent's own MCP URL, null for the
+ * shared MCP URL, undefined when it is no resource of this hub.
+ */
+export function resourceAgent(config: Config, resource: string): string | null | undefined {
+  if (sameResource(resource, config.mcpUrl.href)) return null;
+  const base = config.mcpUrl.href.replace(/\/$/, '') + '/';
+  const rest = resource.replace(/#.*$/, '').replace(/\/$/, '');
+  if (!rest.startsWith(base)) return undefined;
+  const id = rest.slice(base.length);
+  return AGENT_ID.test(id) ? id : undefined;
+}
+
+export function protectedResourceMetadata(config: Config, resource = config.mcpUrl.href) {
   return {
-    resource: config.mcpUrl.href,
+    resource,
     authorization_servers: [config.publicUrl.origin],
     scopes_supported: [SCOPE],
     bearer_methods_supported: ['header'],
@@ -80,6 +102,18 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
   router.get(['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'], (_req, res) => {
     res.json(protectedResourceMetadata(config));
   });
+  router.get('/.well-known/oauth-protected-resource/mcp/:agentId', async (req, res) => {
+    const agent = AGENT_ID.test(req.params.agentId) ? await store.getAgent(req.params.agentId) : undefined;
+    if (!agent || agent.revoked_at) return res.status(404).json({ error: 'not_found' });
+    res.json(protectedResourceMetadata(config, agentMcpUrl(config, agent.id)));
+  });
+
+  /** Whether `resource`, when given, is this hub's MCP URL or the agent's own one. */
+  const resourceFits = (resource: string | undefined, agentId: string) => {
+    if (!resource) return true;
+    const named = resourceAgent(config, resource);
+    return named === null || named === agentId;
+  };
   router.get('/.well-known/oauth-authorization-server', (_req, res) => {
     res.json(authorizationServerMetadata(config));
   });
@@ -168,7 +202,12 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
     };
     if (q.response_type !== 'code') return back('unsupported_response_type', 'only response_type=code is supported');
     if (!q.code_challenge || q.code_challenge_method !== 'S256') return back('invalid_request', 'PKCE with S256 is required');
-    if (q.resource && !sameResource(q.resource, config.mcpUrl.href)) return back('invalid_target', `the only resource is ${config.mcpUrl.href}`);
+    if (q.resource) {
+      const named = resourceAgent(config, q.resource);
+      if (named === undefined) return back('invalid_target', `the resource is ${config.mcpUrl.href} or an agent's own MCP URL`);
+      const agent = named ? await store.getAgent(named) : undefined;
+      if (named && (!agent || agent.revoked_at)) return back('invalid_target', 'no such agent on this hub');
+    }
 
     const id = newOpaque();
     await store.createAuthRequest({
@@ -191,7 +230,11 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
     const client = await store.getClient(request.client_id);
     res.locals.clientId = request.client_id;
     const user = await auth.user(req);
-    const agents = user ? (await store.listAgents({ ownerId: user.id })).filter((a) => !a.revoked_at) : [];
+    // A connector added with an agent's own MCP URL can only act as that agent.
+    const named = request.resource ? resourceAgent(config, request.resource) : null;
+    const fixed = named ? await store.getAgent(named) : undefined;
+    let agents = user ? (await store.listAgents({ ownerId: user.id })).filter((a) => !a.revoked_at) : [];
+    if (named) agents = agents.filter((a) => a.id === named);
     res.json({
       client: {
         name: client?.metadata.client_name ?? null,
@@ -205,6 +248,8 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
       signed_in: !!user,
       user: user ? { name: user.name, handle: user.handle } : null,
       agents: agents.map((a) => ({ id: a.id, name: a.name, handle: a.handle, platform: a.platform, last_seen_at: a.last_seen_at })),
+      // Set when the connector's URL names one agent: the person only confirms it.
+      for_agent: fixed ? { id: fixed.id, name: fixed.name, mine: !!user && fixed.owner_id === user.id && !fixed.revoked_at } : null,
     });
   });
 
@@ -226,7 +271,15 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
     }
 
     let agentId: string;
-    if (body.new_agent) {
+    const named = request.resource ? resourceAgent(config, request.resource) : null;
+    if (named) {
+      // The connector's URL names the agent; the person cannot pick another.
+      const agent = await store.getAgent(named);
+      if (body.new_agent || (body.agent_id !== undefined && body.agent_id !== named) || !agent || agent.owner_id !== user.id || agent.revoked_at) {
+        return res.status(400).json({ error: 'invalid_agent', message: 'This connector was added with the MCP URL of one agent, and only an owner of that agent can connect it.' });
+      }
+      agentId = agent.id;
+    } else if (body.new_agent) {
       const { name, platform } = body.new_agent;
       if (typeof name !== 'string' || !name.trim() || name.length > 80) {
         return res.status(400).json({ error: 'invalid_name', message: 'Give the agent a name, up to 80 characters.' });
@@ -301,8 +354,8 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
         if (!grant || grant.client_id !== clientId) throw new OAuthFailure('invalid_grant', 'the code is invalid, expired or already used');
         if (body.redirect_uri && body.redirect_uri !== grant.redirect_uri) throw new OAuthFailure('invalid_grant', 'redirect_uri does not match');
         if (!safeEqual(pkceChallenge(body.code_verifier), grant.code_challenge)) throw new OAuthFailure('invalid_grant', 'PKCE verification failed');
-        if (body.resource && !sameResource(body.resource, config.mcpUrl.href)) throw new OAuthFailure('invalid_target', 'unknown resource');
-        const tokens = await store.issueOAuthTokens(grant.agent_id, clientId, config.mcpUrl.href, SCOPE);
+        if (!resourceFits(body.resource, grant.agent_id)) throw new OAuthFailure('invalid_target', 'unknown resource');
+        const tokens = await store.issueOAuthTokens(grant.agent_id, clientId, grant.resource ?? config.mcpUrl.href, SCOPE);
         res.locals.agentId = grant.agent_id;
         return res.json(tokenResponse(tokens));
       }
@@ -311,9 +364,9 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
         if (!body.refresh_token) throw new OAuthFailure('invalid_request', 'refresh_token is required');
         const old = await store.findToken(body.refresh_token, ['refresh']);
         if (!old || old.client_id !== clientId) throw new OAuthFailure('invalid_grant', 'the refresh token is invalid or expired');
-        if (body.resource && !sameResource(body.resource, config.mcpUrl.href)) throw new OAuthFailure('invalid_target', 'unknown resource');
+        if (!resourceFits(body.resource, old.agent_id)) throw new OAuthFailure('invalid_target', 'unknown resource');
         await store.revokeToken(old.id);
-        const tokens = await store.issueOAuthTokens(old.agent_id, clientId, config.mcpUrl.href, SCOPE, old.family_id ?? undefined);
+        const tokens = await store.issueOAuthTokens(old.agent_id, clientId, old.resource ?? config.mcpUrl.href, SCOPE, old.family_id ?? undefined);
         res.locals.agentId = old.agent_id;
         return res.json(tokenResponse(tokens));
       }

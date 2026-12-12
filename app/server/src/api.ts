@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
 import type { Config } from './config.js';
+import { agentMcpUrl } from './oauth.js';
 import type { User } from './accounts.js';
 import type { Auth } from './auth.js';
 import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visibility } from './store.js';
@@ -168,7 +169,7 @@ export function apiRouter(hub: Hub): Router {
     const saved = typeof description === 'string' && description.trim() ? await store.updateAgent(agent.id, { description: description.trim().slice(0, 500) }) : agent;
     res.status(201).json({
       agent: { ...saved, key: agentKey(agent.id), party: partyId(agent, config.publicUrl) },
-      mcp_url: config.mcpUrl.href,
+      mcp_url: agentMcpUrl(config, agent.id),
       connection_token: connectionToken,
     });
   });
@@ -189,7 +190,7 @@ export function apiRouter(hub: Hub): Router {
       agent: { ...agent, key, party: partyId(agent, config.publicUrl) },
       owner: owner ?? null,
       mine: agent.owner_id === user.id,
-      mcp_url: config.mcpUrl.href,
+      mcp_url: agentMcpUrl(config, agent.id),
       tokens,
       relations: await renderRelations(direct, user),
       memberships: await renderRelations(memberships, user),
@@ -291,7 +292,7 @@ export function apiRouter(hub: Hub): Router {
   router.post('/api/agents/:id/token', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
     if (agent.revoked_at) throw fail('revoked', 'This agent was revoked.', 409);
-    res.json({ connection_token: await store.issueConnectionToken(agent.id), mcp_url: config.mcpUrl.href });
+    res.json({ connection_token: await store.issueConnectionToken(agent.id), mcp_url: agentMcpUrl(config, agent.id) });
   });
 
   router.post('/api/agents/:id/revoke', auth.requireUser, async (req, res) => {

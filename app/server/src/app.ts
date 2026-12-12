@@ -7,7 +7,7 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import type { Config } from './config.js';
 import type { Db } from './db.js';
 import { Store } from './store.js';
-import { oauthRouter, SCOPE } from './oauth.js';
+import { agentMcpUrl, oauthRouter, SCOPE } from './oauth.js';
 import { apiRouter, type Hub } from './api.js';
 import { Auth, type Fetch } from './auth.js';
 import { Accounts } from './accounts.js';
@@ -87,20 +87,22 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
 
   // ---- MCP endpoint ------------------------------------------------------
 
-  const verifier: OAuthTokenVerifier = {
+  /** Checks a token. On an agent's own MCP URL (`/mcp/{agent_id}`), only that agent's tokens work. */
+  const verifierFor = (resource: URL, agentId?: string): OAuthTokenVerifier => ({
     async verifyAccessToken(token: string) {
       const found = await store.findToken(token, ['connection', 'access']);
       if (!found) throw new OAuthError(OAuthErrorCode.InvalidToken, 'unknown, revoked or expired token');
+      if (agentId && found.agent_id !== agentId) throw new OAuthError(OAuthErrorCode.InvalidToken, 'this token belongs to another agent; use that agent\'s own MCP URL');
       return {
         token,
         clientId: found.client_id ?? 'connection-token',
         scopes: [SCOPE],
         expiresAt: Math.floor(found.expires_at.getTime() / 1000),
-        resource: config.mcpUrl,
+        resource,
         extra: { agentId: found.agent_id, authKind: found.kind === 'access' ? 'oauth' : 'token' },
       };
     },
-  };
+  });
 
   const mcpHandler = createMcpHandler(mcpServerFactory(hub), {
     legacy: 'stateless',
@@ -112,10 +114,28 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     '/mcp',
     express.json({ limit: '1mb' }),
     requireBearerAuth({
-      verifier,
+      verifier: verifierFor(config.mcpUrl),
       expectedResource: config.mcpUrl,
       resourceMetadataUrl: new URL('/.well-known/oauth-protected-resource/mcp', config.publicUrl).href,
     }),
+    (req, res) => serveMcp(req, res, req.body),
+  );
+
+  // One agent's own MCP URL: a connector added with it signs in as that agent, without a choice.
+  app.all(
+    '/mcp/:agentId',
+    express.json({ limit: '1mb' }),
+    async (req, res, next) => {
+      const agentId = req.params.agentId as string;
+      const agent = /^agt_[0-9A-Za-z]{16}$/.test(agentId) ? await store.getAgent(agentId) : undefined;
+      if (!agent || agent.revoked_at) return res.status(404).json({ error: 'not_found', message: 'No such agent on this hub.' });
+      const resource = new URL(agentMcpUrl(config, agent.id));
+      requireBearerAuth({
+        verifier: verifierFor(resource, agent.id),
+        expectedResource: resource,
+        resourceMetadataUrl: new URL(`/.well-known/oauth-protected-resource/mcp/${agent.id}`, config.publicUrl).href,
+      })(req, res, next);
+    },
     (req, res) => serveMcp(req, res, req.body),
   );
 
