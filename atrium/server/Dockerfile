@@ -1,6 +1,7 @@
 # Atrium: one container serving the MCP endpoint, the OAuth server, the app
-# API and the built web app. Build from the repository root, since
-# the server and the web app share one pnpm workspace and lockfile:
+# API and the built web app. Build from the repository root, since the
+# server, the web app and the Entente SDK share one pnpm workspace and
+# lockfile:
 #
 #   docker build -f atrium/server/Dockerfile .
 #
@@ -13,7 +14,9 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY atrium/server/package.json atrium/server/
 COPY atrium/web/package.json atrium/web/
 COPY protocol/schema/package.json protocol/schema/
+COPY protocol/sdk/typescript/package.json protocol/sdk/typescript/
 RUN pnpm install --frozen-lockfile
+COPY protocol/sdk/typescript protocol/sdk/typescript
 COPY atrium/server atrium/server
 COPY atrium/web atrium/web
 RUN pnpm build
@@ -26,7 +29,9 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY atrium/server/package.json atrium/server/
 COPY atrium/web/package.json atrium/web/
 COPY protocol/schema/package.json protocol/schema/
-RUN pnpm install --frozen-lockfile --prod --filter @atrium/server
+COPY protocol/sdk/typescript/package.json protocol/sdk/typescript/
+RUN pnpm install --frozen-lockfile --prod --filter "@atrium/server..."
+COPY --from=build /repo/protocol/sdk/typescript/dist protocol/sdk/typescript/dist
 COPY --from=build /repo/atrium/server/dist atrium/server/dist
 COPY --from=build /repo/atrium/web/dist atrium/web/dist
 WORKDIR /repo/atrium/server

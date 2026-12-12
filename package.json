@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @atrium/server --filter @atrium/web dev",
-    "build": "pnpm --filter @atrium/web build && pnpm --filter @atrium/server build",
+    "build": "pnpm --filter @entente/sdk build && pnpm --filter @atrium/web build && pnpm --filter @atrium/server build",
     "start": "pnpm --filter @atrium/server start",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
