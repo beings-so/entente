@@ -2,6 +2,7 @@ import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import { newId } from './secrets.js';
 import { RelationError } from './errors.js';
+import { askList, expand, parseAskList, proposedTerms, sortPurposes, type Limit, type Purpose, type Side, type Terms } from './purposes.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
 
 /**
@@ -33,6 +34,17 @@ const PAST: Record<Action, string> = {
   revoke: 'revoked',
 };
 
+/** A relation that lets `sender` ask `target`, and how (spec 02, 2.10). */
+export interface Candidate {
+  relation: Relation;
+  /** The sender's side of the relation. */
+  side: Side;
+  /** Neither side is a group. */
+  direct: boolean;
+  /** The group that carries the relation, when one does. */
+  via: string | null;
+}
+
 export interface AgentRef {
   id: string;
   owner_id: string | null;
@@ -47,7 +59,7 @@ export interface Relation {
   from_party: string;
   to_party: string;
   state: RelationState;
-  terms: { role?: Role; [k: string]: unknown };
+  terms: Terms;
   note: string | null;
   version: number;
   proposed_by: string;
@@ -243,7 +255,7 @@ export class Relations {
         from,
         to,
         autoAccept ? 'active' : 'proposed',
-        JSON.stringify(input.terms ?? {}),
+        JSON.stringify(kind === 'member_of' ? (input.terms ?? {}) : proposedTerms(input.terms)),
         input.note?.slice(0, 500) || null,
         proposer,
         new Date(Date.now() + days * DAY),
@@ -474,26 +486,122 @@ export class Relations {
   }
 
   /**
-   * Whether `sender` may ask the agent `target` (spec 02, 2.10). Looks for an
-   * active `consults` from the sender to the target, or `talks_to` between
-   * them, held directly or through a group on either side. A direct relation
-   * wins over a group's; the group used is returned as `via`.
+   * The active relations that let `sender` ask the agent `target` (spec 02,
+   * 2.10): a `consults` from the sender to the target, or a `talks_to`
+   * between them, held directly or through a group on either side. Direct
+   * relations come first; whether a purpose is allowed is judged per relation.
    */
-  async allows(sender: string, target: string): Promise<{ relation: Relation; via: string | null } | undefined> {
+  async candidates(sender: string, target: string): Promise<Candidate[]> {
     const senderSides = [sender, ...(await this.groupsOf(sender))];
     const targetSides = [target, ...(await this.groupsOf(target))];
     await this.sweep();
     const rows = await this.db.query<Relation>(
       `select * from relations where state = 'active' and (
          (kind in ('consults', 'talks_to') and from_party = any($1) and to_party = any($2))
-         or (kind = 'talks_to' and from_party = any($2) and to_party = any($1)))`,
+         or (kind = 'talks_to' and from_party = any($2) and to_party = any($1)))
+       order by created_at`,
       [senderSides, targetSides],
     );
-    const score = (r: Relation) => (isGroupKey(r.from_party) ? 1 : 0) + (isGroupKey(r.to_party) ? 1 : 0);
-    const best = rows.sort((x, y) => score(x) - score(y))[0];
-    if (!best) return undefined;
-    const via = [best.from_party, best.to_party].find((k) => isGroupKey(k)) ?? null;
-    return { relation: best, via };
+    return rows
+      .map((r) => {
+        const groups = [r.from_party, r.to_party].filter(isGroupKey);
+        const side: Side = senderSides.includes(r.from_party) && targetSides.includes(r.to_party) ? 'from' : 'to';
+        return { relation: r, side, direct: !groups.length, via: groups[0] ?? null };
+      })
+      .sort((x, y) => Number(!x.direct) - Number(!y.direct));
+  }
+
+  /** Whether `sender` may ask `target` anything at all, and under which relation first. */
+  async allows(sender: string, target: string): Promise<{ relation: Relation; via: string | null } | undefined> {
+    const [best] = await this.candidates(sender, target);
+    return best ? { relation: best.relation, via: best.via } : undefined;
+  }
+
+  // ---- what a side may ask (spec 02, 2.12) ----------------------------------
+
+  /**
+   * Sets the list of what one side may ask under a relation, with limits per
+   * purpose. The receiving side may widen or narrow it; the asking side may
+   * only narrow it. A write the receiving side names here no longer needs a
+   * person. In a talks_to, the shared list is split first, so the other side
+   * keeps what it had.
+   */
+  async setAsks(id: string, asking: Side, input: { may_ask: unknown; limits?: Record<string, Limit | undefined> }, actor: Actor): Promise<Relation> {
+    const r = await this.get(id);
+    if (!r || (r.kind !== 'consults' && r.kind !== 'talks_to')) throw new RelationError('not_found', 'No such relation.', 404);
+    if (r.state !== 'active' && r.state !== 'suspended') throw new RelationError('wrong_state', `The relation is ${r.state}.`, 409);
+    if (r.kind === 'consults' && asking !== 'from') throw new RelationError('invalid_side', 'In a consults, only the from side asks.');
+    const list = parseAskList(input.may_ask);
+    const receiver = asking === 'from' ? r.to_party : r.from_party;
+    const asker = asking === 'from' ? r.from_party : r.to_party;
+    const receiving = await this.controls(actor, receiver);
+    if (!receiving) {
+      if (!(await this.controls(actor, asker))) throw new RelationError('not_yours', 'You are not a party to this relation.', 403);
+      const before = new Set(expand(askList(r.kind, r.terms, asking)));
+      if (expand(list).some((p) => !before.has(p))) throw new RelationError('not_yours', 'Only the side being asked can widen what may be asked of it.', 403);
+    }
+    const terms: Terms = { ...r.terms };
+    if (r.kind === 'talks_to') {
+      const shared = terms.may_ask ?? ['*'];
+      terms.may_ask_from = terms.may_ask_from ?? shared;
+      terms.may_ask_to = terms.may_ask_to ?? shared;
+      if (asking === 'from') terms.may_ask_from = list;
+      else terms.may_ask_to = list;
+    } else {
+      terms.may_ask = list;
+    }
+    if (receiving) {
+      const needs = (terms.needs_human?.for ?? []).filter((p) => !list.includes(p));
+      terms.needs_human = needs.length || terms.needs_human?.always ? { ...terms.needs_human, for: needs } : undefined;
+      if (input.limits) {
+        const limits = { ...(terms.limits ?? {}) };
+        for (const [p, limit] of Object.entries(input.limits)) {
+          if (limit) limits[p] = limit;
+          else delete limits[p];
+        }
+        terms.limits = Object.keys(limits).length ? limits : undefined;
+      }
+    }
+    for (const k of Object.keys(terms)) if (terms[k] === undefined) delete terms[k];
+    const [updated] = await this.db.query<Relation>('update relations set terms = $2, version = version + 1 where id = $1 returning *', [id, JSON.stringify(terms)]);
+    const seq = await this.event(id, 'amended', receiving ? receiver : asker, actor, `${asking === 'from' ? 'from' : 'to'} may ask: ${list.join(', ')}`);
+    await this.notify([r.from_party, r.to_party], 'relation_event', seq);
+    return updated!;
+  }
+
+  /**
+   * Allows a purpose from `sender` from now on (spec 02, 2.12, Always): adds it
+   * to the direct relation's list for the sender, or grants a direct consults
+   * when only a group's relation covered the request.
+   */
+  async grant(sender: string, target: string, purpose: Purpose, limit: Limit | undefined, actor: Actor): Promise<Relation> {
+    if (!(await this.controls(actor, target))) throw new RelationError('not_yours', 'Only the side being asked can allow more.', 403);
+    const direct = (await this.candidates(sender, target)).find((c) => c.direct);
+    if (direct) {
+      const list = sortPurposes([...askList(direct.relation.kind, direct.relation.terms, direct.side), purpose]);
+      return this.setAsks(direct.relation.id, direct.side, { may_ask: list, limits: { [purpose]: limit } }, actor);
+    }
+    await this.sweep();
+    const [proposed] = await this.db.query<Relation>(
+      "select * from relations where kind = 'consults' and state = 'proposed' and from_party = $1 and to_party = $2 and proposed_by = $1 limit 1",
+      [sender, target],
+    );
+    if (proposed) {
+      await this.act(proposed.id, 'accept', actor, 'accepted when a held request was allowed');
+      const list = sortPurposes([...askList('consults', proposed.terms, 'from'), purpose]);
+      return this.setAsks(proposed.id, 'from', { may_ask: list, limits: { [purpose]: limit } }, actor);
+    }
+    const days = limit?.until ? Math.min(Math.max(Math.ceil((Date.parse(limit.until) - Date.now()) / DAY), 1), MAX_DAYS) : DEFAULT_DAYS.consults;
+    const terms: Terms = { may_ask: [purpose], ...(limit ? { limits: { [purpose]: limit } } : {}) };
+    const id = newId('rel');
+    const [relation] = await this.db.query<Relation>(
+      `insert into relations (id, kind, from_party, to_party, state, terms, note, proposed_by, valid_until, decided_at, decided_by)
+       values ($1, 'consults', $2, $3, 'active', $4, $5, $3, $6, now(), $7) returning *`,
+      [id, sender, target, JSON.stringify(terms), `Granted when a held request for ${purpose} was allowed.`, new Date(Date.now() + days * DAY), actorRef(actor)],
+    );
+    const seq = await this.event(id, 'granted', target, actor, `may ask: ${purpose}`);
+    await this.notify([sender, target], 'relation_event', seq);
+    return relation!;
   }
 
   /**
