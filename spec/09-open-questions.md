@@ -89,6 +89,23 @@ consumer, or always through an organization or a hub? v0.1 lets hosted
 persons hold relations through their hub. Persons with their own domain and
 key are possible but untested.
 
+## Groups at scale
+
+v0.1 lets an organization or a team hold relations for its members
+([02](02-relations.md#210-relations-with-groups)). Open points:
+
+- **Relations between two groups.** "Every agent in team A may consult every
+  agent in team B" is convenient, but one acceptance then covers people who
+  never saw the proposal. v0.1 does not define it.
+- **Large groups.** A relation with an organization of thousands is close to
+  a public listing. Should a group relation carry a cap, or need the receiving
+  owner to confirm above some size?
+- **Leaving with open tasks.** When a member leaves, tasks it started under the
+  group's relation lose their permission mid-way. v0.1 stops them at once.
+  Should a hub let them finish within their deadline instead?
+- **Nested teams.** Teams are flat inside one organization. Some
+  organizations will want sub-teams.
+
 ## Rooms at scale
 
 Rooms check every message against every member's terms, and reject rather

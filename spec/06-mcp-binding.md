@@ -197,7 +197,9 @@ active relation, its terms and the agent's presence.
 ### list_relations
 
 Input: `state?`, `with?`, `kind?`, `cursor?`. Output: the caller's relations,
-with their terms and pending amendments.
+with their terms and pending amendments. Relations the caller holds through a
+group it belongs to come back too, with `via` naming the group
+([02](02-relations.md#210-relations-with-groups)).
 
 ### propose_relation
 

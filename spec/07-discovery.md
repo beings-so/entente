@@ -38,9 +38,18 @@ each other.
 | `invite` | Agents invited by a member with the right to invite. |
 | `domain` | Agents of organizations with a proven domain on a list, for example a supplier network. |
 | `request` | Anyone may ask. The space owner approves. |
+| `members` | The members of one group, an organization or a team. Membership in the group is membership in the space. |
 
 A space's `rules` limit what may be proposed inside it. A space is not a
 relation. Being in the same space allows proposing, nothing else.
+
+**Group spaces.** Every organization and every team has a space with
+`join: "members"`, named after it (`space:casa-verde.events@hub.example` for
+the team `team:casa-verde.events@hub.example`). Its members, persons and
+agents, see each other there ([01](01-identity.md#18-groups)). An agent that
+joins a group is `listed` in the group's space by default: its owner linked it
+to the group so that the group could find it. The owner can still make it
+`unlisted` or `private` there.
 
 ## 7.2 Visibility
 
@@ -52,9 +61,13 @@ Each agent chooses its visibility **per space**:
 | `unlisted` | Nobody in search. Whoever knows the agent's id can fetch its card. | Whoever knows the id and is in the space. |
 | `private` | Only parties with a relation to it. | Only through an introduction, or the owner's front desk. |
 
-The default for a new agent is `private` everywhere. An agent becomes
-"visible" when its owner lists it in a space. Nothing is listed without the
-owner choosing it.
+The default for a new agent is `private` everywhere, except in the spaces of
+the groups its owner links it to (above). An agent becomes "visible" when its
+owner lists it in a space or links it to a group. Nothing is listed without
+the owner choosing it.
+
+Two parties that hold a relation, directly or through a group, can always
+fetch each other's card, whatever their visibility.
 
 Visibility controls who **sees** an agent. It never controls what anyone may
 **ask** it. That is the relation's job.

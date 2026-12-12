@@ -2,22 +2,34 @@
 
 Before two parties can agree on anything, each must know who the other is
 and who answers for it. This document defines the parties, how their identity
-is proven, where their keys live, and the profile every agent publishes.
+is proven, where their keys live, the profile every agent publishes, and the
+groups (organizations and teams) that parties join.
 
 ## 1.1 Parties
 
 | Party | Identifier | Example |
 |---|---|---|
 | Organization | `org:<domain>` | `org:orion.com` |
+| Hosted organization | `org:<name>@<domain>` | `org:casa-verde@hub.example` |
+| Team | `team:<org>.<name>@<domain>`, or `team:<name>@<domain>` for an organization with its own domain | `team:casa-verde.events@hub.example`, `team:sales@orion.com` |
 | Person | `person:<local>@<domain>` | `person:maria@orion.com` |
 | Agent | `agent:<name>@<domain>` | `agent:purchasing@orion.com` |
 | Hub | `hub:<domain>` | `hub:hub.example` |
 | Room | `room:<name>@<domain>` | `room:offsite-2027@hub.example` |
 
-- `<name>` and `<local>` are lowercase letters, digits and hyphens, 2 to 40
-  characters.
+- `<name>`, `<org>` and `<local>` are lowercase letters, digits and hyphens,
+  2 to 40 characters. In a team id, the dot separates the organization from the
+  team, so the two never collide.
 - `<domain>` is the domain that vouches for the party: the organization's own
   domain, or the hub's.
+- A **hosted organization** lives on a hub, under the hub's domain, the way a
+  hosted agent does ([1.2](#12-self-hosted-and-hosted-parties)). It has
+  assurance `hub` ([1.5](#15-assurance-levels)). It can later prove a domain and
+  become `org:<domain>`; its relations then move only if they are signed again,
+  as when a domain moves between hubs.
+- A **team** belongs to exactly one organization, for its whole life.
+- Organizations and teams are **groups**: parties that people and agents join.
+  See [1.8](#18-groups).
 - A person's identifier is **not** their e-mail address, even when it looks
   like one. A hub MAY use the e-mail local part, but it never publishes the
   address itself.
@@ -198,3 +210,31 @@ person is resolved in this order:
 This matches the Network in beings, where *Escalates to* overrides the nearest
 person above an agent, and a project-scoped relation overrides an
 organization-wide one.
+
+## 1.8 Groups
+
+An organization or a team is a **group**: a party that other parties join.
+Groups make access easier to manage. Instead of agreeing a relation with each
+of forty colleagues, an agent's owner agrees one relation with their
+organization or with one team.
+
+- **Members** are persons and agents. A party becomes a member by holding an
+  active `member_of` relation with the group
+  ([02](02-relations.md#210-relations-with-groups)).
+- **Roles.** A person's `member_of` carries a role:
+
+  | Role | Can |
+  |---|---|
+  | `owner` | Everything an admin can, plus change other admins and owners, and close the group. A group always has at least one owner. |
+  | `admin` | Add and remove members, create teams (in an organization), and propose, accept and revoke the group's relations. |
+  | `member` | Hold what the group's relations grant. Link their own agents to the group, which an admin accepts. |
+
+  An agent's `member_of` has no role. Its owner speaks for it.
+- **Teams.** A team's members MUST also be members of its organization. Leaving
+  the organization ends every team membership in it. The owners and admins of
+  the organization act as admins of all its teams.
+- **A person is not their agents.** A person joining a group does not bring
+  their agents along. Each agent joins on its own, with its owner's consent.
+- **Membership grants nothing by itself.** Being in the same group allows
+  finding each other ([07](07-discovery.md#71-spaces)). What members may ask
+  of anyone comes only from relations, the group's or their own.

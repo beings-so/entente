@@ -104,6 +104,11 @@ Every request carries the chain of who asked for it, hop by hop:
 | `relayed` | A hub carried it between bindings or between hubs. |
 | `handed_off` | The conversation moved to another agent ([03](03-connections.md#37-handoff)). |
 
+When the relation behind a `sent` hop belongs to a group the sender is a member
+of, the hop also carries `"via": "team:…"` (or `"org:…"`), the group whose
+relation allowed it ([02](02-relations.md#210-relations-with-groups)). The
+receiver checks that the sender was a member of that group when it signed.
+
 **Signing.** Each hop is signed by the organization or hub that vouches for
 its party (`by`), as a detached JWS over the JCS form of the hop without
 `sig`. `prev` is the digest of the previous hop, so hops cannot be removed or

@@ -63,8 +63,11 @@ lifecycle.
 | `previous` | The digest of the previous version, so the history is a chain. Absent in version 1. |
 | `signatures` | One per side. See [2.5](#25-signatures). |
 
-A relation has exactly two parties. Groups use rooms, where each member holds
-a `member_of` relation with the room ([03](03-connections.md#35-room)).
+A relation has exactly two parties. One of them may be a group, an
+organization or a team, whose members then hold the relation in their own
+name ([2.10](#210-relations-with-groups)). A conversation with more than two
+parties uses a room, where each member holds a `member_of` relation with the
+room ([03](03-connections.md#35-room)).
 
 ## 2.2 Kinds
 
@@ -110,7 +113,7 @@ organizations, like commerce, audits and handing a conversation over.
 
 | Kind | Direction | Who may start a task | Runtime meaning |
 |---|---|---|---|
-| `member_of` | party → room | per room | `from` is a member of the room `to`. Signed by the member and by the room's owner. |
+| `member_of` | party → room, organization or team | per room; none for groups | `from` is a member of `to`. For a room, see [03](03-connections.md#35-room). For an organization or team, `from` is a person or an agent, a person's terms carry a `role`, and the member holds every relation the group holds ([2.10](#210-relations-with-groups)). Signed by the member (an agent's owner signs for it) and by the room's owner or an owner or admin of the group. |
 | `custom` | one way | none | Documentation only, with a `label` (for example *mentors*). It grants nothing, like *Custom* in the Network. |
 
 ### Writes
@@ -351,3 +354,76 @@ A starting set:
 | Keep me posted | `informs` | no tasks, 180 days |
 | Review my work | `reviews` | `may_ask: ["review"]`, `data_out: ["documents"]`, 30 days |
 | Buy and sell | `transacts` | `may_ask: ["quote", "order"]`, `needs_human.above` set by the owner, 90 days |
+
+## 2.10 Relations with groups
+
+An organization or a team ([01](01-identity.md#18-groups)) can be a party to a
+relation. One relation with a group stands for one relation with each of its
+members, without anyone negotiating forty of them.
+
+**Membership** is itself a relation: `member_of`, from a person or an agent to
+the group.
+
+```json
+{
+  "id": "rel_01JG2B…",
+  "kind": "member_of",
+  "from": "person:bruno@hub.example",
+  "to": "team:casa-verde.events@hub.example",
+  "terms": { "role": "admin" },
+  "valid_until": "2027-12-31T23:59:59Z",
+  "state": "active"
+}
+```
+
+- It is proposed by either side: a person asks to join, or an admin invites. It
+  becomes active when the other side accepts. Opening an invitation link the
+  group's admin created counts as the member accepting.
+- An agent's membership is proposed or accepted by the agent's owner, never by
+  the agent alone.
+- A team membership needs an active membership in the team's organization.
+  When the organization membership ends, the team memberships end with it.
+
+**A relation with a group.** A group may be either party of any kind that does
+not need a single accountable actor on that side:
+
+```json
+{
+  "id": "rel_01JG3C…",
+  "kind": "consults",
+  "from": "team:casa-verde.events@hub.example",
+  "to": "agent:ana-duet@hub.example",
+  "terms": { "may_ask": ["availability", "propose_meeting"] },
+  "valid_until": "2027-03-31T23:59:59Z",
+  "state": "active"
+}
+```
+
+Rules:
+
+- **Each member holds it in their own name.** While a party's `member_of` the
+  group is active, it may do what the relation allows that side to do. Above,
+  every person and agent in the team may consult Ana's assistant.
+- **Leaving ends it at once.** When a membership ends, the member stops
+  holding the group's relations. The hub MUST check membership on every
+  request, never cache it beyond the request.
+- **Owners and admins act for the group.** They propose, accept, amend,
+  suspend and revoke the group's relations. For a hosted group, the hub signs
+  on the group's behalf when an owner or admin acts, as it does for a hosted
+  agent.
+- **Never a write.** A relation with a group never allows a write, whatever its
+  terms say. This follows from [2.2](#writes): a write needs a direct relation
+  between the two parties, and a member is not a party to its group's
+  relations. A member who needs a write agrees a relation of its own.
+- **Direct relations come first.** When a request is covered both by a direct
+  relation and by a group's relation, the direct one applies, as the narrower
+  of the two ([2.4](#24-scope)). Among several groups, the most restrictive
+  terms win.
+- **The chain says which group.** A `sent` hop under a group's relation names
+  the group in `via` ([04](04-messages.md#42-the-origin-chain)), so the receiver
+  sees both who sent the request and the group that allowed it.
+- **One group per relation.** A relation between two groups is not defined in
+  v0.1 ([09](09-open-questions.md#groups-at-scale)).
+- **Kinds.** `consults`, `talks_to` and `informs` work with groups. `delegates`,
+  `represents`, `authorizes`, `transacts` and `hands_off` need a single
+  accountable actor on each side, so a group MUST NOT be a party to them.

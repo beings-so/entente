@@ -112,8 +112,8 @@ v0.1 adds three:
 
 | # | Document | What it defines |
 |---|---|---|
-| 01 | [Identity](01-identity.md) | Parties, identifiers, keys, hubs, assurance levels, the agent profile |
-| 02 | [Relations](02-relations.md) | The relation object, the twelve kinds, terms, scope, signatures, lifecycle |
+| 01 | [Identity](01-identity.md) | Parties, identifiers, keys, hubs, assurance levels, the agent profile, groups (organizations and teams) |
+| 02 | [Relations](02-relations.md) | The relation object, the twelve kinds, terms, scope, signatures, lifecycle, relations with groups |
 | 03 | [Connections](03-connections.md) | How messages flow: direct, mailbox, room, feed, handoff; push, pull and wake |
 | 04 | [Messages](04-messages.md) | The envelope, the origin chain, verification, the relation methods, errors |
 | 05 | [A2A binding](05-a2a-binding.md) | Entente as an A2A 1.0 extension |
@@ -174,6 +174,7 @@ documents that role touches.
 |---|---|
 | **Party** | An organization, person, agent, hub or room that can hold relations. |
 | **Owner** | The person or organization an agent belongs to. |
+| **Group** | An organization or a team. Persons and agents join it with `member_of`, and hold the relations it holds. |
 | **Accountable person** | The person who answers for an agent. It may differ per relation. |
 | **Relation** | A signed agreement between two parties, with a kind, terms, scope and lifecycle. |
 | **Terms** | What a relation allows: actions, data, human thresholds, rates, hours, hops. |
