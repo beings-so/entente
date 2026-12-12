@@ -12,6 +12,7 @@ import { useSession } from '@/lib/me';
 import { Link } from '@/lib/router';
 import { usePolling } from '@/lib/time';
 import { PageTitle, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
+import { OrgProfileTab } from './OrgProfile';
 
 const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'member', label: 'Member' },
@@ -60,6 +61,11 @@ export function GroupPage({ id }: { id: string }) {
             {group.kind === 'org' ? 'Organization' : 'Team'}
           </Badge>
           <Badge size="sm">you are {role === 'admin' ? 'an' : 'a'} {role}</Badge>
+          {group.kind === 'org' && group.public_visibility === 'listed' && (
+            <Badge size="sm" tone="success" dot>
+              listed in the directory
+            </Badge>
+          )}
           <span className="muted mono">{group.party}</span>
         </div>
       </div>
@@ -71,6 +77,7 @@ export function GroupPage({ id }: { id: string }) {
           <TabsTrigger value="members">People</TabsTrigger>
           <TabsTrigger value="agents">Agents</TabsTrigger>
           {group.kind === 'org' && <TabsTrigger value="teams">Teams</TabsTrigger>}
+          {group.kind === 'org' && <TabsTrigger value="profile">Profile</TabsTrigger>}
           <TabsTrigger value="access">Access</TabsTrigger>
         </TabsList>
 
@@ -116,6 +123,15 @@ export function GroupPage({ id }: { id: string }) {
               )}
               {admin && <NewTeam orgId={group.id} run={run} />}
             </Section>
+          </TabsContent>
+        )}
+
+        {group.kind === 'org' && detail.profile && (
+          <TabsContent value="profile" className="pt-6">
+            <OrgProfileTab key={group.id} group={group} profile={detail.profile} role={role} onSaved={() => {
+                load();
+                refresh();
+              }} />
           </TabsContent>
         )}
 

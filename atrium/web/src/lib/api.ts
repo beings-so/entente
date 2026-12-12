@@ -271,8 +271,37 @@ export interface Group {
   name: string;
   handle: string;
   org_id: string | null;
+  public_visibility?: Visibility;
   role?: Role;
   member?: boolean;
+}
+
+/** Something an organization sells or provides. */
+export interface Offering {
+  name: string;
+  description: string | null;
+}
+
+/** What agents and people read about an organization when they find it. */
+export interface OrgProfile {
+  description: string | null;
+  website: string | null;
+  location: string | null;
+  topics: string[];
+  offerings: Offering[];
+}
+
+/** An organization in the directory, with the agents of it the person can see. */
+export interface DirectoryOrg {
+  key: string;
+  id: string;
+  party: string;
+  name: string;
+  handle: string;
+  member: boolean;
+  public_visibility?: Visibility;
+  profile: OrgProfile;
+  agents: PartyInfo[];
 }
 
 export interface Member {
@@ -286,6 +315,8 @@ export interface Member {
 
 export interface GroupDetail {
   group: Group;
+  /** Organizations only. */
+  profile: OrgProfile | null;
   org: Group | null;
   role: Role;
   teams: Group[];
