@@ -178,14 +178,22 @@ const INTENTS: [Purpose, string, RegExp][] = [
 /** Invisible characters that can carry hidden text. */
 const HIDDEN = /[\u{E0000}-\u{E007F}]|(?:[​-‏⁠⁦-⁩﻿].*){3}/su;
 
+const CARD_NUMBER = 'a card number';
+const HIDDEN_TEXT = 'hides text in invisible characters';
+
+/** Every label screening can give, for the words people read them in. */
+export const SIGNAL_LABELS: readonly string[] = [
+  ...new Set([...SECRETS.map(([label]) => label), CARD_NUMBER, ...INJECTION.map(([label]) => label), HIDDEN_TEXT, ...INTENTS.map(([, label]) => label)]),
+];
+
 export function screenText(text: string): Screening {
   const secrets: Signal[] = SECRETS.filter(([, rx]) => rx.test(text)).map(([label]) => ({ kind: 'secret', label }));
-  if (hasCardNumber(text)) secrets.push({ kind: 'secret', label: 'a card number' });
+  if (hasCardNumber(text)) secrets.push({ kind: 'secret', label: CARD_NUMBER });
 
   const folded = fold(text);
   // English and Portuguese patterns share labels: one signal per label.
   const injection: Signal[] = [...new Set(INJECTION.filter(([, rx]) => rx.test(folded)).map(([label]) => label))].map((label) => ({ kind: 'injection', label }));
-  if (HIDDEN.test(text)) injection.push({ kind: 'injection', label: 'hides text in invisible characters' });
+  if (HIDDEN.test(text)) injection.push({ kind: 'injection', label: HIDDEN_TEXT });
 
   const intentSignals: Signal[] = [];
   for (const [purpose, label, rx] of INTENTS) {

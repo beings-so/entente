@@ -378,7 +378,11 @@ export class Routines {
         [id, party, via],
       );
       if (access.per_day && Number(used?.n ?? 0) >= access.per_day) {
-        throw new RelationError('limit_reached', `You may start this routine ${access.per_day} ${access.per_day === 1 ? 'time' : 'times'} a day, and that is used up.`, 429);
+        throw new RelationError(
+          'limit_reached',
+          access.per_day === 1 ? 'You may start this routine 1 time a day, and that is used up.' : `You may start this routine ${access.per_day} times a day, and that is used up.`,
+          429,
+        );
       }
     }
     if (!row.enabled) throw new RelationError('paused', 'Its owner paused this routine.', 409);
