@@ -1770,7 +1770,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Why it was held: the purposes a person had to allow."
+          "description": "Why it was held: the purposes a person had to allow, or the data classes that would have left the sender's side. For a declined answer, the task stays open and the agent may answer again."
         },
         "approved": {
           "anyOf": [

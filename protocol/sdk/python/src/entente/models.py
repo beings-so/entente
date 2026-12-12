@@ -1671,7 +1671,7 @@ class CheckItem(BaseModel):
     )
     held_for: list[str]
     """
-    Why it was held: the purposes a person had to allow.
+    Why it was held: the purposes a person had to allow, or the data classes that would have left the sender's side. For a declined answer, the task stays open and the agent may answer again.
     """
     approved: Approval | None
     note: str

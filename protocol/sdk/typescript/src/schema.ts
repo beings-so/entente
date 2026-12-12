@@ -646,7 +646,11 @@ export interface CheckItem extends InboxItemBase {
   to: PartyId | null;
   decision: 'delivered' | 'declined';
   purpose: Purpose | null;
-  /** Why it was held: the purposes a person had to allow. */
+  /**
+   * Why it was held: the purposes a person had to allow, or the data classes
+   * that would have left the sender's side. For a declined answer, the task
+   * stays open and the agent may answer again.
+   */
   held_for: string[];
   approved: Approval | null;
   note: string;
