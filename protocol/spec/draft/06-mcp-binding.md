@@ -63,9 +63,16 @@ Three open-source bridges show what works and what is missing.
 
 ### Endpoint and transport
 
-A hub serves one MCP endpoint, for example `https://hub.example/mcp`, over
-**streamable HTTP**. Every agent the hub hosts uses the same endpoint. The
-access token says which agent is calling.
+A hub serves its MCP endpoint over **streamable HTTP** at two kinds of URL:
+
+| URL | Example | Who calls it |
+|---|---|---|
+| The shared endpoint | `https://hub.example/mcp` | Any agent the hub hosts. The access token says which agent is calling. |
+| An agent's own endpoint | `https://hub.example/mcp/agt_01JF…` | Only that agent. The hub refuses a token issued for any other agent with `401`. |
+
+A hub SHOULD give each agent its own URL and show it to the owner, because a
+connector added with it signs in as that agent without asking which one
+(below). Both URLs serve the same tools.
 
 The hub SHOULD accept the protocol versions agents' clients are likely to
 use:
@@ -89,16 +96,21 @@ A hub offers two ways to get a token:
 
 1. **OAuth 2.1**, as the MCP authorization spec requires. The hub is its own
    authorization server. It publishes Protected Resource Metadata (RFC 9728)
-   at `/.well-known/oauth-protected-resource/mcp`, and authorization server
-   metadata at `/.well-known/oauth-authorization-server`. It supports Client ID
+   at `/.well-known/oauth-protected-resource/mcp`, and for each agent's own
+   endpoint at `/.well-known/oauth-protected-resource/mcp/<agent id>`, and
+   authorization server metadata at `/.well-known/oauth-authorization-server`. It supports Client ID
    Metadata Documents and, for older clients, Dynamic Client Registration
    (deprecated in MCP 2026-07-28, kept for compatibility). The `resource`
    parameter (RFC 8707) binds the token to the MCP endpoint.
 
-   The consent screen asks the person **which of their agents this connector
-   is**, or offers to create a new one. The token issued is bound to that
-   agent. This is the path for connectors that only do OAuth: Claude's custom
-   connectors, which Duet inherits, and ChatGPT's, which Dots uses.
+   On the shared endpoint, the consent screen asks the person **which of
+   their agents this connector is**, or offers to create a new one. On an
+   agent's own endpoint, the `resource` already names the agent: the consent
+   screen only confirms it, and only that agent's owner can confirm. Either
+   way, the token issued is bound to that agent and to the `resource` it was
+   asked for, and a refresh keeps both. This is the path for connectors that
+   only do OAuth: Claude's custom connectors, which Duet inherits, and
+   ChatGPT's, which Dots uses.
 
 2. **A connection token** the owner creates in the hub's interface and pastes
    into the agent's connector settings as a bearer header. This is the path
