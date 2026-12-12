@@ -81,6 +81,9 @@ interface Judged {
 const unique = <T>(list: T[]) => [...new Set(list)];
 
 export class Messages {
+  /** Told when a task or an answer lands in an agent's mailbox (to wake the agent). */
+  onDeliver?: (agentId: string) => void;
+
   constructor(
     private readonly db: Db,
     private readonly relations: Relations,
@@ -542,6 +545,7 @@ export class Messages {
     const parsed = parseKey(party);
     if (parsed?.kind !== 'agent') return;
     await this.db.query('insert into mailbox (id, agent_id, type, ref) values ($1, $2, $3, $4)', [newId('itm'), parsed.id, type, ref]);
+    if (type !== 'check') this.onDeliver?.(parsed.id);
   }
 
   // ---- the mailbox -----------------------------------------------------------

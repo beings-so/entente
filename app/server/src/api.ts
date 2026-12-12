@@ -11,6 +11,7 @@ import { askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './p
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Network } from './network.js';
+import type { Webhooks } from './webhooks.js';
 
 /**
  * The JSON API behind Atrium's pages. Every route needs a signed-in person,
@@ -27,6 +28,7 @@ export interface Hub {
   messages: Messages;
   checks: Checks;
   network: Network;
+  webhooks: Webhooks;
   auth: Auth;
 }
 
@@ -37,7 +39,7 @@ const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, network, auth } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, auth } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -189,7 +191,32 @@ export function apiRouter(hub: Hub): Router {
       memberships: await renderRelations(memberships, user),
       via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
       inbox: await messages.inboxSummary(agent.id),
+      webhook: await webhooks.get(agent.id),
     });
+  });
+
+  // ---- an agent's wake webhook ----------------------------------------------------
+
+  router.get('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string, { operator: true });
+    res.json({ webhook: await webhooks.get(agent.id), secrets: !!config.secretsKey });
+  });
+
+  router.put('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string);
+    if (agent.revoked_at) throw fail('revoked', 'This agent was revoked.', 409);
+    res.json({ webhook: await webhooks.save(agent.id, (req.body ?? {}) as Record<string, unknown>) });
+  });
+
+  router.delete('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string);
+    res.json({ removed: await webhooks.remove(agent.id) });
+  });
+
+  router.post('/api/agents/:id/webhook/test', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string);
+    const result = await webhooks.test(agent.id);
+    res.json({ result, webhook: await webhooks.get(agent.id) });
   });
 
   router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {

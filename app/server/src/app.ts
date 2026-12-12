@@ -19,6 +19,7 @@ import { callLog } from './calllog.js';
 import { mcpServerFactory } from './mcp.js';
 import { Checks } from './checks.js';
 import { Network } from './network.js';
+import { Webhooks, type WebhookOptions } from './webhooks.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
@@ -29,6 +30,8 @@ export interface AppOptions {
   fetch?: Fetch;
   /** A model that screens message content (spec 08, 8.2); tests pass a stand-in. */
   screener?: ContentScreener;
+  /** Timing of webhook calls (tests shorten it). */
+  webhooks?: Pick<WebhookOptions, 'gatherMs' | 'cooldownMs' | 'retryMs' | 'timeoutMs'>;
 }
 
 export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub {
@@ -41,7 +44,9 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const messages = new Messages(db, relations, parties, checks, options.screener);
   const auth = new Auth(config, accounts, parties, options.fetch);
   const network = new Network(db, relations, groups, parties);
-  return { config, store, accounts, parties, relations, groups, messages, checks, network, auth };
+  const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, secretsKey: config.secretsKey, ...options.webhooks });
+  messages.onDeliver = (agentId) => webhooks.nudge(agentId);
+  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {
@@ -123,5 +128,13 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     if (!res.headersSent) res.status(500).json({ error: 'server_error' });
   });
 
-  return { app, hub, store, close: () => mcpHandler.close() };
+  return {
+    app,
+    hub,
+    store,
+    close: () => {
+      hub.webhooks.close();
+      return mcpHandler.close();
+    },
+  };
 }
