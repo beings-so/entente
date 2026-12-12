@@ -117,6 +117,7 @@ The web app uses React, Vite, Tailwind and uiarc components.
 | `introductions`, `escalations`, `commitments` | As in the spec. |
 | `ledger_entries` | Agent, sequence, previous hash, hash, entry, batch signature. |
 | `keys` | Party, kid, KMS reference, valid from, retired at, compromised since. |
+| `agent_webhooks` | Per agent, its wake webhook: URL, kind of authentication, the key sealed with `SECRETS_KEY` (AES-256-GCM) and its last four characters, on or paused, and the last call's outcome. |
 | `network_positions` | Per person, where each card sits on their **Network** canvas. Only the layout; the network itself is read from relations. |
 | `oauth_clients`, `oauth_grants` | OAuth clients (from metadata documents or registration) and grants, each bound to one agent. |
 
