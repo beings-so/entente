@@ -132,7 +132,8 @@ export function ActivityTab({ agentId }: { agentId: string }) {
         <span className="muted text-xs">
           {r.code ? (CODE_WORDS[r.code] ?? r.code) : ''}
           {r.signals.length ? ` · ${r.signals.join('; ')}` : ''}
-          {r.model ? ` · model: ${r.model.injection ?? 'none'}` : ''}
+          {/* What the model found is already among the signals; say when it found nothing. */}
+          {r.model && !r.signals.some((s) => s.startsWith('model:')) ? ' · the model found nothing' : ''}
         </span>
       ),
     },
