@@ -1,5 +1,5 @@
 import { BlockList, isIP } from 'node:net';
-import { lookup as dnsLookup } from 'node:dns';
+import { lookup as dnsLookup, type LookupAddress, type LookupOptions } from 'node:dns';
 import https from 'node:https';
 import type { ClientMetadata } from './store.js';
 
@@ -44,6 +44,28 @@ export function isValidMetadataUrl(raw: string): URL | undefined {
   return url;
 }
 
+/**
+ * A DNS lookup that refuses names resolving to non-public addresses, so the
+ * check holds at connect time. Node asks for every address (`all: true`) when
+ * it tries IPv4 and IPv6 in turn, and then expects a list back; it answers in
+ * the form it was asked.
+ */
+export function publicLookup(
+  hostname: string,
+  options: LookupOptions,
+  callback: (err: Error | null, address: string | LookupAddress[], family?: number) => void,
+): void {
+  dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
+    if (err) return callback(err, '', 0);
+    const list = addresses as LookupAddress[];
+    if (!list.length || list.some((a) => !isPublicAddress(a.address))) {
+      return callback(new Error(`refusing non-public address for ${hostname}`), '', 0);
+    }
+    if (options.all) return callback(null, list);
+    callback(null, list[0]!.address, list[0]!.family);
+  });
+}
+
 export const fetchClientMetadata: MetadataFetcher = (url) =>
   new Promise((resolve, reject) => {
     const req = https.get(
@@ -51,15 +73,7 @@ export const fetchClientMetadata: MetadataFetcher = (url) =>
       {
         timeout: 5000,
         headers: { accept: 'application/json', 'user-agent': 'atrium-probe' },
-        lookup: (hostname, options, callback) => {
-          dnsLookup(hostname, { ...options, all: false }, (err, address, family) => {
-            if (err) return callback(err, '', 0);
-            if (!isPublicAddress(address as string)) {
-              return callback(new Error(`refusing non-public address for ${hostname}`), '', 0);
-            }
-            callback(null, address as string, family);
-          });
-        },
+        lookup: publicLookup as never,
       },
       (res) => {
         if (res.statusCode !== 200) {
