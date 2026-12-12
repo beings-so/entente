@@ -116,6 +116,32 @@ export interface Relation {
   can: Action[];
 }
 
+/** A party on a person's network canvas. */
+export interface NetNode extends PartyInfo {
+  /** The person acts for it: themself, their agents, the groups they run. */
+  mine: boolean;
+  /** Groups: the person's role; null when they cannot open the group. */
+  role?: Role | null;
+}
+
+export type NetEdgeKind = RelationKind | 'owns' | 'part_of';
+
+export interface NetEdge {
+  key: string;
+  kind: NetEdgeKind;
+  src: string;
+  dst: string;
+  /** The relation behind the arrow; `owns` and `part_of` have none. */
+  relation: Relation | null;
+}
+
+export interface NetworkData {
+  me: string;
+  nodes: NetNode[];
+  edges: NetEdge[];
+  positions: { ref: string; x: number; y: number }[];
+}
+
 export interface Limit {
   until?: string;
   per_day?: number;
