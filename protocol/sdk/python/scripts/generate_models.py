@@ -44,6 +44,7 @@ def generate() -> str:
                 "--capitalise-enum-members",
                 "--formatters", "builtin",
                 "--collapse-root-models",
+                "--use-type-alias",
             ],
             check=True,
         )

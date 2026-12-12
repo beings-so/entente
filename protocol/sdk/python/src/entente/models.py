@@ -7,81 +7,87 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Dict, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, RootModel
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from typing_extensions import TypeAliasType
+
+EntenteSchemaVersionDraft = TypeAliasType(
+    "EntenteSchemaVersionDraft",
+    Annotated[Any, Field(title='Entente schema, version draft')],
+)
 
 
-class EntenteSchemaVersionDraft(RootModel[Any]):
-    root: Annotated[Any, Field(title='Entente schema, version draft')]
+EntenteVersion = TypeAliasType(
+    "EntenteVersion",
+    Annotated[str, Field(pattern='^(draft|\\d{4}-\\d{2}-\\d{2}|0\\.1)$')],
+)
+"""
+An Entente version: a date (`2027-01-15`) or `draft` (spec 10, 10.1).
+"""
 
 
-class EntenteVersion(RootModel[str]):
-    root: Annotated[str, Field(pattern='^(draft|\\d{4}-\\d{2}-\\d{2}|0\\.1)$')]
-    """
-    An Entente version: a date (`2027-01-15`) or `draft` (spec 10, 10.1).
-    """
+PartyKind = TypeAliasType(
+    "PartyKind", Literal['org', 'person', 'agent', 'hub', 'room', 'team']
+)
+"""
+The kinds of party (spec 01, 1.1).
+"""
 
 
-class PartyKind(RootModel[Literal['org', 'person', 'agent', 'hub', 'room', 'team']]):
-    root: Literal['org', 'person', 'agent', 'hub', 'room', 'team']
-    """
-    The kinds of party (spec 01, 1.1).
-    """
+PartyId = TypeAliasType(
+    "PartyId", Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
+)
+"""
+A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+"""
 
 
-class PartyId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
-    """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
-    """
+AgentId = TypeAliasType("AgentId", Annotated[str, Field(pattern='^agent:\\S+$')])
+"""
+An agent's party id.
+"""
 
 
-class AgentId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^agent:\\S+$')]
-    """
-    An agent's party id.
-    """
+OwnerId = TypeAliasType("OwnerId", Annotated[str, Field(pattern='^(person|org):\\S+$')])
+"""
+A person's or an organization's party id: who owns an agent.
+"""
 
 
-class OwnerId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^(person|org):\\S+$')]
-    """
-    A person's or an organization's party id: who owns an agent.
-    """
+GroupId = TypeAliasType("GroupId", Annotated[str, Field(pattern='^(org|team):\\S+$')])
+"""
+A group's party id: an organization or a team (spec 02, 2.10).
+"""
 
 
-class GroupId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^(org|team):\\S+$')]
-    """
-    A group's party id: an organization or a team (spec 02, 2.10).
-    """
+SpaceId = TypeAliasType(
+    "SpaceId", Annotated[str, Field(pattern='^(public|space:\\S+)$')]
+)
+"""
+A space's id: `space:public`, or `space:<group>` for a group's directory.
+"""
 
 
-class SpaceId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^(public|space:\\S+)$')]
-    """
-    A space's id: `space:public`, or `space:<group>` for a group's directory.
-    """
+RelationId = TypeAliasType(
+    "RelationId", Annotated[str, Field(pattern='^rel_[A-Za-z0-9_-]+$')]
+)
+"""
+A relation id.
+"""
 
 
-class RelationId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^rel_[A-Za-z0-9_-]+$')]
-    """
-    A relation id.
-    """
+TaskId = TypeAliasType("TaskId", Annotated[str, Field(pattern='^tsk_[A-Za-z0-9_-]+$')])
+"""
+A task id.
+"""
 
 
-class TaskId(RootModel[str]):
-    root: Annotated[str, Field(pattern='^tsk_[A-Za-z0-9_-]+$')]
-    """
-    A task id.
-    """
-
-
-class NamespacedDataClass(RootModel[str]):
-    root: Annotated[str, Field(pattern='^x-[a-z0-9-]+\\.[a-z0-9_.-]+$')]
-    """
-    A data class outside the standard list, under a namespace.
-    """
+NamespacedDataClass = TypeAliasType(
+    "NamespacedDataClass",
+    Annotated[str, Field(pattern='^x-[a-z0-9-]+\\.[a-z0-9_.-]+$')],
+)
+"""
+A data class outside the standard list, under a namespace.
+"""
 
 
 class Amount(BaseModel):
@@ -276,18 +282,18 @@ class RelationRef(BaseModel):
     digest: str | None = None
 
 
-class Effect(RootModel[Literal['read', 'draft', 'work', 'inform', 'decide', 'commit']]):
-    root: Literal['read', 'draft', 'work', 'inform', 'decide', 'commit']
-    """
-    What a purpose does to the receiving side.
-    """
+Effect = TypeAliasType(
+    "Effect", Literal['read', 'draft', 'work', 'inform', 'decide', 'commit']
+)
+"""
+What a purpose does to the receiving side.
+"""
 
 
-class Decision(RootModel[Literal['approved', 'denied', 'changes_requested']]):
-    root: Literal['approved', 'denied', 'changes_requested']
-    """
-    The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `changes_requested`).
-    """
+Decision = TypeAliasType("Decision", Literal['approved', 'denied', 'changes_requested'])
+"""
+The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `changes_requested`).
+"""
 
 
 class OriginHop(BaseModel):
@@ -1123,28 +1129,9 @@ class RemoveWebhook(BaseModel):
     output: RemoveWebhookOutput
 
 
-class ToolName(
-    RootModel[
-        Literal[
-            'whoami',
-            'find_agents',
-            'get_agent',
-            'list_relations',
-            'propose_relation',
-            'update_relation',
-            'send_message',
-            'check_inbox',
-            'reply',
-            'get_task',
-            'cancel_task',
-            'get_webhook',
-            'set_webhook',
-            'test_webhook',
-            'remove_webhook',
-        ]
-    ]
-):
-    root: Literal[
+ToolName = TypeAliasType(
+    "ToolName",
+    Literal[
         'whoami',
         'find_agents',
         'get_agent',
@@ -1160,7 +1147,8 @@ class ToolName(
         'set_webhook',
         'test_webhook',
         'remove_webhook',
-    ]
+    ],
+)
 
 
 class Envelope(BaseModel):
@@ -1658,8 +1646,7 @@ class FindAgentsOutput(BaseModel):
     count: float
 
 
-class GetAgentOutput(RootModel[DirectoryCard]):
-    root: DirectoryCard
+GetAgentOutput = TypeAliasType("GetAgentOutput", DirectoryCard)
 
 
 class ListRelationsOutput(BaseModel):

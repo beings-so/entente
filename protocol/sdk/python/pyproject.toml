@@ -9,6 +9,7 @@ keywords = ["entente", "agents", "mcp", "a2a", "relations"]
 dependencies = [
   "pydantic>=2.7",
   "mcp>=2.3",
+  "typing-extensions>=4.12",
 ]
 
 [dependency-groups]
