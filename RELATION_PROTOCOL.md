@@ -196,7 +196,7 @@ signing time.
 ### 1. Propose, accept, counter
 
 A party sends a proposal to the other side's relation endpoint (see
-[Transport](#transport)). The receiving organization decides, usually through
+[Transport](#transport-an-a2a-extension)). The receiving organization decides, usually through
 its accountable person or a policy, and answers with `accept`, `reject` or
 `counter`.
 
