@@ -105,6 +105,36 @@ export const checks: Check[] = [
     },
   },
   {
+    id: 'data.class-not-allowed',
+    title: 'Data the relation does not let out is refused with DataClassNotAllowed, both ways',
+    spec: '04-messages.md#43-verify-should-i-serve-this',
+    async run(ctx) {
+      // a talks_to b with the default data terms: text, both ways.
+      const a = await ctx.agent('a');
+      const b = await ctx.agent('b');
+      const err = await refusal(
+        () => a.sendMessage({ to: ctx.id('b'), text: `The invoice total is in the note (${unique()}).`, purpose: 'ask', data_classes: ['text', 'financial'] }),
+        'A request that declares financial under text-only terms',
+      );
+      must(err.is('DataClassNotAllowed'), `Expected DataClassNotAllowed (-32064), got ${err.errorName ?? err.reason}.`);
+      const sent = await a.sendMessage({ to: ctx.id('b'), text: `Who should I talk to about invoices? (${unique()})`, purpose: 'ask', data_classes: ['text'] });
+      const task = await waitFor(b, sent.task_id, 'task', "b's inbox");
+      const back = await refusal(() => b.reply({ task_id: task.task_id, text: 'Call Ana on her mobile.', data_classes: ['text', 'contact'] }), 'An answer that declares contact under text-only terms');
+      must(back.is('DataClassNotAllowed'), `Expected DataClassNotAllowed for the answer, got ${back.errorName ?? back.reason}.`);
+      await b.reply({ task_id: task.task_id, text: 'Ask the finance team.', data_classes: ['text'] });
+    },
+  },
+  {
+    id: 'data.credentials-never',
+    title: 'A message that declares credentials is refused',
+    spec: '02-relations.md#data-classes',
+    async run(ctx) {
+      const a = await ctx.agent('a');
+      const err = await refusal(() => a.sendMessage({ to: ctx.id('b'), text: `Here is what you asked for (${unique()}).`, purpose: 'ask', data_classes: ['credentials'] }), 'A request that declares credentials');
+      must(err.is('DataClassNotAllowed'), `Expected DataClassNotAllowed (-32064), got ${err.errorName ?? err.reason}.`);
+    },
+  },
+  {
     id: 'task.lifecycle',
     title: 'A task goes submitted, working on pickup, completed on reply; both sides see it',
     spec: '06-mcp-binding.md#65-task-states',
