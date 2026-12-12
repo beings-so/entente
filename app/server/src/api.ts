@@ -90,6 +90,11 @@ export function apiRouter(hub: Hub): Router {
           to: info.get(r.to_party)!,
           proposed_by: r.proposed_by === r.from_party ? 'from' : 'to',
           terms: r.terms,
+          asks: { from: expand(askList(r.kind, r.terms, 'from')), to: expand(askList(r.kind, r.terms, 'to')) },
+          edit_asks: {
+            from: r.kind !== 'member_of' && (r.state === 'active' || r.state === 'suspended') && mine.has(r.to_party),
+            to: r.kind === 'talks_to' && (r.state === 'active' || r.state === 'suspended') && mine.has(r.from_party),
+          },
           note: r.note,
           created_at: r.created_at,
           decided_at: r.decided_at,
@@ -111,6 +116,7 @@ export function apiRouter(hub: Hub): Router {
       via: t.via ? (info.get(t.via) ?? null) : null,
       relation: t.relation_id,
       purpose: t.purpose,
+      awaiting: t.awaiting ?? null,
       expect: t.expect,
       created_at: t.created_at,
       updated_at: t.updated_at,
@@ -400,6 +406,7 @@ export function apiRouter(hub: Hub): Router {
       actor,
       note: typeof body.note === 'string' ? body.note : null,
       validDays: days,
+      terms: body.may_ask === undefined ? undefined : { may_ask: body.may_ask as string[] },
     });
     res.status(created ? 201 : 200).json({ relation: (await renderRelations([relation], user))[0], created });
   });
@@ -411,9 +418,59 @@ export function apiRouter(hub: Hub): Router {
     res.json({ relation: (await renderRelations([relation], me(res)))[0] });
   });
 
+  /** What one side may ask under a relation, with limits per purpose (spec 02, 2.12). */
+  router.put('/api/relations/:id/asks', auth.requireUser, async (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const side = body.side === 'to' ? 'to' : 'from';
+    const limits: Record<string, ReturnType<typeof parseLimit>> = {};
+    if (body.limits && typeof body.limits === 'object') {
+      for (const [p, l] of Object.entries(body.limits as Record<string, unknown>)) {
+        if (!isPurpose(p)) throw fail('invalid_terms', `Unknown purpose ${p.slice(0, 40)}.`);
+        limits[p] = parseLimit(l);
+      }
+    }
+    const relation = await relations.setAsks(req.params.id as string, side as Side, { may_ask: body.may_ask, limits }, { type: 'user', user: me(res) });
+    res.json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
+  /** Proposals to answer, and messages held for this person (spec 02, 2.12). */
   router.get('/api/approvals', auth.requireUser, async (_req, res) => {
     const user = me(res);
-    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user) });
+    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user), held: await renderHeld(user) });
+  });
+
+  async function renderHeld(user: User) {
+    const rows = await messages.heldFor(user);
+    const info = await parties.describe(rows.flatMap((m) => [m.from_party, m.t_from, m.t_to, ...(m.via ? [m.via] : [])]));
+    const checksOf = await checks.forMessages(rows.map((m) => m.id));
+    return rows.map((m) => {
+      const check = checksOf.get(m.id);
+      const request = m.from_party === m.t_from;
+      const needs = check?.needs ?? [];
+      return {
+        id: m.id,
+        task_id: m.task_id,
+        kind: request ? 'request' : 'answer',
+        from: info.get(m.from_party) ?? null,
+        to: info.get(request ? m.t_to : m.t_from) ?? null,
+        via: m.via ? (info.get(m.via) ?? null) : null,
+        purpose: m.purpose ?? m.t_purpose,
+        inferred: check?.inferred ?? [],
+        needs,
+        reasons: check?.reason ? check.reason.split('; ') : [],
+        signals: (check?.signals ?? []).map((sig) => sig.label),
+        text: m.text,
+        created_at: m.created_at,
+        options: request && needs.length ? ['once', 'always', 'decline'] : ['once', 'decline'],
+      };
+    });
+  }
+
+  router.post('/api/held/:id', auth.requireUser, async (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const decision = body.decision;
+    if (decision !== 'once' && decision !== 'always' && decision !== 'decline') throw fail('invalid_decision', 'Decide once, always or decline.');
+    res.json(await messages.decide(req.params.id as string, decision, me(res), parseLimit(body.limit)));
   });
 
   // ---- directory -------------------------------------------------------------
@@ -443,6 +500,7 @@ export function apiRouter(hub: Hub): Router {
         owner_name: a.owner_id ? (owners.get(personKey(a.owner_id))?.name ?? null) : null,
         mine: a.owner_id === user.id,
         can_message: !!(await messages.permission(viewer, party)),
+        purposes: await messages.purposesFor(viewer, key),
         relation: rel ? { id: rel.id, kind: rel.kind, state: rel.state } : null,
       });
     }
