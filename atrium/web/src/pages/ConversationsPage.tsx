@@ -9,14 +9,13 @@ import { ChatComposer, ChatThread, type ChatMessage, type ChatParticipant } from
 import { api, errorText, type Conversation, type ConversationDetail, type DirectoryAgent, type Held } from '@/lib/api';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
+import { intlLocale, useT } from '@/lib/i18n';
 import { ago, useNow, usePolling } from '@/lib/time';
-import { DECISION_LABELS, isWrite, purposeLabel, type AnswerDecision, type Purpose } from '@/lib/purposes';
+import { isWrite, purposeLabel, type AnswerDecision, type Purpose } from '@/lib/purposes';
 import { PageTitle, TaskBadge } from './shared';
 import { defaultPurpose, PurposeBadge, purposeOptions } from './purpose-parts';
 
 const DECISION_TONES: Record<AnswerDecision, 'success' | 'danger' | 'warning'> = { approved: 'success', denied: 'danger', changes_requested: 'warning' };
-
-const THREAD_LABELS = { sending: 'Waiting for its owner', failed: 'Declined by its owner' };
 
 /** The purpose picker above a composer. */
 function PurposeField({
@@ -30,19 +29,20 @@ function PurposeField({
   onChange: (p: Purpose) => void;
   ownerName?: string;
 }) {
+  const t = useT().conversations.purposeField;
   const waits = purposes?.ask_first.includes(value);
   return (
     <div className="space-y-1.5">
       <Select
-        label="What is it for"
+        label={t.label}
         options={purposeOptions(purposes, ownerName)}
         value={value}
         onValueChange={(v) => onChange(v as Purpose)}
-        description="The hub checks it against the relation, and reads the text too."
+        description={t.description}
       />
       {waits && (
         <p className="text-xs" style={{ color: 'var(--warning, #b45309)' }}>
-          {purposeLabel(value)} is a write this relation does not allow yet: {ownerName ?? 'its owner'} decides before the agent sees it.
+          {t.waits(purposeLabel(value), ownerName)}
         </p>
       )}
     </div>
@@ -57,6 +57,7 @@ function PurposeField({
  * other agents show here too, read-only.
  */
 export function ConversationsPage({ id, to }: { id: string | null; to: string | null }) {
+  const t = useT().conversations.list;
   const [list, setList] = useState<Conversation[] | null>(null);
   const now = useNow();
   const load = useCallback(() => {
@@ -69,17 +70,17 @@ export function ConversationsPage({ id, to }: { id: string | null; to: string | 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PageTitle title="Conversations">Write to an agent you may ask. It answers the next time its assistant checks the inbox.</PageTitle>
-        <Button onClick={() => navigate('/conversations?to=')}>New conversation</Button>
+        <PageTitle title={t.title}>{t.intro}</PageTitle>
+        <Button onClick={() => navigate('/conversations?to=')}>{t.newConversation}</Button>
       </div>
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <aside className="panel overflow-hidden" aria-label="Conversations">
+        <aside className="panel overflow-hidden" aria-label={t.title}>
           {list === null ? (
             <div className="p-4">
-              <Skeleton lines={4} label="Loading conversations" />
+              <Skeleton lines={4} label={t.loading} />
             </div>
           ) : list.length === 0 ? (
-            <p className="muted p-4 text-sm">No conversations yet.</p>
+            <p className="muted p-4 text-sm">{t.empty}</p>
           ) : (
             <ul>
               {list.map((c) => {
@@ -94,10 +95,10 @@ export function ConversationsPage({ id, to }: { id: string | null; to: string | 
                       aria-current={c.id === id ? 'page' : undefined}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate font-medium">{other?.name ?? 'Unknown'}</span>
+                        <span className="min-w-0 flex-1 truncate font-medium">{other?.name ?? t.unknown}</span>
                         <span className="muted text-xs">{ago(c.last_at ?? c.updated_at, now)}</span>
                       </div>
-                      {self && self.kind === 'agent' && <div className="muted truncate text-xs">as {self.name}</div>}
+                      {self && self.kind === 'agent' && <div className="muted truncate text-xs">{t.as(self.name)}</div>}
                       <div className="flex items-center gap-2 pt-1">
                         <TaskBadge state={c.state} awaiting={c.awaiting} />
                         {c.purpose && !c.expect && <PurposeBadge purpose={c.purpose} />}
@@ -117,7 +118,7 @@ export function ConversationsPage({ id, to }: { id: string | null; to: string | 
             <Thread id={id} onChange={load} />
           ) : (
             <div className="m-auto p-6">
-              <EmptyState title="Pick a conversation" description="Or start one with an agent from the directory." />
+              <EmptyState title={t.pickTitle} description={t.pickDescription} />
             </div>
           )}
         </section>
@@ -127,6 +128,8 @@ export function ConversationsPage({ id, to }: { id: string | null; to: string | 
 }
 
 function NewConversation({ to, onStarted }: { to: string; onStarted: () => void }) {
+  const all = useT().conversations;
+  const t = all.newConversation;
   const [agents, setAgents] = useState<DirectoryAgent[] | null>(null);
   const [target, setTarget] = useState(to);
   const [purpose, setPurpose] = useState<Purpose>('ask');
@@ -147,18 +150,21 @@ function NewConversation({ to, onStarted }: { to: string; onStarted: () => void 
     <div className="flex h-full flex-col">
       <div className="space-y-3 border-b p-4" style={{ borderColor: 'var(--border)' }}>
         {agents === null ? (
-          <Skeleton lines={1} label="Loading agents" />
+          <Skeleton lines={1} label={t.loadingAgents} />
         ) : agents.length ? (
           <Select
-            label="To"
-            options={agents.map((a) => ({ value: a.key, label: `${a.name}${a.mine ? ' (yours)' : a.owner_name ? ` · ${a.owner_name}` : ''}` }))}
+            label={t.to}
+            options={agents.map((a) => ({ value: a.key, label: t.recipient(a.name, a.mine, a.owner_name) }))}
             value={target}
             onValueChange={setTarget}
-            placeholder="Pick an agent you may ask"
+            placeholder={t.pickPlaceholder}
           />
         ) : (
-          <Alert tone="info" title="No agent you may ask yet">
-            Create an agent, or ask someone to give you access to theirs. <Link href="/directory" className="link">Open the directory</Link>
+          <Alert tone="info" title={t.noAgentTitle}>
+            {t.noAgentBody}{' '}
+            <Link href="/directory" className="link">
+              {t.openDirectory}
+            </Link>
           </Alert>
         )}
         {chosen && <p className="muted text-xs">{chosen.id}</p>}
@@ -170,7 +176,7 @@ function NewConversation({ to, onStarted }: { to: string; onStarted: () => void 
         <ChatComposer
           allowAttachments={false}
           disabled={!chosen}
-          placeholder={chosen ? `Write to ${chosen.name}` : 'Pick an agent first'}
+          placeholder={chosen ? all.thread.writeTo(chosen.name) : t.pickFirst}
           onSend={async ({ text }) => {
             setError(null);
             try {
@@ -188,6 +194,8 @@ function NewConversation({ to, onStarted }: { to: string; onStarted: () => void 
 }
 
 function Thread({ id, onChange }: { id: string; onChange: () => void }) {
+  const tr = useT();
+  const t = tr.conversations.thread;
   const { me } = useSession();
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -221,7 +229,7 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
   }, [detail, me.user.key]);
 
   if (error && !detail) return <Alert tone="warning" title={error} />;
-  if (!detail) return <Skeleton lines={5} label="Loading conversation" />;
+  if (!detail) return <Skeleton lines={5} label={t.loading} />;
   const c = detail.conversation;
   const other = c.direction === 'sent' ? c.to : c.from;
   const open = !['completed', 'rejected', 'failed', 'canceled'].includes(c.state);
@@ -236,20 +244,20 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-wrap items-center gap-3 border-b px-4 py-3" style={{ borderColor: 'var(--border)' }}>
         <div className="min-w-0 flex-1">
-          <div className="font-medium">{other?.name ?? 'Unknown'}</div>
+          <div className="font-medium">{other?.name ?? tr.conversations.list.unknown}</div>
           <div className="muted mono truncate text-xs">
             {other?.id}
-            {c.via ? ` · allowed through ${c.via.name}` : ''}
+            {c.via ? ` · ${t.allowedThrough(c.via.name)}` : ''}
           </div>
         </div>
         <TaskBadge state={c.state} awaiting={c.awaiting} />
         {c.purpose && !c.expect && <PurposeBadge purpose={c.purpose} />}
         {c.decision && (
           <Badge size="sm" tone={DECISION_TONES[c.decision]}>
-            {DECISION_LABELS[c.decision]}
+            {tr.common.decisions[c.decision]}
           </Badge>
         )}
-        {c.expect && <span className="muted text-xs">probe, expects “{c.expect}”</span>}
+        {c.expect && <span className="muted text-xs">{t.probe(c.expect)}</span>}
         {detail.can_write && open && (
           <Button
             size="sm"
@@ -260,35 +268,36 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
               onChange();
             }}
           >
-            Cancel task
+            {t.cancelTask}
           </Button>
         )}
       </header>
       {error && <Alert tone="danger" title={error} onDismiss={() => setError(null)} />}
       {waitingMine.length > 0 && (
-        <Alert tone="info" title={`Waiting for ${other?.owner && other.kind === 'agent' ? "its owner's" : 'an'} OK`}>
-          {waitingMine.flatMap((m) => m.held_because).join('; ')}. The agent sees the message once its owner allows it.
+        <Alert tone="info" title={t.waitingOk(!!(other?.owner && other.kind === 'agent'))}>
+          {waitingMine.flatMap((m) => m.held_because).join('; ')}. {t.heldNote}
         </Alert>
       )}
       {waitingForMe.length > 0 && (
-        <Alert tone="warning" title="A message here waits for your OK">
-          <Link href="/needs-you" className="link">
-            Decide in Needs you
-          </Link>
-          : allow it once, always, or decline.
+        <Alert tone="warning" title={t.waitsForYouTitle}>
+          {t.waitsForYouBody(
+            <Link href="/needs-you" className="link">
+              {t.decideLink}
+            </Link>,
+          )}
         </Alert>
       )}
-      {declined && c.state === 'rejected' && <Alert tone="info" title="Its owner declined this request. The task ended." />}
+      {declined && c.state === 'rejected' && <Alert tone="info" title={t.declined} />}
       {c.origin.length > 0 && (
         <p className="muted border-b px-4 py-2 text-xs" style={{ borderColor: 'var(--border)' }}>
           {c.origin
-            .map((h) => (h.act === 'delegated' ? `On behalf of ${h.party?.name ?? 'another party'}, who delegated it` : `Approved beforehand by ${h.party?.name ?? 'another agent'}`))
+            .map((h) => (h.act === 'delegated' ? t.onBehalfOf(h.party?.name) : t.approvedBeforehand(h.party?.name)))
             .join(' · ')}
         </p>
       )}
       {approved.length > 0 && (
         <p className="muted border-b px-4 py-2 text-xs" style={{ borderColor: 'var(--border)' }}>
-          {approved.map((m) => `Delivered with ${m.approved_by?.name ?? 'a person'}'s OK${m.purpose && isWrite(m.purpose) ? ` (${purposeLabel(m.purpose).toLowerCase()})` : ''}`).join(' · ')}
+          {approved.map((m) => t.deliveredWithOk(m.approved_by?.name, m.purpose && isWrite(m.purpose) ? purposeLabel(m.purpose).toLowerCase() : null)).join(' · ')}
         </p>
       )}
       <div className="min-h-0 flex-1">
@@ -297,8 +306,9 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
           currentUserId={self}
           messages={messages}
           composer={false}
-          labels={THREAD_LABELS}
-          label={`Conversation with ${other?.name ?? 'an agent'}`}
+          locale={intlLocale()}
+          labels={t.labels}
+          label={t.conversationWith(other?.name)}
         />
       </div>
       {detail.can_write && (
@@ -306,7 +316,7 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
           {detail.purposes && <PurposeField purposes={detail.purposes} value={chosen} onChange={setPurpose} />}
           <ChatComposer
             allowAttachments={false}
-            placeholder={c.state === 'completed' ? 'Write again to reopen the task' : `Write to ${other?.name ?? 'the agent'}`}
+            placeholder={c.state === 'completed' ? t.writeAgain : t.writeTo(other?.name)}
             onSend={async ({ text }) => {
               setError(null);
               try {
@@ -322,7 +332,7 @@ function Thread({ id, onChange }: { id: string; onChange: () => void }) {
       )}
       {!detail.can_write && (
         <p className="muted border-t px-4 py-3 text-xs" style={{ borderColor: 'var(--border)' }}>
-          {c.decision ? 'A decision closed this task. A new question is a new task.' : 'Your agent holds this conversation through MCP. You can read it here.'}
+          {c.decision ? t.decisionClosed : t.readOnly}
         </p>
       )}
     </div>
