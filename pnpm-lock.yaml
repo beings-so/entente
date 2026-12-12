@@ -161,6 +161,22 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  protocol/examples/typescript:
+    dependencies:
+      '@entente/sdk':
+        specifier: workspace:*
+        version: link:../../sdk/typescript
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   protocol/schema:
     devDependencies:
       ajv:

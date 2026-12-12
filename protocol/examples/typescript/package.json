@@ -1,0 +1,21 @@
+{
+  "name": "@entente/example-agent",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Minimal Entente agents in TypeScript: one answers every task in its inbox, one asks another agent and waits.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "tsx --conditions=entente-source agent.ts",
+    "typecheck": "tsc --noEmit",
+    "ask": "tsx --conditions=entente-source ask.ts"
+  },
+  "dependencies": {
+    "@entente/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
