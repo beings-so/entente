@@ -1,0 +1,41 @@
+{
+  "name": "@entente/conformance",
+  "version": "0.1.0",
+  "description": "Checks that an Entente hub follows the specification, through its MCP binding.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "entente-conformance": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "entente-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fixtures.schema.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "cli": "tsx --conditions=entente-source src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@entente/schema": "workspace:*",
+    "@entente/sdk": "workspace:*",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

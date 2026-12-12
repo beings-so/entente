@@ -133,6 +133,31 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
+  protocol/conformance:
+    dependencies:
+      '@entente/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@entente/sdk':
+        specifier: workspace:*
+        version: link:../sdk/typescript
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
+      ajv-formats:
+        specifier: ^3.0.1
+        version: 3.0.1(ajv@8.20.0)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   protocol/schema:
     devDependencies:
       ajv:

@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://entente.example/conformance/fixtures.schema.json",
+  "title": "Entente conformance fixtures",
+  "description": "What a hub arranges before the conformance suite runs: four agents and three relations. Agents a, b and c are listed; d is private. a talks_to b with may_ask [\"*\"]; b authorizes a; c informs a; b and c have no relation. Every agent has its own owner except d, which shares c's.",
+  "type": "object",
+  "required": ["agents"],
+  "properties": {
+    "hub": { "type": "string", "description": "The hub's base URL, for reports." },
+    "entente": { "type": "string", "description": "The Entente version the hub announces." },
+    "agents": {
+      "type": "object",
+      "required": ["a", "b", "c", "d"],
+      "properties": {
+        "a": { "$ref": "#/definitions/agent" },
+        "b": { "$ref": "#/definitions/agent" },
+        "c": { "$ref": "#/definitions/agent" },
+        "d": { "$ref": "#/definitions/agent" }
+      }
+    },
+    "relations": {
+      "type": "object",
+      "properties": {
+        "a_talks_to_b": { "type": "string" },
+        "b_authorizes_a": { "type": "string" },
+        "c_informs_a": { "type": "string" }
+      }
+    }
+  },
+  "definitions": {
+    "agent": {
+      "type": "object",
+      "required": ["id", "mcp_url", "token"],
+      "properties": {
+        "id": { "type": "string", "description": "The agent's Entente id, agent:<name>@<hub>." },
+        "mcp_url": { "type": "string", "description": "The MCP endpoint the agent connects to." },
+        "token": { "type": "string", "description": "A bearer token bound to this agent." }
+      }
+    }
+  }
+}

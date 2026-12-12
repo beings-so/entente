@@ -14,7 +14,8 @@
     "typecheck": "pnpm -r typecheck",
     "check:links": "node scripts/check-links.mjs",
     "schema:generate": "pnpm --filter @entente/schema generate",
-    "schema:check": "pnpm --filter @entente/schema check && pnpm --filter @entente/schema test"
+    "schema:check": "pnpm --filter @entente/schema check && pnpm --filter @entente/schema test",
+    "conformance": "pnpm --filter @entente/conformance --silent cli"
   },
   "license": "MIT"
 }
