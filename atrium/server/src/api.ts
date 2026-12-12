@@ -8,7 +8,7 @@ import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js'
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
 import { groupKey, type Group, type Groups } from './groups.js';
 import { MAX_TEXT, type Messages, type Task } from './messages.js';
-import { LISTING_KINDS, askList, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
+import { LISTING_KINDS, askList, dataAllowed, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Network } from './network.js';
@@ -101,6 +101,12 @@ export function apiRouter(hub: Hub): Router {
           edit_asks: {
             from: LISTING_KINDS.includes(r.kind as never) && (r.state === 'active' || r.state === 'suspended') && mine.has(r.to_party),
             to: r.kind === 'talks_to' && (r.state === 'active' || r.state === 'suspended') && mine.has(r.from_party),
+          },
+          // What may leave each side (spec 02, 2.3); the side whose data it is lets more out.
+          data: { from: dataAllowed(r.terms, 'from'), to: dataAllowed(r.terms, 'to') },
+          edit_data: {
+            from: ['proposed', 'active', 'suspended'].includes(r.state) && mine.has(r.from_party),
+            to: ['proposed', 'active', 'suspended'].includes(r.state) && mine.has(r.to_party),
           },
           note: r.note,
           created_at: r.created_at,
@@ -511,6 +517,14 @@ export function apiRouter(hub: Hub): Router {
       }
     }
     const relation = await relations.setAsks(req.params.id as string, side as Side, { may_ask: body.may_ask, limits }, { type: 'user', user: me(res) });
+    res.json({ relation: (await renderRelations([relation], me(res)))[0] });
+  });
+
+  /** What data may leave one side of a relation (spec 02, 2.3). */
+  router.put('/api/relations/:id/data', auth.requireUser, async (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const side = body.side === 'to' ? 'to' : 'from';
+    const relation = await relations.setData(req.params.id as string, side as Side, body.data_classes, { type: 'user', user: me(res) });
     res.json({ relation: (await renderRelations([relation], me(res)))[0] });
   });
 

@@ -5,7 +5,7 @@ import type { Agent } from './store.js';
 import { agentKey, isGroupKey, personKey, type PartyInfo } from './parties.js';
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Actor, type Relation } from './relations.js';
 import { REPLY_STATES } from './messages.js';
-import { PURPOSES, PURPOSE_HINTS, askList, expand } from './purposes.js';
+import { PURPOSES, PURPOSE_HINTS, askList, dataAllowed, expand } from './purposes.js';
 import { ROUTINE_TEXT_MAX } from './routines.js';
 
 import { ENTENTE_VERSION, ERROR_CODES, type ErrorName } from '@entente/sdk';
@@ -120,6 +120,8 @@ export function mcpServerFactory(hub: Hub) {
         you_may_ask: youMayAsk,
         they_may_ask: expand(askList(r.kind, r.terms, mySide === r.from_party ? 'to' : 'from')),
         writes_need_a_person: r.terms.needs_human?.for ?? [],
+        you_may_share: dataAllowed(r.terms, mySide === r.from_party ? 'from' : 'to'),
+        they_may_share: dataAllowed(r.terms, mySide === r.from_party ? 'to' : 'from'),
         proposed_by: info.get(r.proposed_by)?.id ?? null,
         valid_until: r.valid_until,
         signed: false,
@@ -311,7 +313,7 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'Send a message',
         description:
-          'Starts a task with another agent, or adds a message to a task this agent started (task_id). Needs an active relation that lets this agent ask the other; without one the hub answers RelationRequired. Every new task names its purpose, and the hub checks it against the relation: a purpose the relation does not allow is refused with ActionNotAllowed, and a write it does not allow yet waits for the other owner (state input_required, awaiting owner). The answer arrives later in check_inbox, or with get_task.',
+          'Starts a task with another agent, or adds a message to a task this agent started (task_id). Needs an active relation that lets this agent ask the other; without one the hub answers RelationRequired. Every new task names its purpose, and the hub checks it against the relation: a purpose the relation does not allow is refused with ActionNotAllowed, data the relation does not let leave your side with DataClassNotAllowed, and a write it does not allow yet waits for the other owner (state input_required, awaiting owner). The answer arrives later in check_inbox, or with get_task.',
         inputSchema: z.object({
           to: z.string().max(200).optional().describe('the agent id; leave out when continuing a task'),
           task_id: z.string().max(40).optional().describe('continue this task instead of starting one'),
@@ -319,14 +321,15 @@ export function mcpServerFactory(hub: Hub) {
           purpose: z.enum(PURPOSES).optional().describe(`what the message asks for; required to start a task. One of: ${PURPOSE_TEXT}`),
           authorization: z.string().max(40).optional().describe('when starting a task: the task_id of an authorize you sent that was answered approved, if this acts on it'),
           delegated_task: z.string().max(40).optional().describe('when starting a task: the task_id of a task delegated to you that this carries out'),
+          data_classes: z.array(z.string().max(60)).min(1).max(12).optional().describe('what the text carries: text (the default), contact, calendar.free_busy, calendar.details, documents, financial, location, health or pii.sensitive. The relation says which may leave your side (you_may_share); credentials never may.'),
         }),
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       },
-      async ({ to, task_id, text, purpose, authorization, delegated_task }) => {
+      async ({ to, task_id, text, purpose, authorization, delegated_task, data_classes }) => {
         try {
           const target = to ? await parties.resolve(to) : undefined;
           if (to && !target) throw new RelationError('unknown_party', 'No agent with that id.', 404);
-          const { task, held } = await messages.send({ from: self, to: target, taskId: task_id, text, purpose, authorization, delegatedTask: delegated_task });
+          const { task, held } = await messages.send({ from: self, to: target, taskId: task_id, text, purpose, authorization, delegatedTask: delegated_task, dataClasses: data_classes });
           const via = task.via ? await parties.describeOne(task.via) : undefined;
           const decider = held ? await parties.describeOne(held.decided_by) : undefined;
           return json({
@@ -367,7 +370,7 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'Answer a task',
         description:
-          'Answers a task addressed to this agent, using its task_id from check_inbox. state: completed (default), working (progress), input_required (a question back), rejected or failed. An authorize or review task closes with a decision.',
+          'Answers a task addressed to this agent, using its task_id from check_inbox. state: completed (default), working (progress), input_required (a question back), rejected or failed. An authorize or review task closes with a decision. Share only the data classes the task lists in you_may_share; the hub refuses others with DataClassNotAllowed.',
         inputSchema: z.object({
           task_id: z.string().max(40).optional().describe('the task being answered (tsk_…); the inbox item id (itm_…) works too'),
           item_id: z.string().max(40).optional().describe('older name for task_id'),
@@ -377,14 +380,15 @@ export function mcpServerFactory(hub: Hub) {
             .enum(['approved', 'denied', 'changes_requested'])
             .optional()
             .describe('for authorize tasks: approved or denied; for review tasks: approved or changes_requested. Required with state completed.'),
+          data_classes: z.array(z.string().max(60)).min(1).max(12).optional().describe('what the text carries: text (the default), contact, calendar.free_busy, calendar.details, documents, financial, location, health or pii.sensitive. The relation says which may leave your side (you_may_share in the task); credentials never may.'),
         }),
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       },
-      async ({ task_id, item_id, text, state, decision }) => {
+      async ({ task_id, item_id, text, state, decision, data_classes }) => {
         try {
           const id = task_id ?? item_id;
           if (!id) throw new RelationError('invalid_request', 'Give the task_id from check_inbox.');
-          const { task, message } = await messages.reply({ agentId: agent.id, taskId: id, text, state, decision });
+          const { task, message } = await messages.reply({ agentId: agent.id, taskId: id, text, state, decision, dataClasses: data_classes });
           return json({ ok: true, task_id: task.id, state: task.state, ...(task.decision ? { decision: task.decision } : {}), message: message.id, sent_at: message.created_at });
         } catch (err) {
           return refusal(err);

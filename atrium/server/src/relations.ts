@@ -2,7 +2,21 @@ import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import { newId } from './secrets.js';
 import { RelationError } from './errors.js';
-import { LISTING_KINDS, askList, expand, parseAskList, proposedTerms, sortPurposes, type Limit, type Purpose, type Side, type Terms } from './purposes.js';
+import {
+  LISTING_KINDS,
+  askList,
+  dataAllowed,
+  expand,
+  parseAskList,
+  parseDataList,
+  proposedTerms,
+  sortPurposes,
+  type DataClass,
+  type Limit,
+  type Purpose,
+  type Side,
+  type Terms,
+} from './purposes.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
 import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
 
@@ -579,6 +593,38 @@ export class Relations {
     const seq = await this.event(id, 'amended', receiving ? receiver : asker, actor, `${asking === 'from' ? 'from' : 'to'} may ask: ${list.join(', ')}`);
     await this.notify([r.from_party, r.to_party], 'relation_event', seq);
     return updated!;
+  }
+
+  /**
+   * Sets the data classes that may leave one side of a relation (spec 02,
+   * 2.3): `data_out` for `from`, `data_in` for `to`. The side whose data it
+   * is may let more out; the other side may only let less in.
+   */
+  async setData(id: string, leaving: Side, input: unknown, actor: Actor): Promise<Relation> {
+    const r = await this.get(id);
+    if (!r) throw new RelationError('not_found', 'No relation has that id.', 404);
+    if (r.state !== 'active' && r.state !== 'suspended' && r.state !== 'proposed') throw new RelationError('wrong_state', `The relation is ${r.state}.`, 409);
+    const list = parseDataList(input, leaving === 'from' ? 'data_out' : 'data_in');
+    const owner = leaving === 'from' ? r.from_party : r.to_party;
+    const other = leaving === 'from' ? r.to_party : r.from_party;
+    const mine = await this.controls(actor, owner);
+    if (!mine) {
+      if (!(await this.controls(actor, other))) throw new RelationError('not_yours', 'You are not a party to this relation.', 403);
+      const before = new Set<string>(dataAllowed(r.terms, leaving));
+      if (list.some((c) => !before.has(c))) throw new RelationError('not_yours', 'Only the side whose data it is can let more of it out.', 403);
+    }
+    const terms: Terms = { ...r.terms, [leaving === 'from' ? 'data_out' : 'data_in']: list };
+    const [updated] = await this.db.query<Relation>('update relations set terms = $2, version = version + 1 where id = $1 returning *', [id, JSON.stringify(terms)]);
+    const seq = await this.event(id, 'amended', mine ? owner : other, actor, `may leave the ${leaving} side: ${list.join(', ')}`);
+    await this.notify([r.from_party, r.to_party], 'relation_event', seq);
+    return updated!;
+  }
+
+  /** Lets more data classes leave one side, for a person who allowed a held message always. */
+  async shareMore(id: string, leaving: Side, classes: readonly DataClass[], actor: Actor): Promise<Relation> {
+    const r = await this.get(id);
+    if (!r) throw new RelationError('not_found', 'No relation has that id.', 404);
+    return this.setData(id, leaving, [...new Set([...dataAllowed(r.terms, leaving), ...classes])], actor);
   }
 
   /**

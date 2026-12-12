@@ -5,7 +5,24 @@ import { agentKey, isGroupKey, parseKey, personKey, type Parties, type PartyInfo
 import { RelationError, type Candidate, type Relations } from './relations.js';
 import type { Checks } from './checks.js';
 import { screenText, type ContentScreener, type ModelVerdict, type Signal } from './screen.js';
-import { DECISIONS, PURPOSES, WHY_WORDS, isDecisionPurpose, isPurpose, isWrite, judge, type Decision, type Limit, type Purpose, type Verdict, type Why } from './purposes.js';
+import {
+  DECISIONS,
+  DEFAULT_DATA,
+  PURPOSES,
+  WHY_WORDS,
+  dataAllowed,
+  dataProblem,
+  isDecisionPurpose,
+  isPurpose,
+  isWrite,
+  judge,
+  type DataClass,
+  type Decision,
+  type Limit,
+  type Purpose,
+  type Verdict,
+  type Why,
+} from './purposes.js';
 import { decisionProblem } from '@entente/sdk/rules';
 
 /**
@@ -94,6 +111,9 @@ interface Judged {
 }
 
 const unique = <T>(list: T[]) => [...new Set(list)];
+
+/** The data classes a message declares; text when it declares none. */
+const declaredData = (given: string[] | null | undefined): string[] => (given?.length ? unique(given) : [...DEFAULT_DATA]);
 
 export class Messages {
   /** Told when a task or an answer lands in an agent's mailbox (to wake the agent). */
@@ -212,6 +232,8 @@ export class Messages {
     authorization?: string | null;
     /** A task delegated to the sender, which this request carries out. */
     delegatedTask?: string | null;
+    /** What the text carries (spec 02, 2.3); text when not given. */
+    dataClasses?: string[] | null;
   }) {
     const text = input.text.trim().slice(0, MAX_TEXT);
     if (!text) throw new RelationError('empty_message', 'Write something first.');
@@ -331,6 +353,26 @@ export class Messages {
       throw new RelationError('action_not_allowed', reason, 403, { purpose: denied.purpose, allowed });
     }
 
+    // 8: the data the sender declares may leave its side.
+    const data = declaredData(input.dataClasses);
+    const shareable = dataAllowed(chosen.relation.terms, chosen.side);
+    const dataIssue = dataProblem(data, shareable);
+    if (dataIssue) {
+      await this.checks.record({
+        direction: 'request',
+        task_id: found?.id,
+        from_party: input.from,
+        to_party: target.key,
+        purpose: declared,
+        relation_id: chosen.relation.id,
+        via: chosen.via,
+        decision: 'deny',
+        code: 'data_class',
+        reason: dataIssue,
+      });
+      throw new RelationError('data_class_not_allowed', dataIssue, 403, { allowed: shareable });
+    }
+
     const needs = judged.filter((j) => j.verdict === 'person');
     const holdFor = target.owner ?? null;
     const held: Held | null =
@@ -411,7 +453,7 @@ export class Messages {
   }
 
   /** The receiving agent answers a task. `taskId` may also be the inbox item's id. */
-  async reply(input: { agentId: string; taskId: string; text: string; state?: ReplyState; decision?: string | null }) {
+  async reply(input: { agentId: string; taskId: string; text: string; state?: ReplyState; decision?: string | null; dataClasses?: string[] | null }) {
     const task = await this.resolveTask(input.taskId, input.agentId);
     if (!task || task.to_party !== agentKey(input.agentId)) {
       throw new RelationError('not_found', 'No task addressed to you with that id. Use the task_id from check_inbox.', 404);
@@ -429,6 +471,25 @@ export class Messages {
     let signals: Signal[] = [];
     let modelNote: Record<string, unknown> | null = null;
     if (task.relation_id) {
+      // 8: the data the answer declares may leave the answering side.
+      const data = declaredData(input.dataClasses);
+      const shareable = await this.shareableIn(task);
+      const dataIssue = dataProblem(data, shareable);
+      if (dataIssue) {
+        await this.checks.record({
+          direction: 'answer',
+          task_id: task.id,
+          from_party: task.to_party,
+          to_party: task.from_party,
+          purpose: task.purpose,
+          relation_id: task.relation_id,
+          via: task.via,
+          decision: 'deny',
+          code: 'data_class',
+          reason: dataIssue,
+        });
+        throw new RelationError('data_class_not_allowed', dataIssue, 403, { allowed: shareable });
+      }
       const screening = screenText(text);
       if (screening.secrets.length) {
         await this.checks.record({
@@ -482,6 +543,17 @@ export class Messages {
       model: modelNote,
     });
     return { task: { ...task, state: held ? task.state : state, decision: held ? task.decision : decision }, message, held };
+  }
+
+  /**
+   * The data classes an answer to `task` may carry: those that may leave the
+   * answering side of the relation the task runs under. Text alone once that
+   * relation is no longer active.
+   */
+  async shareableIn(task: Pick<Task, 'from_party' | 'to_party' | 'relation_id'>): Promise<DataClass[]> {
+    if (!task.relation_id) return [...DEFAULT_DATA];
+    const c = (await this.relations.candidates(task.from_party, task.to_party)).find((c) => c.relation.id === task.relation_id);
+    return c ? dataAllowed(c.relation.terms, c.side === 'from' ? 'to' : 'from') : [...DEFAULT_DATA];
   }
 
   /**
@@ -742,6 +814,7 @@ export class Messages {
         ...(origin.length ? { origin } : {}),
         owner_message: owner,
         authorized: owner ? [...PURPOSES] : (allowed ?? []),
+        ...(owner ? {} : { you_may_share: await this.shareableIn({ from_party: m.from_party, to_party: m.to_party, relation_id: m.relation_id }) }),
         approved,
         flags: (check?.signals ?? []).map((s) => s.label),
         content: { untrusted: true, from_name: from?.name ?? null, text: m.text },
