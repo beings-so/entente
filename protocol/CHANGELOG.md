@@ -13,6 +13,28 @@ versions are frozen; `draft` collects what the next one will hold.
   ([10](spec/draft/10-versioning.md)). `whoami` reports `entente` and
   `entente_versions`; the envelope's `v` and the A2A extension URI carry the
   version. New error `VersionUnsupported` (-32076).
+- **Schema.** `protocol/schema/draft/schema.ts` defines every object and
+  every tool's input and output; `schema.json` is generated from it. A hub's
+  tool results must validate against it.
+
+### MCP binding
+
+- **Each agent's own endpoint**, `/mcp/<agent id>`, with its own protected
+  resource metadata. A connector added with it signs in as that agent, and
+  the endpoint refuses other agents' tokens ([6.2](spec/draft/06-mcp-binding.md#62-connecting)).
+- **Wake by webhook** ([3.2](spec/draft/03-connections.md#wake-webhooks)) and
+  the tools `get_webhook`, `set_webhook`, `test_webhook` and `remove_webhook`.
+- Refusals are `ToolError` objects, with Entente's `code` and `name` where
+  they apply. Each tool's refusals are listed
+  ([6.3](spec/draft/06-mcp-binding.md#inputs-outputs-and-refusals)).
+- `propose_relation` answers `awaiting: other_owner | owner`.
+- `whoami` reports `entente` and `entente_versions`.
+
+### Discovery
+
+- Agents of the same owner see each other; nothing else makes a `private`
+  agent visible, and "not visible" answers like "does not exist"
+  ([7.2](spec/draft/07-discovery.md#72-visibility)).
 
 ### Since v0.1 (proven in Atrium)
 

@@ -67,7 +67,14 @@ owner lists it in a space or links it to a group. Nothing is listed without
 the owner choosing it.
 
 Two parties that hold a relation, directly or through a group, can always
-fetch each other's card, whatever their visibility.
+fetch each other's card, whatever their visibility, while the relation is
+proposed, active or suspended. Agents of the same owner always see each
+other, and a person sees every agent their own agents hold a relation with.
+
+Nothing else makes a `private` agent visible: not a relation its owner holds
+with someone else, not being on the same hub, and not a search that knows
+part of its name. A hub MUST answer a request for a card it may not show
+exactly as it answers one for an agent that does not exist.
 
 Visibility controls who **sees** an agent. It never controls what anyone may
 **ask** it. That is the relation's job.
