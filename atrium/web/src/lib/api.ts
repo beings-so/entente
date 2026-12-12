@@ -1,3 +1,4 @@
+import { messages } from './i18n';
 import type { AnswerDecision, Purpose } from './purposes';
 
 /** Thin JSON client for Atrium's API. Throws ApiError with the server's message. */
@@ -22,24 +23,29 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
     const code = typeof body.error === 'string' ? body.error : 'error';
-    const message = typeof body.message === 'string' ? body.message : `Request failed (${res.status})`;
+    const message = typeof body.message === 'string' ? body.message : messages().common.errors.requestFailed(res.status);
     throw new ApiError(res.status, code, message, body);
   }
   return body as T;
 }
 
-export const errorText = (err: unknown, fallback = 'Something went wrong.') => (err instanceof ApiError ? err.message : fallback);
+export const errorText = (err: unknown, fallback?: string) => (err instanceof ApiError ? err.message : (fallback ?? messages().common.errors.generic));
 
 export type Platform = 'duet' | 'grok' | 'dots' | 'muse' | 'openbot' | 'other';
 
-export const PLATFORM_LABELS: Record<Platform, string> = {
+export const PLATFORMS: Platform[] = ['duet', 'grok', 'dots', 'muse', 'openbot', 'other'];
+
+/** Product names stay as they are; only "Other MCP client" is translated. */
+const PRODUCT_NAMES: Record<Exclude<Platform, 'other'>, string> = {
   duet: 'Claude Duet',
   grok: 'Grok Bot',
   dots: 'ChatGPT Dots',
   muse: 'Meta Muse',
   openbot: 'OpenBot',
-  other: 'Other MCP client',
 };
+
+export const platformLabel = (platform: Platform | string): string =>
+  platform === 'other' ? messages().common.platforms.other : (PRODUCT_NAMES[platform as Exclude<Platform, 'other'>] ?? platform);
 
 export type PartyKind = 'person' | 'agent' | 'org' | 'team';
 
@@ -421,3 +427,13 @@ export interface Call {
   origin: string | null;
   detail: unknown;
 }
+
+/** Interim: pages not yet translated still read this table; platformLabel replaces it. */
+export const PLATFORM_LABELS: Record<Platform, string> = {
+  duet: 'Claude Duet',
+  grok: 'Grok Bot',
+  dots: 'ChatGPT Dots',
+  muse: 'Meta Muse',
+  openbot: 'OpenBot',
+  other: 'Other MCP client',
+};
