@@ -93,27 +93,33 @@ Real platforms cannot reach `localhost`. To test them, deploy.
 
 ## 3. Deploy it on Railway
 
-The repository has a [`railway.json`](../railway.json) that builds
-[`app/server/Dockerfile`](server/Dockerfile) and checks `/health`. One service
-serves the MCP endpoint, OAuth, the admin API and the web app.
+One service builds [`app/server/Dockerfile`](server/Dockerfile) and serves
+the MCP endpoint, OAuth, the admin API and the web app.
 
 1. Create a Railway project. Add a **PostgreSQL** database to it.
-2. Add a service from this repository (or deploy the local folder with
-   `railway up`).
+2. Add a service from this repository. Railway deploys it at once, and that
+   first deploy fails: the variables and the domain are not there yet.
 3. Set the service's variables:
 
    | Variable | Value |
    |---|---|
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-   | `ADMIN_KEY` | At least 24 characters: `openssl rand -base64 24` |
+   | `ADMIN_KEY` | At least 24 characters: `openssl rand -hex 24` |
    | `SESSION_SECRET` | At least 32 characters: `openssl rand -hex 32` |
+   | `PORT` | `8787` |
    | `PUBLIC_URL` | Only with a custom domain. Without it, the probe uses Railway's generated domain. |
 
    `NODE_ENV=production` comes from the Dockerfile. In production the server
    refuses to start without these, or with a `PUBLIC_URL` that is not https.
-4. Under **Networking**, generate a domain.
-5. Open the domain, sign in with `ADMIN_KEY`, and run the stand-in agent
-   against it.
+4. Under **Networking**, generate a domain on port `8787`.
+5. Under **Settings**, set the Dockerfile path to `app/server/Dockerfile`, the
+   healthcheck path to `/health`, and the restart policy to *On failure*.
+   [`railway.json`](../railway.json) holds the same settings, but Railway has
+   deprecated that file, so set them on the service too.
+6. Redeploy. The log shows `Atrium probe on https://…` and
+   `healthcheck succeeded`.
+7. Open the domain, sign in with `ADMIN_KEY` (under the service's
+   **Variables**), and run the stand-in agent against it.
 
 Choose the final domain before testing OAuth platforms. The MCP URL is the
 OAuth resource that every token is issued for, so a new domain means
