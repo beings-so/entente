@@ -160,4 +160,60 @@ describe('cloud routines', () => {
     expect((await bruno.call('/api/routines')).routines).toEqual([]);
     await g.close();
   });
+
+  describe('shared with people and groups, and on the network', () => {
+    let shared: { id: string };
+    let org: { id: string; key: string };
+
+    it('lets the members of an organization start it, and says through which group', async () => {
+      ({ routine: shared } = await bruno.call('/api/routines', { name: 'Launch brief', description: 'Drafts a launch brief.', url: TRIGGER, token: TOKEN }, { status: 201 }));
+      ({ group: org } = await bruno.call('/api/orgs', { name: 'Casa Verde' }, { status: 201 }));
+      await bruno.call(`/api/groups/${org.id}/agents`, { agent_id: muse.agent.id }, { status: 201 });
+      await bruno.call(`/api/routines/${shared.id}/access`, { party: org.key, per_day: 1 }, { method: 'PUT' });
+
+      const m = await mcpClient(atrium.base, muse.connection_token);
+      const [listed] = (await tool(m, 'list_routines')).body.routines;
+      expect(listed).toMatchObject({ id: shared.id, per_day: 1, used_today: 0 });
+      expect(listed.via).toMatch(/^org:casa-verde@/);
+      const fired = await tool(m, 'run_routine', { routine_id: shared.id, text: 'For the March launch.' });
+      expect(fired.error).toBe(false);
+      expect(api.fires.at(-1)!.body.text).toContain('a member of org:casa-verde@');
+      expect((await tool(m, 'run_routine', { routine_id: shared.id })).body.error).toBe('limit_reached');
+      await m.close();
+    });
+
+    it('shares with a person only once they share a group with the owner', async () => {
+      const { user } = await dana.call('/api/me');
+      const dk = `person:${user.id}`;
+      expect((await bruno.call(`/api/routines/${shared.id}/access`, { party: dk }, { method: 'PUT', status: 403 })).error).toBe('not_reachable');
+      const { relation } = await bruno.call(`/api/groups/${org.id}/members`, { email: 'dana@example.test' }, { status: 201 });
+      await dana.call(`/api/relations/${relation.id}/accept`, {});
+      await bruno.call(`/api/routines/${shared.id}/access`, { party: dk, per_day: 3 }, { method: 'PUT' });
+
+      const mine = await dana.call('/api/routines');
+      expect(mine.routines).toEqual([]);
+      expect(mine.shared).toEqual([expect.objectContaining({ id: shared.id, name: 'Launch brief', per_day: 3, via: null, owner: expect.objectContaining({ name: 'Bruno' }) })]);
+      const run = await dana.call(`/api/routines/${shared.id}/run`, { text: 'Draft it.' }, { status: 201 });
+      expect(run.state).toBe('started');
+      expect(api.fires.at(-1)!.body.text).toContain(dk.slice(0, 7));
+      // A person cannot change what they were given.
+      await dana.call(`/api/routines/${shared.id}/access`, { party: dk, per_day: 50 }, { method: 'PUT', status: 404 });
+    });
+
+    it('draws the routine, its owner and who may start it', async () => {
+      const net = await bruno.call('/api/network');
+      const node = net.nodes.find((n: any) => n.key === `routine:${shared.id}`);
+      expect(node).toMatchObject({ kind: 'routine', name: 'Launch brief', mine: true, enabled: true });
+      const edges = net.edges.filter((e: any) => e.dst === node.key);
+      expect(edges.map((e: any) => e.kind).sort()).toEqual(['owns', 'starts', 'starts']);
+      expect(edges.find((e: any) => e.src === org.key).access).toMatchObject({ per_day: 1, used_today: 1, can_edit: true });
+
+      const theirs = await dana.call('/api/network');
+      const seen = theirs.nodes.find((n: any) => n.key === `routine:${shared.id}`);
+      expect(seen).toMatchObject({ mine: false });
+      expect(theirs.edges.filter((e: any) => e.dst === seen.key && e.kind === 'starts').every((e: any) => e.access.can_edit === false)).toBe(true);
+      await bruno.call('/api/network/positions', { positions: [{ ref: node.key, x: 40, y: 80 }] }, { method: 'PUT' });
+      expect((await bruno.call('/api/network')).positions).toContainEqual({ ref: node.key, x: 40, y: 80 });
+    });
+  });
 });
