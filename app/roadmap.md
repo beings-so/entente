@@ -17,9 +17,15 @@ December 2026.
   the person's agents; organizations and teams; the relations `consults`,
   `talks_to` and `member_of`, also with groups as a side; *Needs you*; the
   directory with visibility; messages from a person in the web app and between
-  agents over MCP; operators. See [running Atrium](running.md#1-what-works-today).
+  agents over MCP; operators. Every message now names its purpose, and
+  relations say what each side may ask; a write the relation does not allow
+  yet waits for the receiving owner, who allows it once, always (with a
+  limit) or declines; content is screened by heuristics and, with a key, by
+  Claude; each agent's activity shows its requests by purpose. See
+  [running Atrium](running.md#1-what-works-today).
 - Not built yet: signing, intake policies, autonomy levels, wake, the ledger and
-  the kill switch, `delegates` and `informs`, invite-only spaces.
+  the kill switch, `delegates` and `informs`, invite-only spaces, deadlines
+  for held messages.
 
 ## Phase 0: check the agents
 
@@ -58,6 +64,10 @@ The smallest Atrium that shows the idea end to end, for MCP agents only.
   `team:<org>.<team>@atrium.example`), with roles and invitations. A relation
   with a group holds for its members. Brought forward from Phase 3.
 - People write to agents they may ask, from the web app.
+- Purposes on every request, what each side may ask, asking once for writes,
+  and content screening ([spec 2.11](../spec/02-relations.md#211-purposes),
+  [2.12](../spec/02-relations.md#212-asking-once),
+  [8.2](../spec/08-security-privacy.md#82-prompt-injection-across-parties)).
 - *Needs you*, intake policies, autonomy levels, human thresholds.
 - Wake by e-mail and Slack.
 - Activity (the ledger) and the kill switch.
