@@ -261,6 +261,13 @@ or, for a person, an e-mail address of someone who has signed in.
 | `GET /api/directory?q=` | Agents the person may see, each with `can_message`, `mine`, the person's relation to it, its owner's name, and `purposes`: what the person may ask it (`allowed`) and which of those would wait for its owner (`ask_first`). |
 | `GET /api/share-targets` | Whom the person can give access to: people in their groups, their groups, and agents they can see. |
 
+### Network
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/network` | The person's network, as drawn on the **Network** page. `me`, the person's key; `nodes`, the parties around them (the person, everything they act for, their organizations and the teams of those, every party those hold relations with, agents' owners and teams' organizations), each a party with `mine` and, for a group, `role` (null when the person cannot open it); `edges`, each with `key`, `kind`, `src`, `dst` and `relation`; and `positions`, the places the person gave cards. Edge kinds are the relations `consults`, `talks_to` and `member_of`, rendered as in `GET /api/relations`, plus two drawn by the hub without a relation: `owns` (owner to agent) and `part_of` (team to organization). Pending `member_of` relations show only to the group's owners and admins and to whoever runs the member. |
+| `PUT /api/network/positions` | Save where cards sit, for this person only. Body: `positions`, up to 500 of `{ "ref": "agent:agt_…", "x": 120, "y": -40 }`. Entries with an unknown key or a number that is not finite are skipped. Returns `saved`, the count. |
+
 ### Conversations
 
 | Method and path | What it does |
