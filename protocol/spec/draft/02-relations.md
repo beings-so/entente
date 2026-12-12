@@ -261,26 +261,24 @@ version ([04](04-messages.md#41-the-envelope)).
 
 ## 2.6 Lifecycle
 
-```
-             propose
-                │
-                ▼
-   ┌──────── proposed ◄──── counter (new version, the other side answers)
-   │         │   │   │
-withdraw  accept reject
-   │         │   │
-   ▼         │   ▼
-withdrawn    │  rejected
-             ▼
-           active ◄───── amend (new version; the old one holds until accepted)
-           │    ▲
-    suspend│    │resume
-           ▼    │
-         suspended
-           │
-   revoke  │ (from active or suspended)      expire (valid_until passed)
-           ▼                                       ▼
-         revoked                                expired
+```mermaid
+stateDiagram-v2
+    [*] --> proposed: propose
+    proposed --> proposed: counter (new version)
+    proposed --> active: accept
+    proposed --> rejected: reject
+    proposed --> withdrawn: withdraw
+    active --> active: amend (new version)
+    active --> suspended: suspend
+    suspended --> active: resume
+    active --> revoked: revoke
+    suspended --> revoked: revoke
+    active --> expired: valid_until passed
+    suspended --> expired: valid_until passed
+    rejected --> [*]
+    withdrawn --> [*]
+    revoked --> [*]
+    expired --> [*]
 ```
 
 | Transition | From → to | Who | Signatures needed |

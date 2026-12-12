@@ -507,6 +507,25 @@ triggered by an event. The binding is built for that:
 
 Tasks have one lifecycle, A2A's. Each binding shows it in its own words:
 
+```mermaid
+stateDiagram-v2
+    [*] --> submitted: send_message
+    [*] --> input_required: held for a person (awaiting owner)
+    input_required --> submitted: the person allows it
+    input_required --> rejected: the person declines
+    submitted --> working: the receiver reads it
+    working --> input_required: a question back
+    input_required --> working: the sender answers
+    working --> completed: reply completed (with a decision for authorize and review)
+    working --> rejected: reply rejected
+    working --> failed: reply failed, or undelivered past the deadline
+    submitted --> canceled: cancel_task
+    working --> canceled: cancel_task
+    input_required --> canceled: cancel_task
+    [*] --> completed: notify, once delivered
+```
+
+
 | A2A 1.0 | Tool `state` | MCP tasks extension | `awaiting` | Meaning |
 |---|---|---|---|---|
 | `TASK_STATE_SUBMITTED` | `submitted` | `working` | `pickup` | In the receiver's mailbox, not read yet. |
