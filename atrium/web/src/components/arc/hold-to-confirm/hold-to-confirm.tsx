@@ -6,6 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, use
 import type { AnimationPlaybackControls, MotionValue, TargetAndTransition } from "motion/react";
 import { Trash2 } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcLocale, useArcMessages } from "../lib/arc-provider";
 import styles from "./hold-to-confirm.module.css";
 
 /**
@@ -95,8 +96,11 @@ function useLabelWidth(reduced: boolean) {
   return [width, setNode] as const;
 }
 
-export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, duration = 1200, icon = <Trash2 strokeWidth={1.75} />, tone = "accent", confirmed, onHoldChange, className, disabled, ...props }: HoldToConfirmProps) {
+export function HoldToConfirm({ label, confirmedLabel: confirmedLabelProp, onConfirm, duration = 1200, icon = <Trash2 strokeWidth={1.75} />, tone = "accent", confirmed, onHoldChange, className, disabled, ...props }: HoldToConfirmProps) {
   const reduced = useReducedMotion() ?? false;
+  const words = useArcMessages().holdToConfirm;
+  const locale = useArcLocale();
+  const confirmedLabel = confirmedLabelProp ?? words.done;
   const hintId = useId();
   const [ownDone, setOwnDone] = useState(false);
   const [completions, setCompletions] = useState(0);
@@ -112,7 +116,7 @@ export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, durat
   const press = useRef<AnimationPlaybackControls | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const text = done ? confirmedLabel : label;
-  const seconds = (duration / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
+  const seconds = (duration / 1000).toLocaleString(locale, { maximumFractionDigits: 1 });
 
   function pressTo(pressed: boolean) {
     press.current?.stop();
@@ -202,7 +206,7 @@ export function HoldToConfirm({ label, confirmedLabel = "Done", onConfirm, durat
         <Face icon={icon} text={text} done={done} width={width} reduced={reduced} />
       </motion.span>
     </motion.button>
-    <span id={hintId} className={styles.srOnly}>{`Press and hold for ${seconds} seconds to confirm. With a keyboard, hold Space or Enter.`}</span>
+    <span id={hintId} className={styles.srOnly}>{words.hint(seconds)}</span>
     <span className={styles.srOnly} role="status">{done ? confirmedLabel : ""}</span>
   </>;
 }

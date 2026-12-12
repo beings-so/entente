@@ -14,8 +14,14 @@
  *
  * Any component that accepts these props works, such as a locale-aware Link from next-intl or a React Router Link
  * wrapped to map `href` to `to`.
+ *
+ * The provider also carries the words Arc components show on their own (see arc-messages.ts) and the locale they
+ * format dates and numbers in, so an app can translate them once:
+ *
+ *   <ArcProvider messages={{ dialog: { close: "Fechar" } }} locale="pt-BR">{children}</ArcProvider>
  */
 import { createContext, createElement, useContext, useMemo, type AnchorHTMLAttributes, type ComponentType, type ImgHTMLAttributes, type ReactNode, type Ref } from "react";
+import { defaultArcMessages, mergeArcMessages, type ArcMessages, type ArcMessagesInput } from "./arc-messages";
 
 /** The props Arc passes to a link: an href plus ordinary anchor attributes. */
 export interface ArcLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -59,22 +65,31 @@ export function ArcImg({ alt, fill, priority, loading, style, ...props }: ArcIma
 interface ArcComponents {
   link: ArcLinkComponent;
   image: ArcImageComponent;
+  messages: ArcMessages;
+  locale: string;
 }
 
-const ArcContext = createContext<ArcComponents>({ link: ArcAnchor, image: ArcImg });
+const ArcContext = createContext<ArcComponents>({ link: ArcAnchor, image: ArcImg, messages: defaultArcMessages, locale: "en-US" });
 
 export interface ArcProviderProps {
   /** The link component Arc renders for navigation, such as next/link or your own wrapped Link. Defaults to `<a>`. */
   link?: ArcLinkComponent;
   /** The image component Arc renders for photos, such as next/image. Defaults to `<img>`. */
   image?: ArcImageComponent;
+  /** Words Arc components show on their own, translated or reworded. Groups and words left out keep the parent's. */
+  messages?: ArcMessagesInput;
+  /** The BCP 47 locale for dates, times and numbers, such as "pt-BR". Defaults to "en-US". */
+  locale?: string;
   children: ReactNode;
 }
 
-/** Sets the link and image components for every Arc component inside it. Nested providers inherit what they do not set. */
-export function ArcProvider({ link, image, children }: ArcProviderProps) {
+/** Sets the link and image components, words and locale for every Arc component inside it. Nested providers inherit what they do not set. */
+export function ArcProvider({ link, image, messages, locale, children }: ArcProviderProps) {
   const parent = useContext(ArcContext);
-  const value = useMemo(() => ({ link: link ?? parent.link, image: image ?? parent.image }), [link, image, parent]);
+  const value = useMemo(
+    () => ({ link: link ?? parent.link, image: image ?? parent.image, messages: mergeArcMessages(parent.messages, messages), locale: locale ?? parent.locale }),
+    [link, image, messages, locale, parent],
+  );
   return <ArcContext.Provider value={value}>{children}</ArcContext.Provider>;
 }
 
@@ -82,6 +97,10 @@ export function ArcProvider({ link, image, children }: ArcProviderProps) {
 export const useArcLink = () => useContext(ArcContext).link;
 /** The image component from the nearest ArcProvider, or a plain img. */
 export const useArcImage = () => useContext(ArcContext).image;
+/** The words from the nearest ArcProvider, or the English defaults. */
+export const useArcMessages = () => useContext(ArcContext).messages;
+/** The locale from the nearest ArcProvider, or "en-US". */
+export const useArcLocale = () => useContext(ArcContext).locale;
 
 /** What Arc components render for a link: the provider's link component, or a plain anchor. */
 export function ArcLink(props: ArcLinkProps) {

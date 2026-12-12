@@ -6,6 +6,8 @@ import { AnimatePresence, LayoutGroup, animate, motion, useReducedMotion } from 
 import type { AnimationPlaybackControls, Transition } from "motion/react";
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsDownUp, ChevronsUpDown, Copy, Link2, Search, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcMessages } from "../lib/arc-provider";
+import type { ArcMessages } from "../lib/arc-messages";
 import { writeClipboard } from "../lib/use-copy-feedback";
 import styles from "./json-viewer.module.css";
 
@@ -103,8 +105,7 @@ function copyText(value: unknown, type: JsonValueType) {
   if (isBranch(type)) return JSON.stringify(value, null, 2);
   return primitiveText(value, type);
 }
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-const countLabel = (row: { type: JsonValueType; count: number }) => row.type === "array" ? plural(row.count, "item", "items") : plural(row.count, "key", "keys");
+const countLabel = (row: { type: JsonValueType; count: number }, words: ArcMessages["json"]) => row.type === "array" ? words.items(row.count) : words.keys(row.count);
 
 /** Every container path, for expand all. */
 function allBranches(data: unknown, rootName: string) {
@@ -176,6 +177,7 @@ function Highlight({ text, needle, current }: { text: string; needle: string; cu
 type CopyState = "idle" | "done" | "error";
 /** Icon-only copy action. The glyph swaps in place, so the button never changes width. */
 function CopyButton({ label, icon, onCopy, reduced, className, focusable = false }: { label: string; icon: ReactNode; onCopy: () => Promise<void>; reduced: boolean; className?: string; focusable?: boolean }) {
+  const words = useArcMessages().json;
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -185,7 +187,7 @@ function CopyButton({ label, icon, onCopy, reduced, className, focusable = false
     timer.current = window.setTimeout(() => setState("idle"), 1400);
   };
   const glyph = state === "done" ? <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M4 12l5 5L20 6" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard], delay: .04 }} /></svg> : state === "error" ? <X size={14} strokeWidth={2} aria-hidden="true" /> : icon;
-  return <button type="button" tabIndex={focusable ? undefined : -1} className={[styles.action, className].filter(Boolean).join(" ")} data-state={state} aria-label={state === "done" ? "Copied" : state === "error" ? "Copy failed" : label} title={label}
+  return <button type="button" tabIndex={focusable ? undefined : -1} className={[styles.action, className].filter(Boolean).join(" ")} data-state={state} aria-label={state === "done" ? words.copied : state === "error" ? words.copyFailed : label} title={label}
     onClick={event => { event.stopPropagation(); void run(); }}>
     <AnimatePresence initial={false} mode="popLayout">
       <motion.span key={state} className={styles.actionGlyph} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .85 }}
@@ -202,8 +204,10 @@ const scrollSpring: Transition = motionTokens.spring.smooth;
 export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function JsonViewer({
   data, rootName = "root", defaultExpandDepth = 1, expanded: expandedProp, defaultExpanded, onExpandedChange,
   searchable = true, query: queryProp, defaultQuery = "", onQueryChange, pageSize = 50, copyable = true, onCopy, onSelect,
-  showPath = true, maxHeight = 420, label = "JSON", className,
+  showPath = true, maxHeight = 420, label: labelProp, className,
 }, ref) {
+  const words = useArcMessages().json;
+  const label = labelProp ?? words.label;
   const reduced = !!useReducedMotion();
   const uid = useId();
   const treeRef = useRef<HTMLDivElement>(null);
@@ -366,10 +370,10 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
     const text = kind === "path" ? row.id : copyText(row.value, row.type);
     try {
       await writeClipboard(text);
-      setAnnouncement(`Copied ${kind === "path" ? "path" : "value of"} ${row.id}`);
+      setAnnouncement(kind === "path" ? words.copiedPath(row.id) : words.copiedValue(row.id));
       onCopy?.({ kind, path: row.id, text });
     } catch (error) {
-      setAnnouncement("Copy failed");
+      setAnnouncement(words.copyFailed);
       throw error;
     }
   };
@@ -443,27 +447,27 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
 
   const describe = (row: Row) => {
     const name = row.name === null ? rootName : String(row.name);
-    if (row.kind === "more") return `Show ${Math.min(pageSize, row.hidden ?? 0)} more, ${row.hidden} hidden`;
-    return isBranch(row.type) ? `${name}, ${row.type}, ${countLabel(row)}` : `${name}: ${primitiveText(row.value, row.type)}`;
+    if (row.kind === "more") return `${words.showMore(Math.min(pageSize, row.hidden ?? 0))}, ${words.hidden(row.hidden ?? 0)}`;
+    return isBranch(row.type) ? `${name}, ${row.type}, ${countLabel(row, words)}` : `${name}: ${primitiveText(row.value, row.type)}`;
   };
 
   return <div ref={ref} className={[styles.root, className].filter(Boolean).join(" ")} style={heightStyle}>
     {searchable || rows.length > 1 ? <div className={styles.toolbar}>
       {searchable ? <label className={styles.search}>
         <Search size={15} strokeWidth={1.75} aria-hidden="true" className={styles.searchIcon} />
-        <input ref={searchRef} type="search" className={styles.input} value={query} placeholder="Search keys and values" aria-label="Search JSON" aria-controls={`${uid}-tree`}
+        <input ref={searchRef} type="search" className={styles.input} value={query} placeholder={words.searchPlaceholder} aria-label={words.search} aria-controls={`${uid}-tree`}
           onChange={event => onQuery(event.target.value)} onKeyDown={onSearchKeyDown} spellCheck={false} autoComplete="off" />
         <AnimatePresence initial={false}>
           {needle ? <motion.span key="matches" className={styles.matches} initial={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: 6 }} transition={{ duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }}>
             <span className={styles.count} aria-live="polite">{matchCount ? `${Math.min(matchIndex, matchCount - 1) + 1}/${matchCount}` : "0/0"}</span>
-            <button type="button" className={styles.tool} aria-label="Previous match" disabled={!matchCount} onClick={() => stepMatch(-1)}><ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
-            <button type="button" className={styles.tool} aria-label="Next match" disabled={!matchCount} onClick={() => stepMatch(1)}><ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+            <button type="button" className={styles.tool} aria-label={words.previousMatch} disabled={!matchCount} onClick={() => stepMatch(-1)}><ChevronUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+            <button type="button" className={styles.tool} aria-label={words.nextMatch} disabled={!matchCount} onClick={() => stepMatch(1)}><ChevronDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
           </motion.span> : null}
         </AnimatePresence>
       </label> : <span className={styles.grow} />}
       <span className={styles.divider} aria-hidden="true" />
-      <button type="button" className={styles.tool} aria-label="Expand all" title="Expand all" onClick={expandAll}><ChevronsUpDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
-      <button type="button" className={styles.tool} aria-label="Collapse all" title="Collapse all" onClick={collapseAll}><ChevronsDownUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+      <button type="button" className={styles.tool} aria-label={words.expandAll} title={words.expandAll} onClick={expandAll}><ChevronsUpDown size={15} strokeWidth={1.75} aria-hidden="true" /></button>
+      <button type="button" className={styles.tool} aria-label={words.collapseAll} title={words.collapseAll} onClick={collapseAll}><ChevronsDownUp size={15} strokeWidth={1.75} aria-hidden="true" /></button>
     </div> : null}
 
     <LayoutGroup id={uid}>
@@ -490,8 +494,8 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
               {isActive ? <motion.span layoutId="json-active" className={styles.highlight} transition={reduced || folded || keyNav ? { duration: 0 } : scrollSpring} aria-hidden="true" /> : null}
               <span className={styles.line}>
                 {row.kind === "more" ? <span className={styles.more}>
-                  <span className={styles.moreLabel}>Show {Math.min(pageSize, row.hidden ?? 0)} more</span>
-                  <span className={styles.muted}>{row.hidden} hidden</span>
+                  <span className={styles.moreLabel}>{words.showMore(Math.min(pageSize, row.hidden ?? 0))}</span>
+                  <span className={styles.muted}>{words.hidden(row.hidden ?? 0)}</span>
                 </span> : <>
                   <span className={styles.chevron} data-open={row.open || undefined} data-branch={branch || undefined} aria-hidden="true">{branch ? <ChevronRight size={14} strokeWidth={1.75} /> : null}</span>
                   <span className={typeof row.name === "number" ? styles.index : styles.key}>
@@ -501,14 +505,14 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
                   {branch
                     ? <span className={styles.summary}>
                         {!row.open ? <span className={styles.preview}>{row.type === "array" ? "[…]" : `{ ${entries(row.value).slice(0, 3).map(([key]) => key).join(", ")}${row.count > 3 ? ", …" : ""} }`}</span> : null}
-                        <span className={styles.countLabel}>{countLabel(row)}</span>
+                        <span className={styles.countLabel}>{countLabel(row, words)}</span>
                       </span>
                     : <span className={styles.value} data-type={row.type} title={row.type === "string" && (row.value as string).length > 40 ? row.value as string : undefined}>
                         {row.type === "string" ? <>&quot;<Highlight text={row.value as string} needle={mark} current={isCurrentMatch} />&quot;</> : <Highlight text={primitiveText(row.value, row.type)} needle={mark} current={isCurrentMatch} />}
                       </span>}
                   {copyable ? <span className={styles.actions}>
-                    <CopyButton label="Copy value" icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(row, "value")} />
-                    <CopyButton label="Copy path" icon={<Link2 size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(row, "path")} />
+                    <CopyButton label={words.copyValue} icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(row, "value")} />
+                    <CopyButton label={words.copyPath} icon={<Link2 size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(row, "path")} />
                   </span> : null}
                 </>}
               </span>
@@ -520,8 +524,8 @@ export const JsonViewer = forwardRef<HTMLDivElement, JsonViewerProps>(function J
 
     {showPath && activeRow ? <div className={styles.pathBar}>
       <code className={styles.path} title={activeRow.kind === "node" ? activeRow.id : activeRow.parent ?? ""}>{activeRow.kind === "node" ? activeRow.id : activeRow.parent}</code>
-      <span className={styles.pathType}>{activeRow.kind === "node" ? isBranch(activeRow.type) ? `${activeRow.type}, ${countLabel(activeRow)}` : activeRow.type : "page"}</span>
-      {copyable && activeRow.kind === "node" ? <CopyButton key={activeRow.id} focusable className={styles.pathCopy} label="Copy path" icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(activeRow, "path")} /> : null}
+      <span className={styles.pathType}>{activeRow.kind === "node" ? isBranch(activeRow.type) ? `${activeRow.type}, ${countLabel(activeRow, words)}` : activeRow.type : "page"}</span>
+      {copyable && activeRow.kind === "node" ? <CopyButton key={activeRow.id} focusable className={styles.pathCopy} label={words.copyPath} icon={<Copy size={14} strokeWidth={1.75} aria-hidden="true" />} reduced={reduced} onCopy={() => copy(activeRow, "path")} /> : null}
     </div> : null}
     <span className={styles.srOnly} role="status">{announcement}</span>
   </div>;

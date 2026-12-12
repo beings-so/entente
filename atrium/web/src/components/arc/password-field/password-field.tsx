@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { InputHTMLAttributes } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcMessages } from "../lib/arc-provider";
 import styles from "./password-field.module.css";
 /** The toggle's names. Both have English defaults; pass the ones you translate. */
 export interface PasswordFieldMessages { showPassword: string; hidePassword: string }
@@ -57,7 +58,7 @@ function MessageRow({ id, text, className, alert }: { id?: string; text: string;
 }
 
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField({ label, description, messages: messagesProp, id, className, ...props }, ref) {
-  const messages = { ...defaultPasswordFieldMessages, ...messagesProp };
+  const messages = { ...defaultPasswordFieldMessages, ...useArcMessages().passwordField, ...messagesProp };
   const generated = useId(); const controlId = id ?? generated; const [visible, setVisible] = useState(false); const [toggled, setToggled] = useState(false);
   const hintId = description ? `${controlId}-description` : undefined;
   // data-reveal only appears after the first toggle, so the value resolves on each change but never on mount.
