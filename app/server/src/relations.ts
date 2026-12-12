@@ -1,6 +1,7 @@
 import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import { newId } from './secrets.js';
+import { RelationError } from './errors.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
 
 /**
@@ -57,15 +58,8 @@ export interface Relation {
   valid_until: Date;
 }
 
-export class RelationError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-    readonly status = 400,
-  ) {
-    super(message);
-  }
-}
+
+export { RelationError };
 
 const DAY = 24 * 60 * 60 * 1000;
 const DEFAULT_DAYS: Record<RelationKind, number> = { consults: 90, talks_to: 90, member_of: 3650 };
