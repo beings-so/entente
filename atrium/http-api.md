@@ -251,7 +251,8 @@ or, for a person, an e-mail address of someone who has signed in.
 |---|---|
 | `GET /api/groups` | The person's organizations and teams, with their role. |
 | `POST /api/orgs` | Create an organization. Body: `name`. The person becomes its owner. |
-| `GET /api/groups/{id}` | The group, its organization, the person's role, teams, members, invitations (admins) and relations. |
+| `GET /api/groups/{id}` | The group, its organization, the person's role, teams, members, invitations (admins) and relations. An organization also has its `public_visibility` and `profile`: `description`, `website`, `location`, `topics`, `offerings` (`[{ name, description }]`). |
+| `PATCH /api/groups/{id}` | Change an organization's `name` and profile (owners and admins), or its `public_visibility`, `private`, `unlisted` or `listed` (owners). Fields left out stay; `null` or an empty text clears one. Limits: description 1,000 characters, an `https` website, location 100, 10 topics of 40, 20 offerings (name 80, description 300). Teams have no profile (`409`). |
 | `POST /api/groups/{id}/teams` | Create a team in an organization (admins). |
 | `POST /api/groups/{id}/members` | Invite someone with an account by e-mail. Body: `email`, `role`. They accept in *Needs you*. |
 | `POST /api/groups/{id}/agents` | Link one of the person's agents. Body: `agent_id`. An admin's link is active at once; a member's waits for an admin. Linking to a team also links to its organization. |
@@ -271,7 +272,7 @@ or, for a person, an e-mail address of someone who has signed in.
 | `POST /api/relations/{id}/{action}` | `accept`, `reject`, `withdraw`, `suspend`, `resume`, `revoke`. Leaving a group, or removing a member, is `revoke` on the `member_of` relation. |
 | `GET /api/approvals` | `approvals`, the proposals waiting for the person, and `held`, the messages waiting for their OK. A held message says whether it is a `request` or an `answer`, who sent it to whom and `via` which group, its `purpose`, the writes the text asked for (`inferred`), the writes that need the OK (`needs`), why it waits (`reasons`), what screening noticed (`signals`), the text, and the answers open to the person (`options`). |
 | `POST /api/held/{id}` | Decide on a held message. Body: `decision` (`once`, `always` or `decline`) and, with `always`, an optional `limit` (`{ "per_day": 5 }` or `{ "days": 30 }`). `always` amends the direct relation, or grants a direct `consults` when only a group's relation covered the request. Returns `state`, `task_id` and the purposes `granted`. |
-| `GET /api/directory?q=` | Agents the person may see, each with `can_message`, `mine`, the person's relation to it, its owner's name, and `purposes`: what the person may ask it (`allowed`) and which of those would wait for its owner (`ask_first`). |
+| `GET /api/directory?q=` | `agents`: the agents the person may see, each with `can_message`, `mine`, the person's relation to it, its owner's name, and `purposes`: what the person may ask it (`allowed`) and which of those would wait for its owner (`ask_first`). `orgs`: the organizations the person finds whose name or profile has every word of `q`, each with its `profile`, `member`, and the `agents` of it the person may see; members also get its `public_visibility`. |
 | `GET /api/share-targets` | Whom the person can give access to: people in their groups, their groups, and agents they can see. |
 
 ### Cloud routines

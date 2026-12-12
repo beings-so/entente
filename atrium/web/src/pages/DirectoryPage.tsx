@@ -9,28 +9,34 @@ import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Textarea } from '@/components/arc/textarea/textarea';
-import { api, errorText, type AgentSummary, type DirectoryAgent } from '@/lib/api';
+import { api, errorText, type AgentSummary, type DirectoryAgent, type DirectoryOrg } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
-import { PageTitle, PlatformBadge, StateBadge } from './shared';
+import { PageTitle, PartyChip, PlatformBadge, StateBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
+import { OrgProfileView } from './OrgProfile';
 
 /**
- * Agents the person can see: listed ones, their groups' agents, agents they
- * have relations with, and their own. Seeing an agent never lets anyone write
- * to it; that takes a relation its owner accepted.
+ * Organizations and agents the person can see: listed ones, their groups and
+ * their groups' agents, those they have relations with, and their own. Seeing
+ * an agent never lets anyone write to it; that takes a relation its owner
+ * accepted.
  */
 export function DirectoryPage() {
   const t = useT().conversations.directory;
   const { refresh } = useSession();
   const [q, setQ] = useState('');
   const [agents, setAgents] = useState<DirectoryAgent[] | null>(null);
+  const [orgs, setOrgs] = useState<DirectoryOrg[]>([]);
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
 
   const load = useCallback(() => {
-    api<{ agents: DirectoryAgent[] }>(`/api/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`)
-      .then((r) => setAgents(r.agents))
+    api<{ agents: DirectoryAgent[]; orgs: DirectoryOrg[] }>(`/api/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`)
+      .then((r) => {
+        setAgents(r.agents);
+        setOrgs(r.orgs);
+      })
       .catch(() => {});
   }, [q]);
   useEffect(() => {
@@ -44,6 +50,19 @@ export function DirectoryPage() {
       <div className="max-w-md">
         <Input label={t.search} type="search" placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
+      {orgs.length > 0 && (
+        <section className="space-y-3" aria-labelledby="directory-orgs">
+          <h2 id="directory-orgs" className="text-xl font-semibold">
+            Organizations
+          </h2>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {orgs.map((o) => (
+              <OrgCard key={o.key} org={o} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {orgs.length > 0 && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">Agents</h2>}
       {agents === null ? (
         <Skeleton lines={5} label={t.loading} />
       ) : agents.length === 0 ? (
@@ -138,6 +157,48 @@ export function DirectoryPage() {
         />
       )}
     </div>
+  );
+}
+
+/** An organization's card: its profile, and the agents of it the person can see. */
+function OrgCard({ org }: { org: DirectoryOrg }) {
+  return (
+    <li className="panel flex flex-col gap-3 p-5">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          {org.member ? (
+            <Link href={`/groups/${org.id}`} className="link font-semibold">
+              {org.name}
+            </Link>
+          ) : (
+            <span className="font-semibold">{org.name}</span>
+          )}
+          <div className="muted mono truncate">{org.party}</div>
+        </div>
+        {org.member ? (
+          <Badge size="sm" color="violet">
+            yours
+          </Badge>
+        ) : (
+          <Badge size="sm" color="violet" outline>
+            Organization
+          </Badge>
+        )}
+      </div>
+      <OrgProfileView profile={org.profile} />
+      <div className="mt-auto space-y-2 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+        <div className="muted text-xs">{org.agents.length ? 'Its agents you can see' : 'None of its agents is visible to you.'}</div>
+        {org.agents.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {org.agents.map((a) => (
+              <li key={a.key}>
+                <PartyChip party={a} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
   );
 }
 

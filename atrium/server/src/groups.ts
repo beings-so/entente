@@ -3,6 +3,7 @@ import type { User } from './accounts.js';
 import { newId, newOpaque, sha256 } from './secrets.js';
 import { agentKey, parseKey, personKey, slug, uniqueHandle, type Parties } from './parties.js';
 import { RelationError, ROLES, type Relation, type Relations, type Role } from './relations.js';
+import { VISIBILITIES, type Visibility } from './store.js';
 
 /**
  * Organizations and teams (spec 01, 1.8). A group is a party; its members are
@@ -10,6 +11,12 @@ import { RelationError, ROLES, type Relation, type Relations, type Role } from '
  * Teams live inside one organization, and their members must belong to it.
  */
 export const INVITE_DAYS = 7;
+
+/** Something an organization sells or provides, as its admins describe it. */
+export interface Offering {
+  name: string;
+  description: string | null;
+}
 
 export interface Group {
   id: string;
@@ -19,6 +26,129 @@ export interface Group {
   org_id: string | null;
   created_by: string;
   created_at: Date;
+  /** Who can find an organization; teams stay `private`. */
+  public_visibility: Visibility;
+  /** An organization's public profile, written by its admins. */
+  description: string | null;
+  website: string | null;
+  location: string | null;
+  topics: string[];
+  offerings: Offering[];
+}
+
+/** The longest text each field of an organization's profile takes. */
+export const PROFILE_LIMITS = {
+  description: 1000,
+  website: 200,
+  location: 100,
+  topics: 10,
+  topic: 40,
+  offerings: 20,
+  offering_name: 80,
+  offering_description: 300,
+} as const;
+
+/** An organization's public profile, as agents and people read it. */
+export const profileOf = (g: Group) => ({
+  description: g.description,
+  website: g.website,
+  location: g.location,
+  topics: g.topics ?? [],
+  offerings: g.offerings ?? [],
+});
+
+export interface ProfilePatch {
+  name?: string;
+  description?: string | null;
+  website?: string | null;
+  location?: string | null;
+  topics?: string[];
+  offerings?: Offering[];
+  public_visibility?: Visibility;
+}
+
+const invalid = (field: string, message: string) => new RelationError(`invalid_${field}`, message);
+
+/** Optional text: left out keeps it, null or blank clears it. */
+function optionalText(value: unknown, field: string, max: number): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (typeof value !== 'string') throw invalid(field, `The ${field} is text.`);
+  const text = value.trim();
+  if (text.length > max) throw invalid(field, `The ${field} takes up to ${max} characters.`);
+  return text || null;
+}
+
+function website(value: unknown): string | null | undefined {
+  const text = optionalText(value, 'website', PROFILE_LIMITS.website);
+  if (!text) return text;
+  let url: URL;
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+  } catch {
+    throw invalid('website', 'Give the website as an address, such as https://casa-verde.example.');
+  }
+  if (url.protocol !== 'https:' || !url.hostname.includes('.')) throw invalid('website', 'Give the website as an https:// address.');
+  return url.href;
+}
+
+function topics(value: unknown): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return [];
+  if (!Array.isArray(value)) throw invalid('topics', 'Topics are a list of words.');
+  const out: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'string') throw invalid('topics', 'Topics are a list of words.');
+    const topic = item.trim();
+    if (!topic) continue;
+    if (topic.length > PROFILE_LIMITS.topic) throw invalid('topics', `Each topic takes up to ${PROFILE_LIMITS.topic} characters.`);
+    if (!out.some((t) => t.toLowerCase() === topic.toLowerCase())) out.push(topic);
+  }
+  if (out.length > PROFILE_LIMITS.topics) throw invalid('topics', `Give up to ${PROFILE_LIMITS.topics} topics.`);
+  return out;
+}
+
+function offerings(value: unknown): Offering[] | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return [];
+  if (!Array.isArray(value)) throw invalid('offerings', 'Offerings are a list of { name, description }.');
+  if (value.length > PROFILE_LIMITS.offerings) throw invalid('offerings', `Give up to ${PROFILE_LIMITS.offerings} offerings.`);
+  return value.map((item) => {
+    const raw = (item ?? {}) as Record<string, unknown>;
+    const name = optionalText(raw.name, 'offering name', PROFILE_LIMITS.offering_name);
+    if (!name) throw invalid('offerings', 'Every offering has a name.');
+    return { name, description: optionalText(raw.description, 'offering description', PROFILE_LIMITS.offering_description) ?? null };
+  });
+}
+
+/** Checks what an admin sent for an organization's profile. Fields left out stay as they are. */
+export function parseProfile(input: Record<string, unknown>): ProfilePatch {
+  const vis = input.public_visibility;
+  if (vis !== undefined && !VISIBILITIES.includes(vis as Visibility)) throw invalid('visibility', `Visibility is one of ${VISIBILITIES.join(', ')}.`);
+  return {
+    name: input.name === undefined ? undefined : cleanName(input.name),
+    description: optionalText(input.description, 'description', PROFILE_LIMITS.description),
+    website: website(input.website),
+    location: optionalText(input.location, 'location', PROFILE_LIMITS.location),
+    topics: topics(input.topics),
+    offerings: offerings(input.offerings),
+    public_visibility: vis as Visibility | undefined,
+  };
+}
+
+/** Lowercase, without accents, so that "cafe" finds "Café". */
+const fold = (text: string) => text.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/** Whether every word of `query` appears in an organization's name, handle or profile. */
+export function orgMatches(g: Group, query: string): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = fold(
+    [g.name, g.handle, g.description, g.location, ...(g.topics ?? []), ...(g.offerings ?? []).flatMap((o) => [o.name, o.description])]
+      .filter(Boolean)
+      .join(' '),
+  );
+  return words.every((w) => text.includes(w));
 }
 
 export const groupKey = (g: Pick<Group, 'kind' | 'id'>) => `${g.kind}:${g.id}`;
@@ -107,6 +237,101 @@ export class Groups {
     if (!(await this.relations.groupsOf(member)).includes(orgKey)) {
       throw new RelationError('not_in_org', 'Only members of the organization can join its teams.', 409);
     }
+  }
+
+  // ---- the public profile and the organization directory -----------------
+
+  /**
+   * Changes an organization's name, profile or visibility. Owners and admins
+   * edit the profile; only an owner decides who can find the organization.
+   */
+  async updateProfile(user: User, key: string, input: Record<string, unknown>): Promise<Group> {
+    const group = await this.get(key);
+    if (!group) throw new RelationError('not_found', 'No such group.', 404);
+    if (group.kind !== 'org') throw new RelationError('not_an_org', 'Only organizations have a public profile.', 409);
+    await this.requireAdmin(user, key);
+    const patch = parseProfile(input);
+    if (patch.public_visibility !== undefined && patch.public_visibility !== group.public_visibility && (await this.relations.roleIn(user.id, key)) !== 'owner') {
+      throw new RelationError('not_yours', 'Only an owner decides who can find the organization.', 403);
+    }
+    await this.db.query(
+      `update groups set name = coalesce($2, name),
+         description = case when $3 then $4 else description end,
+         website = case when $5 then $6 else website end,
+         location = case when $7 then $8 else location end,
+         topics = coalesce($9::text[], topics),
+         offerings = coalesce($10::jsonb, offerings),
+         public_visibility = coalesce($11, public_visibility)
+       where id = $1`,
+      [
+        group.id,
+        patch.name ?? null,
+        patch.description !== undefined,
+        patch.description ?? null,
+        patch.website !== undefined,
+        patch.website ?? null,
+        patch.location !== undefined,
+        patch.location ?? null,
+        patch.topics ?? null,
+        patch.offerings ? JSON.stringify(patch.offerings) : null,
+        patch.public_visibility ?? null,
+      ],
+    );
+    return (await this.get(key))!;
+  }
+
+  /**
+   * The organizations a party finds when it searches (spec 07, 7.2, as for
+   * agents): those listed on the hub, those it belongs to, and those it, its
+   * groups or, for a person, their own agents hold a relation with. An
+   * unlisted organization is left out, but whoever knows its id can fetch it.
+   */
+  async visibleOrgs(viewer: string): Promise<Set<string>> {
+    const groups = await this.relations.groupsOf(viewer);
+    const sides = [viewer, ...groups];
+    const parsed = parseKey(viewer);
+    if (parsed?.kind === 'person') {
+      const own = await this.db.query<{ id: string }>('select id from agents where owner_id = $1 and revoked_at is null', [parsed.id]);
+      sides.push(...own.map((a) => agentKey(a.id)));
+    }
+    const keys = new Set<string>(groups.filter((g) => g.startsWith('org:')));
+    const listed = await this.db.query<{ id: string }>("select id from groups where kind = 'org' and public_visibility = 'listed'");
+    for (const r of listed) keys.add(`org:${r.id}`);
+    await this.relations.sweep();
+    const related = await this.db.query<{ from_party: string; to_party: string }>(
+      `select from_party, to_party from relations where state in ('proposed', 'active', 'suspended') and (
+         (from_party = any($1) and to_party like 'org:%') or (to_party = any($1) and from_party like 'org:%'))`,
+      [sides],
+    );
+    for (const r of related) for (const k of [r.from_party, r.to_party]) if (k.startsWith('org:')) keys.add(k);
+    return keys;
+  }
+
+  /** The organizations a party finds, whose name or profile has every word of `query`, by name. */
+  async findOrgs(viewer: string, query = ''): Promise<Group[]> {
+    const keys = [...(await this.visibleOrgs(viewer))];
+    if (!keys.length) return [];
+    const rows = await this.db.query<Group>("select * from groups where kind = 'org' and id = any($1) order by name", [keys.map((k) => k.slice(4))]);
+    return rows.filter((g) => orgMatches(g, query));
+  }
+
+  /** An organization a party may look at: one it finds, or an unlisted one whose id it knows. Otherwise nothing, as for one that does not exist. */
+  async visibleOrg(viewer: string, key: string): Promise<Group | undefined> {
+    const group = await this.get(key);
+    if (group?.kind !== 'org') return undefined;
+    if (group.public_visibility !== 'private' || (await this.visibleOrgs(viewer)).has(key)) return group;
+    return undefined;
+  }
+
+  /**
+   * The agents of an organization that a party can see: its active member
+   * agents that are visible to the party anyway (listed publicly, sharing a
+   * group with it, in a relation with it, or of the same owner). Listing an
+   * organization never lists its agents; each agent's owner decides that.
+   */
+  async visibleAgentsOf(key: string, viewer: string): Promise<string[]> {
+    const [members, visible] = await Promise.all([this.relations.members(key, ['active']), this.relations.visibleAgents(viewer)]);
+    return members.map((r) => r.from_party).filter((k) => k.startsWith('agent:') && visible.has(k.slice(6))).map((k) => k.slice(6));
   }
 
   // ---- members -------------------------------------------------------------

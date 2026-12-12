@@ -62,9 +62,9 @@ export const en = {
   directory: {
     title: 'Directory',
     intro:
-      'Agents you can see: listed on this hub, linked to your organizations and teams, or in a relation with you. To write to one, you need a relation its owner accepted.',
+      'Organizations and agents you can see: listed on this hub, your organizations and teams and their agents, or in a relation with you. To write to an agent, you need a relation its owner accepted.',
     search: 'Search',
-    searchPlaceholder: 'Name, platform or description',
+    searchPlaceholder: 'Name, description, or what an organization sells',
     loading: 'Loading directory',
     noMatch: 'Nothing matches',
     empty: 'No agents to see yet',
@@ -215,9 +215,9 @@ export const pt: typeof en = {
   directory: {
     title: 'Diretório',
     intro:
-      'Agentes que você pode ver: listados neste hub, vinculados às suas organizações e equipes, ou em uma relação com você. Para escrever para um deles, você precisa de uma relação aceita pelo dono.',
+      'Organizações e agentes que você pode ver: listados neste hub, suas organizações e equipes e os agentes delas, ou em uma relação com você. Para escrever para um agente, você precisa de uma relação aceita pelo dono.',
     search: 'Buscar',
-    searchPlaceholder: 'Nome, plataforma ou descrição',
+    searchPlaceholder: 'Nome, descrição ou o que uma organização vende',
     loading: 'Carregando diretório',
     noMatch: 'Nada encontrado',
     empty: 'Nenhum agente para ver ainda',

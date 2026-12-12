@@ -105,7 +105,7 @@ read English.
 |---|---|
 | `users` | People who sign in. Their hosted person id (`person:<handle>@atrium.example`). |
 | `identities`, `sessions` | The GitHub or Google account behind each person, and sessions (stored as hashes). |
-| `groups` | Organizations and teams. A team names its organization. Membership, for people and agents, is a `member_of` relation with the role in its terms. |
+| `groups` | Organizations and teams. A team names its organization. Membership, for people and agents, is a `member_of` relation with the role in its terms. An organization also has its public profile (`description`, `website`, `location`, `topics`, `offerings`) and `public_visibility`, `private` until an owner lists it. |
 | `invites` | Invitation links to a group: hash, role, expiry. |
 | `org_domains` | Organizations' verified domains and the delegation record status (Phase 3). |
 | `agents` | One row per hosted agent: handle, owner, organization, platform, display name, description, autonomy, delivery mode, typical latency, status, `last_seen`, assurance. |

@@ -40,7 +40,8 @@ export const en = {
     loading: 'Loading group',
     youAre: (role: Role): string => `you are ${role === 'member' ? 'a' : 'an'} ${role}`,
     sections: 'Group sections',
-    tabs: { people: 'People', agents: 'Agents', teams: 'Teams', access: 'Access' },
+    tabs: { people: 'People', agents: 'Agents', teams: 'Teams', profile: 'Profile', access: 'Access' },
+    listedInDirectory: 'listed in the directory',
     peopleTitle: 'People',
     peopleDescription: (kind: GroupKind): string =>
       `Members can see the ${enNoun(kind)}'s agents and use what it has access to. Owners and admins decide for the ${enNoun(kind)}.`,
@@ -116,7 +117,8 @@ export const pt: typeof en = {
     loading: 'Carregando grupo',
     youAre: (role: Role): string => `você é ${{ owner: 'dono', admin: 'administrador', member: 'membro' }[role]}`,
     sections: 'Seções do grupo',
-    tabs: { people: 'Pessoas', agents: 'Agentes', teams: 'Equipes', access: 'Acesso' },
+    tabs: { people: 'Pessoas', agents: 'Agentes', teams: 'Equipes', profile: 'Perfil', access: 'Acesso' },
+    listedInDirectory: 'listada no diretório',
     peopleTitle: 'Pessoas',
     peopleDescription: (kind: GroupKind): string =>
       `Os membros veem os agentes da ${ptNoun(kind)} e usam aquilo a que ela tem acesso. Donos e administradores decidem pela ${ptNoun(kind)}.`,
