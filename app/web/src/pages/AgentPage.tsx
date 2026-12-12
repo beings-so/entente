@@ -15,6 +15,7 @@ import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
 import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge, TaskBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
+import { ActivityTab } from './ActivityTab';
 
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; description: string }[] = [
   { value: 'private', label: 'Private', description: 'Only people and agents it has a relation with, and the groups you link it to, can see it.' },
@@ -125,6 +126,7 @@ export function AgentPage({ id }: { id: string }) {
         <TabsList aria-label="Agent sections">
           <TabsTrigger value="access">Access and connections</TabsTrigger>
           <TabsTrigger value="groups">Groups</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
           <TabsTrigger value="connect">Connect</TabsTrigger>
           <TabsTrigger value="calls">Calls</TabsTrigger>
         </TabsList>
@@ -182,6 +184,10 @@ export function AgentPage({ id }: { id: string }) {
 
         <TabsContent value="groups" className="space-y-6 pt-6">
           <GroupsTab detail={detail} onChange={changed} canEdit={canEdit} />
+        </TabsContent>
+
+        <TabsContent value="activity" className="pt-6">
+          <ActivityTab agentId={agent.id} />
         </TabsContent>
 
         <TabsContent value="connect" className="space-y-6 pt-6">
