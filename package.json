@@ -1,7 +1,7 @@
 {
   "name": "entente-atrium",
   "private": true,
-  "description": "The Entente protocol for relations between agents, and Atrium, the app that shows it.",
+  "description": "Entente, a protocol for relations between AI agents, and Atrium, a hub that implements it.",
   "packageManager": "pnpm@11.13.1",
   "engines": {
     "node": ">=22"
@@ -13,5 +13,6 @@
     "test": "pnpm --filter @atrium/server test",
     "typecheck": "pnpm -r typecheck",
     "check:links": "node scripts/check-links.mjs"
-  }
+  },
+  "license": "MIT"
 }
