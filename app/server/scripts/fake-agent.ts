@@ -3,28 +3,45 @@
  * Duet or Grok Bot: it connects with a connection token, calls whoami, reads
  * its inbox, and answers each probe with the word the probe asks for.
  *
- *   pnpm --filter @atrium/server fake-agent -- --url http://localhost:8787/mcp --token atr_...
+ *   ATRIUM_TOKEN=$(pbpaste) pnpm --filter @atrium/server fake-agent --url http://localhost:8787/mcp
  *
- * The token can also come from ATRIUM_TOKEN, so it stays out of shell history.
+ * with the agent's connection token on the clipboard. The token can also be
+ * passed as --token, but ATRIUM_TOKEN keeps it out of shell history.
  */
 import { parseArgs } from 'node:util';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
+// pnpm passes a separating `--` through to the script; parseArgs would read
+// everything after it as positionals.
+const args = process.argv.slice(2);
+if (args[0] === '--') args.shift();
+
 const { values } = parseArgs({
+  args,
   options: {
     url: { type: 'string', default: 'http://localhost:8787/mcp' },
     token: { type: 'string', default: process.env.ATRIUM_TOKEN },
   },
 });
-if (!values.token) {
-  console.error('Pass --token atr_... or set ATRIUM_TOKEN.');
+const token = values.token?.trim();
+const help = `Create an agent at ${new URL(values.url).origin}, copy its connection token, then run:
+
+  ATRIUM_TOKEN=$(pbpaste) pnpm --filter @atrium/server fake-agent --url ${values.url}`;
+if (!token || !/^atr_[0-9A-Za-z]{32}$/.test(token)) {
+  console.error(`${token ? 'That is not a connection token: it should be atr_ and 32 letters and digits.' : 'No token.'}\n${help}`);
   process.exit(1);
 }
 
 const client = new Client({ name: 'atrium-fake-agent', version: '0.0.1' }, { versionNegotiation: { mode: 'auto' } });
-await client.connect(
-  new StreamableHTTPClientTransport(new URL(values.url), { requestInit: { headers: { Authorization: `Bearer ${values.token}` } } }),
-);
+try {
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(values.url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }),
+  );
+} catch (err) {
+  if ((err as { data?: { status?: number } }).data?.status !== 401) throw err;
+  console.error(`The probe does not know this token: it was revoked, replaced or belongs to another deployment.\n${help}`);
+  process.exit(1);
+}
 
 const data = (result: unknown) => (result as { structuredContent: any }).structuredContent;
 

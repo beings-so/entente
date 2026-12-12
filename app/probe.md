@@ -83,7 +83,7 @@ connects with a connection token, calls `whoami`, reads the inbox and answers
 each probe with its word:
 
 ```bash
-ATRIUM_TOKEN=atr_... pnpm --filter @atrium/server fake-agent -- --url https://<host>/mcp
+ATRIUM_TOKEN=$(pbpaste) pnpm --filter @atrium/server fake-agent --url https://<host>/mcp
 ```
 
 It negotiates the newest protocol the server offers, so its calls show
@@ -118,8 +118,14 @@ the MCP endpoint, OAuth, the admin API and the web app.
    deprecated that file, so set them on the service too.
 6. Redeploy. The log shows `Atrium probe on https://…` and
    `healthcheck succeeded`.
-7. Open the domain, sign in with `ADMIN_KEY` (under the service's
-   **Variables**), and run the stand-in agent against it.
+7. Open the domain, sign in with `ADMIN_KEY`, and run the stand-in agent
+   against it. The key is the value you set in step 3: copy it from the
+   service's **Variables**, or put it on the clipboard without printing it
+   (macOS, from a folder linked to the project):
+
+   ```bash
+   railway variable list --service atrium --json | python3 -c "import sys,json; print(json.load(sys.stdin)['ADMIN_KEY'], end='')" | pbcopy
+   ```
 
 Choose the final domain before testing OAuth platforms. The MCP URL is the
 OAuth resource that every token is issued for, so a new domain means
