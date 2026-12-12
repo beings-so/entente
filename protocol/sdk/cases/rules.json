@@ -1,0 +1,815 @@
+{
+  "$comment": "Cases for Entente's rules (spec 02, 2.2, 2.11, 2.12; spec 04, 4.11). Every SDK runs all of them. `now` in judge cases is an RFC 3339 time.",
+  "parseAskList": [
+    {
+      "description": "sorts * first, then the specification's order",
+      "input": [
+        "schedule",
+        "ask",
+        "*"
+      ],
+      "expect": [
+        "*",
+        "ask",
+        "schedule"
+      ]
+    },
+    {
+      "description": "drops repeats and reads a comma-separated string",
+      "input": "ask, ask ,propose",
+      "expect": [
+        "ask",
+        "propose"
+      ]
+    },
+    {
+      "description": "refuses an unknown purpose",
+      "input": [
+        "book_meeting"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses a decision purpose",
+      "input": [
+        "authorize"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses an empty list",
+      "input": [],
+      "error": true
+    },
+    {
+      "description": "refuses a list of blanks",
+      "input": [
+        " ",
+        ""
+      ],
+      "error": true
+    }
+  ],
+  "expand": [
+    {
+      "description": "* is the five everyday purposes",
+      "list": [
+        "*"
+      ],
+      "expect": [
+        "ask",
+        "availability",
+        "propose",
+        "work",
+        "notify"
+      ]
+    },
+    {
+      "description": "a write is named one by one",
+      "list": [
+        "*",
+        "transact"
+      ],
+      "expect": [
+        "ask",
+        "availability",
+        "propose",
+        "work",
+        "notify",
+        "transact"
+      ]
+    },
+    {
+      "description": "* never covers a decision",
+      "list": [
+        "*"
+      ],
+      "notExpect": [
+        "authorize",
+        "review"
+      ]
+    },
+    {
+      "description": "unknown entries are ignored",
+      "list": [
+        "x-skill.quote",
+        "ask"
+      ],
+      "expect": [
+        "ask"
+      ]
+    }
+  ],
+  "askList": [
+    {
+      "description": "consults: from asks, to does not",
+      "kind": "consults",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "side": "from",
+      "expect": [
+        "*"
+      ]
+    },
+    {
+      "description": "consults: to never starts tasks",
+      "kind": "consults",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "side": "to",
+      "expect": []
+    },
+    {
+      "description": "delegates: like consults",
+      "kind": "delegates",
+      "terms": {
+        "may_ask": [
+          "work"
+        ]
+      },
+      "side": "from",
+      "expect": [
+        "work"
+      ]
+    },
+    {
+      "description": "talks_to: per-side list for from",
+      "kind": "talks_to",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "may_ask_from": [
+          "*",
+          "schedule"
+        ]
+      },
+      "side": "from",
+      "expect": [
+        "*",
+        "schedule"
+      ]
+    },
+    {
+      "description": "talks_to: falls back to may_ask",
+      "kind": "talks_to",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "may_ask_from": [
+          "*",
+          "schedule"
+        ]
+      },
+      "side": "to",
+      "expect": [
+        "*"
+      ]
+    },
+    {
+      "description": "informs: from may notify",
+      "kind": "informs",
+      "terms": {},
+      "side": "from",
+      "expect": [
+        "notify"
+      ]
+    },
+    {
+      "description": "informs: to may not",
+      "kind": "informs",
+      "terms": {},
+      "side": "to",
+      "expect": []
+    },
+    {
+      "description": "reviews: from hands in work",
+      "kind": "reviews",
+      "terms": {},
+      "side": "from",
+      "expect": [
+        "review"
+      ]
+    },
+    {
+      "description": "authorizes: the to side asks",
+      "kind": "authorizes",
+      "terms": {},
+      "side": "to",
+      "expect": [
+        "authorize"
+      ]
+    },
+    {
+      "description": "authorizes: the from side decides and does not ask",
+      "kind": "authorizes",
+      "terms": {},
+      "side": "from",
+      "expect": []
+    },
+    {
+      "description": "member_of grants nothing to ask",
+      "kind": "member_of",
+      "terms": {
+        "role": "member"
+      },
+      "side": "from",
+      "expect": []
+    },
+    {
+      "description": "custom grants nothing",
+      "kind": "custom",
+      "terms": {
+        "label": "mentors"
+      },
+      "side": "from",
+      "expect": []
+    }
+  ],
+  "judge": [
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "purpose": "work",
+      "description": "* covers an everyday purpose",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "purpose": "schedule",
+      "description": "* never covers a write: a person is asked",
+      "expect": {
+        "verdict": "person",
+        "why": "not_named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "availability"
+        ]
+      },
+      "purpose": "ask",
+      "description": "an everyday purpose not named is refused",
+      "expect": {
+        "verdict": "deny",
+        "why": "not_named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "schedule"
+        ],
+        "needs_human": {
+          "for": [
+            "schedule"
+          ]
+        }
+      },
+      "purpose": "schedule",
+      "description": "a write in needs_human.for asks a person",
+      "expect": {
+        "verdict": "person",
+        "why": "needs_human"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "send"
+        ],
+        "needs_human": {
+          "always": true
+        }
+      },
+      "purpose": "send",
+      "description": "needs_human.always asks a person for any write",
+      "expect": {
+        "verdict": "person",
+        "why": "needs_human"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "schedule"
+        ]
+      },
+      "purpose": "schedule",
+      "description": "a named write without needs_human is allowed",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": false,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "schedule"
+        ]
+      },
+      "purpose": "schedule",
+      "description": "a group's relation never allows a write on its own",
+      "expect": {
+        "verdict": "person",
+        "why": "group"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": false,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "purpose": "ask",
+      "description": "a group's relation allows an everyday purpose",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "schedule"
+        ],
+        "may_not": [
+          "schedule"
+        ]
+      },
+      "purpose": "schedule",
+      "description": "may_not wins over a name",
+      "expect": {
+        "verdict": "deny",
+        "why": "may_not"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "may_not": [
+          "work"
+        ]
+      },
+      "purpose": "work",
+      "description": "may_not wins over *",
+      "expect": {
+        "verdict": "deny",
+        "why": "may_not"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 1,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "schedule"
+        ],
+        "limits": {
+          "schedule": {
+            "per_day": 2
+          }
+        }
+      },
+      "purpose": "schedule",
+      "description": "under a daily limit",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 2,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*",
+          "schedule"
+        ],
+        "limits": {
+          "schedule": {
+            "per_day": 2
+          }
+        }
+      },
+      "purpose": "schedule",
+      "description": "a write past its daily limit asks a person",
+      "expect": {
+        "verdict": "person",
+        "why": "past_limit"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "limits": {
+          "work": {
+            "until": "2026-01-01T00:00:00Z"
+          }
+        }
+      },
+      "purpose": "work",
+      "description": "an everyday purpose past its date is refused",
+      "expect": {
+        "verdict": "deny",
+        "why": "past_limit"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "limits": {
+          "work": {
+            "until": "2027-01-01T00:00:00Z"
+          }
+        }
+      },
+      "purpose": "work",
+      "description": "a limit whose date has not come is no limit",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "talks_to",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "may_ask_from": [
+          "*",
+          "schedule"
+        ],
+        "may_ask_to": [
+          "*"
+        ]
+      },
+      "purpose": "schedule",
+      "description": "talks_to reads the asking side's list",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "talks_to",
+      "side": "to",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ],
+        "may_ask_from": [
+          "*",
+          "schedule"
+        ],
+        "may_ask_to": [
+          "*"
+        ]
+      },
+      "purpose": "schedule",
+      "description": "talks_to: the other side's list does not name it",
+      "expect": {
+        "verdict": "person",
+        "why": "not_named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "to",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "purpose": "ask",
+      "description": "consults: the to side may not ask",
+      "expect": {
+        "verdict": "deny",
+        "why": "not_named"
+      }
+    },
+    {
+      "kind": "informs",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {},
+      "purpose": "notify",
+      "description": "informs carries notify",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "informs",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {},
+      "purpose": "ask",
+      "description": "informs carries nothing else",
+      "expect": {
+        "verdict": "deny",
+        "why": "not_named"
+      }
+    },
+    {
+      "kind": "authorizes",
+      "side": "to",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {},
+      "purpose": "authorize",
+      "description": "authorize is asked by the to side of authorizes",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    },
+    {
+      "kind": "consults",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {
+        "may_ask": [
+          "*"
+        ]
+      },
+      "purpose": "authorize",
+      "description": "authorize is never asked under consults",
+      "expect": {
+        "verdict": "deny",
+        "why": "not_named"
+      }
+    },
+    {
+      "kind": "reviews",
+      "side": "from",
+      "direct": true,
+      "usedToday": 0,
+      "now": "2026-12-12T00:00:00Z",
+      "terms": {},
+      "purpose": "review",
+      "description": "review under reviews",
+      "expect": {
+        "verdict": "allow",
+        "why": "named"
+      }
+    }
+  ],
+  "decision": [
+    {
+      "description": "an approved authorize closes it",
+      "purpose": "authorize",
+      "state": "completed",
+      "decision": "approved",
+      "ok": true
+    },
+    {
+      "description": "denied is an authorize decision",
+      "purpose": "authorize",
+      "state": "completed",
+      "decision": "denied",
+      "ok": true
+    },
+    {
+      "description": "changes_requested is not an authorize decision",
+      "purpose": "authorize",
+      "state": "completed",
+      "decision": "changes_requested",
+      "ok": false
+    },
+    {
+      "description": "completing an authorize needs a decision",
+      "purpose": "authorize",
+      "state": "completed",
+      "decision": null,
+      "ok": false
+    },
+    {
+      "description": "a question back takes no decision",
+      "purpose": "authorize",
+      "state": "input_required",
+      "decision": null,
+      "ok": true
+    },
+    {
+      "description": "a decision only comes with completed",
+      "purpose": "review",
+      "state": "working",
+      "decision": "approved",
+      "ok": false
+    },
+    {
+      "description": "changes_requested closes a review",
+      "purpose": "review",
+      "state": "completed",
+      "decision": "changes_requested",
+      "ok": true
+    },
+    {
+      "description": "a refusal to judge takes no decision",
+      "purpose": "review",
+      "state": "rejected",
+      "decision": null,
+      "ok": true
+    },
+    {
+      "description": "other purposes take no decision",
+      "purpose": "ask",
+      "state": "completed",
+      "decision": "approved",
+      "ok": false
+    },
+    {
+      "description": "other purposes complete without one",
+      "purpose": "ask",
+      "state": "completed",
+      "decision": null,
+      "ok": true
+    }
+  ],
+  "errors": [
+    {
+      "name": "RelationRequired",
+      "code": -32060
+    },
+    {
+      "name": "RelationNotFound",
+      "code": -32061
+    },
+    {
+      "name": "RelationNotActive",
+      "code": -32062
+    },
+    {
+      "name": "ActionNotAllowed",
+      "code": -32063
+    },
+    {
+      "name": "DataClassNotAllowed",
+      "code": -32064
+    },
+    {
+      "name": "OutsideHours",
+      "code": -32065
+    },
+    {
+      "name": "RateLimited",
+      "code": -32066
+    },
+    {
+      "name": "OriginInvalid",
+      "code": -32067
+    },
+    {
+      "name": "SignatureInvalid",
+      "code": -32068
+    },
+    {
+      "name": "HopLimitExceeded",
+      "code": -32069
+    },
+    {
+      "name": "AssuranceTooLow",
+      "code": -32070
+    },
+    {
+      "name": "VersionConflict",
+      "code": -32071
+    },
+    {
+      "name": "IntroductionInvalid",
+      "code": -32072
+    },
+    {
+      "name": "ModeNotAllowed",
+      "code": -32073
+    },
+    {
+      "name": "ProposalRefused",
+      "code": -32074
+    },
+    {
+      "name": "Undeliverable",
+      "code": -32075
+    },
+    {
+      "name": "VersionUnsupported",
+      "code": -32076
+    }
+  ]
+}
