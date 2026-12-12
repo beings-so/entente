@@ -375,4 +375,45 @@ create table if not exists agent_webhooks (
   last_error text,
   last_ok_at timestamptz
 );
+
+-- Claude Code cloud routines a person connects, the agents that may start
+-- each one, and each start. The token is sealed with SECRETS_KEY; the text an
+-- agent sends with a start is not kept.
+create table if not exists routines (
+  id text primary key,
+  owner_id text not null references users(id) on delete cascade,
+  name text not null,
+  description text,
+  trigger_id text not null,
+  token_enc text not null,
+  token_hint text,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_fired_at timestamptz,
+  last_status integer,
+  last_error text,
+  last_session_url text
+);
+create index if not exists routines_owner on routines(owner_id);
+
+create table if not exists routine_grants (
+  routine_id text not null references routines(id) on delete cascade,
+  agent_id text not null references agents(id) on delete cascade,
+  per_day integer,
+  created_at timestamptz not null default now(),
+  primary key (routine_id, agent_id)
+);
+create index if not exists routine_grants_agent on routine_grants(agent_id);
+
+create table if not exists routine_runs (
+  id text primary key,
+  routine_id text not null references routines(id) on delete cascade,
+  by_party text not null,
+  status text not null check (status in ('started', 'failed')),
+  session_url text,
+  error text,
+  created_at timestamptz not null default now()
+);
+create index if not exists routine_runs_routine on routine_runs(routine_id, created_at desc);
 `;
