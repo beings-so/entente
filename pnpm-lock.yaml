@@ -38,6 +38,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@entente/conformance':
+        specifier: workspace:*
+        version: link:../../protocol/conformance
       '@entente/schema':
         specifier: workspace:*
         version: link:../../protocol/schema

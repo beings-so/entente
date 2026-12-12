@@ -15,6 +15,7 @@ COPY atrium/server/package.json atrium/server/
 COPY atrium/web/package.json atrium/web/
 COPY protocol/schema/package.json protocol/schema/
 COPY protocol/sdk/typescript/package.json protocol/sdk/typescript/
+COPY protocol/conformance/package.json protocol/conformance/
 RUN pnpm install --frozen-lockfile
 COPY protocol/sdk/typescript protocol/sdk/typescript
 COPY atrium/server atrium/server
@@ -30,6 +31,7 @@ COPY atrium/server/package.json atrium/server/
 COPY atrium/web/package.json atrium/web/
 COPY protocol/schema/package.json protocol/schema/
 COPY protocol/sdk/typescript/package.json protocol/sdk/typescript/
+COPY protocol/conformance/package.json protocol/conformance/
 RUN pnpm install --frozen-lockfile --prod --filter "@atrium/server..."
 COPY --from=build /repo/protocol/sdk/typescript/dist protocol/sdk/typescript/dist
 COPY --from=build /repo/atrium/server/dist atrium/server/dist

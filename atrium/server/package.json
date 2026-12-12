@@ -23,6 +23,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@entente/conformance": "workspace:*",
     "@entente/schema": "workspace:*",
     "@modelcontextprotocol/client": "^2.5.0",
     "@types/express": "^5.0.6",
