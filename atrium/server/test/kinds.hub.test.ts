@@ -83,7 +83,7 @@ describe('authorizes', () => {
     const wrong = await tool(grok, 'reply', { task_id: approval, text: 'Sure.', decision: 'changes_requested' });
     expect(wrong.body.name).toBe('ActionNotAllowed');
     const early = await tool(grok, 'reply', { task_id: approval, text: 'Which model?', state: 'input_required', decision: 'approved' });
-    expect(early.body.error).toBe('invalid_decision');
+    expect(early.body.name).toBe('ActionNotAllowed');
   });
 
   it('records the decision and returns it to the asker', async () => {
@@ -140,7 +140,7 @@ describe('reviews', () => {
     const sent = await tool(duet, 'send_message', { to: carlaMuse.agent.party, text: 'What time is it there?', purpose: 'ask' });
     await inbox(muse);
     const decided = await tool(muse, 'reply', { task_id: sent.body.task_id, text: '9 am.', decision: 'approved' });
-    expect(decided.body.error).toBe('invalid_decision');
+    expect(decided.body.name).toBe('ActionNotAllowed');
     await tool(muse, 'reply', { task_id: sent.body.task_id, text: '9 am.' });
     const listed = await carla.call('/api/relations', { from: carlaMuse.agent.key, to: anaDuet.agent.key, kind: 'consults', may_ask: ['authorize'] }, { status: 400 });
     expect(listed.error).toBe('invalid_terms');

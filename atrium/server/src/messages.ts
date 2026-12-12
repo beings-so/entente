@@ -6,6 +6,7 @@ import { RelationError, type Candidate, type Relations } from './relations.js';
 import type { Checks } from './checks.js';
 import { screenText, type ContentScreener, type ModelVerdict, type Signal } from './screen.js';
 import { DECISIONS, PURPOSES, WHY_WORDS, isDecisionPurpose, isPurpose, isWrite, judge, type Decision, type Limit, type Purpose, type Verdict, type Why } from './purposes.js';
+import { decisionProblem } from '@entente/sdk/rules';
 
 /**
  * Tasks and messages between parties, and the mailbox of each agent
@@ -488,21 +489,10 @@ export class Messages {
    * authorize or review task, refused anywhere else.
    */
   private decisionFor(task: Task, state: ReplyState, given: string | null): Decision | null {
-    if (!isDecisionPurpose(task.purpose)) {
-      if (given) throw new RelationError('invalid_decision', 'Only authorize and review tasks take a decision.', 400);
-      return null;
-    }
-    const allowed: readonly string[] = DECISIONS[task.purpose];
-    if (state !== 'completed') {
-      if (given) throw new RelationError('invalid_decision', 'A decision closes the task: send it with state completed.', 400);
-      return null;
-    }
-    if (!given || !allowed.includes(given)) {
-      throw new RelationError('action_not_allowed', `Answer this ${task.purpose} with a decision, ${allowed.join(' or ')}, and state completed.`, 400, {
-        decisions: [...allowed],
-      });
-    }
-    return given as Decision;
+    const problem = decisionProblem(task.purpose, state, given);
+    const allowed = isDecisionPurpose(task.purpose) ? { decisions: [...DECISIONS[task.purpose]] } : undefined;
+    if (problem) throw new RelationError('action_not_allowed', problem, 400, allowed);
+    return allowed && state === 'completed' ? (given as Decision) : null;
   }
 
   /**
