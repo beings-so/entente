@@ -5,7 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { AnimatePresence, LayoutGroup, motion, useMotionValue, useReducedMotion, useTransform, type Transition } from "motion/react";
 import { X, type LucideIcon } from "lucide-react";
-import { ArcLink } from "../../lib/arc-provider";
+import { ArcLink, useArcMessages } from "../../lib/arc-provider";
 import { motionTokens } from "../../lib/motion-tokens";
 import { Tooltip } from "../../tooltip/tooltip";
 import styles from "./sidebar-rail.module.css";
@@ -40,7 +40,7 @@ export type Entry = {
   href?: string;
   /** A count on the right, such as things waiting on the person. On the rail it becomes a dot. */
   count?: number;
-  /** What the count counts, for the tooltip and screen readers ("4 waiting"). Defaults to "new". */
+  /** What the count counts, for the tooltip and screen readers ("4 waiting"). Defaults to the provider's "new". */
   countLabel?: string;
 };
 export type Section = { id: string; heading?: string; items: Entry[] };
@@ -97,7 +97,8 @@ function NavRow({ entry, current, collapsed, tips, layoutId, reduce, onClick }: 
   const Icon = entry.icon;
   const fade = labelTiming(collapsed, reduce);
   const mark = markTiming(collapsed, reduce);
-  const note = entry.count ? `${entry.count} ${entry.countLabel ?? "new"}` : undefined;
+  const words = useArcMessages().sidebarRail;
+  const note = entry.count ? `${entry.count} ${entry.countLabel ?? words.newItems}` : undefined;
   const className = [styles.item, current ? styles.lit : ""].filter(Boolean).join(" ");
   const inner = <>
     {current && <motion.span layoutId={layoutId} className={styles.highlight} style={{ borderRadius: 10 }} transition={reduce ? instant : motionTokens.spring.morph} />}
@@ -174,12 +175,13 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
   const closeTimer = useRef(0);
   const sidebarId = `${baseId}-sidebar`;
   const label = brand.name;
+  const words = useArcMessages().sidebarRail;
 
   function setRail(next: boolean) {
     setCollapsed(next);
     // A panel opened over the page on a mid-width window folds by itself, so it is not the person's choice.
     if (!floating) remembered.setCollapsed(next);
-    setStatus(next ? "Sidebar collapsed" : "Sidebar expanded");
+    setStatus(next ? words.collapsed : words.expanded);
   }
 
   // The [ shortcut toggles the rail, or the sheet when the shell is narrow. It stays out of text fields.
@@ -224,7 +226,7 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
 
   function fold() {
     setCollapsed(true);
-    setStatus("Sidebar collapsed");
+    setStatus(words.collapsed);
   }
 
   function select(id: string, fromSheet = false) {
@@ -244,7 +246,7 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
     return Math.min(1, Math.max(0, 1 + (Number.isFinite(shift) ? shift : -1)));
   });
 
-  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const toggleLabel = collapsed ? words.expand : words.collapse;
 
   return <LayoutGroup id={baseId}>
     <TooltipPrimitive.Provider delayDuration={250} skipDelayDuration={300}>
@@ -266,8 +268,8 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
             <Tooltip side="bottom" content={<span className={styles.shortcut}>{toggleLabel}<kbd>[</kbd></span>}>
               <button type="button" className={`${styles.iconButton} ${styles.railToggle}`} aria-label={toggleLabel} aria-expanded={!collapsed} aria-controls={sidebarId} aria-keyshortcuts="[" onClick={() => setRail(!collapsed)}><PanelGlyph collapsed={collapsed} reduce={reduce} /></button>
             </Tooltip>
-            <button ref={menuButton} type="button" className={`${styles.iconButton} ${styles.menuButton}`} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={sheetOpen} aria-keyshortcuts="[" onClick={() => setSheetOpen(true)}><PanelGlyph collapsed={false} reduce={reduce} /></button>
-            {crumbs && <nav className={styles.crumbs} aria-label="Breadcrumb">
+            <button ref={menuButton} type="button" className={`${styles.iconButton} ${styles.menuButton}`} aria-label={words.openNavigation} aria-haspopup="dialog" aria-expanded={sheetOpen} aria-keyshortcuts="[" onClick={() => setSheetOpen(true)}><PanelGlyph collapsed={false} reduce={reduce} /></button>
+            {crumbs && <nav className={styles.crumbs} aria-label={words.breadcrumb}>
               <ol>
                 <li className={styles.crumbRoot}>{crumbs.root}</li>
                 {crumbs.parent && <li>{crumbs.parent}</li>}
@@ -291,10 +293,10 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
                   drag={prefersReduced ? false : "x"} dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: .9, right: .04 }} dragMomentum={false}
                   onDragStart={() => { dragging.current = true; sheet.current?.setAttribute("data-dragging", ""); }}
                   onDragEnd={(_, info) => { sheet.current?.removeAttribute("data-dragging"); window.setTimeout(() => { dragging.current = false; }, 0); if (info.offset.x < -72 || info.velocity.x < -480) setSheetOpen(false); }}>
-                  <Dialog.Title className={styles.srOnly}>Navigation</Dialog.Title>
+                  <Dialog.Title className={styles.srOnly}>{words.navigation}</Dialog.Title>
                   <div className={styles.sheetHead}>
                     <Brand brand={brand} collapsed={false} reduce={reduce} />
-                    <Dialog.Close asChild><button type="button" className={styles.iconButton} aria-label="Close navigation"><X size={18} strokeWidth={1.75} aria-hidden="true" /></button></Dialog.Close>
+                    <Dialog.Close asChild><button type="button" className={styles.iconButton} aria-label={words.closeNavigation}><X size={18} strokeWidth={1.75} aria-hidden="true" /></button></Dialog.Close>
                   </div>
                   <Navigation variant="sheet" baseId={baseId} label={label} sections={sections} footer={footer} collapsed={false} active={active} reduce={reduce} onSelect={id => select(id, true)} />
                 </motion.div>
