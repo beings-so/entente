@@ -11,9 +11,9 @@ import { Tooltip } from "../../tooltip/tooltip";
 import styles from "./sidebar-rail.module.css";
 
 // Arc's sidebar-rail block (uiarc.dev/components/blocks/sidebar-rail), turned from a demo into the app's frame:
-// the sections, the account and the page come in as props, rows can be links, the control that folds the sidebar
-// sits in its top corner, and the person's choice to fold it is kept in the browser. Folding, the floating panel,
-// the phone sheet and the motion are the block's.
+// the sections, the account and the page come in as props, rows and the trail can be links, the control that folds
+// the sidebar sits in its top corner, and the person's choice to fold it is kept in the browser. Folding, the
+// floating panel, the phone sheet and the motion are the block's.
 
 const FULL = 248;
 const RAIL = 64;
@@ -45,7 +45,8 @@ export type Entry = {
   countLabel?: string;
 };
 export type Section = { id: string; heading?: string; items: Entry[] };
-export type Crumbs = { root: string; parent?: string; title: string };
+/** A step of the trail in the top bar. Every step but the last is a link back when it has `href`; the last is the page itself. */
+export type Crumb = { label: string; href?: string };
 
 export interface SidebarRailProps {
   /** The product's name at the top of the sidebar, a line under it such as the version, and an optional mark before it. */
@@ -58,7 +59,7 @@ export interface SidebarRailProps {
   active: string;
   /** Called when a row is picked. Rows with `href` navigate on their own. */
   onSelect?: (id: string) => void;
-  crumbs?: Crumbs;
+  crumbs?: Crumb[];
   topbarEnd?: ReactNode;
   /** The page fills the area under the top bar edge to edge, such as a canvas, instead of scrolling in it. */
   bleed?: boolean;
@@ -270,11 +271,17 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
         <div className={styles.main}>
           <header className={styles.topbar}>
             <button ref={menuButton} type="button" className={`${styles.iconButton} ${styles.menuButton}`} aria-label={words.openNavigation} aria-haspopup="dialog" aria-expanded={sheetOpen} aria-keyshortcuts="[" onClick={() => setSheetOpen(true)}><PanelGlyph collapsed={false} reduce={reduce} /></button>
-            {crumbs && <nav className={styles.crumbs} aria-label={words.breadcrumb}>
+            {crumbs && crumbs.length > 0 && <nav className={styles.crumbs} aria-label={words.breadcrumb}>
               <ol>
-                <li className={styles.crumbRoot}>{crumbs.root}</li>
-                {crumbs.parent && <li>{crumbs.parent}</li>}
-                <li className={styles.crumbCurrent} aria-current="page"><span>{crumbs.title}</span></li>
+                {crumbs.map((crumb, index) => {
+                  const last = index === crumbs.length - 1;
+                  const className = [index === 0 && !last ? styles.crumbRoot : "", last ? styles.crumbCurrent : ""].filter(Boolean).join(" ") || undefined;
+                  return <li key={index} className={className}>
+                    {last ? <span aria-current="page">{crumb.label}</span>
+                      : crumb.href ? <ArcLink href={crumb.href} className={styles.crumbLink}>{crumb.label}</ArcLink>
+                      : <span className={styles.crumbText}>{crumb.label}</span>}
+                  </li>;
+                })}
               </ol>
             </nav>}
             {topbarEnd && <div className={styles.topbarEnd}>{topbarEnd}</div>}

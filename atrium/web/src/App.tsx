@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, BookUser, Bot, Building2, Inbox, Languages, MessagesSquare, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
-import { SidebarRail, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
+import { SidebarRail, type Crumb, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
 import type { Messages } from '@/i18n';
@@ -10,6 +10,7 @@ import { SessionContext } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
 import { useTheme } from '@/lib/theme';
 import { usePolling } from '@/lib/time';
+import { TrailProvider, usePageTrail } from '@/lib/trail';
 import { LoginPage } from '@/pages/LoginPage';
 import { AgentsPage } from '@/pages/AgentsPage';
 import { AgentPage } from '@/pages/AgentPage';
@@ -51,17 +52,18 @@ const CONNECTIONS: Item[] = [
 ];
 const OPERATOR: Item[] = [{ id: 'calls', href: '/calls', label: 'allCalls', icon: Activity, match: (p) => p === '/calls' }];
 
-/** The trail in the top bar: the section, and under it the kind of page a detail page is. */
-function crumbsFor(path: string, item: Item | undefined, t: Messages['shell']) {
-  if (/^\/agents\/[^/]+$/.test(path)) return { root: 'Atrium', parent: t.nav.myAgents, title: t.crumbs.agent };
-  if (/^\/groups\/[^/]+$/.test(path)) return { root: 'Atrium', parent: t.nav.organizations, title: t.crumbs.organization };
-  return { root: 'Atrium', title: t.nav[item?.label ?? 'myAgents'] };
+/** The trail after the root until a page names its own: the section, and under it the kind of page a detail page is. */
+function crumbsFor(path: string, item: Item | undefined, t: Messages['shell']): Crumb[] {
+  if (/^\/agents\/[^/]+$/.test(path)) return [{ label: t.nav.myAgents, href: '/' }, { label: t.crumbs.agent }];
+  if (/^\/groups\/[^/]+$/.test(path)) return [{ label: t.nav.organizations, href: '/groups' }, { label: t.crumbs.organization }];
+  return [{ label: t.nav[item?.label ?? 'myAgents'] }];
 }
 
 function Shell({ path, search }: { path: string; search: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [waiting, setWaiting] = useState(0);
   const [theme, setTheme] = useTheme();
+  const [pageTrail, setPageTrail] = usePageTrail();
   const t = useT().shell;
   const { locale, setLocale } = useLocale();
   // Two languages: the menu offers the other one, named in itself.
@@ -122,39 +124,42 @@ function Shell({ path, search }: { path: string; search: string }) {
     ...(me.operator ? [{ id: 'operator', heading: t.operator, items: entries(OPERATOR) }] : []),
   ];
   const current = [...YOURS, ...CONNECTIONS, ...(me.operator ? OPERATOR : [])].find((item) => item.match(path));
+  const crumbs: Crumb[] = [{ label: 'Atrium', href: '/' }, ...(pageTrail?.path === path ? pageTrail.crumbs : crumbsFor(path, current, t))];
 
   return (
     <SessionContext.Provider value={{ me, waiting, refresh }}>
-      <ArcProvider link={Link}>
-        <SidebarRail
-          brand={{ name: 'Atrium', detail: 'Entente 0.1' }}
-          sections={sections}
-          active={current?.id ?? ''}
-          crumbs={crumbsFor(path, current, t)}
-          // The network is a canvas: it takes the whole area under the top bar.
-          bleed={path === '/network'}
-          profile={({ collapsed }) => (
-            <UserMenu
-              user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
-              showName={!collapsed}
-              showChevron={false}
-              align="start"
-              theme={theme}
-              onThemeChange={setTheme}
-              // The pages are in the sidebar already, so the menu keeps what belongs to the account.
-              items={[
-                { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
-              ]}
-              onSignOut={async () => {
-                await api('/api/auth/logout', { body: {} });
-                navigate('/login');
-              }}
-            />
-          )}
-        >
-          {path === '/network' ? page : <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>}
-        </SidebarRail>
-      </ArcProvider>
+      <TrailProvider value={setPageTrail}>
+        <ArcProvider link={Link}>
+          <SidebarRail
+            brand={{ name: 'Atrium', detail: 'Entente 0.1' }}
+            sections={sections}
+            active={current?.id ?? ''}
+            crumbs={crumbs}
+            // The network is a canvas: it takes the whole area under the top bar.
+            bleed={path === '/network'}
+            profile={({ collapsed }) => (
+              <UserMenu
+                user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
+                showName={!collapsed}
+                showChevron={false}
+                align="start"
+                theme={theme}
+                onThemeChange={setTheme}
+                // The pages are in the sidebar already, so the menu keeps what belongs to the account.
+                items={[
+                  { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
+                ]}
+                onSignOut={async () => {
+                  await api('/api/auth/logout', { body: {} });
+                  navigate('/login');
+                }}
+              />
+            )}
+          >
+            {path === '/network' ? page : <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>}
+          </SidebarRail>
+        </ArcProvider>
+      </TrailProvider>
     </SessionContext.Provider>
   );
 }

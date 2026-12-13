@@ -174,14 +174,10 @@ function shortAgent(ua: string | null): string {
 
 // ---- page furniture ---------------------------------------------------------
 
-export function PageTitle({ title, children, back }: { title: ReactNode; children?: ReactNode; back?: { href: string; label: string } }) {
+/** A page's heading. Detail pages name their place in the top bar's trail, so there is no back link here. */
+export function PageTitle({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <div className="space-y-1">
-      {back && (
-        <Link href={back.href} className="link text-sm">
-          ← {back.label}
-        </Link>
-      )}
       <h1 className="text-3xl font-semibold">{title}</h1>
       {children && <div className="muted max-w-2xl">{children}</div>}
     </div>

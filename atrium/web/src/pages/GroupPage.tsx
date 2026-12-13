@@ -12,6 +12,7 @@ import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link } from '@/lib/router';
 import { usePolling } from '@/lib/time';
+import { useTrail } from '@/lib/trail';
 import { PageTitle, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
 import { OrgProfileTab } from './OrgProfile';
 
@@ -32,6 +33,16 @@ export function GroupPage({ id }: { id: string }) {
       .catch(() => setMissing(true));
   }, [id]);
   usePolling(load, 8000, [id]);
+  // A team sits under its organization, so the trail passes through it on the way back.
+  useTrail(
+    detail
+      ? [
+          { label: t.shell.nav.organizations, href: '/groups' },
+          ...(detail.group.kind === 'team' && detail.org ? [{ label: detail.org.name, href: `/groups/${detail.org.id}` }] : []),
+          { label: detail.group.name },
+        ]
+      : null,
+  );
 
   const run = async (fn: () => Promise<unknown>) => {
     setError(null);
@@ -46,7 +57,7 @@ export function GroupPage({ id }: { id: string }) {
 
   if (missing) return <Alert tone="warning" title={w.missing} />;
   if (!detail) return <Skeleton lines={6} label={w.loading} />;
-  const { group, org, role } = detail;
+  const { group, role } = detail;
   const admin = role === 'owner' || role === 'admin';
   const people = detail.members.filter((m) => m.party.kind === 'person');
   const agents = detail.members.filter((m) => m.party.kind === 'agent');
@@ -55,7 +66,7 @@ export function GroupPage({ id }: { id: string }) {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <PageTitle title={group.name} back={group.kind === 'team' && org ? { href: `/groups/${org.id}`, label: org.name } : { href: '/groups', label: t.groups.groupsPage.title }} />
+        <PageTitle title={group.name} />
         <div className="flex flex-wrap items-center gap-2">
           <Badge size="sm" color={group.kind === 'org' ? 'violet' : 'teal'}>
             {t.common.kinds[group.kind]}
