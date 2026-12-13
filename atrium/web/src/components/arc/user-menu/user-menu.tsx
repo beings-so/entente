@@ -54,6 +54,8 @@ export interface UserMenuProps {
   align?: "start" | "center" | "end";
   /** Shows the name and a chevron beside the avatar from 640px up. */
   showName?: boolean;
+  /** Shows the chevron after the name. Pass false where the whole row reads as the account, such as a sidebar's foot. */
+  showChevron?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -141,7 +143,7 @@ function focusStop(stop: HTMLElement | undefined) {
   target?.focus({ preventScroll: true });
 }
 
-export function UserMenu({ user, status: statusProp, defaultStatus = "available", onStatusChange, theme: themeProp, defaultTheme = "system", onThemeChange, showTheme = true, items = [], onSignOut, signOutKeys, align = "end", showName = false, open: openProp, defaultOpen = false, onOpenChange, portal = true, ref, className }: UserMenuProps) {
+export function UserMenu({ user, status: statusProp, defaultStatus = "available", onStatusChange, theme: themeProp, defaultTheme = "system", onThemeChange, showTheme = true, items = [], onSignOut, signOutKeys, align = "end", showName = false, showChevron = true, open: openProp, defaultOpen = false, onOpenChange, portal = true, ref, className }: UserMenuProps) {
   const words = useArcMessages().userMenu;
   const id = useId();
   const menuId = `${id}-menu`;
@@ -417,7 +419,7 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
       aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={words.accountMenu(user.name, showStatus ? words.statuses[status] : null)}
       onClick={onTriggerClick} onKeyDown={onTriggerKeyDown}>
       <Face user={user} status={showStatus ? status : undefined} size="sm" />
-      {showName && <><span className={styles.triggerName}>{user.name}</span><ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" /></>}
+      {showName && <><span className={styles.triggerName}>{user.name}</span>{showChevron && <ChevronDown className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden="true" />}</>}
     </button>
     {sheet ? createPortal(bottomSheet, document.body) : inline ? panel : hydrated ? createPortal(panel, document.body) : null}
   </span>;

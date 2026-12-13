@@ -137,12 +137,12 @@ function Shell({ path, search }: { path: string; search: string }) {
             <UserMenu
               user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
               showName={!collapsed}
+              showChevron={false}
               align="start"
               theme={theme}
               onThemeChange={setTheme}
+              // The pages are in the sidebar already, so the menu keeps what belongs to the account.
               items={[
-                { label: t.nav.myAgents, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: () => navigate('/') },
-                { label: t.nav.organizations, icon: <Building2 size={16} strokeWidth={1.75} />, onSelect: () => navigate('/groups') },
                 { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
               ]}
               onSignOut={async () => {
