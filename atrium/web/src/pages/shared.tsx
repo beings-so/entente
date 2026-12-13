@@ -5,6 +5,7 @@ import { Button } from '@/components/arc/button/button';
 import { Avatar } from '@/components/arc/avatar/avatar';
 import { Alert } from '@/components/arc/alert/alert';
 import { CopyButton } from '@/components/arc/copy-button/copy-button';
+import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { JsonViewer } from '@/components/arc/json-viewer/json-viewer';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
 import { api, errorText, platformLabel, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState, type TaskState } from '@/lib/api';
@@ -59,7 +60,7 @@ function statusTone(status: number): 'success' | 'warning' | 'danger' | 'neutral
 
 type CallRow = Call & Record<string, unknown>;
 
-/** The call log: one row per HTTP request, with the decoded detail one click away. */
+/** The call log: one row per HTTP request, with the decoded detail one click away, in a dialog over the list. */
 export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: boolean }) {
   const [selected, setSelected] = useState<Call | null>(null);
   const t = useT();
@@ -89,7 +90,21 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
       ),
     },
     { key: 'auth', label: tc.auth, sortable: true, width: 80 },
-    { key: 'protocol_version', label: tc.protocol, sortable: true, width: 110, render: (v) => <span className="mono">{(v as string) ?? '·'}</span> },
+    // The MCP-Protocol-Version the client sent. MCP names its revisions by date, so the value reads like one.
+    {
+      key: 'protocol_version',
+      label: tc.protocol,
+      sortable: true,
+      width: 130,
+      render: (v) =>
+        v ? (
+          <span className="mono" title={tc.protocolHint}>
+            {v as string}
+          </span>
+        ) : (
+          <span className="muted">·</span>
+        ),
+    },
     {
       key: 'client_name',
       label: tc.client,
@@ -118,8 +133,8 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
       label: '',
       width: 90,
       render: (_v, r) => (
-        <Button size="sm" variant="ghost" onClick={() => setSelected(selected?.id === r.id ? null : r)}>
-          {selected?.id === r.id ? t.common.actions.hide : t.common.actions.details}
+        <Button size="sm" variant="ghost" onClick={() => setSelected(r)}>
+          {t.common.actions.details}
         </Button>
       ),
     },
@@ -137,16 +152,15 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
         itemName={tc.itemName}
       />
       {selected && (
-        <div className="panel p-4">
-          <JsonViewer
-            data={{ ...selected, detail: selected.detail }}
-            rootName={tc.rootName(selected.id)}
-            defaultExpandDepth={3}
-            copyable
-            maxHeight={420}
-            label={tc.detail}
-          />
-        </div>
+        <Dialog open onOpenChange={(open) => !open && setSelected(null)}>
+          <DialogContent
+            title={tc.detail}
+            description={`${selected.http_method} ${selected.path}${selected.rpc_method ? ` · ${selected.rpc_method}` : ''} · ${clock(selected.at)}`}
+            style={{ width: 'min(calc(100vw - var(--space-8)), 720px)' }}
+          >
+            <JsonViewer data={selected} rootName={tc.rootName(selected.id)} defaultExpandDepth={3} copyable maxHeight={480} label={tc.detail} />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
