@@ -1,9 +1,18 @@
 @import "tailwindcss";
 
 /* Arc's tokens drive the page; Tailwind only lays things out. */
+
+/* The page behind the cards: a soft grey in light, the deepest tone in dark, so a card on it reads as raised in both. */
+:root {
+  --canvas: var(--surface-muted);
+}
+:root[data-theme='dark'] {
+  --canvas: var(--background);
+}
+
 body {
   margin: 0;
-  background: var(--surface-muted);
+  background: var(--canvas);
   color: var(--foreground);
   font-family: var(--font-body);
   letter-spacing: var(--tracking-body);
