@@ -35,6 +35,10 @@ export function NeedsYouPage() {
   }, []);
   usePolling(load, 8000, []);
 
+  // A relation between two of the person's own agents is theirs to accept and
+  // theirs to withdraw: it shows once, under Relations to accept.
+  const waiting = approvals === null ? [] : mine.filter((m) => !approvals.some((a) => a.id === m.id));
+
   const changed = () => {
     load();
     refresh();
@@ -76,9 +80,9 @@ export function NeedsYouPage() {
           <RelationList relations={approvals} onChange={changed} empty="" />
         </Section>
       )}
-      {mine.length > 0 && (
+      {waiting.length > 0 && (
         <Section title="Waiting for others" description="What you or your agents proposed, until the other side answers.">
-          <RelationList relations={mine} onChange={changed} empty="" />
+          <RelationList relations={waiting} onChange={changed} empty="" />
         </Section>
       )}
     </div>
