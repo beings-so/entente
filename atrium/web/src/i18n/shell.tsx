@@ -11,7 +11,13 @@ export const en = {
     organizations: 'Organizations',
     needsYou: 'Needs you',
     allCalls: 'All calls',
+    /** The sidebar section for the people, agents and groups around you. */
+    connections: 'Connections',
+    /** What the Needs you count counts: "3 waiting". */
+    waiting: 'waiting',
   },
+  /** The kind of page a detail page is, in the top bar's trail. */
+  crumbs: { agent: 'Agent', organization: 'Organization' },
   operator: 'Operator',
   /** The menu item and switch that change the language; each language names itself. */
   language: 'Language',
@@ -60,7 +66,10 @@ export const pt: typeof en = {
     organizations: 'Organizações',
     needsYou: 'Precisa de você',
     allCalls: 'Todas as chamadas',
+    connections: 'Conexões',
+    waiting: 'aguardando',
   },
+  crumbs: { agent: 'Agente', organization: 'Organização' },
   operator: 'Operador',
   language: 'Idioma',
   login: {
