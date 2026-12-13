@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Activity, BookUser, Bot, Building2, Inbox, Languages, MessagesSquare, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
-import { SidebarRail, SidebarRailMark, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
+import { SidebarRail, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
 import type { Messages } from '@/i18n';
@@ -127,7 +127,7 @@ function Shell({ path, search }: { path: string; search: string }) {
     <SessionContext.Provider value={{ me, waiting, refresh }}>
       <ArcProvider link={Link}>
         <SidebarRail
-          brand={{ name: 'Atrium', detail: 'Entente 0.1', mark: <SidebarRailMark name="Atrium" /> }}
+          brand={{ name: 'Atrium', detail: 'Entente 0.1' }}
           sections={sections}
           active={current?.id ?? ''}
           crumbs={crumbsFor(path, current, t)}

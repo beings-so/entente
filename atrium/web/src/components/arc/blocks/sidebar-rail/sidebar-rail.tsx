@@ -11,8 +11,9 @@ import { Tooltip } from "../../tooltip/tooltip";
 import styles from "./sidebar-rail.module.css";
 
 // Arc's sidebar-rail block (uiarc.dev/components/blocks/sidebar-rail), turned from a demo into the app's frame:
-// the sections, the account and the page come in as props, rows can be links, and the person's choice to fold
-// the sidebar is kept in the browser. Folding, the floating panel, the phone sheet and the motion are the block's.
+// the sections, the account and the page come in as props, rows can be links, the control that folds the sidebar
+// sits in its top corner, and the person's choice to fold it is kept in the browser. Folding, the floating panel,
+// the phone sheet and the motion are the block's.
 
 const FULL = 248;
 const RAIL = 64;
@@ -47,8 +48,8 @@ export type Section = { id: string; heading?: string; items: Entry[] };
 export type Crumbs = { root: string; parent?: string; title: string };
 
 export interface SidebarRailProps {
-  /** The product's mark and name at the top of the sidebar. */
-  brand: { name: string; detail?: string; mark: ReactNode };
+  /** The product's name at the top of the sidebar, a line under it such as the version, and an optional mark before it. */
+  brand: { name: string; detail?: string; mark?: ReactNode };
   sections: Section[];
   /** Rows held at the bottom of the navigation, above the account. */
   footer?: Entry[];
@@ -143,11 +144,6 @@ function Brand({ brand, collapsed, reduce }: { brand: SidebarRailProps["brand"];
     {brand.mark}
     <motion.span className={styles.stack} initial={false} animate={{ opacity: collapsed ? 0 : 1, x: collapsed ? -6 : 0 }} transition={labelTiming(collapsed, reduce)}><strong>{brand.name}</strong>{brand.detail && <span>{brand.detail}</span>}</motion.span>
   </div>;
-}
-
-/** The default mark: the first letter of the name on the accent. */
-export function SidebarRailMark({ name }: { name: string }) {
-  return <span className={styles.mark} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>;
 }
 
 /** The divider in the panel icon slides with the sidebar, so the control shows what it is about to do. */
@@ -254,7 +250,15 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
         {/* The slot holds the sidebar's place in the row. On a floating shell it keeps the rail's width and the panel opens over the page. */}
         <motion.div className={styles.slot} initial={false} animate={{ width: floating || collapsed ? RAIL : FULL }} transition={reduce ? instant : motionTokens.spring.smooth}>
           <motion.aside id={sidebarId} className={styles.sidebar} initial={false} animate={{ width: collapsed ? RAIL : FULL }} transition={reduce ? instant : motionTokens.spring.smooth} data-collapsed={collapsed || undefined} data-floating={overlaid || undefined}>
-            <Brand brand={brand} collapsed={collapsed} reduce={reduce} />
+            <div className={styles.head}>
+              <Brand brand={brand} collapsed={collapsed} reduce={reduce} />
+              {/* The control rides the sidebar's edge: in the top corner when open, on the icons' axis on the rail. */}
+              <motion.div className={styles.toggleSlot} initial={false} animate={{ x: collapsed ? 0 : FULL - RAIL }} transition={reduce ? instant : motionTokens.spring.smooth}>
+                <Tooltip side={collapsed ? "right" : "bottom"} content={<span className={styles.shortcut}>{toggleLabel}<kbd>[</kbd></span>}>
+                  <button type="button" className={styles.iconButton} aria-label={toggleLabel} aria-expanded={!collapsed} aria-controls={sidebarId} aria-keyshortcuts="[" onClick={() => setRail(!collapsed)}><PanelGlyph collapsed={collapsed} reduce={reduce} /></button>
+                </Tooltip>
+              </motion.div>
+            </div>
             <Navigation variant="side" baseId={baseId} label={label} sections={sections} footer={footer} collapsed={collapsed} active={active} reduce={reduce} onSelect={id => select(id)} />
             <div className={styles.profile}>{profile({ collapsed })}</div>
           </motion.aside>
@@ -265,9 +269,6 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
 
         <div className={styles.main}>
           <header className={styles.topbar}>
-            <Tooltip side="bottom" content={<span className={styles.shortcut}>{toggleLabel}<kbd>[</kbd></span>}>
-              <button type="button" className={`${styles.iconButton} ${styles.railToggle}`} aria-label={toggleLabel} aria-expanded={!collapsed} aria-controls={sidebarId} aria-keyshortcuts="[" onClick={() => setRail(!collapsed)}><PanelGlyph collapsed={collapsed} reduce={reduce} /></button>
-            </Tooltip>
             <button ref={menuButton} type="button" className={`${styles.iconButton} ${styles.menuButton}`} aria-label={words.openNavigation} aria-haspopup="dialog" aria-expanded={sheetOpen} aria-keyshortcuts="[" onClick={() => setSheetOpen(true)}><PanelGlyph collapsed={false} reduce={reduce} /></button>
             {crumbs && <nav className={styles.crumbs} aria-label={words.breadcrumb}>
               <ol>
