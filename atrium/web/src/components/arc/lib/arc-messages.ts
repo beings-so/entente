@@ -60,6 +60,18 @@ export interface ArcMessages {
     themes: Record<ThemePreference, string>;
   };
   chat: Omit<Required<ChatThreadLabels>, "today" | "yesterday"> & { placeholder: string; label: string };
+  sidebarRail: {
+    expand: string;
+    collapse: string;
+    expanded: string;
+    collapsed: string;
+    openNavigation: string;
+    closeNavigation: string;
+    navigation: string;
+    breadcrumb: string;
+    /** What a row's count counts when the row does not say: "4 new". */
+    newItems: string;
+  };
 }
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -139,6 +151,17 @@ export const defaultArcMessages: ArcMessages = {
     reactionCount: (emoji, count, includesYou) => `${emoji} ${count}${includesYou ? ", including you" : ""}`,
     placeholder: "Message",
     label: "Conversation",
+  },
+  sidebarRail: {
+    expand: "Expand sidebar",
+    collapse: "Collapse sidebar",
+    expanded: "Sidebar expanded",
+    collapsed: "Sidebar collapsed",
+    openNavigation: "Open navigation",
+    closeNavigation: "Close navigation",
+    navigation: "Navigation",
+    breadcrumb: "Breadcrumb",
+    newItems: "new",
   },
 };
 

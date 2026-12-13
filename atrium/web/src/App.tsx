@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Languages } from 'lucide-react';
-import { Badge } from '@/components/arc/badge/badge';
+import { Activity, BookUser, Bot, Building2, Inbox, Languages, MessagesSquare, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
+import { SidebarRail, SidebarRailMark, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
+import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
+import type { Messages } from '@/i18n';
 import { api, ApiError, type Me } from '@/lib/api';
 import { LOCALES, useLocale, useT } from '@/lib/i18n';
 import { SessionContext } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
+import { useTheme } from '@/lib/theme';
 import { usePolling } from '@/lib/time';
 import { LoginPage } from '@/pages/LoginPage';
 import { AgentsPage } from '@/pages/AgentsPage';
@@ -32,18 +35,33 @@ export function App() {
   return <Shell path={path} search={search} />;
 }
 
-const NAV = [
-  { href: '/', label: 'myAgents', match: (p: string) => p === '/' || p.startsWith('/agents') },
-  { href: '/conversations', label: 'conversations', match: (p: string) => p.startsWith('/conversations') },
-  { href: '/network', label: 'network', match: (p: string) => p.startsWith('/network') },
-  { href: '/directory', label: 'directory', match: (p: string) => p.startsWith('/directory') },
-  { href: '/routines', label: 'routines', match: (p: string) => p.startsWith('/routines') },
-  { href: '/groups', label: 'organizations', match: (p: string) => p.startsWith('/groups') },
-] as const;
+type Nav = Messages['shell']['nav'];
+type Item = { id: string; href: string; label: keyof Omit<Nav, 'label' | 'connections' | 'waiting'>; icon: LucideIcon; match: (path: string) => boolean };
+
+const YOURS: Item[] = [
+  { id: 'agents', href: '/', label: 'myAgents', icon: Bot, match: (p) => p === '/' || p.startsWith('/agents') },
+  { id: 'routines', href: '/routines', label: 'routines', icon: Workflow, match: (p) => p.startsWith('/routines') },
+  { id: 'conversations', href: '/conversations', label: 'conversations', icon: MessagesSquare, match: (p) => p.startsWith('/conversations') },
+  { id: 'needs-you', href: '/needs-you', label: 'needsYou', icon: Inbox, match: (p) => p === '/needs-you' },
+];
+const CONNECTIONS: Item[] = [
+  { id: 'network', href: '/network', label: 'network', icon: Waypoints, match: (p) => p === '/network' },
+  { id: 'directory', href: '/directory', label: 'directory', icon: BookUser, match: (p) => p === '/directory' },
+  { id: 'groups', href: '/groups', label: 'organizations', icon: Building2, match: (p) => p.startsWith('/groups') },
+];
+const OPERATOR: Item[] = [{ id: 'calls', href: '/calls', label: 'allCalls', icon: Activity, match: (p) => p === '/calls' }];
+
+/** The trail in the top bar: the section, and under it the kind of page a detail page is. */
+function crumbsFor(path: string, item: Item | undefined, t: Messages['shell']) {
+  if (/^\/agents\/[^/]+$/.test(path)) return { root: 'Atrium', parent: t.nav.myAgents, title: t.crumbs.agent };
+  if (/^\/groups\/[^/]+$/.test(path)) return { root: 'Atrium', parent: t.nav.organizations, title: t.crumbs.organization };
+  return { root: 'Atrium', title: t.nav[item?.label ?? 'myAgents'] };
+}
 
 function Shell({ path, search }: { path: string; search: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [waiting, setWaiting] = useState(0);
+  const [theme, setTheme] = useTheme();
   const t = useT().shell;
   const { locale, setLocale } = useLocale();
   // Two languages: the menu offers the other one, named in itself.
@@ -92,60 +110,51 @@ function Shell({ path, search }: { path: string; search: string }) {
     <AgentsPage />
   );
 
+  const entries = (items: Item[]) =>
+    items.map(({ match: _match, ...item }) => ({
+      ...item,
+      label: t.nav[item.label],
+      ...(item.id === 'needs-you' ? { count: waiting, countLabel: t.nav.waiting } : {}),
+    }));
+  const sections: Section[] = [
+    { id: 'yours', items: entries(YOURS) },
+    { id: 'connections', heading: t.nav.connections, items: entries(CONNECTIONS) },
+    ...(me.operator ? [{ id: 'operator', heading: t.operator, items: entries(OPERATOR) }] : []),
+  ];
+  const current = [...YOURS, ...CONNECTIONS, ...(me.operator ? OPERATOR : [])].find((item) => item.match(path));
+
   return (
     <SessionContext.Provider value={{ me, waiting, refresh }}>
-      <div className="flex min-h-screen flex-col">
-        <header className="border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
-            <Link href="/" className="flex items-center gap-2" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
-                Atrium
-              </span>
-              <Badge size="sm" color="violet" pill>
-                Entente 0.1
-              </Badge>
-            </Link>
-            <nav className="flex flex-wrap items-center gap-4 text-sm" aria-label={t.nav.label}>
-              {NAV.map((item) => (
-                <Link key={item.href} href={item.href} className="link" aria-current={item.match(path) ? 'page' : undefined} style={{ fontWeight: item.match(path) ? 600 : 400 }}>
-                  {t.nav[item.label]}
-                </Link>
-              ))}
-              <Link href="/needs-you" className="link inline-flex items-center gap-1.5" aria-current={path === '/needs-you' ? 'page' : undefined} style={{ fontWeight: path === '/needs-you' ? 600 : 400 }}>
-                {t.nav.needsYou}
-                {waiting > 0 && (
-                  <Badge size="sm" tone="warning" pill>
-                    {waiting}
-                  </Badge>
-                )}
-              </Link>
-              {me.operator && (
-                <Link href="/calls" className="link" style={{ fontWeight: path === '/calls' ? 600 : 400 }}>
-                  {t.nav.allCalls}
-                </Link>
-              )}
-            </nav>
-            <div className="ml-auto">
-              <UserMenu
-                user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
-                showName
-                showTheme={false}
-                items={[
-                  { label: t.nav.myAgents, onSelect: () => navigate('/') },
-                  { label: t.nav.organizations, onSelect: () => navigate('/groups') },
-                  { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
-                ]}
-                onSignOut={async () => {
-                  await api('/api/auth/logout', { body: {} });
-                  navigate('/login');
-                }}
-              />
-            </div>
-          </div>
-        </header>
-        {/* The network is a canvas: it takes the whole window under the header. */}
-        {path === '/network' ? <main className="relative min-h-[480px] flex-1">{page}</main> : <main className="mx-auto w-full max-w-6xl px-6 py-8">{page}</main>}
-      </div>
+      <ArcProvider link={Link}>
+        <SidebarRail
+          brand={{ name: 'Atrium', detail: 'Entente 0.1', mark: <SidebarRailMark name="Atrium" /> }}
+          sections={sections}
+          active={current?.id ?? ''}
+          crumbs={crumbsFor(path, current, t)}
+          // The network is a canvas: it takes the whole area under the top bar.
+          bleed={path === '/network'}
+          profile={({ collapsed }) => (
+            <UserMenu
+              user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
+              showName={!collapsed}
+              align="start"
+              theme={theme}
+              onThemeChange={setTheme}
+              items={[
+                { label: t.nav.myAgents, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: () => navigate('/') },
+                { label: t.nav.organizations, icon: <Building2 size={16} strokeWidth={1.75} />, onSelect: () => navigate('/groups') },
+                { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
+              ]}
+              onSignOut={async () => {
+                await api('/api/auth/logout', { body: {} });
+                navigate('/login');
+              }}
+            />
+          )}
+        >
+          {path === '/network' ? page : <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>}
+        </SidebarRail>
+      </ArcProvider>
     </SessionContext.Provider>
   );
 }

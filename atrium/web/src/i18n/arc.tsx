@@ -90,4 +90,15 @@ export const pt: typeof en = {
     placeholder: 'Mensagem',
     label: 'Conversa',
   },
+  sidebarRail: {
+    expand: 'Expandir a barra lateral',
+    collapse: 'Recolher a barra lateral',
+    expanded: 'Barra lateral expandida',
+    collapsed: 'Barra lateral recolhida',
+    openNavigation: 'Abrir a navegação',
+    closeNavigation: 'Fechar a navegação',
+    navigation: 'Navegação',
+    breadcrumb: 'Caminho',
+    newItems: 'novos',
+  },
 };
