@@ -3,6 +3,7 @@ import { Alert } from '@/components/arc/alert/alert';
 import { Button } from '@/components/arc/button/button';
 import { HoldToConfirm } from '@/components/arc/hold-to-confirm/hold-to-confirm';
 import { api, errorText } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { Link } from '@/lib/router';
 import { Section } from './shared';
 
@@ -19,6 +20,7 @@ interface DemoState {
  * cannot sign in; the operator who creates it owns the organization.
  */
 export function DemoSection({ onChange }: { onChange: () => void }) {
+  const t = useT().groups.demo;
   const [state, setState] = useState<DemoState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,10 +48,7 @@ export function DemoSection({ onChange }: { onChange: () => void }) {
   if (!state) return null;
   const orgId = state.org?.key.split(':')[1];
   return (
-    <Section
-      title="Demo data"
-      description="A fictional company to show how Atrium works: an organization with four teams, eight people with an agent each, and relations of every kind between them. You own the organization; its people cannot sign in. Only operators see this."
-    >
+    <Section title={t.title} description={t.description}>
       {error && <Alert tone="danger" title={error} />}
       {state.exists ? (
         <div className="flex flex-wrap items-center gap-4">
@@ -57,17 +56,15 @@ export function DemoSection({ onChange }: { onChange: () => void }) {
             <Link href={`/groups/${orgId}`} className="link font-medium">
               {state.org!.name}
             </Link>{' '}
-            <span className="muted">
-              · {state.people} people, {state.agents} agents, {state.relations} relations
-            </span>
+            <span className="muted">{t.counts(state.people, state.agents, state.relations)}</span>
           </p>
           <div className="ml-auto">
-            <HoldToConfirm label="Hold to remove the demo" confirmedLabel="Removed" tone="danger" disabled={busy} onConfirm={() => void run('DELETE')} />
+            <HoldToConfirm label={t.remove} confirmedLabel={t.removed} tone="danger" disabled={busy} onConfirm={() => void run('DELETE')} />
           </div>
         </div>
       ) : (
         <Button loading={busy} onClick={() => void run('POST')}>
-          Create demo data
+          {t.create}
         </Button>
       )}
     </Section>

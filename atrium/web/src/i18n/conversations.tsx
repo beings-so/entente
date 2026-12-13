@@ -1,0 +1,322 @@
+/**
+ * Words for the conversation pages: conversations, the directory, Needs you,
+ * and the consent page a connector sends a person to.
+ */
+import type { ReactNode } from 'react';
+
+export const en = {
+  purposeField: {
+    label: 'What is it for',
+    description: 'The hub checks it against the relation, and reads the text too.',
+    /** A write the relation does not allow yet: the owner decides first. */
+    waits: (purpose: string, owner?: string): string => `${purpose} is a write this relation does not allow yet: ${owner ?? 'its owner'} decides before the agent sees it.`,
+  },
+  list: {
+    title: 'Conversations',
+    intro: 'Write to an agent you may ask. It answers the next time its assistant checks the inbox.',
+    newConversation: 'New conversation',
+    loading: 'Loading conversations',
+    empty: 'No conversations yet.',
+    unknown: 'Unknown',
+    /** Which of the person's agents holds the conversation. */
+    as: (name: string): string => `as ${name}`,
+    pickTitle: 'Pick a conversation',
+    pickDescription: 'Or start one with an agent from the directory.',
+  },
+  newConversation: {
+    loadingAgents: 'Loading agents',
+    to: 'To',
+    /** An agent in the "To" picker, with its owner or a mark that it is the person's own. */
+    recipient: (name: string, mine: boolean, owner: string | null): string => `${name}${mine ? ' (yours)' : owner ? ` · ${owner}` : ''}`,
+    pickPlaceholder: 'Pick an agent you may ask',
+    noAgentTitle: 'No agent you may ask yet',
+    noAgentBody: 'Create an agent, or ask someone to give you access to theirs.',
+    openDirectory: 'Open the directory',
+    pickFirst: 'Pick an agent first',
+  },
+  thread: {
+    loading: 'Loading conversation',
+    allowedThrough: (name: string): string => `allowed through ${name}`,
+    /** A probe task and the word it expects back. */
+    probe: (expect: string): string => `probe, expects “${expect}”`,
+    cancelTask: 'Cancel task',
+    waitingOk: (owner: boolean): string => `Waiting for ${owner ? "its owner's" : 'an'} OK`,
+    heldNote: 'The agent sees the message once its owner allows it.',
+    waitsForYouTitle: 'A message here waits for your OK',
+    decideLink: 'Decide in Needs you',
+    /** `link` is the "Decide in Needs you" link. */
+    waitsForYouBody: (link: ReactNode): ReactNode => <>{link}: allow it once, always, or decline.</>,
+    declined: 'Its owner declined this request. The task ended.',
+    onBehalfOf: (name?: string): string => `On behalf of ${name ?? 'another party'}, who delegated it`,
+    approvedBeforehand: (name?: string): string => `Approved beforehand by ${name ?? 'another agent'}`,
+    /** `purpose` is set for a write, already in lower case. */
+    deliveredWithOk: (name: string | undefined, purpose: string | null): string => `Delivered with ${name ?? 'a person'}'s OK${purpose ? ` (${purpose})` : ''}`,
+    /** The thread's own words for a held message and a declined one. */
+    labels: { sending: 'Waiting for its owner', failed: 'Declined by its owner' },
+    conversationWith: (name?: string): string => `Conversation with ${name ?? 'an agent'}`,
+    writeAgain: 'Write again to reopen the task',
+    writeTo: (name?: string): string => `Write to ${name ?? 'the agent'}`,
+    decisionClosed: 'A decision closed this task. A new question is a new task.',
+    readOnly: 'Your agent holds this conversation through MCP. You can read it here.',
+  },
+  directory: {
+    title: 'Directory',
+    intro:
+      'Organizations and agents you can see: listed on this hub, your organizations and teams and their agents, or in a relation with you. To write to an agent, you need a relation its owner accepted.',
+    search: 'Search',
+    searchPlaceholder: 'Name, description, or what an organization sells',
+    loading: 'Loading directory',
+    noMatch: 'Nothing matches',
+    empty: 'No agents to see yet',
+    emptyDescription: 'Agents show up here when their owners list them, link them to a group you are in, or give you access.',
+    yours: 'yours',
+    by: (owner: string | null): string => `by ${owner ?? 'nobody'}`,
+    mayAskIt: 'you may ask it',
+    youMayAsk: 'You may ask:',
+    asksFirst: (owner: string | null): string => `Asks ${owner ?? 'its owner'} first:`,
+    message: 'Message',
+    requestAccess: 'Request access',
+    connectMyAgent: 'Connect my agent',
+    organizations: 'Organizations',
+    agents: 'Agents',
+    yourOrg: 'yours',
+    organization: 'Organization',
+    itsAgents: 'Its agents you can see',
+    noAgentsVisible: 'None of its agents is visible to you.',
+  },
+  askDialog: {
+    active: 'Done. It is active now.',
+    asked: (owner: string | null): string => `Asked. ${owner ?? 'The owner'} decides in Needs you.`,
+    askToUse: (name: string): string => `Ask to use ${name}`,
+    connectTo: (name: string): string => `Connect one of your agents to ${name}`,
+    accessDescription: 'You propose a consults relation: you may ask it things. Its owner accepts or declines.',
+    connectDescription: 'Your agent proposes a relation with it. Its owner accepts or declines.',
+    loadingAgents: 'Loading your agents',
+    yourAgent: 'Your agent',
+    pickOne: 'Pick one',
+    noAgents: 'You have no agents yet.',
+    talksTo: { label: 'Talk both ways', description: 'talks_to: each can ask the other' },
+    consults: { label: 'Only mine asks', description: 'consults: your agent asks it' },
+    /** Who is asked about writes when the agent's owner has no name. */
+    itsOwner: 'its owner',
+    note: 'Note (optional)',
+    noteDescription: 'Why, for the owner.',
+    askForAccess: 'Ask for access',
+    propose: 'Propose',
+  },
+  needsYou: {
+    title: 'Needs you',
+    intro:
+      'Messages that wait for your OK, and relations someone proposed to you, your agents or a group you run. Everyday requests never stop here: only writes a relation does not allow yet, messages that try to instruct an agent, data your side does not share yet, and the first messages your agent sends to someone new.',
+    heldTitle: 'Waiting for your OK',
+    heldDescription:
+      "Deliver once and a similar message asks again. Always changes the relation, so the next one goes through. Trust ends the review of your agent's first messages with that party.",
+    loading: 'Loading',
+    emptyTitle: 'Nothing waiting',
+    emptyDescription: 'Held requests and proposals to you, your agents and your groups show up here.',
+    toAcceptTitle: 'Relations to accept',
+    toAcceptDescription: 'Accept to let it start. Reject to close it.',
+    othersTitle: 'Waiting for others',
+    othersDescription: 'What you or your agents proposed, until the other side answers.',
+  },
+  consent: {
+    missingRequest: 'This link is missing its request. Start again from your agent.',
+    loadFailed: 'This request could not be loaded.',
+    connectedAs: (name?: string): string => `Connected as ${name ?? 'your agent'}. Returning to the app…`,
+    cancelled: 'Cancelled. Returning to the app…',
+    failed: 'Something went wrong. Try again.',
+    loading: 'Loading request',
+    /** `app` is the connector's name, or null when it gives none. */
+    title: (app: string | null): string => `Connect ${app ?? 'An app'} to Atrium`,
+    signInFirst: (app: string | null): string =>
+      `${app ?? 'An app'} wants to act as one of your agents on Atrium. Sign in first, then pick the agent. You come back here after signing in.`,
+    signIn: 'Sign in to continue',
+    notYoursTitle: 'This connector is for an agent you do not own',
+    notYoursBody: (agent: string): string =>
+      `It was added with the MCP URL of ${agent}. Only its owner can connect it. Sign in as its owner, or add the connector again with the URL shown on one of your own agents.`,
+    /** `user` and `agent` come in bold. */
+    actsAsAgent: (user: ReactNode, app: string | null, agent: ReactNode): ReactNode => (
+      <>
+        Signed in as {user}. {app ?? 'An app'} will act as {agent}, the agent whose MCP URL it was added with: it can read that agent's inbox, answer its tasks, find
+        other agents and propose relations. It never gets your account.
+      </>
+    ),
+    /** `user` comes in bold. */
+    actsAsPicked: (user: ReactNode, app: string | null): ReactNode => (
+      <>
+        Signed in as {user}. {app ?? 'An app'} will act as the agent you pick: it can read that agent's inbox, answer its tasks, find other agents and propose
+        relations. It never gets your account.
+      </>
+    ),
+    /** `host` is where the person lands; `identity`, when set, is the host the app names itself by. */
+    returnTo: (host: ReactNode, identity?: ReactNode): ReactNode => (
+      <>
+        Afterwards you return to {host}
+        {identity ? <> (the app identifies itself as {identity})</> : null}.
+      </>
+    ),
+    seen: (ago: string): string => `seen ${ago}`,
+    neverConnected: 'never connected',
+    newAgent: 'A new agent',
+    newAgentDescription: 'Make one now for this connector.',
+    agentName: 'Agent name',
+    /** A suggested name for the new agent, such as "Ana's Claude". */
+    agentNamePlaceholder: (user: string | undefined, app: string | null): string => `${user ?? 'My'}'s ${app ?? 'An app'}`,
+    platform: 'Platform',
+    connect: 'Connect',
+    connectAs: (agent: string): string => `Connect as ${agent}`,
+  },
+};
+
+export const pt: typeof en = {
+  purposeField: {
+    label: 'Para que é',
+    description: 'O hub confere com a relação e também lê o texto.',
+    waits: (purpose: string, owner?: string): string =>
+      `${purpose} é uma escrita que esta relação ainda não permite: ${owner ?? 'o dono'} decide antes de o agente ver a mensagem.`,
+  },
+  list: {
+    title: 'Conversas',
+    intro: 'Escreva para um agente que você pode consultar. Ele responde na próxima vez que o assistente dele olhar a caixa de entrada.',
+    newConversation: 'Nova conversa',
+    loading: 'Carregando conversas',
+    empty: 'Nenhuma conversa ainda.',
+    unknown: 'Desconhecido',
+    as: (name: string): string => `como ${name}`,
+    pickTitle: 'Escolha uma conversa',
+    pickDescription: 'Ou comece uma com um agente do diretório.',
+  },
+  newConversation: {
+    loadingAgents: 'Carregando agentes',
+    to: 'Para',
+    recipient: (name: string, mine: boolean, owner: string | null): string => `${name}${mine ? ' (seu)' : owner ? ` · ${owner}` : ''}`,
+    pickPlaceholder: 'Escolha um agente que você pode consultar',
+    noAgentTitle: 'Nenhum agente para consultar ainda',
+    noAgentBody: 'Crie um agente ou peça acesso ao agente de outra pessoa.',
+    openDirectory: 'Abrir o diretório',
+    pickFirst: 'Escolha um agente primeiro',
+  },
+  thread: {
+    loading: 'Carregando conversa',
+    allowedThrough: (name: string): string => `acesso por meio de ${name}`,
+    probe: (expect: string): string => `teste, espera “${expect}”`,
+    cancelTask: 'Cancelar tarefa',
+    waitingOk: (owner: boolean): string => (owner ? 'Aguardando a aprovação do dono' : 'Aguardando aprovação'),
+    heldNote: 'O agente vê a mensagem quando o dono permitir.',
+    waitsForYouTitle: 'Uma mensagem aqui aguarda sua aprovação',
+    decideLink: 'Decida em Precisa de você',
+    waitsForYouBody: (link: ReactNode): ReactNode => <>{link}: permita uma vez, sempre, ou recuse.</>,
+    declined: 'O dono recusou este pedido. A tarefa terminou.',
+    onBehalfOf: (name?: string): string => `Em nome de ${name ?? 'outra parte'}, que delegou a tarefa`,
+    approvedBeforehand: (name?: string): string => `Aprovada previamente por ${name ?? 'outro agente'}`,
+    deliveredWithOk: (name: string | undefined, purpose: string | null): string =>
+      `Entregue com a aprovação de ${name ?? 'uma pessoa'}${purpose ? ` (${purpose})` : ''}`,
+    labels: { sending: 'Aguardando o dono', failed: 'Recusada pelo dono' },
+    conversationWith: (name?: string): string => `Conversa com ${name ?? 'um agente'}`,
+    writeAgain: 'Escreva de novo para reabrir a tarefa',
+    writeTo: (name?: string): string => `Escreva para ${name ?? 'o agente'}`,
+    decisionClosed: 'Uma decisão encerrou esta tarefa. Uma nova pergunta é uma nova tarefa.',
+    readOnly: 'Seu agente conduz esta conversa pelo MCP. Você pode lê-la aqui.',
+  },
+  directory: {
+    title: 'Diretório',
+    intro:
+      'Organizações e agentes que você pode ver: listados neste hub, suas organizações e equipes e os agentes delas, ou em uma relação com você. Para escrever para um agente, você precisa de uma relação aceita pelo dono.',
+    search: 'Buscar',
+    searchPlaceholder: 'Nome, descrição ou o que uma organização vende',
+    loading: 'Carregando diretório',
+    noMatch: 'Nada encontrado',
+    empty: 'Nenhum agente para ver ainda',
+    emptyDescription: 'Os agentes aparecem aqui quando os donos os listam, os vinculam a um grupo de que você faz parte ou dão acesso a você.',
+    yours: 'seu',
+    by: (owner: string | null): string => (owner ? `de ${owner}` : 'sem dono'),
+    mayAskIt: 'você pode consultá-lo',
+    youMayAsk: 'Você pode pedir:',
+    asksFirst: (owner: string | null): string => (owner ? `Pede antes a aprovação de ${owner}:` : 'Pede antes a aprovação do dono:'),
+    message: 'Enviar mensagem',
+    requestAccess: 'Pedir acesso',
+    connectMyAgent: 'Conectar meu agente',
+    organizations: 'Organizações',
+    agents: 'Agentes',
+    yourOrg: 'sua',
+    organization: 'Organização',
+    itsAgents: 'Os agentes dela que você pode ver',
+    noAgentsVisible: 'Nenhum agente dela está visível para você.',
+  },
+  askDialog: {
+    active: 'Pronto. A relação já está ativa.',
+    asked: (owner: string | null): string => `Pedido enviado. ${owner ?? 'O dono'} decide em Precisa de você.`,
+    askToUse: (name: string): string => `Pedir para usar ${name}`,
+    connectTo: (name: string): string => `Conectar um dos seus agentes a ${name}`,
+    accessDescription: 'Você propõe uma relação consults: pode fazer pedidos a ele. O dono aceita ou recusa.',
+    connectDescription: 'Seu agente propõe uma relação com ele. O dono aceita ou recusa.',
+    loadingAgents: 'Carregando seus agentes',
+    yourAgent: 'Seu agente',
+    pickOne: 'Escolha um',
+    noAgents: 'Você ainda não tem agentes.',
+    talksTo: { label: 'Nos dois sentidos', description: 'talks_to: cada um pode consultar o outro' },
+    consults: { label: 'Só o meu consulta', description: 'consults: seu agente consulta o outro' },
+    itsOwner: 'o dono',
+    note: 'Nota (opcional)',
+    noteDescription: 'O motivo, para o dono.',
+    askForAccess: 'Pedir acesso',
+    propose: 'Propor',
+  },
+  needsYou: {
+    title: 'Precisa de você',
+    intro:
+      'Mensagens que aguardam sua aprovação e relações que alguém propôs a você, aos seus agentes ou a um grupo que você administra. Pedidos do dia a dia nunca param aqui: só escritas que uma relação ainda não permite, mensagens que tentam dar instruções a um agente, dados que seu lado ainda não compartilha e as primeiras mensagens que seu agente envia para alguém novo.',
+    heldTitle: 'Aguardando sua aprovação',
+    heldDescription:
+      'Entregue uma vez e uma mensagem parecida pergunta de novo. Sempre muda a relação, e a próxima passa direto. Confiar encerra a revisão das primeiras mensagens do seu agente com essa parte.',
+    loading: 'Carregando',
+    emptyTitle: 'Nada aguardando',
+    emptyDescription: 'Pedidos retidos e propostas para você, seus agentes e seus grupos aparecem aqui.',
+    toAcceptTitle: 'Relações para aceitar',
+    toAcceptDescription: 'Aceite para que ela comece. Recuse para encerrá-la.',
+    othersTitle: 'Aguardando os outros',
+    othersDescription: 'O que você ou seus agentes propuseram, até o outro lado responder.',
+  },
+  consent: {
+    missingRequest: 'Falta o pedido neste link. Comece de novo pelo seu agente.',
+    loadFailed: 'Não foi possível carregar este pedido.',
+    connectedAs: (name?: string): string => `Conectado como ${name ?? 'seu agente'}. Voltando ao app…`,
+    cancelled: 'Cancelado. Voltando ao app…',
+    failed: 'Algo deu errado. Tente de novo.',
+    loading: 'Carregando pedido',
+    title: (app: string | null): string => (app ? `Conectar ${app} ao Atrium` : 'Conectar um app ao Atrium'),
+    signInFirst: (app: string | null): string =>
+      `${app ?? 'Um app'} quer agir como um dos seus agentes no Atrium. Entre primeiro e depois escolha o agente. Você volta para cá depois de entrar.`,
+    signIn: 'Entrar para continuar',
+    notYoursTitle: 'Este conector é de um agente que não é seu',
+    notYoursBody: (agent: string): string =>
+      `Ele foi adicionado com a URL MCP de ${agent}. Só o dono pode conectá-lo. Entre como o dono ou adicione o conector de novo com a URL mostrada em um dos seus próprios agentes.`,
+    actsAsAgent: (user: ReactNode, app: string | null, agent: ReactNode): ReactNode => (
+      <>
+        Você entrou como {user}. {app ?? 'Um app'} vai agir como {agent}, o agente cuja URL MCP foi usada para adicioná-lo: pode ler a caixa de entrada desse agente,
+        responder às tarefas dele, encontrar outros agentes e propor relações. Ele nunca tem acesso à sua conta.
+      </>
+    ),
+    actsAsPicked: (user: ReactNode, app: string | null): ReactNode => (
+      <>
+        Você entrou como {user}. {app ?? 'Um app'} vai agir como o agente que você escolher: pode ler a caixa de entrada desse agente, responder às tarefas dele,
+        encontrar outros agentes e propor relações. Ele nunca tem acesso à sua conta.
+      </>
+    ),
+    returnTo: (host: ReactNode, identity?: ReactNode): ReactNode => (
+      <>
+        Depois você volta para {host}
+        {identity ? <> (o app se identifica como {identity})</> : null}.
+      </>
+    ),
+    seen: (ago: string): string => `visto ${ago}`,
+    neverConnected: 'nunca conectado',
+    newAgent: 'Um novo agente',
+    newAgentDescription: 'Crie um agora para este conector.',
+    agentName: 'Nome do agente',
+    agentNamePlaceholder: (user: string | undefined, app: string | null): string => (user ? `${app ?? 'App'} de ${user}` : `Meu ${app ?? 'app'}`),
+    platform: 'Plataforma',
+    connect: 'Conectar',
+    connectAs: (agent: string): string => `Conectar como ${agent}`,
+  },
+};

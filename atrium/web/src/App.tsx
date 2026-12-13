@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Languages } from 'lucide-react';
 import { Badge } from '@/components/arc/badge/badge';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
 import { api, ApiError, type Me } from '@/lib/api';
+import { LOCALES, useLocale, useT } from '@/lib/i18n';
 import { SessionContext } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
 import { usePolling } from '@/lib/time';
@@ -31,17 +33,21 @@ export function App() {
 }
 
 const NAV = [
-  { href: '/', label: 'My agents', match: (p: string) => p === '/' || p.startsWith('/agents') },
-  { href: '/conversations', label: 'Conversations', match: (p: string) => p.startsWith('/conversations') },
-  { href: '/network', label: 'Network', match: (p: string) => p.startsWith('/network') },
-  { href: '/directory', label: 'Directory', match: (p: string) => p.startsWith('/directory') },
-  { href: '/routines', label: 'Routines', match: (p: string) => p.startsWith('/routines') },
-  { href: '/groups', label: 'Organizations', match: (p: string) => p.startsWith('/groups') },
-];
+  { href: '/', label: 'myAgents', match: (p: string) => p === '/' || p.startsWith('/agents') },
+  { href: '/conversations', label: 'conversations', match: (p: string) => p.startsWith('/conversations') },
+  { href: '/network', label: 'network', match: (p: string) => p.startsWith('/network') },
+  { href: '/directory', label: 'directory', match: (p: string) => p.startsWith('/directory') },
+  { href: '/routines', label: 'routines', match: (p: string) => p.startsWith('/routines') },
+  { href: '/groups', label: 'organizations', match: (p: string) => p.startsWith('/groups') },
+] as const;
 
 function Shell({ path, search }: { path: string; search: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [waiting, setWaiting] = useState(0);
+  const t = useT().shell;
+  const { locale, setLocale } = useLocale();
+  // Two languages: the menu offers the other one, named in itself.
+  const other = LOCALES.find((l) => l.value !== locale)!;
 
   useEffect(() => {
     api<Me>('/api/me')
@@ -99,14 +105,14 @@ function Shell({ path, search }: { path: string; search: string }) {
                 Entente 0.1
               </Badge>
             </Link>
-            <nav className="flex flex-wrap items-center gap-4 text-sm" aria-label="Main">
+            <nav className="flex flex-wrap items-center gap-4 text-sm" aria-label={t.nav.label}>
               {NAV.map((item) => (
                 <Link key={item.href} href={item.href} className="link" aria-current={item.match(path) ? 'page' : undefined} style={{ fontWeight: item.match(path) ? 600 : 400 }}>
-                  {item.label}
+                  {t.nav[item.label]}
                 </Link>
               ))}
               <Link href="/needs-you" className="link inline-flex items-center gap-1.5" aria-current={path === '/needs-you' ? 'page' : undefined} style={{ fontWeight: path === '/needs-you' ? 600 : 400 }}>
-                Needs you
+                {t.nav.needsYou}
                 {waiting > 0 && (
                   <Badge size="sm" tone="warning" pill>
                     {waiting}
@@ -115,16 +121,20 @@ function Shell({ path, search }: { path: string; search: string }) {
               </Link>
               {me.operator && (
                 <Link href="/calls" className="link" style={{ fontWeight: path === '/calls' ? 600 : 400 }}>
-                  All calls
+                  {t.nav.allCalls}
                 </Link>
               )}
             </nav>
             <div className="ml-auto">
               <UserMenu
-                user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? 'Operator' : undefined }}
+                user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
                 showName
                 showTheme={false}
-                items={[{ label: 'My agents', onSelect: () => navigate('/') }, { label: 'Organizations', onSelect: () => navigate('/groups') }]}
+                items={[
+                  { label: t.nav.myAgents, onSelect: () => navigate('/') },
+                  { label: t.nav.organizations, onSelect: () => navigate('/groups') },
+                  { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
+                ]}
                 onSignOut={async () => {
                   await api('/api/auth/logout', { body: {} });
                   navigate('/login');

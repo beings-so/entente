@@ -5,6 +5,7 @@ import { JsonViewer } from '@/components/arc/json-viewer/json-viewer';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
 import { api, type Activity, type ActivityCheck } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { PURPOSES, purposeLabel } from '@/lib/purposes';
 import { clock, usePolling } from '@/lib/time';
 import { PurposeBadge } from './purpose-parts';
@@ -13,39 +14,25 @@ import { Section } from './shared';
 type CheckRow = ActivityCheck & Record<string, unknown>;
 type SummaryRow = { purpose: string; asked: number; asks: number; held: number; refused: number; always: number } & Record<string, unknown>;
 
-const CODE_WORDS: Record<string, string> = {
-  owner: 'from its owner',
-  relation: 'under a relation',
-  needs_person: 'a write that needs its owner',
-  injection: 'text that tries to instruct it',
-  secret: 'carried a credential',
-  not_allowed: 'purpose not allowed',
-  may_not: 'purpose never allowed',
-  relation_required: 'no relation',
-  data_class: 'data its side does not share',
-  off_purpose: 'more than its purpose',
-  trust_period: 'one of its first messages',
-};
-
 function Outcome({ c }: { c: ActivityCheck }) {
+  const t = useT().agents.activity.outcome;
   if (c.decision === 'allow') {
     return (
       <Badge size="sm" tone="success">
-        allowed
+        {t.allowed}
       </Badge>
     );
   }
   if (c.decision === 'deny') {
     return (
       <Badge size="sm" tone="danger">
-        refused
+        {t.refused}
       </Badge>
     );
   }
-  const words = { once: 'allowed once', always: 'allowed always', trusted: 'delivered, then trusted', declined: 'declined', delivered: 'delivered' } as const;
   return (
     <Badge size="sm" tone={c.resolution === 'declined' ? 'danger' : c.resolution ? 'success' : 'warning'} dot={!c.resolution}>
-      {c.resolution ? words[c.resolution] : 'waiting for a person'}
+      {c.resolution ? t.resolutions[c.resolution] : t.waiting}
     </Badge>
   );
 }
@@ -56,6 +43,9 @@ function Outcome({ c }: { c: ActivityCheck }) {
  * the text of a refused message.
  */
 export function ActivityTab({ agentId }: { agentId: string }) {
+  const t = useT();
+  const ta = t.agents.activity;
+  const codeWords: Record<string, string | undefined> = ta.codes;
   const [activity, setActivity] = useState<Activity | null>(null);
   const [selected, setSelected] = useState<ActivityCheck | null>(null);
   const load = useCallback(() => {
@@ -85,58 +75,66 @@ export function ActivityTab({ agentId }: { agentId: string }) {
     return [...rows.values()].sort((a, b) => order(a.purpose) - order(b.purpose));
   }, [activity]);
 
-  if (!activity) return <Skeleton lines={5} label="Loading activity" />;
+  if (!activity) return <Skeleton lines={5} label={ta.loading} />;
 
   const summaryColumns: DataColumn<SummaryRow>[] = [
-    { key: 'purpose', label: 'Purpose', render: (_v, r) => (r.purpose === 'none' ? <span className="muted">none given</span> : <PurposeBadge purpose={r.purpose} />) },
-    { key: 'asked', label: 'Asked of it', sortable: true, numeric: true },
-    { key: 'asks', label: 'It asked', sortable: true, numeric: true },
-    { key: 'held', label: 'Waited for a person', sortable: true, numeric: true },
-    { key: 'always', label: 'Allowed always', sortable: true, numeric: true },
-    { key: 'refused', label: 'Refused', sortable: true, numeric: true },
+    {
+      key: 'purpose',
+      label: ta.summaryColumns.purpose,
+      render: (_v, r) => (r.purpose === 'none' ? <span className="muted">{ta.noneGiven}</span> : <PurposeBadge purpose={r.purpose} />),
+    },
+    { key: 'asked', label: ta.summaryColumns.asked, sortable: true, numeric: true },
+    { key: 'asks', label: ta.summaryColumns.asks, sortable: true, numeric: true },
+    { key: 'held', label: ta.summaryColumns.held, sortable: true, numeric: true },
+    { key: 'always', label: ta.summaryColumns.always, sortable: true, numeric: true },
+    { key: 'refused', label: ta.summaryColumns.refused, sortable: true, numeric: true },
   ];
 
   const other = (c: ActivityCheck) => (c.incoming ? c.from : c.to);
   const columns: DataColumn<CheckRow>[] = [
-    { key: 'at', label: 'When', sortable: true, width: 150, render: (_v, r) => <span className="mono">{clock(r.at)}</span> },
+    { key: 'at', label: ta.columns.when, sortable: true, width: 150, render: (_v, r) => <span className="mono">{clock(r.at)}</span> },
     {
       key: 'incoming',
       label: '',
       width: 110,
-      render: (_v, r) => <span className="muted text-xs">{r.direction === 'answer' ? (r.incoming ? 'answer to it' : 'its answer') : r.incoming ? 'asked of it' : 'it asked'}</span>,
+      render: (_v, r) => (
+        <span className="muted text-xs">
+          {r.direction === 'answer' ? (r.incoming ? ta.direction.answerToIt : ta.direction.itsAnswer) : r.incoming ? ta.direction.askedOfIt : ta.direction.itAsked}
+        </span>
+      ),
     },
     {
       key: 'from',
-      label: 'Who',
+      label: ta.columns.who,
       render: (_v, r) => (
         <span className="text-sm">
-          {other(r)?.name ?? 'unknown'}
-          {r.via && <span className="muted text-xs"> · through {r.via.name}</span>}
+          {other(r)?.name ?? ta.unknown}
+          {r.via && <span className="muted text-xs">{ta.via(r.via.name)}</span>}
         </span>
       ),
     },
     {
       key: 'purpose',
-      label: 'Purpose',
+      label: ta.columns.purpose,
       render: (_v, r) => (
         <span className="inline-flex flex-wrap items-center gap-1">
           {r.purpose ? <PurposeBadge purpose={r.purpose} /> : <span className="muted">·</span>}
           {r.inferred.map((p) => (
-            <PurposeBadge key={p} purpose={p} title={`The text also asked to ${purposeLabel(p).toLowerCase()}`} />
+            <PurposeBadge key={p} purpose={p} title={ta.inferred(purposeLabel(p))} />
           ))}
         </span>
       ),
     },
-    { key: 'decision', label: 'Outcome', sortable: true, width: 160, render: (_v, r) => <Outcome c={r} /> },
+    { key: 'decision', label: ta.columns.outcome, sortable: true, width: 160, render: (_v, r) => <Outcome c={r} /> },
     {
       key: 'reason',
-      label: 'Why',
+      label: ta.columns.why,
       render: (_v, r) => (
         <span className="muted text-xs">
-          {r.code ? (CODE_WORDS[r.code] ?? r.code) : ''}
+          {r.code ? (codeWords[r.code] ?? r.code) : ''}
           {r.signals.length ? ` · ${r.signals.join('; ')}` : ''}
           {/* What the model found is already among the signals; say when it found nothing. */}
-          {r.model && !r.signals.some((s) => s.startsWith('model:')) ? ' · the model found nothing' : ''}
+          {r.model && (r.model.injection ?? 'none') === 'none' && !r.model.writes?.length ? ta.modelFoundNothing : ''}
         </span>
       ),
     },
@@ -146,7 +144,7 @@ export function ActivityTab({ agentId }: { agentId: string }) {
       width: 90,
       render: (_v, r) => (
         <Button size="sm" variant="ghost" onClick={() => setSelected(selected?.id === r.id ? null : r)}>
-          {selected?.id === r.id ? 'Hide' : 'Details'}
+          {selected?.id === r.id ? t.common.actions.hide : t.common.actions.details}
         </Button>
       ),
     },
@@ -154,29 +152,29 @@ export function ActivityTab({ agentId }: { agentId: string }) {
 
   return (
     <div className="space-y-6">
-      <Section title="By purpose" description="What this agent was asked, and asked others, in the last 30 days. Answers are not counted.">
+      <Section title={ta.byPurpose.title} description={ta.byPurpose.description}>
         <SortableDataTable<SummaryRow>
           rows={summary}
           columns={summaryColumns}
           rowKey="purpose"
-          caption="Requests by purpose"
-          emptyMessage="Nothing yet. Requests show up here once someone writes to it or it writes to someone."
-          itemName={{ one: 'purpose', other: 'purposes' }}
+          caption={ta.byPurpose.caption}
+          emptyMessage={ta.byPurpose.empty}
+          itemName={ta.byPurpose.itemName}
         />
       </Section>
-      <Section title="Every check" description="One row per message the hub checked: what it was for, what the text asked, and what happened. Refused messages are not kept.">
+      <Section title={ta.checks.title} description={ta.checks.description}>
         <SortableDataTable<CheckRow>
           rows={activity.checks as CheckRow[]}
           columns={columns}
           rowKey="id"
-          caption="Checks"
-          emptyMessage="No messages checked yet."
+          caption={ta.checks.caption}
+          emptyMessage={ta.checks.empty}
           defaultSort={{ key: 'at', direction: 'desc' }}
-          itemName={{ one: 'check', other: 'checks' }}
+          itemName={ta.checks.itemName}
         />
         {selected && (
           <div className="panel p-4">
-            <JsonViewer data={selected} rootName={`check ${selected.id}`} defaultExpandDepth={2} copyable maxHeight={420} label="Check detail" />
+            <JsonViewer data={selected} rootName={ta.checks.rootName(selected.id)} defaultExpandDepth={2} copyable maxHeight={420} label={ta.checks.detail} />
           </div>
         )}
       </Section>

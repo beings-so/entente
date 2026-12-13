@@ -6,6 +6,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import type { Transition } from "motion/react";
 import { ArrowDown, ArrowUp, FileText, Paperclip, RotateCw, SmilePlus, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcLocale, useArcMessages } from "../lib/arc-provider";
 import styles from "./chat-thread.module.css";
 
 export interface ChatParticipant {
@@ -93,33 +94,6 @@ export interface ChatThreadLabels extends ChatComposerLabels {
   /** Accessible name of a reaction under a message. */
   reactionCount?: (emoji: string, count: number, includesYou: boolean) => string;
 }
-
-const COMPOSER_LABELS: Required<ChatComposerLabels> = {
-  send: "Send",
-  attach: "Attach files",
-  attachments: "Attachments",
-  removeFile: name => `Remove ${name}`,
-};
-
-const firstName = (name: string) => name.split(" ")[0];
-const THREAD_LABELS: Omit<Required<ChatThreadLabels>, "today" | "yesterday"> = {
-  ...COMPOSER_LABELS,
-  sending: "Sending",
-  sent: "Sent",
-  delivered: "Delivered",
-  read: "Read",
-  failed: "Not delivered",
-  retry: "Retry",
-  readBy: names => `Read by ${names.join(", ")}`,
-  typing: names => names.length === 1 ? `${firstName(names[0]!)} is typing` : names.length === 2 ? `${firstName(names[0]!)} and ${firstName(names[1]!)} are typing` : "Several people are typing",
-  newMessages: count => `${count} new ${count === 1 ? "message" : "messages"}`,
-  jumpToLatest: "Jump to latest",
-  unknownAuthor: "Unknown",
-  addReaction: "Add reaction",
-  reactions: "Reactions",
-  reactWith: emoji => `React with ${emoji}`,
-  reactionCount: (emoji, count, includesYou) => `${emoji} ${count}${includesYou ? ", including you" : ""}`,
-};
 
 /** A key passed as undefined keeps its default too. */
 const withDefaults = <T extends object, D extends object>(defaults: D, given?: T): D =>
@@ -282,8 +256,10 @@ export interface ChatComposerProps {
 export interface ChatComposerHandle { focus: () => void }
 
 /** The message box on its own: autosizing text, attachments by button, paste, or drop, and a send button that morphs when there is something to send. */
-export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(function ChatComposer({ onSend, placeholder = "Message", allowAttachments = true, accept, disabled, labels, className }, ref) {
-  const t = withDefaults(COMPOSER_LABELS, labels);
+export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(function ChatComposer({ onSend, placeholder: placeholderProp, allowAttachments = true, accept, disabled, labels, className }, ref) {
+  const words = useArcMessages().chat;
+  const placeholder = placeholderProp ?? words.placeholder;
+  const t = withDefaults(words as Required<ChatComposerLabels>, labels);
   const reduced = !!useReducedMotion();
   const [text, setText] = useState("");
   const [files, setFiles] = useState<Pending[]>([]);
@@ -395,10 +371,15 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
  */
 export const ChatThread = forwardRef<ChatThreadHandle, ChatThreadProps>(function ChatThread({
   participants, currentUserId, messages: messagesProp, defaultMessages, typing = [], readBy, onSend, onReact, onRetry,
-  reactions = DEFAULT_REACTIONS, placeholder = "Message", composer = true, allowAttachments = true, accept,
-  groupWindow = 5 * 60_000, locale = "en-US", label = "Conversation", labels, className,
+  reactions = DEFAULT_REACTIONS, placeholder: placeholderProp, composer = true, allowAttachments = true, accept,
+  groupWindow = 5 * 60_000, locale: localeProp, label: labelProp, labels, className,
 }, ref) {
-  const t = useMemo(() => withDefaults({ ...THREAD_LABELS, today: relativeDay(locale, 0), yesterday: relativeDay(locale, -1) }, labels), [labels, locale]);
+  const words = useArcMessages().chat;
+  const arcLocale = useArcLocale();
+  const locale = localeProp ?? arcLocale;
+  const placeholder = placeholderProp ?? words.placeholder;
+  const label = labelProp ?? words.label;
+  const t = useMemo(() => withDefaults({ ...words, today: relativeDay(locale, 0), yesterday: relativeDay(locale, -1) }, labels), [labels, locale, words]);
   const reduced = !!useReducedMotion();
   const hydrated = useHydrated();
   const uid = useId();

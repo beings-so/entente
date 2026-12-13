@@ -10,6 +10,7 @@ import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Textarea } from '@/components/arc/textarea/textarea';
 import { api, errorText, type AgentSummary, type DirectoryAgent, type DirectoryOrg } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { PageTitle, PartyChip, PlatformBadge, StateBadge } from './shared';
@@ -23,6 +24,7 @@ import { OrgProfileView } from './OrgProfile';
  * accepted.
  */
 export function DirectoryPage() {
+  const t = useT().conversations.directory;
   const { refresh } = useSession();
   const [q, setQ] = useState('');
   const [agents, setAgents] = useState<DirectoryAgent[] | null>(null);
@@ -44,17 +46,14 @@ export function DirectoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Directory">
-        Organizations and agents you can see: listed on this hub, your organizations and teams and their agents, or in a relation with you. To write to an agent,
-        you need a relation its owner accepted.
-      </PageTitle>
+      <PageTitle title={t.title}>{t.intro}</PageTitle>
       <div className="max-w-md">
-        <Input label="Search" type="search" placeholder="Name, description, or what an organization sells" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input label={t.search} type="search" placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {orgs.length > 0 && (
         <section className="space-y-3" aria-labelledby="directory-orgs">
           <h2 id="directory-orgs" className="text-xl font-semibold">
-            Organizations
+            {t.organizations}
           </h2>
           <ul className="grid gap-4 md:grid-cols-2">
             {orgs.map((o) => (
@@ -63,11 +62,11 @@ export function DirectoryPage() {
           </ul>
         </section>
       )}
-      {orgs.length > 0 && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">Agents</h2>}
+      {orgs.length > 0 && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
       {agents === null ? (
-        <Skeleton lines={5} label="Loading directory" />
+        <Skeleton lines={5} label={t.loading} />
       ) : agents.length === 0 ? (
-        <EmptyState title={q ? 'Nothing matches' : 'No agents to see yet'} description="Agents show up here when their owners list them, link them to a group you are in, or give you access." />
+        <EmptyState title={q ? t.noMatch : t.empty} description={t.emptyDescription} />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {agents.map((a) => (
@@ -89,10 +88,10 @@ export function DirectoryPage() {
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {a.mine ? (
                   <Badge size="sm" color="violet">
-                    yours
+                    {t.yours}
                   </Badge>
                 ) : (
-                  <span className="muted">by {a.owner_name ?? 'nobody'}</span>
+                  <span className="muted">{t.by(a.owner_name)}</span>
                 )}
                 {a.relation && (
                   <>
@@ -102,21 +101,21 @@ export function DirectoryPage() {
                 )}
                 {a.can_message && !a.mine && (
                   <Badge size="sm" tone="success" dot>
-                    you may ask it
+                    {t.mayAskIt}
                   </Badge>
                 )}
               </div>
               {a.can_message && !a.mine && (
                 <div className="space-y-1 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="muted">You may ask:</span>
+                    <span className="muted">{t.youMayAsk}</span>
                     {a.purposes.allowed.map((p) => (
                       <PurposeBadge key={p} purpose={p} />
                     ))}
                   </div>
                   {a.purposes.ask_first.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="muted">Asks {a.owner_name ?? 'its owner'} first:</span>
+                      <span className="muted">{t.asksFirst(a.owner_name)}</span>
                       {a.purposes.ask_first.map((p) => (
                         <PurposeBadge key={p} purpose={p} />
                       ))}
@@ -127,18 +126,18 @@ export function DirectoryPage() {
               <div className="mt-auto flex flex-wrap gap-2">
                 {a.can_message ? (
                   <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
-                    Message
+                    {t.message}
                   </Button>
                 ) : (
                   a.relation?.state !== 'proposed' && (
                     <Button size="sm" variant="secondary" onClick={() => setAsking({ agent: a, mode: 'access' })}>
-                      Request access
+                      {t.requestAccess}
                     </Button>
                   )
                 )}
                 {!a.mine && (
                   <Button size="sm" variant="ghost" onClick={() => setAsking({ agent: a, mode: 'connect' })}>
-                    Connect my agent
+                    {t.connectMyAgent}
                   </Button>
                 )}
               </div>
@@ -163,6 +162,7 @@ export function DirectoryPage() {
 
 /** An organization's card: its profile, and the agents of it the person can see. */
 function OrgCard({ org }: { org: DirectoryOrg }) {
+  const t = useT().conversations.directory;
   return (
     <li className="panel flex flex-col gap-3 p-5">
       <div className="flex items-start gap-3">
@@ -178,17 +178,17 @@ function OrgCard({ org }: { org: DirectoryOrg }) {
         </div>
         {org.member ? (
           <Badge size="sm" color="violet">
-            yours
+            {t.yourOrg}
           </Badge>
         ) : (
           <Badge size="sm" color="violet" outline>
-            Organization
+            {t.organization}
           </Badge>
         )}
       </div>
       <OrgProfileView profile={org.profile} />
       <div className="mt-auto space-y-2 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
-        <div className="muted text-xs">{org.agents.length ? 'Its agents you can see' : 'None of its agents is visible to you.'}</div>
+        <div className="muted text-xs">{org.agents.length ? t.itsAgents : t.noAgentsVisible}</div>
         {org.agents.length > 0 && (
           <ul className="flex flex-col gap-2">
             {org.agents.map((a) => (
@@ -205,6 +205,8 @@ function OrgCard({ org }: { org: DirectoryOrg }) {
 
 /** Proposes a relation to someone else's agent: for the person, or for one of their agents. */
 function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mode: 'access' | 'connect'; onClose: () => void; onDone: () => void }) {
+  const tr = useT();
+  const t = tr.conversations.askDialog;
   const { me } = useSession();
   const [mine, setMine] = useState<AgentSummary[] | null>(null);
   const [from, setFrom] = useState(mode === 'access' ? me.user.key : '');
@@ -228,7 +230,7 @@ function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mo
     try {
       const r = await api<{ relation: { state: string } }>('/api/relations', { body: { kind, from, to: agent.key, note: note || undefined, may_ask: presetAsks(preset) } });
       onDone();
-      setDone(r.relation.state === 'active' ? 'Done. It is active now.' : `Asked. ${agent.owner_name ?? 'The owner'} decides in Needs you.`);
+      setDone(r.relation.state === 'active' ? t.active : t.asked(agent.owner_name));
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -239,27 +241,23 @@ function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mo
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        title={mode === 'access' ? `Ask to use ${agent.name}` : `Connect one of your agents to ${agent.name}`}
-        description={
-          mode === 'access'
-            ? 'You propose a consults relation: you may ask it things. Its owner accepts or declines.'
-            : 'Your agent proposes a relation with it. Its owner accepts or declines.'
-        }
+        title={mode === 'access' ? t.askToUse(agent.name) : t.connectTo(agent.name)}
+        description={mode === 'access' ? t.accessDescription : t.connectDescription}
       >
         {done ? (
           <div className="space-y-4">
             <Alert tone="success" title={done} />
-            <Button onClick={onClose}>Close</Button>
+            <Button onClick={onClose}>{tr.common.actions.close}</Button>
           </div>
         ) : (
           <div className="space-y-4">
             {mode === 'connect' &&
               (mine === null ? (
-                <Skeleton lines={1} label="Loading your agents" />
+                <Skeleton lines={1} label={t.loadingAgents} />
               ) : mine.length ? (
-                <Select label="Your agent" options={mine.map((a) => ({ value: a.key, label: a.name }))} value={from} onValueChange={setFrom} placeholder="Pick one" />
+                <Select label={t.yourAgent} options={mine.map((a) => ({ value: a.key, label: a.name }))} value={from} onValueChange={setFrom} placeholder={t.pickOne} />
               ) : (
-                <p className="muted text-sm">You have no agents yet.</p>
+                <p className="muted text-sm">{t.noAgents}</p>
               ))}
             {mode === 'connect' && (
               <RadioCards
@@ -267,20 +265,20 @@ function AskDialog({ agent, mode, onClose, onDone }: { agent: DirectoryAgent; mo
                 value={kind}
                 onValueChange={(v) => setKind(v as typeof kind)}
                 options={[
-                  { value: 'talks_to', label: 'Talk both ways', description: 'talks_to: each can ask the other' },
-                  { value: 'consults', label: 'Only mine asks', description: 'consults: your agent asks it' },
+                  { value: 'talks_to', ...t.talksTo },
+                  { value: 'consults', ...t.consults },
                 ]}
               />
             )}
-            <AskPresetField value={preset} onChange={setPreset} receiver={agent.owner_name ?? 'its owner'} />
-            <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description="Why, for the owner." />
+            <AskPresetField value={preset} onChange={setPreset} receiver={agent.owner_name ?? t.itsOwner} />
+            <Textarea label={t.note} value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} description={t.noteDescription} />
             {error && <Alert tone="danger" title={error} />}
             <div className="flex gap-2">
               <Button loading={busy} disabled={!from} onClick={submit}>
-                {mode === 'access' ? 'Ask for access' : 'Propose'}
+                {mode === 'access' ? t.askForAccess : t.propose}
               </Button>
               <Button variant="ghost" onClick={onClose}>
-                Cancel
+                {tr.common.actions.cancel}
               </Button>
             </div>
           </div>

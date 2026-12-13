@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcMessages } from "../lib/arc-provider";
 import { useCopyFeedback, type CopyFeedbackState } from "../lib/use-copy-feedback";
 import styles from "./copy-button.module.css";
 
@@ -61,11 +62,13 @@ export function CopyGlyph({ state, pulse = 0, size = 16, reduced = false }: { st
   </span>;
 }
 
-export function CopyButton({ value, label = "Copy", className, iconOnly = false, variant = "outline", disabled, onCopied }: CopyButtonProps) {
+export function CopyButton({ value, label: labelProp, className, iconOnly = false, variant = "outline", disabled, onCopied }: CopyButtonProps) {
+  const copyWords = useArcMessages().copyButton;
+  const label = labelProp ?? copyWords.copy;
   const { state, copy } = useCopyFeedback(1800);
   const reduced = useReducedMotion() ?? false;
   const [pulse, setPulse] = useState(0);
-  const text = state === "copied" ? "Copied" : state === "error" ? "Failed" : label;
+  const text = state === "copied" ? copyWords.copied : state === "error" ? copyWords.failed : label;
   async function handleCopy() {
     if (await copy(value)) {
       setPulse(count => count + 1);

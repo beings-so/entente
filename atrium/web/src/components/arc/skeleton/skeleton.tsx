@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcMessages } from "../lib/arc-provider";
 import styles from "./skeleton.module.css";
 
 export interface SkeletonProps {
@@ -49,7 +50,9 @@ function HeightFrame({ className, busy, reduce, children }: { className?: string
   </motion.div>;
 }
 
-export function Skeleton({ label = "Loading content", lines = 3, avatar = false, className, children, loading = true }: SkeletonProps) {
+export function Skeleton({ label: labelProp, lines = 3, avatar = false, className, children, loading = true }: SkeletonProps) {
+  const words = useArcMessages().skeleton;
+  const label = labelProp ?? words.loading;
   const reduce = useReducedMotion();
   const count = Math.min(Math.max(Math.floor(lines), 1), 6);
   // Each block pulses a beat after the one above it, so the wait reads as one calm wave.

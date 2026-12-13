@@ -204,6 +204,13 @@ and what the sender may ask (`allowed`), and `invalid_purpose` lists the
 { "error": "action_not_allowed", "message": "This relation does not allow schedule. You may ask: ask, availability.", "purpose": "schedule", "allowed": ["ask", "availability"] }
 ```
 
+The `message`, and the other text the app API writes for people (`reasons`,
+`signals`, `held_because`, `last_error`, a run's `error`), comes in the
+person's language: the `atrium_locale` cookie (`en` or `pt`) that the web app
+sets, or else the request's `Accept-Language`, or else English. The `error`
+codes never change, and neither do the names the API takes that appear in the
+text, such as fields, relation kinds and the values a field accepts.
+
 Wherever a route takes a party (`from`, `to`), it accepts an internal key
 (`agent:agt_…`, `org:grp_…`), an Entente id (`agent:ana-duet@atrium.example`),
 or, for a person, an e-mail address of someone who has signed in.

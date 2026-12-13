@@ -10,11 +10,13 @@ import { Select } from '@/components/arc/select/select';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { Textarea } from '@/components/arc/textarea/textarea';
 import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Routine, type SharedRoutine } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { ago, useNow, usePolling } from '@/lib/time';
-import { KIND_LABELS, PageTitle, Section } from './shared';
+import { PageTitle, Section } from './shared';
 
-const LIMITS = [{ value: 'none', label: 'No daily limit' }, ...[1, 2, 3, 5, 10, 20].map((n) => ({ value: String(n), label: `${n} a day` }))];
+/** Daily limits offered for each party that may start a routine; "none" comes first. */
+const LIMIT_VALUES = [1, 2, 3, 5, 10, 20];
 
 interface Targets {
   people: PartyInfo[];
@@ -29,6 +31,8 @@ interface Targets {
  * list_routines and start them with run_routine; people start them here.
  */
 export function RoutinesPage() {
+  const t = useT();
+  const w = t.routines.page;
   const { me } = useSession();
   const [routines, setRoutines] = useState<Routine[] | null>(null);
   const [secrets, setSecrets] = useState(true);
@@ -60,14 +64,11 @@ export function RoutinesPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title="Routines">
-          Claude Code routines you connect, and those shared with you. Connect a routine with its API trigger, then pick who may start it: your agents, other agents,
-          people, and organizations or teams. Each routine also shows on your Network.
-        </PageTitle>
-        {routines && routines.length > 0 && !adding && <Button onClick={() => setAdding(true)}>Connect a routine</Button>}
+        <PageTitle title={w.title}>{w.intro}</PageTitle>
+        {routines && routines.length > 0 && !adding && <Button onClick={() => setAdding(true)}>{w.connect}</Button>}
       </div>
 
-      {!secrets && <Alert tone="warning" title="This Atrium cannot store routine tokens yet: its operator must set SECRETS_KEY." />}
+      {!secrets && <Alert tone="warning" title={w.noSecrets} />}
       {adding && (
         <AddRoutine
           onDone={() => {
@@ -79,22 +80,22 @@ export function RoutinesPage() {
       )}
 
       {!routines ? (
-        <Skeleton lines={3} label="Loading routines" />
+        <Skeleton lines={3} label={w.loading} />
       ) : routines.length ? (
         routines.map((r) => <RoutineCard key={r.id} routine={r} agents={agents} targets={targets} me={`person:${me.user.id}`} onChange={load} />)
       ) : (
         !adding && (
           <EmptyState
             icon={<Workflow size={24} strokeWidth={1.5} />}
-            title="No routines yet"
-            description="In Claude Code on the web, open a routine, add an API trigger and generate its token. Then connect it here."
-            action={<Button onClick={() => setAdding(true)}>Connect a routine</Button>}
+            title={w.emptyTitle}
+            description={w.emptyDescription}
+            action={<Button onClick={() => setAdding(true)}>{w.connect}</Button>}
           />
         )
       )}
 
       {shared.length > 0 && (
-        <Section title="Shared with you" description="Routines other people let you start, directly or through an organization or team you belong to.">
+        <Section title={w.sharedTitle} description={w.sharedDescription}>
           <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
             {shared.map((r) => (
               <SharedRow key={r.id} routine={r} onChange={load} />
@@ -107,6 +108,8 @@ export function RoutinesPage() {
 }
 
 function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange: () => void }) {
+  const t = useT();
+  const w = t.routines.sharedRow;
   const [running, setRunning] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -120,7 +123,7 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
       await api(`/api/routines/${r.id}/run`, { body: { text } });
       setRunning(false);
       setText('');
-      setNotice({ tone: 'success', text: 'Started. Its owner sees the session in Claude Code.' });
+      setNotice({ tone: 'success', text: w.started });
     } catch (err) {
       setNotice({ tone: 'danger', text: errorText(err) });
     } finally {
@@ -137,32 +140,32 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
             {r.name}
             {!r.enabled && (
               <Badge size="sm" tone="warning" className="ml-2">
-                paused
+                {t.routines.paused}
               </Badge>
             )}
           </p>
           {r.description && <p className="muted m-0 text-sm">{r.description}</p>}
           <p className="muted m-0 text-xs">
-            From {r.owner?.name ?? 'someone'}
-            {r.via ? ` · through ${r.via.name}` : ''} · {r.per_day ? `${r.used_today} of ${r.per_day} today` : `${r.used_today} today, no daily limit`}
+            {w.from(r.owner?.name ?? w.someone)}
+            {r.via ? ` · ${t.routines.through(r.via.name)}` : ''} · {w.usage(r.used_today, r.per_day)}
           </p>
         </div>
         {!running && (
           <Button size="sm" variant="secondary" disabled={!r.enabled || usedUp} onClick={() => setRunning(true)}>
-            Start
+            {t.routines.start}
           </Button>
         )}
       </div>
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       {running && (
         <div className="space-y-3">
-          <Textarea label="Text for this start (optional)" value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+          <Textarea label={t.routines.textLabel} value={text} onChange={(e) => setText(e.target.value)} rows={3} />
           <div className="flex gap-2">
             <Button loading={busy} onClick={() => void start()}>
-              Start
+              {t.routines.start}
             </Button>
             <Button variant="ghost" onClick={() => setRunning(false)} disabled={busy}>
-              Cancel
+              {t.common.actions.cancel}
             </Button>
           </div>
         </div>
@@ -172,6 +175,8 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
 }
 
 function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const t = useT();
+  const w = t.routines.addRoutine;
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [url, setUrl] = useState('');
@@ -193,36 +198,36 @@ function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
   }
 
   return (
-    <Section title="Connect a routine" description="In the routine, add an API trigger and click Generate token. Copy the URL and the token: the token is shown only once.">
+    <Section title={t.routines.page.connect} description={w.description}>
       <form className="space-y-4" onSubmit={submit}>
         {error && <Alert tone="danger" title={error} />}
-        <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Weekly report" />
+        <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} />
         <Textarea
-          label="What it does"
+          label={w.whatItDoes}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          description="Your agents read this to decide when to start it, and what text to send with it."
+          description={w.whatItDoesHint}
           rows={3}
         />
         <Input
-          label="API URL or trigger id"
+          label={w.url}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire"
         />
         <PasswordField
-          label="Token"
+          label={w.token}
           value={token}
           onChange={(e) => setToken(e.target.value)}
           autoComplete="off"
-          description="Starts with sk-ant-oat01-. It can only start this routine. Atrium stores it sealed and never shows it again."
+          description={w.tokenHint}
         />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" loading={busy} disabled={!name.trim() || !url.trim() || !token.trim()}>
-            Connect
+            {w.connect}
           </Button>
           <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t.common.actions.cancel}
           </Button>
         </div>
       </form>
@@ -243,6 +248,8 @@ function RoutineCard({
   me: string;
   onChange: () => void;
 }) {
+  const t = useT();
+  const w = t.routines.card;
   const now = useNow();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
@@ -285,23 +292,24 @@ function RoutineCard({
     if (!targets) return [];
     const free = (key: string) => !granted.has(key) && !ownKeys.has(key) && key !== me;
     return [
-      ...targets.groups.filter((g) => free(g.key)).map((g) => ({ value: g.key, label: `${g.name} (${g.kind === 'org' ? 'organization' : 'team'}, each member)` })),
-      ...targets.people.filter((p) => free(p.key)).map((p) => ({ value: p.key, label: `${p.name} · person` })),
-      ...targets.agents.filter((a) => free(a.key)).map((a) => ({ value: a.key, label: `${a.name} · agent` })),
+      ...targets.groups.filter((g) => free(g.key)).map((g) => ({ value: g.key, label: w.pickGroup(g.name, g.kind) })),
+      ...targets.people.filter((p) => free(p.key)).map((p) => ({ value: p.key, label: w.pickPerson(p.name) })),
+      ...targets.agents.filter((a) => free(a.key)).map((a) => ({ value: a.key, label: w.pickAgent(a.name) })),
     ];
-  }, [targets, granted, ownKeys, me]);
+  }, [targets, granted, ownKeys, me, w]);
+  const limits = [{ value: 'none', label: w.noDailyLimit }, ...LIMIT_VALUES.map((n) => ({ value: String(n), label: w.perDay(n) }))];
   const limitFor = (party: string, g: { per_day: number | null; used_today: number }) => (
     <div className="flex items-end gap-3">
       <div style={{ width: 170 }}>
         <Select
-          label="Daily limit"
-          options={LIMITS}
+          label={w.dailyLimit}
+          options={limits}
           value={g.per_day ? String(g.per_day) : 'none'}
           disabled={busy}
           onValueChange={(v) => void setLimit(party, v === 'none' ? '' : v)}
         />
       </div>
-      <span className="muted pb-2 text-xs">{g.used_today} today</span>
+      <span className="muted pb-2 text-xs">{w.usedToday(g.used_today)}</span>
     </div>
   );
 
@@ -312,22 +320,22 @@ function RoutineCard({
       action={
         r.enabled ? (
           <Badge size="sm" tone="success" dot>
-            on
+            {w.on}
           </Badge>
         ) : (
           <Badge size="sm" tone="warning">
-            paused
+            {t.routines.paused}
           </Badge>
         )
       }
     >
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-        <dt className="muted">Trigger</dt>
+        <dt className="muted">{w.trigger}</dt>
         <dd className="mono break-all">{r.trigger_id}</dd>
-        <dt className="muted">Token</dt>
-        <dd>{r.token_hint ? `ending in …${r.token_hint}` : 'saved'}</dd>
-        <dt className="muted">Last start</dt>
+        <dt className="muted">{w.token}</dt>
+        <dd>{r.token_hint ? w.tokenEnding(r.token_hint) : w.tokenSaved}</dd>
+        <dt className="muted">{w.lastStart}</dt>
         <dd>
           {r.last_fired_at ? (
             r.last_error ? (
@@ -341,20 +349,20 @@ function RoutineCard({
                   <>
                     {' · '}
                     <a className="link inline-flex items-center gap-1" href={r.last_session_url} target="_blank" rel="noreferrer">
-                      open the session <ExternalLink size={12} aria-hidden="true" />
+                      {w.openSession} <ExternalLink size={12} aria-hidden="true" />
                     </a>
                   </>
                 )}
               </span>
             )
           ) : (
-            'never'
+            t.common.time.never
           )}
         </dd>
       </dl>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Your agents that may start it</h3>
+        <h3 className="text-sm font-semibold">{w.yourAgents}</h3>
         {agents.length ? (
           <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
             {agents.map((a) => {
@@ -371,13 +379,13 @@ function RoutineCard({
             })}
           </ul>
         ) : (
-          <p className="muted text-sm">You have no agents yet.</p>
+          <p className="muted text-sm">{w.noAgents}</p>
         )}
-        <p className="muted text-xs">These agents see the routine in list_routines and start it with run_routine. The routine itself allows 30 starts an hour.</p>
+        <p className="muted text-xs">{w.agentsNote}</p>
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Shared with</h3>
+        <h3 className="text-sm font-semibold">{w.sharedWith}</h3>
         {others.length > 0 && (
           <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
             {others.map((g) => (
@@ -385,13 +393,13 @@ function RoutineCard({
                 <div className="min-w-0 flex-1">
                   <span className="truncate font-medium">{g.party.name}</span>
                   <span className="muted ml-2 text-xs">
-                    {KIND_LABELS[g.party.kind]}
-                    {g.party.kind === 'org' || g.party.kind === 'team' ? ' · each member' : ''}
+                    {t.common.kinds[g.party.kind]}
+                    {g.party.kind === 'org' || g.party.kind === 'team' ? ` · ${w.eachMember}` : ''}
                   </span>
                 </div>
                 {limitFor(g.party.key, g)}
                 <Button size="sm" variant="ghost" disabled={busy} onClick={() => void unshare(g.party.key)}>
-                  Remove
+                  {t.common.actions.remove}
                 </Button>
               </li>
             ))}
@@ -400,11 +408,11 @@ function RoutineCard({
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1" style={{ maxWidth: 420 }}>
             <Select
-              label="Let someone else start it"
+              label={w.pickLabel}
               options={pickOptions}
               value={pick}
               onValueChange={setPick}
-              placeholder={pickOptions.length ? 'An organization, a team, a person or an agent' : 'Nobody else to add'}
+              placeholder={pickOptions.length ? w.pickPlaceholder : w.nobodyElse}
               disabled={busy || !pickOptions.length}
             />
           </div>
@@ -417,31 +425,28 @@ function RoutineCard({
               void share(party);
             }}
           >
-            Share
+            {w.share}
           </Button>
         </div>
-        <p className="muted text-xs">
-          People start it from their Routines page; agents with run_routine. Shared with an organization or a team, each member may, and the limit counts per member. You can also drag
-          from the routine to someone on your Network.
-        </p>
+        <p className="muted text-xs">{w.shareNote}</p>
       </div>
 
       {r.runs.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold">Latest starts</h3>
+          <h3 className="text-sm font-semibold">{w.latestStarts}</h3>
           <ul className="space-y-1 text-sm">
             {r.runs.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center gap-2">
                 <Badge size="sm" tone={x.status === 'started' ? 'success' : 'danger'}>
-                  {x.status}
+                  {w.runStatus[x.status]}
                 </Badge>
                 <span>
                   {x.by?.name ?? '—'}
-                  {x.via && <span className="muted"> · through {x.via.name}</span>}
+                  {x.via && <span className="muted"> · {t.routines.through(x.via.name)}</span>}
                 </span>
                 {x.session_url && (
                   <a className="link inline-flex items-center gap-1" href={x.session_url} target="_blank" rel="noreferrer">
-                    session <ExternalLink size={12} aria-hidden="true" />
+                    {w.session} <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 )}
                 {x.error && <span className="muted min-w-0 flex-1 truncate">{x.error}</span>}
@@ -454,7 +459,7 @@ function RoutineCard({
 
       {running && (
         <div className="space-y-3">
-          <Textarea label="Text for this start (optional)" value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+          <Textarea label={t.routines.textLabel} value={text} onChange={(e) => setText(e.target.value)} rows={3} />
           <div className="flex gap-2">
             <Button
               loading={busy}
@@ -463,21 +468,21 @@ function RoutineCard({
                   await api(`/api/routines/${r.id}/run`, { body: { text } });
                   setRunning(false);
                   setText('');
-                  return 'Started. Open the session to follow it.';
+                  return w.startedOpen;
                 })
               }
             >
-              Start
+              {t.routines.start}
             </Button>
             <Button variant="ghost" onClick={() => setRunning(false)} disabled={busy}>
-              Cancel
+              {t.common.actions.cancel}
             </Button>
           </div>
         </div>
       )}
       {newToken !== null && (
         <div className="space-y-3">
-          <PasswordField label="New token" value={newToken} onChange={(e) => setNewToken(e.target.value)} autoComplete="off" description="Generating a token in Claude Code revokes the old one." />
+          <PasswordField label={w.newToken} value={newToken} onChange={(e) => setNewToken(e.target.value)} autoComplete="off" description={w.newTokenHint} />
           <div className="flex gap-2">
             <Button
               loading={busy}
@@ -486,14 +491,14 @@ function RoutineCard({
                 act(async () => {
                   await api(`/api/routines/${r.id}`, { method: 'PATCH', body: { token: newToken } });
                   setNewToken(null);
-                  return 'Token replaced.';
+                  return w.tokenReplaced;
                 })
               }
             >
-              Save token
+              {w.saveToken}
             </Button>
             <Button variant="ghost" onClick={() => setNewToken(null)} disabled={busy}>
-              Cancel
+              {t.common.actions.cancel}
             </Button>
           </div>
         </div>
@@ -502,10 +507,10 @@ function RoutineCard({
       {!running && newToken === null && (
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setRunning(true)} disabled={busy || !r.enabled}>
-            Start now
+            {w.startNow}
           </Button>
           <Button variant="secondary" onClick={() => setNewToken('')} disabled={busy}>
-            Replace token
+            {w.replaceToken}
           </Button>
           <Button
             variant="secondary"
@@ -513,11 +518,11 @@ function RoutineCard({
             onClick={() =>
               act(async () => {
                 await api(`/api/routines/${r.id}`, { method: 'PATCH', body: { enabled: !r.enabled } });
-                return r.enabled ? 'Paused. No agent can start it until you resume it.' : 'Resumed.';
+                return r.enabled ? w.pausedNotice : w.resumed;
               })
             }
           >
-            {r.enabled ? 'Pause' : 'Resume'}
+            {r.enabled ? w.pause : w.resume}
           </Button>
           <Button
             variant="danger"
@@ -529,7 +534,7 @@ function RoutineCard({
               })
             }
           >
-            Remove
+            {t.common.actions.remove}
           </Button>
         </div>
       )}

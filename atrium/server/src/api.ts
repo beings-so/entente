@@ -8,13 +8,14 @@ import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visib
 import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
 import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Action, type Relation, type Relations } from './relations.js';
 import { groupKey, profileOf, type Group, type Groups } from './groups.js';
-import { MAX_TEXT, type Messages, type Task } from './messages.js';
+import { MAX_TEXT, type Held, type Messages, type Task } from './messages.js';
 import { LISTING_KINDS, askList, dataAllowed, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Network } from './network.js';
 import type { Webhooks } from './webhooks.js';
 import type { Routines } from './routines.js';
+import { say } from './i18n.js';
 
 /**
  * The JSON API behind Atrium's pages. Every route needs a signed-in person,
@@ -42,6 +43,16 @@ const WORDS = ['amber', 'basil', 'cedar', 'delta', 'ember', 'fjord', 'garnet', '
 
 const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
+/** The reasons a check gives, kept as one text with "; " between them, each in the person's language. */
+const reasonsFor = (req: Request, reason: string | null | undefined) => (reason ? reason.split('; ').map((r) => say(req, r)) : []);
+/** How a routine or a webhook last failed, in the person's language. */
+const sayFailure = <T extends { last_error: string | null }>(req: Request, view: T): T => ({ ...view, last_error: view.last_error && say(req, view.last_error) });
+const sayRuns = <T extends { last_error: string | null; runs: { error: string | null }[] }>(req: Request, view: T): T => ({
+  ...sayFailure(req, view),
+  runs: view.runs.map((run) => ({ ...run, error: run.error && say(req, run.error) })),
+});
+/** Why a message just sent waits, in the person's language. */
+const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
   const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth, demo } = hub;
@@ -213,7 +224,7 @@ export function apiRouter(hub: Hub): Router {
       memberships: await renderRelations(memberships, user),
       via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
       inbox: await messages.inboxSummary(agent.id),
-      webhook: await webhooks.get(agent.id),
+      webhook: await webhookFor(req, agent.id),
       /** What a null trust_review means: Atrium's default number of first messages to review. */
       trust_review_default: config.trustReview,
     });
@@ -221,17 +232,18 @@ export function apiRouter(hub: Hub): Router {
 
   // ---- cloud routines ------------------------------------------------------------------
 
-  router.get('/api/routines', auth.requireUser, async (_req, res) => {
+  router.get('/api/routines', auth.requireUser, async (req, res) => {
     const user = me(res);
-    res.json({ routines: await routines.listFor(user.id), shared: await routines.sharedWith(user.id), secrets: !!config.secretsKey });
+    const mine = (await routines.listFor(user.id)).map((r) => sayRuns(req, r));
+    res.json({ routines: mine, shared: await routines.sharedWith(user.id), secrets: !!config.secretsKey });
   });
 
   router.post('/api/routines', auth.requireUser, async (req, res) => {
-    res.status(201).json({ routine: await routines.create(me(res).id, (req.body ?? {}) as Record<string, unknown>) });
+    res.status(201).json({ routine: sayFailure(req, await routines.create(me(res).id, (req.body ?? {}) as Record<string, unknown>)) });
   });
 
   router.patch('/api/routines/:id', auth.requireUser, async (req, res) => {
-    res.json({ routine: await routines.update(me(res).id, req.params.id as string, (req.body ?? {}) as Record<string, unknown>) });
+    res.json({ routine: sayFailure(req, await routines.update(me(res).id, req.params.id as string, (req.body ?? {}) as Record<string, unknown>)) });
   });
 
   router.delete('/api/routines/:id', auth.requireUser, async (req, res) => {
@@ -268,15 +280,20 @@ export function apiRouter(hub: Hub): Router {
 
   // ---- an agent's wake webhook ----------------------------------------------------
 
+  async function webhookFor(req: Request, agentId: string) {
+    const webhook = await webhooks.get(agentId);
+    return webhook && sayFailure(req, webhook);
+  }
+
   router.get('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string, { operator: true });
-    res.json({ webhook: await webhooks.get(agent.id), secrets: !!config.secretsKey });
+    res.json({ webhook: await webhookFor(req, agent.id), secrets: !!config.secretsKey });
   });
 
   router.put('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
     if (agent.revoked_at) throw fail('revoked', 'This agent was revoked.', 409);
-    res.json({ webhook: await webhooks.save(agent.id, (req.body ?? {}) as Record<string, unknown>) });
+    res.json({ webhook: sayFailure(req, await webhooks.save(agent.id, (req.body ?? {}) as Record<string, unknown>)) });
   });
 
   router.delete('/api/agents/:id/webhook', auth.requireUser, async (req, res) => {
@@ -287,7 +304,7 @@ export function apiRouter(hub: Hub): Router {
   router.post('/api/agents/:id/webhook/test', auth.requireUser, async (req, res) => {
     const agent = await ownAgent(me(res), req.params.id as string);
     const result = await webhooks.test(agent.id);
-    res.json({ result, webhook: await webhooks.get(agent.id) });
+    res.json({ result: { ...result, error: result.error && say(req, result.error) }, webhook: await webhookFor(req, agent.id) });
   });
 
   router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {
@@ -364,8 +381,8 @@ export function apiRouter(hub: Hub): Router {
         needs: c.needs,
         decision: c.decision,
         code: c.code,
-        reason: c.reason,
-        signals: c.signals.map((sig) => sig.label),
+        reason: c.reason ? reasonsFor(req, c.reason).join('; ') : null,
+        signals: c.signals.map((sig) => say(req, sig.label)),
         model: c.model,
         resolution: c.resolution,
         resolved_by: c.resolved_by ? (info.get(c.resolved_by) ?? null) : null,
@@ -577,12 +594,12 @@ export function apiRouter(hub: Hub): Router {
   });
 
   /** Proposals to answer, and messages held for this person (spec 02, 2.12). */
-  router.get('/api/approvals', auth.requireUser, async (_req, res) => {
+  router.get('/api/approvals', auth.requireUser, async (req, res) => {
     const user = me(res);
-    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user), held: await renderHeld(user) });
+    res.json({ approvals: await renderRelations(await relations.waitingFor(user), user), held: await renderHeld(user, req) });
   });
 
-  async function renderHeld(user: User) {
+  async function renderHeld(user: User, req: Request) {
     const rows = await messages.heldFor(user);
     const info = await parties.describe(rows.flatMap((m) => [m.from_party, m.t_from, m.t_to, ...(m.via ? [m.via] : [])]));
     const checksOf = await checks.forMessages(rows.map((m) => m.id));
@@ -603,8 +620,8 @@ export function apiRouter(hub: Hub): Router {
         purpose: m.purpose ?? m.t_purpose,
         inferred: check?.inferred ?? [],
         needs,
-        reasons: check?.reason ? check.reason.split('; ') : [],
-        signals: (check?.signals ?? []).map((sig) => sig.label),
+        reasons: reasonsFor(req, check?.reason),
+        signals: (check?.signals ?? []).map((sig) => say(req, sig.label)),
         text: m.text,
         created_at: m.created_at,
         share,
@@ -740,7 +757,7 @@ export function apiRouter(hub: Hub): Router {
     if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
     const target = await resolveParty(to);
     const { task, held } = await messages.send({ from: personKey(user.id), to: target, text, purpose: typeof purpose === 'string' ? purpose : 'ask' });
-    res.status(201).json({ conversation: (await renderTasks([task], user))[0], held });
+    res.status(201).json({ conversation: (await renderTasks([task], user))[0], held: explainHeld(req, held) });
   });
 
   async function visibleTask(user: User, id: string) {
@@ -774,7 +791,7 @@ export function apiRouter(hub: Hub): Router {
           purpose: m.purpose,
           decision: m.decision ?? null,
           inferred: check?.inferred ?? [],
-          held_because: m.status === 'held' && check?.reason ? check.reason.split('; ') : [],
+          held_because: m.status === 'held' ? reasonsFor(req, check?.reason) : [],
           approved_by: m.approved_by ? (info.get(m.approved_by) ?? null) : null,
           created_at: m.created_at,
         };
@@ -788,7 +805,7 @@ export function apiRouter(hub: Hub): Router {
     const { text, purpose } = (req.body ?? {}) as Record<string, unknown>;
     if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) throw fail('invalid_text', `Write a message of up to ${MAX_TEXT} characters.`);
     const { held } = await messages.send({ from: personKey(user.id), taskId: task.id, text, purpose: typeof purpose === 'string' ? purpose : undefined });
-    res.status(201).json({ ok: true, held });
+    res.status(201).json({ ok: true, held: explainHeld(req, held) });
   });
 
   router.post('/api/conversations/:id/cancel', auth.requireUser, async (req, res) => {
@@ -798,8 +815,8 @@ export function apiRouter(hub: Hub): Router {
     res.json({ ok: true });
   });
 
-  router.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: err.message, ...(err.data ?? {}) });
+  router.use('/api', (err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof RelationError) return res.status(err.status).json({ error: err.code, message: say(req, err.message), ...(err.data ?? {}) });
     next(err);
   });
 
