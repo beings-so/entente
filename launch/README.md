@@ -12,6 +12,7 @@ the posts themselves.
 | [Channels](channels.md) | Every channel we considered, scored, with a verdict, and the rules of each one we use |
 | [MCP, A2A and Entente](comparison.md) | How the three protocols compare and fit together. Written to be published as it is. |
 | [Posts](posts/README.md) | Ready-to-edit copy for each channel: Hacker News, Reddit, LinkedIn, Product Hunt, X and Bluesky, the launch essay, the demo video, and the smaller channels |
+| [Technical report](arxiv/README.md) | A draft for arXiv on the design, the implementation and its evaluation, with what is still missing before submission |
 
 ## Before the repository goes public
 
