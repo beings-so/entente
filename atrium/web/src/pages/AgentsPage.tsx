@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
@@ -9,7 +9,7 @@ import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-da
 import { api, errorText, PLATFORMS, platformLabel, type AgentSummary, type Created, type Platform } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
-import { Link, navigate } from '@/lib/router';
+import { Link, navigate, useLocation } from '@/lib/router';
 import { useNow, usePolling } from '@/lib/time';
 import { PageTitle, PlatformBadge, Secret, Section, SeenBadge } from './shared';
 
@@ -22,6 +22,12 @@ export function AgentsPage() {
   const [data, setData] = useState<{ agents: AgentSummary[]; unowned: AgentSummary[] } | null>(null);
   const [created, setCreated] = useState<Created | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // /?new=agent, from the directory's create menu: the form takes the focus, and the address drops the ask.
+  const { search } = useLocation();
+  const asked = new URLSearchParams(search).get('new') === 'agent';
+  useEffect(() => {
+    if (asked) navigate('/', true);
+  }, [asked]);
   const now = useNow();
 
   const load = useCallback(() => {
@@ -85,6 +91,7 @@ export function AgentsPage() {
       <PageTitle title={tp.title}>{tp.intro}</PageTitle>
 
       <NewAgent
+        focus={asked}
         onCreated={(c) => {
           setCreated(c);
           load();
@@ -118,7 +125,11 @@ export function AgentsPage() {
   );
 }
 
-function NewAgent({ onCreated }: { onCreated: (c: Created) => void }) {
+function NewAgent({ onCreated, focus }: { onCreated: (c: Created) => void; focus?: boolean }) {
+  const nameRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focus) nameRef.current?.focus();
+  }, [focus]);
   const t = useT().agents.newAgent;
   const platformOptions = PLATFORMS.map((p) => ({ value: p, label: platformLabel(p) }));
   const [name, setName] = useState('');
@@ -142,7 +153,7 @@ function NewAgent({ onCreated }: { onCreated: (c: Created) => void }) {
 
   return (
     <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-[1fr_220px_auto] md:items-end">
-      <Input label={t.name} placeholder={t.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+      <Input ref={nameRef} label={t.name} placeholder={t.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
       <Select label={t.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
       <Button type="submit" loading={busy} disabled={!name.trim()}>
         {t.create}

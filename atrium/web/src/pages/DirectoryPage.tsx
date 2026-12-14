@@ -5,6 +5,7 @@ import { SearchField } from '@/components/arc/search-field/search-field';
 import { FilterToolbar, type FilterChip, type FilterField } from '@/components/arc/filter-toolbar/filter-toolbar';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
+import { SplitButton } from '@/components/arc/split-button/split-button';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
@@ -234,9 +235,16 @@ export function DirectoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t.title}>{t.intro}</PageTitle>
-        <Button onClick={() => setCreating(true)}>
-          <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {t.newOrg}
-        </Button>
+        {/* A new organization starts here; an agent or a routine starts on its own page, with its form open. */}
+        <SplitButton
+          label={t.newOrg}
+          icon={<Plus size={16} strokeWidth={1.75} aria-hidden="true" />}
+          onClick={() => setCreating(true)}
+          actions={[
+            { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: () => navigate('/?new=agent') },
+            { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: () => navigate('/routines?new=routine') },
+          ]}
+        />
       </div>
       <div className="space-y-3">
         <div className="max-w-md">

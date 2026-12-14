@@ -14,6 +14,8 @@ export interface ArcMessages {
   holdToConfirm: { done: string; hint: (seconds: string) => string };
   skeleton: { loading: string };
   searchField: { clear: string };
+  /** `label` is the main action's, as in "New organization". */
+  splitButton: { more: (label: string) => string };
   filterToolbar: {
     /** The toolbar's accessible name. */
     label: string;
@@ -100,6 +102,7 @@ export const defaultArcMessages: ArcMessages = {
   holdToConfirm: { done: "Done", hint: seconds => `Press and hold for ${seconds} seconds to confirm. With a keyboard, hold Space or Enter.` },
   skeleton: { loading: "Loading content" },
   searchField: { clear: "Clear search" },
+  splitButton: { more: label => `${label} more actions` },
   filterToolbar: {
     label: "Active filters",
     addFilter: "Add filter",

@@ -12,6 +12,7 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Routine, type SharedRoutine } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
+import { navigate, useLocation } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { PageTitle, Section } from './shared';
 
@@ -40,6 +41,14 @@ export function RoutinesPage() {
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [targets, setTargets] = useState<Targets | null>(null);
   const [adding, setAdding] = useState(false);
+  // /routines?new=routine, from the directory's create menu: the form opens, and the address drops the ask.
+  const { search } = useLocation();
+  const asked = new URLSearchParams(search).get('new') === 'routine';
+  useEffect(() => {
+    if (!asked) return;
+    setAdding(true);
+    navigate('/routines', true);
+  }, [asked]);
 
   useEffect(() => {
     api<Targets>('/api/share-targets')
@@ -201,7 +210,7 @@ function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
     <Section title={t.routines.page.connect} description={w.description}>
       <form className="space-y-4" onSubmit={submit}>
         {error && <Alert tone="danger" title={error} />}
-        <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} />
+        <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} autoFocus />
         <Textarea
           label={w.whatItDoes}
           value={description}
