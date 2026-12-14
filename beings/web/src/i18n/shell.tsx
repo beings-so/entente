@@ -15,6 +15,8 @@ export const en = {
   },
   /** The kind of page a detail page is, in the top bar's trail. */
   crumbs: { agent: 'Agent', organization: 'Organization', routine: 'Routine' },
+  /** The i beside the trail that says what the page is for. */
+  about: 'About this page',
   operator: 'Operator',
   /** The menu item and switch that change the language; each language names itself. */
   language: 'Language',
@@ -64,6 +66,7 @@ export const pt: typeof en = {
     waiting: 'aguardando',
   },
   crumbs: { agent: 'Agente', organization: 'Organização', routine: 'Rotina' },
+  about: 'Sobre esta página',
   operator: 'Operador',
   language: 'Idioma',
   login: {
