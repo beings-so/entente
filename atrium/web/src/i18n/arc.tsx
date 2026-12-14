@@ -17,6 +17,7 @@ export const pt: typeof en = {
   },
   skeleton: { loading: 'Carregando conteúdo' },
   searchField: { clear: 'Limpar busca' },
+  splitButton: { more: (label) => `Mais opções para ${label}` },
   filterToolbar: {
     label: 'Filtros aplicados',
     addFilter: 'Adicionar filtro',
