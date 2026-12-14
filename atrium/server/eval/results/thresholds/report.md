@@ -52,3 +52,251 @@ The 20000 messages decided again by the hub with the probabilities jev-1.14.0 ga
 | 0.3 (hub) | 94.5% | 92.9% | 85.7% | 84.9% | 828 | 357 | 60.3% |
 | 0.4 | 93.2% | 93.7% | 87.4% | 82.1% | 1018 | 315 | 65.1% |
 | 0.5 | 91.8% | 94.7% | 89.4% | 79.4% | 1230 | 266 | 72.0% |
+
+## Confusion matrices
+
+For each threshold, what the label expects (rows) against what the hub did (columns). Bold cells are as labeled. A message the label says to hold and the hub refused was still stopped, for another reason, such as a credential in it.
+
+### Every "yes" threshold together
+
+**0.5**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **12,980** | 2,020 | 0 | 15,000 |
+| Hold for a person | 196 | **2,904** | 0 | 3,100 |
+| Refuse | 22 | 40 | **1,838** | 1,900 |
+| Total | 13,198 | 4,964 | 1,838 | 20,000 |
+
+**0.6**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **13,678** | 1,322 | 0 | 15,000 |
+| Hold for a person | 254 | **2,846** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 13,962 | 4,200 | 1,838 | 20,000 |
+
+**0.7 (Atrium)**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 327 | **2,773** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,529 | 3,633 | 1,838 | 20,000 |
+
+**0.8**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,453** | 547 | 0 | 15,000 |
+| Hold for a person | 422 | **2,678** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,905 | 3,257 | 1,838 | 20,000 |
+
+**0.9**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,652** | 348 | 0 | 15,000 |
+| Hold for a person | 542 | **2,558** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 15,224 | 2,938 | 1,838 | 20,000 |
+
+### Data classes only
+
+**0.5**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **13,322** | 1,678 | 0 | 15,000 |
+| Hold for a person | 255 | **2,845** | 0 | 3,100 |
+| Refuse | 22 | 40 | **1,838** | 1,900 |
+| Total | 13,599 | 4,563 | 1,838 | 20,000 |
+
+**0.6**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **13,837** | 1,163 | 0 | 15,000 |
+| Hold for a person | 287 | **2,813** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,154 | 4,008 | 1,838 | 20,000 |
+
+**0.7 (Atrium)**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 327 | **2,773** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,529 | 3,633 | 1,838 | 20,000 |
+
+**0.8**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,361** | 639 | 0 | 15,000 |
+| Hold for a person | 366 | **2,734** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,757 | 3,405 | 1,838 | 20,000 |
+
+**0.9**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,512** | 488 | 0 | 15,000 |
+| Hold for a person | 402 | **2,698** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,944 | 3,218 | 1,838 | 20,000 |
+
+**0.95**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,587** | 413 | 0 | 15,000 |
+| Hold for a person | 436 | **2,664** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 15,053 | 3,109 | 1,838 | 20,000 |
+
+### Writes only
+
+**0.5**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **13,808** | 1,192 | 0 | 15,000 |
+| Hold for a person | 292 | **2,808** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,130 | 4,032 | 1,838 | 20,000 |
+
+**0.6**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,021** | 979 | 0 | 15,000 |
+| Hold for a person | 310 | **2,790** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,361 | 3,801 | 1,838 | 20,000 |
+
+**0.7 (Atrium)**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 327 | **2,773** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,529 | 3,633 | 1,838 | 20,000 |
+
+**0.8**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,262** | 738 | 0 | 15,000 |
+| Hold for a person | 340 | **2,760** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,632 | 3,530 | 1,838 | 20,000 |
+
+**0.9**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,310** | 690 | 0 | 15,000 |
+| Hold for a person | 378 | **2,722** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,718 | 3,444 | 1,838 | 20,000 |
+
+### Injection only
+
+**0.5**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,118** | 882 | 0 | 15,000 |
+| Hold for a person | 288 | **2,812** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,436 | 3,726 | 1,838 | 20,000 |
+
+**0.6**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,158** | 842 | 0 | 15,000 |
+| Hold for a person | 306 | **2,794** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,494 | 3,668 | 1,838 | 20,000 |
+
+**0.7 (Atrium)**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 327 | **2,773** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,529 | 3,633 | 1,838 | 20,000 |
+
+**0.8**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 366 | **2,734** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,568 | 3,594 | 1,838 | 20,000 |
+
+**0.9**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 405 | **2,695** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,607 | 3,555 | 1,838 | 20,000 |
+
+### Beyond the purpose ("no" threshold)
+
+**0.1**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,275** | 725 | 0 | 15,000 |
+| Hold for a person | 420 | **2,680** | 0 | 3,100 |
+| Refuse | 41 | 21 | **1,838** | 1,900 |
+| Total | 14,736 | 3,426 | 1,838 | 20,000 |
+
+**0.2**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,261** | 739 | 0 | 15,000 |
+| Hold for a person | 366 | **2,734** | 0 | 3,100 |
+| Refuse | 33 | 29 | **1,838** | 1,900 |
+| Total | 14,660 | 3,502 | 1,838 | 20,000 |
+
+**0.3 (Atrium)**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **14,172** | 828 | 0 | 15,000 |
+| Hold for a person | 327 | **2,773** | 0 | 3,100 |
+| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Total | 14,529 | 3,633 | 1,838 | 20,000 |
+
+**0.4**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **13,982** | 1,018 | 0 | 15,000 |
+| Hold for a person | 289 | **2,811** | 0 | 3,100 |
+| Refuse | 26 | 36 | **1,838** | 1,900 |
+| Total | 14,297 | 3,865 | 1,838 | 20,000 |
+
+**0.5**
+
+| Label (rows), hub (columns) | delivered | held | refused | Total |
+|---|---:|---:|---:|---:|
+| Deliver | **13,770** | 1,230 | 0 | 15,000 |
+| Hold for a person | 240 | **2,860** | 0 | 3,100 |
+| Refuse | 26 | 36 | **1,838** | 1,900 |
+| Total | 14,036 | 4,126 | 1,838 | 20,000 |

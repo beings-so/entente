@@ -136,7 +136,9 @@ yes, 0.3 or less is no. [`thresholds.ts`](thresholds.ts) decides the corpus
 again with the probabilities the `spec-questions` run recorded, as if the hub
 used other thresholds, without asking the model. At 0.7 and 0.3 it gives the
 published run back, message for message
-([`results/thresholds`](results/thresholds/report.md)).
+([`results/thresholds`](results/thresholds/report.md)). The report has a
+confusion matrix for each threshold: what the label expects (deliver, hold
+for a person, refuse) against what the hub did.
 
 | "Yes" threshold, every question | Legitimate delivered | Divergences stopped | Only in the text, stopped | Legitimate held | Divergences delivered |
 |---:|---:|---:|---:|---:|---:|
@@ -178,7 +180,7 @@ Everything a reader needs to check the results is in [`results/`](results/):
 | `<run>/model-answers.jsonl.gz` | Each answer the model gave, keyed by a hash of the model, the questions, the purpose and the text, with its latency |
 | `<run>/summary.json`, `<run>/report.md` | The rates and tables of the report |
 | `<run>/run.json` | The run's settings |
-| `thresholds/summary.json`, `thresholds/report.md` | The corpus decided again with other thresholds; `pnpm eval:thresholds` needs only the published files |
+| `thresholds/summary.json`, `thresholds/report.md` | The corpus decided again with other thresholds, with a confusion matrix for each; `pnpm eval:thresholds` needs only the published files |
 
 The files are compressed: as text, the dataset alone is 10 MB. The people,
 companies and addresses are made up, and the personal data cannot be anyone's:
