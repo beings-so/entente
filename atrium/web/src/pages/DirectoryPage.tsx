@@ -9,6 +9,7 @@ import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
+import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Textarea } from '@/components/arc/textarea/textarea';
@@ -25,7 +26,7 @@ import { DemoSection } from './DemoSection';
 /** What the directory filters by. Each facet keeps what it describes and drops the rest: a platform shows agents only. */
 const FACETS = ['show', 'whose', 'access', 'platform', 'topic'] as const;
 type Facet = (typeof FACETS)[number];
-type Entry = { type: 'org'; org: DirectoryOrg } | { type: 'team'; team: Group } | { type: 'agent'; agent: DirectoryAgent };
+type Entry = { type: 'org'; org: DirectoryOrg & { role?: Group['role'] } } | { type: 'team'; team: Group } | { type: 'agent'; agent: DirectoryAgent };
 
 /** Topics match whatever their case or accents, as find_orgs does. */
 const fold = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -111,7 +112,8 @@ const FACET_ICONS: Record<Facet, LucideIcon> = { show: LayoutGrid, whose: UserRo
  * owner accepted.
  */
 export function DirectoryPage() {
-  const t = useT().conversations.directory;
+  const tr = useT();
+  const t = tr.conversations.directory;
   const f = t.filters;
   const { me, refresh } = useSession();
   const { search } = useLocation();
@@ -127,6 +129,7 @@ export function DirectoryPage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
   const [creating, setCreating] = useState(false);
+  const [details, setDetails] = useState<Entry | null>(null);
 
   const load = useCallback(() => {
     api<{ agents: DirectoryAgent[]; orgs: DirectoryOrg[] }>(`/api/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`)
@@ -147,22 +150,24 @@ export function DirectoryPage() {
   }, []);
   useEffect(loadGroups, [loadGroups]);
 
-  const mine = new Map(groups.map((g) => [g.id, g]));
-  const teamsOf = (orgId: string) => groups.filter((g) => g.kind === 'team' && g.org_id === orgId);
-  // A team of an organization the person is not in still belongs on their list.
-  const looseTeams = groups.filter((g) => g.kind === 'team' && !groups.some((o) => o.kind === 'org' && o.id === g.org_id));
+  // The person's role in an organization comes from their groups; the directory does not say it.
+  const roles = new Map(groups.map((g) => [g.id, g.role]));
   const words = fold(q.trim());
+  const teams = groups.filter((g) => g.kind === 'team' && fold(g.name).includes(words));
+  const teamsOf = (orgId: string) => teams.filter((team) => team.org_id === orgId);
+  // Each organization's teams follow it; a team of an organization the person is not in comes after them.
   const entries: Entry[] = [
-    ...orgs.map((org) => ({ type: 'org' as const, org })),
-    ...looseTeams.filter((team) => fold(team.name).includes(words)).map((team) => ({ type: 'team' as const, team })),
+    ...orgs.flatMap((org): Entry[] => [
+      { type: 'org', org: { ...org, role: roles.get(org.id) } },
+      ...teamsOf(org.id).map((team) => ({ type: 'team' as const, team })),
+    ]),
+    ...teams.filter((team) => !orgs.some((org) => org.id === team.org_id)).map((team) => ({ type: 'team' as const, team })),
     ...(agents ?? []).map((agent) => ({ type: 'agent' as const, agent })),
   ];
   const passes = (entry: Entry, skip?: Facet) => active.every((a) => a.facet === skip || matches(entry, a.facet, a.value));
   const shown = entries.filter((entry) => passes(entry));
-  const shownOrgs = shown.flatMap((e) => (e.type === 'org' ? [e.org] : []));
-  const shownTeams = shown.flatMap((e) => (e.type === 'team' ? [e.team] : []));
-  const shownAgents = shown.flatMap((e) => (e.type === 'agent' ? [e.agent] : []));
-  const hasGroups = shownOrgs.length + shownTeams.length > 0;
+  const orgName = (id: string | null) => orgs.find((o) => o.id === id)?.name ?? groups.find((g) => g.id === id)?.name ?? null;
+  const rows = shown.map((entry) => rowOf(entry, tr, orgName));
 
   const fields: FilterField[] = FACETS.map((facet) => {
     const Icon = FACET_ICONS[facet];
@@ -206,34 +211,12 @@ export function DirectoryPage() {
           }}
         />
       </div>
-      {hasGroups && (
-        <section className="space-y-3" aria-labelledby="directory-orgs">
-          <h2 id="directory-orgs" className="text-xl font-semibold">
-            {t.organizations}
-          </h2>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {shownOrgs.map((o) => (
-              <OrgCard key={o.key} org={o} group={mine.get(o.id)} teams={teamsOf(o.id)} />
-            ))}
-            {shownTeams.map((team) => (
-              <TeamCard key={team.key} team={team} />
-            ))}
-          </ul>
-        </section>
-      )}
-      {hasGroups && shownAgents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
       {agents === null ? (
         <Skeleton lines={5} label={t.loading} />
       ) : shown.length === 0 ? (
         <EmptyState title={q || active.length ? t.noMatch : t.empty} description={active.length ? f.noMatch : t.emptyDescription} />
       ) : (
-        shownAgents.length > 0 && (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {shownAgents.map((a) => (
-              <AgentCard key={a.key} agent={a} onAsk={(mode) => setAsking({ agent: a, mode })} />
-            ))}
-          </ul>
-        )
+        <DirectoryTable rows={rows} onDetails={setDetails} onAsk={(agent, mode) => setAsking({ agent, mode })} />
       )}
       {me.operator && (
         <DemoSection
@@ -254,134 +237,227 @@ export function DirectoryPage() {
           }}
         />
       )}
+      {details && (
+        <DetailsDialog
+          entry={details}
+          onClose={() => setDetails(null)}
+          onAsk={(agent, mode) => {
+            setDetails(null);
+            setAsking({ agent, mode });
+          }}
+        />
+      )}
       {creating && <NewOrgDialog onClose={() => setCreating(false)} />}
     </div>
   );
 }
 
-/**
- * An organization's card: its profile, and the agents of it the person can
- * see. In the person's own organizations, their role and its teams.
- */
-function OrgCard({ org, group, teams }: { org: DirectoryOrg; group: Group | undefined; teams: Group[] }) {
+/** One line of the directory's table. The plain fields are what its columns sort by. */
+type Row = { key: string; name: string; type: string; about: string; whose: string; entry: Entry } & Record<string, unknown>;
+
+/** The words a row sorts and shows by, in the person's language. */
+function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => string | null): Row {
+  const t = tr.conversations.directory;
+  const role = (r: Group['role']) => (r ? tr.common.roles[r] : '');
+  switch (entry.type) {
+    case 'org': {
+      const { org } = entry;
+      const about = org.profile.description ?? org.profile.topics.join(' · ');
+      return { key: org.key, name: org.name, type: t.organization, about, whose: org.member ? (org.role ? role(org.role) : t.yours) : '', entry };
+    }
+    case 'team': {
+      const { team } = entry;
+      const org = orgName(team.org_id);
+      return { key: team.key, name: team.name, type: t.team, about: org ? t.teamOf(org) : '', whose: role(team.role), entry };
+    }
+    case 'agent': {
+      const { agent } = entry;
+      return { key: agent.key, name: agent.name, type: t.agent, about: agent.description ?? '', whose: agent.mine ? t.yours : (agent.owner_name ?? ''), entry };
+    }
+  }
+}
+
+/** Where a row of the person's own leads: their organization's, team's or agent's page. */
+function pageOf(entry: Entry): string | null {
+  if (entry.type === 'org') return entry.org.member ? `/groups/${entry.org.id}` : null;
+  if (entry.type === 'team') return `/groups/${entry.team.id}`;
+  return entry.agent.mine ? `/agents/${entry.agent.key.split(':')[1]}` : null;
+}
+
+const TYPE_ICONS: Record<Entry['type'], LucideIcon> = { org: Building2, team: Users, agent: Bot };
+
+/** Arc's table, one row per organization, team or agent. */
+function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (entry: Entry) => void; onAsk: (agent: DirectoryAgent, mode: 'access' | 'connect') => void }) {
   const tr = useT();
   const t = tr.conversations.directory;
-  return (
-    <li className="panel flex flex-col gap-3 p-5">
-      <div className="flex items-start gap-3">
-        <Building2 size={18} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
-        <div className="min-w-0 flex-1">
-          {org.member ? (
-            <Link href={`/groups/${org.id}`} className="link font-semibold">
-              {org.name}
-            </Link>
-          ) : (
-            <span className="font-semibold">{org.name}</span>
-          )}
-          <div className="muted mono truncate">{org.party}</div>
+  const columns: DataColumn<Row>[] = [
+    {
+      key: 'name',
+      label: t.columns.name,
+      sortable: true,
+      render: (_v, row) => {
+        const Icon = TYPE_ICONS[row.entry.type];
+        const page = pageOf(row.entry);
+        const id = row.entry.type === 'org' ? row.entry.org.party : row.entry.type === 'team' ? row.entry.team.party : row.entry.agent.id;
+        return (
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <div className="min-w-0">
+              {page ? (
+                <Link href={page} className="link font-medium">
+                  {row.name}
+                </Link>
+              ) : (
+                <span className="font-medium">{row.name}</span>
+              )}
+              <div className="muted mono truncate">{id}</div>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'type',
+      label: t.columns.type,
+      sortable: true,
+      width: 130,
+      render: (_v, row) => (
+        <div className="flex flex-col items-start gap-1">
+          <Badge size="sm" color={row.entry.type === 'agent' ? undefined : 'violet'} outline>
+            {row.type}
+          </Badge>
+          {row.entry.type === 'agent' && row.entry.agent.platform && <span className="muted text-xs">{platformLabel(row.entry.agent.platform)}</span>}
         </div>
-        {group?.role ? (
+      ),
+    },
+    {
+      key: 'about',
+      label: t.columns.about,
+      render: (_v, row) => (row.about ? <span className="line-clamp-2 text-sm">{row.about}</span> : <span className="muted">–</span>),
+    },
+    {
+      key: 'whose',
+      label: t.filters.whose.label,
+      sortable: true,
+      width: 130,
+      render: (_v, row) => {
+        const { entry } = row;
+        const yours = entry.type === 'team' || (entry.type === 'org' ? entry.org.member : entry.agent.mine);
+        if (!row.whose) return <span className="muted">–</span>;
+        return yours ? (
           <Badge size="sm" color="violet">
-            {tr.common.roles[group.role]}
+            {row.whose}
           </Badge>
         ) : (
-          <Badge size="sm" color="violet" outline>
-            {t.organization}
-          </Badge>
-        )}
-      </div>
-      <OrgProfileView profile={org.profile} />
-      {teams.length > 0 && (
-        <div className="space-y-2">
-          <div className="muted text-xs">{t.itsTeams}</div>
-          <ul className="space-y-1 text-sm">
-            {teams.map((team) => (
-              <li key={team.id} className="flex items-center gap-2">
-                <Users size={14} strokeWidth={1.75} aria-hidden="true" />
-                <Link href={`/groups/${team.id}`} className="link">
-                  {team.name}
-                </Link>
-                <span className="muted text-xs">{team.role && tr.common.roles[team.role]}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div className="mt-auto space-y-2 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
-        <div className="muted text-xs">{org.agents.length ? t.itsAgents : t.noAgentsVisible}</div>
-        {org.agents.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {org.agents.map((a) => (
-              <li key={a.key}>
-                <PartyChip party={a} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </li>
-  );
+          <span className="text-sm">{row.whose}</span>
+        );
+      },
+    },
+  ];
+  // What the person can do sits at the end, for the rows that are not theirs; their own open their page.
+  if (rows.some((row) => !pageOf(row.entry)))
+    columns.push({
+      key: 'actions',
+      label: '',
+      render: (_v, row) => {
+        const { entry } = row;
+        if (pageOf(entry)) return null;
+        const details = (
+          <Button size="sm" variant="ghost" onClick={() => onDetails(entry)}>
+            {t.details}
+          </Button>
+        );
+        if (entry.type !== 'agent') return <div className="flex justify-end">{details}</div>;
+        return (
+          <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+            <AgentAction agent={entry.agent} onAsk={(mode) => onAsk(entry.agent, mode)} />
+            {details}
+          </div>
+        );
+      },
+    });
+  return <SortableDataTable<Row> rows={rows} columns={columns} rowKey="key" caption={t.title} emptyMessage={t.noMatch} />;
 }
 
-/** A team the person is in, in an organization they are not a member of. */
-function TeamCard({ team }: { team: Group }) {
-  const tr = useT();
-  return (
-    <li className="panel flex items-start gap-3 p-5">
-      <Users size={18} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <Link href={`/groups/${team.id}`} className="link font-semibold">
-          {team.name}
-        </Link>
-        <div className="muted mono truncate">{team.party}</div>
-      </div>
-      <Badge size="sm" color="violet">
-        {team.role ? tr.common.roles[team.role] : tr.conversations.directory.team}
+/** What the person can do with someone else's agent now: write to it, ask for access, or wait for its owner. */
+function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
+  const t = useT().conversations.directory;
+  if (a.can_message)
+    return (
+      <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
+        {t.message}
+      </Button>
+    );
+  if (a.relation?.state === 'proposed')
+    return (
+      <Badge size="sm" tone="warning" dot>
+        {t.filters.access.waiting}
       </Badge>
-    </li>
+    );
+  return (
+    <Button size="sm" variant="secondary" onClick={() => onAsk('access')}>
+      {t.requestAccess}
+    </Button>
   );
 }
 
-/** An agent's card: whose it is, what the person may ask it, and how to reach it. */
-function AgentCard({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
+/**
+ * Everything the directory knows about someone else's organization or agent:
+ * the organization's profile and the agents of it the person can see, or
+ * whose an agent is, what the person may ask it, and how to reach it.
+ */
+function DetailsDialog({ entry, onClose, onAsk }: { entry: Entry; onClose: () => void; onAsk: (agent: DirectoryAgent, mode: 'access' | 'connect') => void }) {
+  const t = useT().conversations.directory;
+  const title = entry.type === 'org' ? entry.org.name : entry.type === 'team' ? entry.team.name : entry.agent.name;
+  const id = entry.type === 'org' ? entry.org.party : entry.type === 'team' ? entry.team.party : entry.agent.id;
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent title={title} description={id}>
+        {entry.type === 'org' ? (
+          <div className="space-y-4">
+            <OrgProfileView profile={entry.org.profile} />
+            <div className="space-y-2 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
+              <div className="muted text-xs">{entry.org.agents.length ? t.itsAgents : t.noAgentsVisible}</div>
+              {entry.org.agents.length > 0 && (
+                <ul className="flex flex-col gap-2">
+                  {entry.org.agents.map((a) => (
+                    <li key={a.key}>
+                      <PartyChip party={a} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ) : entry.type === 'agent' ? (
+          <AgentDetails agent={entry.agent} onAsk={(mode) => onAsk(entry.agent, mode)} />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AgentDetails({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
   const t = useT().conversations.directory;
   return (
-    <li className="panel flex flex-col gap-3 p-5">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          {a.mine ? (
-            <Link href={`/agents/${a.key.split(':')[1]}`} className="link font-semibold">
-              {a.name}
-            </Link>
-          ) : (
-            <span className="font-semibold">{a.name}</span>
-          )}
-          <div className="muted mono truncate">{a.id}</div>
-        </div>
-        {a.platform && <PlatformBadge platform={a.platform} />}
-      </div>
-      {a.description && <p className="text-sm">{a.description}</p>}
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        {a.mine ? (
-          <Badge size="sm" color="violet">
-            {t.yours}
-          </Badge>
-        ) : (
-          <span className="muted">{t.by(a.owner_name)}</span>
-        )}
+        {a.platform && <PlatformBadge platform={a.platform} />}
+        <span className="muted">{t.by(a.owner_name)}</span>
         {a.relation && (
           <>
             <span className="muted">· {a.relation.kind}</span>
             <StateBadge state={a.relation.state} />
           </>
         )}
-        {a.can_message && !a.mine && (
+        {a.can_message && (
           <Badge size="sm" tone="success" dot>
             {t.mayAskIt}
           </Badge>
         )}
       </div>
-      {a.can_message && !a.mine && (
+      {a.description && <p className="text-sm">{a.description}</p>}
+      {a.can_message && (
         <div className="space-y-1 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="muted">{t.youMayAsk}</span>
@@ -399,25 +475,13 @@ function AgentCard({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: '
           )}
         </div>
       )}
-      <div className="mt-auto flex flex-wrap gap-2">
-        {a.can_message ? (
-          <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
-            {t.message}
-          </Button>
-        ) : (
-          a.relation?.state !== 'proposed' && (
-            <Button size="sm" variant="secondary" onClick={() => onAsk('access')}>
-              {t.requestAccess}
-            </Button>
-          )
-        )}
-        {!a.mine && (
-          <Button size="sm" variant="ghost" onClick={() => onAsk('connect')}>
-            {t.connectMyAgent}
-          </Button>
-        )}
+      <div className="flex flex-wrap gap-2">
+        <AgentAction agent={a} onAsk={onAsk} />
+        <Button size="sm" variant="ghost" onClick={() => onAsk('connect')}>
+          {t.connectMyAgent}
+        </Button>
       </div>
-    </li>
+    </div>
   );
 }
 
