@@ -71,13 +71,18 @@ each item comes once. A task stays open until you answer it, and
 ## Use the rules
 
 ```python
-from entente.rules import decision_problem, expand, judge
+from entente.rules import decision_problem, expand, is_extension_name, judge, kind_supported, profile_problem
 
 judge(kind="consults", terms={"may_ask": ["*"]}, side="from", direct=True, purpose="schedule", used_today=0)
 # {'verdict': 'person', 'why': 'not_named'}: a write needs a person until the relation names it
 
 expand(["*"])                                     # ['ask', 'availability', 'propose', 'work', 'notify']
 decision_problem("authorize", "completed", None)  # 'Answer this authorize with a decision, approved or denied, …'
+
+kind_supported("transacts", ["core", "decisions"])  # False: no module brings it (spec 11.4)
+is_extension_name("acme.com/sku")                   # True (spec 11.1)
+profile_problem("talks_to", "commerce.example/supplier-quotes", vocabulary)
+# 'commerce.example/supplier-quotes is a consults relation, not talks_to.' (spec 11.3)
 ```
 
 The rules run the cases in [`../cases/rules.json`](../cases/rules.json), the

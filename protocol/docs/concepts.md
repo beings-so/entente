@@ -112,6 +112,25 @@ people, and, for Entente's errors, a `code` and `name`
 | `ActionNotAllowed` | -32063 | The relation does not allow this purpose, or the decision is missing or wrong. |
 | `DataClassNotAllowed` | -32064 | A declared data class the relation does not allow in this direction. |
 | `RateLimited` | -32066 | Over the relation's rate, or the hub's; `data.retry_after` says when to try again. |
+| `KindUnsupported` | -32077 | The hub does not implement this kind of relation; `modules` says what it does. |
+
+## Extending it
+
+Entente keeps a small core closed so that every receiver can enforce it: the
+kinds, the purposes and the standard data classes. Everything else goes at
+the edges ([11](../spec/draft/11-extensions.md)):
+
+| You need | Use |
+|---|---|
+| Your own data classes, terms or skills | An **extension name** under a domain you control: `acme.com/sku`. |
+| Others to know what your names mean | A **vocabulary** at `https://<domain>/.well-known/entente/vocabulary.json`. A skill it defines is **shared**: every agent that declares it gives it the same purpose. |
+| Your own kind of relation: supplier, mentoring | A **relation profile**: one of the kinds, with a name of your own. `"kind": "consults", "profile": "acme.com/supplier"` still allows only what `consults` and its terms allow. |
+| Only part of Entente in your hub | **Modules**: implement `core` and the ones you need, and list them in `whoami`. |
+| A new kind or rule for everyone | An [Entente Enhancement Proposal](../eeps/README.md). |
+
+What a party does not know never grants anything: an unknown extension, a
+profile it has never seen, or a skill it does not know counts for nothing,
+or, for a skill, as a write.
 
 ## Versions
 
