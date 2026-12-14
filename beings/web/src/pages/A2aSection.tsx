@@ -19,8 +19,8 @@ const claimSnippet = (claim: string) =>
 
 /**
  * An outside A2A agent (connecting-agents.md, 3.7). The owner gives its Agent
- * Card URL and the key Atrium calls it with, then proves they control it by
- * putting a one-time code in the card. From then on Atrium sends the agent
+ * Card URL and the key Beings calls it with, then proves they control it by
+ * putting a one-time code in the card. From then on Beings sends the agent
  * its tasks over A2A and brings its answers back.
  */
 export function A2aSection({ agentId, endpoint, canEdit, onChange }: { agentId: string; endpoint: Endpoint | null; canEdit: boolean; onChange: () => void }) {
@@ -34,7 +34,7 @@ export function A2aSection({ agentId, endpoint, canEdit, onChange }: { agentId: 
   const [auth, setAuth] = useState<WebhookAuth>('none');
   const [header, setHeader] = useState('');
   const [secret, setSecret] = useState('');
-  /** The claim, shown once: only right after Atrium issued it. */
+  /** The claim, shown once: only right after Beings issued it. */
   const [claim, setClaim] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);

@@ -21,7 +21,7 @@ import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parti
 import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
 
 /**
- * Entente relations (spec 02), as Atrium keeps them.
+ * Entente relations (spec 02), as Beings keeps them.
  *
  * - `consults`: `from` may ask `to`. `talks_to`: both may ask each other.
  * - `member_of`: a person or an agent belongs to an organization or a team,
@@ -88,7 +88,7 @@ export interface Relation {
   to_trusted_at: Date | null;
 }
 
-/** One transition of a relation (spec 04, 4.5), as Atrium records it. */
+/** One transition of a relation (spec 04, 4.5), as Beings records it. */
 export interface RelationEvent {
   seq: string;
   relation_id: string;
@@ -99,7 +99,7 @@ export interface RelationEvent {
   actor: string;
   note: string | null;
   at: Date;
-  /** The relation's version once it happened; null for events from before Atrium kept it. */
+  /** The relation's version once it happened; null for events from before Beings kept it. */
   version: number | null;
 }
 
@@ -263,7 +263,7 @@ export class Relations {
       }
       if (kind === 'delegates' && b.kind !== 'agent') throw new RelationError('invalid_parties', 'delegates hands tasks to an agent.');
     } else {
-      throw new RelationError('invalid_kind', `Atrium supports ${PROPOSABLE_KINDS.join(', ')} for now.`);
+      throw new RelationError('invalid_kind', `Beings supports ${PROPOSABLE_KINDS.join(', ')} for now.`);
     }
 
     const proposer = input.side === 'from' ? from : to;
@@ -377,7 +377,7 @@ export class Relations {
       case 'reject':
         if (r.state !== 'proposed') throw new RelationError('wrong_state', `The relation is ${r.state}, not proposed.`, 409);
         if (!(await this.controls(actor, other))) throw new RelationError('not_yours', 'Only the side being asked can answer.', 403);
-        if (actor.type === 'agent') throw new RelationError('pending_owner', 'Your owner decides on proposals in Atrium.', 202);
+        if (actor.type === 'agent') throw new RelationError('pending_owner', 'Your owner decides on proposals in Beings.', 202);
         next = action === 'accept' ? 'active' : 'rejected';
         break;
       case 'withdraw':

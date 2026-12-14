@@ -1,18 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checks, runConformance, type Result } from '@entente/conformance';
 import { conformanceFixtures } from '../scripts/conformance-fixtures.js';
-import { startAtrium } from './helpers.js';
+import { startBeings } from './helpers.js';
 
-/** Entente's conformance suite against a whole Atrium, every check. */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+/** Entente's conformance suite against a whole Beings hub, every check. */
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let results: Result[];
 
 beforeAll(async () => {
-  atrium = await startAtrium();
-  results = await runConformance(await conformanceFixtures(atrium.base));
+  beings = await startBeings();
+  results = await runConformance(await conformanceFixtures(beings.base));
 }, 60_000);
 
-afterAll(async () => atrium?.close());
+afterAll(async () => beings?.close());
 
 describe('conformance', () => {
   it.each(checks.map((c) => [c.id, c.title]))('%s: %s', (id) => {

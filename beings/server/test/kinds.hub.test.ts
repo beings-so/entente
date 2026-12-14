@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * The kinds beyond consults and talks_to, through a whole hub (spec 02 2.2,
@@ -10,7 +10,7 @@ import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent,
  * it (reviews), keeps it posted (informs) and delegates to it (delegates).
  * Grok then writes to Carla's Muse on Duet's behalf.
  */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let base: string;
 let ana: Session, bruno: Session, carla: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent, carlaMuse: CreatedAgent;
@@ -29,8 +29,8 @@ async function relate(from: Client, to: CreatedAgent, kind: string, accepter: Se
 }
 
 beforeAll(async () => {
-  atrium = await startAtrium();
-  base = atrium.base;
+  beings = await startBeings();
+  base = beings.base;
   ana = await signInAs(base, 'Ana', 'ana@example.test');
   bruno = await signInAs(base, 'Bruno', 'bruno@example.test');
   carla = await signInAs(base, 'Carla', 'carla@example.test');
@@ -47,7 +47,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok, muse].map((c) => c?.close()));
-  await atrium.close();
+  await beings.close();
 });
 
 describe('authorizes', () => {

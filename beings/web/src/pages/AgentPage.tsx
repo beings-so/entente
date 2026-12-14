@@ -208,7 +208,7 @@ export function AgentPage({ id }: { id: string }) {
                   load();
                 }}
                 options={[
-                  { value: 'default', label: tp.firstMessages.atriumDefault(tp.firstMessages.count(detail.trust_review_default)) },
+                  { value: 'default', label: tp.firstMessages.beingsDefault(tp.firstMessages.count(detail.trust_review_default)) },
                   ...[1, 3, 5, 10].map((n) => ({ value: String(n), label: tp.firstMessages.count(n) })),
                   { value: '0', label: tp.firstMessages.never },
                 ]}

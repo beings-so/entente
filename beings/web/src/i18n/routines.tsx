@@ -11,7 +11,7 @@ export const en = {
   /** Words of routines in the list of the person's agents. */
   page: {
     connect: 'Connect a routine',
-    noSecrets: 'This Atrium cannot store routine tokens yet: its operator must set SECRETS_KEY.',
+    noSecrets: 'This Beings cannot store routine tokens yet: its operator must set SECRETS_KEY.',
     sharedTitle: 'Routines shared with you',
     sharedDescription: 'Routines other people let you start, directly or through an organization or team you belong to.',
   },
@@ -34,7 +34,7 @@ export const en = {
     whatItDoesHint: 'Your agents read this to decide when to start it, and what text to send with it.',
     url: 'API URL or trigger id',
     token: 'Token',
-    tokenHint: 'Starts with sk-ant-oat01-. It can only start this routine. Atrium stores it sealed and never shows it again.',
+    tokenHint: 'Starts with sk-ant-oat01-. It can only start this routine. Beings stores it sealed and never shows it again.',
     connect: 'Connect',
   },
   /** Words of a routine's page. */
@@ -88,7 +88,7 @@ export const en = {
     noRuns: 'Nobody has started it yet.',
     columns: { status: 'Status', by: 'Who', session: 'Session', when: 'When' },
     triggerTitle: 'API trigger',
-    triggerDescription: 'How Atrium starts it in Claude Code. Each start counts against the Claude plan behind it.',
+    triggerDescription: 'How Beings starts it in Claude Code. Each start counts against the Claude plan behind it.',
     detailsTitle: 'Name and description',
     saved: 'Saved.',
     startTitle: (name: string): string => `Start ${name}`,
@@ -99,7 +99,7 @@ export const en = {
 export const pt: typeof en = {
   page: {
     connect: 'Conectar uma rotina',
-    noSecrets: 'Este Atrium ainda não pode guardar tokens de rotinas: o operador precisa definir SECRETS_KEY.',
+    noSecrets: 'Este Beings ainda não pode guardar tokens de rotinas: o operador precisa definir SECRETS_KEY.',
     sharedTitle: 'Rotinas compartilhadas com você',
     sharedDescription: 'Rotinas que outras pessoas deixam você iniciar, diretamente ou por meio de uma organização ou equipe da qual você faz parte.',
   },
@@ -121,7 +121,7 @@ export const pt: typeof en = {
     whatItDoesHint: 'Seus agentes leem isto para decidir quando iniciá-la e que texto enviar com ela.',
     url: 'URL da API ou id do gatilho',
     token: 'Token',
-    tokenHint: 'Começa com sk-ant-oat01-. Ele só pode iniciar esta rotina. O Atrium o guarda criptografado e nunca mais o mostra.',
+    tokenHint: 'Começa com sk-ant-oat01-. Ele só pode iniciar esta rotina. O Beings o guarda criptografado e nunca mais o mostra.',
     connect: 'Conectar',
   },
   routine: {
@@ -174,7 +174,7 @@ export const pt: typeof en = {
     noRuns: 'Ninguém a iniciou ainda.',
     columns: { status: 'Status', by: 'Quem', session: 'Sessão', when: 'Quando' },
     triggerTitle: 'Gatilho de API',
-    triggerDescription: 'Como o Atrium a inicia no Claude Code. Cada execução conta no plano do Claude por trás dela.',
+    triggerDescription: 'Como o Beings a inicia no Claude Code. Cada execução conta no plano do Claude por trás dela.',
     detailsTitle: 'Nome e descrição',
     saved: 'Salvo.',
     startTitle: (name: string): string => `Iniciar ${name}`,

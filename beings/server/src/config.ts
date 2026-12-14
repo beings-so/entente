@@ -43,7 +43,7 @@ export interface Config {
    */
   trustReview: number;
   /**
-   * Key material that seals secrets Atrium must send on (agents' webhook keys).
+   * Key material that seals secrets Beings must send on (agents' webhook keys).
    * Outside production a fixed development key stands in.
    */
   secretsKey?: string;
@@ -98,7 +98,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .filter(Boolean),
     screen: screenConfig(env),
     trustReview: trustReview(env.TRUST_REVIEW),
-    secretsKey: env.SECRETS_KEY || (production ? undefined : 'atrium-development-only'),
+    secretsKey: env.SECRETS_KEY || (production ? undefined : 'beings-development-only'),
   };
   if (production && !config.secretsKey) console.warn('SECRETS_KEY is not set: agents\' webhooks can be saved only without a key.');
   if (production && !config.github && !config.google) {

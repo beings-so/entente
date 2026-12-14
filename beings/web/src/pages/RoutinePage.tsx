@@ -585,7 +585,7 @@ function SharedRoutineView({ routine: r, onChange }: { routine: SharedRoutine; o
 
 /**
  * Connects a routine in a dialog, wherever the person is, then opens the routine's page. `secrets` false says this
- * Atrium cannot store routine tokens yet.
+ * Beings cannot store routine tokens yet.
  */
 export function NewRoutineDialog({ onClose, onDone, secrets }: { onClose: () => void; onDone?: () => void; secrets?: boolean }) {
   const t = useT();

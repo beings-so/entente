@@ -47,7 +47,7 @@ const github: Provider = {
       }),
       'GitHub token exchange',
     );
-    const headers = { authorization: `Bearer ${String(token.access_token)}`, accept: 'application/vnd.github+json', 'user-agent': 'Atrium' };
+    const headers = { authorization: `Bearer ${String(token.access_token)}`, accept: 'application/vnd.github+json', 'user-agent': 'Beings' };
     const user = await readJson(await fetchFn('https://api.github.com/user', { headers }), 'GitHub user');
     const emails = (await fetchFn('https://api.github.com/user/emails', { headers }).then((r) => (r.ok ? r.json() : []))) as {
       email: string;
@@ -138,15 +138,15 @@ export class Auth {
     private readonly parties: Parties,
     private readonly fetchFn: Fetch = fetch,
   ) {
-    this.cookie = config.production ? '__Host-atrium_session' : 'atrium_session';
+    this.cookie = config.production ? '__Host-beings_session' : 'beings_session';
   }
 
   /** The signed-in person, or nothing. Cached on the request. */
   async user(req: Request): Promise<User | undefined> {
-    const cached = (req as Request & { atriumUser?: User | null }).atriumUser;
+    const cached = (req as Request & { beingsUser?: User | null }).beingsUser;
     if (cached !== undefined) return cached ?? undefined;
     const user = await this.accounts.findSession(readCookie(req, this.cookie));
-    (req as Request & { atriumUser?: User | null }).atriumUser = user ?? null;
+    (req as Request & { beingsUser?: User | null }).beingsUser = user ?? null;
     return user;
   }
 
@@ -178,7 +178,7 @@ export class Auth {
     const origin = req.headers.origin;
     if (!origin || origin === this.config.publicUrl.origin) return next();
     if (!this.config.production && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return next();
-    res.status(403).json({ error: 'bad_origin', message: say(req, 'This request did not come from Atrium.') });
+    res.status(403).json({ error: 'bad_origin', message: say(req, 'This request did not come from Beings.') });
   };
 
   private async startSession(res: Response, user: User) {

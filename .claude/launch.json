@@ -2,13 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "atrium",
+      "name": "beings",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@beings/server", "dev"],
       "port": 8787
     },
     {
-      "name": "atrium-web",
+      "name": "beings-web",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@beings/web", "dev"],
       "port": 5173

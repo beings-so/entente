@@ -160,8 +160,8 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
 
   // ---- Push notifications from outside A2A agents ----------------------------------
 
-  // The token Atrium set in the push config comes as a bearer, or in A2A 0.3's own header.
-  // The body is not read: Atrium asks the agent where the task stands, with its own key.
+  // The token Beings set in the push config comes as a bearer, or in A2A 0.3's own header.
+  // The body is not read: Beings asks the agent where the task stands, with its own key.
   app.post('/callbacks/a2a/:id', async (req, res) => {
     req.resume();
     const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1];

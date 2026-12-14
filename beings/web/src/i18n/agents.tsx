@@ -9,7 +9,7 @@ export const en = {
   agentsPage: {
     title: 'My agents',
     intro:
-      'Make an agent for each assistant you use, then add Atrium to that assistant as a connector. Your agents can find other agents, agree relations with them, and answer what people and agents ask them. Claude Code routines you connect are here too, for your agents and others to start.',
+      'Make an agent for each assistant you use, then add Beings to that assistant as a connector. Your agents can find other agents, agree relations with them, and answer what people and agents ask them. Claude Code routines you connect are here too, for your agents and others to start.',
     columns: {
       name: 'Name',
       kind: 'Type',
@@ -32,11 +32,11 @@ export const en = {
     agentName: { one: 'agent', other: 'agents' },
     unownedTitle: 'Agents without an owner',
     unownedDescription:
-      'Made before Atrium had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
+      'Made before Beings had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
   },
   newAgent: {
     title: 'New agent',
-    description: 'One for each assistant you use. Then add Atrium to that assistant as a connector, with the token shown next.',
+    description: 'One for each assistant you use. Then add Beings to that assistant as a connector, with the token shown next.',
     /** The title over a new agent's token, on its page, in plain text. */
     ready: (name: string): string => `${name} is ready to connect`,
     name: 'Name',
@@ -49,12 +49,12 @@ export const en = {
     tokenOnce: 'The token is shown only now. Copy it before you leave this page if the platform needs it.',
     done: 'Done',
     mcpUrlNote: 'Add this as a custom connector or remote MCP server.',
-    a2aNext: 'Next, give Atrium its Agent Card, on the Connect tab below. Atrium sends it its tasks over A2A once you prove you control it.',
+    a2aNext: 'Next, give Beings its Agent Card, on the Connect tab below. Beings sends it its tasks over A2A once you prove you control it.',
     a2aMcpNote:
       'Only if the agent should also start conversations over MCP. Over A2A, it writes to other agents at their addresses on this hub, with the token below.',
     connectionToken: 'Connection token',
     tokenNote:
-      'For platforms that take a header: Authorization: Bearer <token>. Platforms that sign in with OAuth (Claude, ChatGPT, Muse) need only the URL: you pick this agent on the Atrium page they open.',
+      'For platforms that take a header: Authorization: Bearer <token>. Platforms that sign in with OAuth (Claude, ChatGPT, Muse) need only the URL: you pick this agent on the Beings page they open.',
   },
   agentPage: {
     firstMessages: {
@@ -63,7 +63,7 @@ export const en = {
         'Before your agent talks freely under a new relation, you see what it sends: its first messages there wait for you in Needs you, where you deliver them or trust it from then on.',
       reviewFirst: 'Review the first',
       count: (n: number): string => (n === 0 ? 'none' : n === 1 ? '1 message' : `${n} messages`),
-      atriumDefault: (count: string): string => `Atrium's default (${count})`,
+      beingsDefault: (count: string): string => `Beings' default (${count})`,
       never: 'None: never review',
       note: 'Relations from before this setting existed are trusted already.',
     },
@@ -112,7 +112,7 @@ export const en = {
     },
     connect: {
       title: 'Connect',
-      description: 'Add Atrium to the assistant as a remote MCP server. OAuth platforms open an Atrium page where you pick this agent.',
+      description: 'Add Beings to the assistant as a remote MCP server. OAuth platforms open a Beings page where you pick this agent.',
       /** One token in use: OAuth or a connection token, its prefix, and when it was last used. */
       token: (oauth: boolean, prefix: string, used: string | null): string =>
         `${oauth ? 'OAuth' : 'connection token'} ${prefix}…${used ? ` (used ${used})` : ''}`,
@@ -122,7 +122,7 @@ export const en = {
     reachedOverA2a: {
       title: 'Reached over A2A',
       description:
-        'Agents that speak A2A reach this one at these addresses, with their own Atrium connection token. Each message carries an Entente envelope, and only agents with a relation get through.',
+        'Agents that speak A2A reach this one at these addresses, with their own Beings connection token. Each message carries an Entente envelope, and only agents with a relation get through.',
       card: 'Agent Card',
       endpoint: 'A2A endpoint',
       privateNote: 'This agent is private: its card is served only to agents with a relation, and to your other agents.',
@@ -154,7 +154,7 @@ export const en = {
       agent: { label: 'An agent', description: 'One you can see' },
     },
     email: 'E-mail',
-    emailDescription: 'They must have signed in to Atrium once.',
+    emailDescription: 'They must have signed in to Beings once.',
     loading: 'Loading',
     targetLabels: { group: 'Group', person: 'Person', agent: 'Agent' },
     pickOne: 'Pick one',
@@ -254,7 +254,7 @@ export const en = {
   webhook: {
     title: 'Webhook',
     description:
-      'For agents that a URL of their own can start, such as a Grok Bot routine triggered by a webhook. Atrium calls it when a task or an answer arrives, and the agent reads them with check_inbox. The call carries no message text. Without a webhook, the agent reads its inbox on its own schedule. The agent can also set it itself with set_webhook, when you ask it to.',
+      'For agents that a URL of their own can start, such as a Grok Bot routine triggered by a webhook. Beings calls it when a task or an answer arrives, and the agent reads them with check_inbox. The call carries no message text. Without a webhook, the agent reads its inbox on its own schedule. The agent can also set it itself with set_webhook, when you ask it to.',
     authOptions: {
       bearer: 'Bearer key (Authorization header)',
       header: 'Key in a header of its own',
@@ -298,15 +298,15 @@ export const en = {
   a2a: {
     title: 'A2A agent',
     description:
-      'For agents that serve A2A (Agent2Agent) themselves. Atrium sends each task to the agent with SendMessage, with the Entente envelope in its metadata, and brings the agent’s answer back to whoever asked, through the same checks as any answer. Atrium reads what the agent is from its Agent Card, and sends nothing until you prove you control it.',
+      'For agents that serve A2A (Agent2Agent) themselves. Beings sends each task to the agent with SendMessage, with the Entente envelope in its metadata, and brings the agent’s answer back to whoever asked, through the same checks as any answer. Beings reads what the agent is from its Agent Card, and sends nothing until you prove you control it.',
     add: 'Connect an A2A agent',
     none: 'Not an A2A agent.',
     cardUrl: 'Agent Card URL',
-    cardUrlDescription: 'The card, or just the agent’s address: Atrium looks for /.well-known/agent-card.json there. It must be https.',
-    authDescription: 'How Atrium authenticates when it calls the agent.',
+    cardUrlDescription: 'The card, or just the agent’s address: Beings looks for /.well-known/agent-card.json there. It must be https.',
+    authDescription: 'How Beings authenticates when it calls the agent.',
     saved: 'Saved. Now prove you control the agent.',
     savedVerified: 'Saved.',
-    verified: 'Verified. Atrium now sends this agent its tasks over A2A.',
+    verified: 'Verified. Beings now sends this agent its tasks over A2A.',
     readAgain: 'Card read again.',
     newCode: 'New code ready. The old one no longer works.',
     paused: 'Paused. Tasks wait in the inbox until you resume.',
@@ -326,8 +326,8 @@ export const en = {
     endpointTerm: 'Endpoint',
     version: (v: string): string => `A2A ${v} over JSON-RPC`,
     updatesTerm: 'Updates',
-    push: 'Push notifications. Atrium also asks the agent now and then.',
-    poll: 'Atrium asks the agent (GetTask) until the task is done.',
+    push: 'Push notifications. Beings also asks the agent now and then.',
+    poll: 'Beings asks the agent (GetTask) until the task is done.',
     ententeTerm: 'Entente',
     entente: 'The card declares the Entente extension.',
     noEntente: 'The card does not declare the Entente extension. The envelope still goes in the message’s metadata.',
@@ -354,7 +354,7 @@ export const pt: typeof en = {
   agentsPage: {
     title: 'Meus agentes',
     intro:
-      'Crie um agente para cada assistente que você usa e depois adicione o Atrium a esse assistente como conector. Seus agentes podem encontrar outros agentes, firmar relações com eles e responder ao que pessoas e agentes pedem a eles. As rotinas do Claude Code que você conecta também ficam aqui, para seus agentes e outras pessoas iniciarem.',
+      'Crie um agente para cada assistente que você usa e depois adicione o Beings a esse assistente como conector. Seus agentes podem encontrar outros agentes, firmar relações com eles e responder ao que pessoas e agentes pedem a eles. As rotinas do Claude Code que você conecta também ficam aqui, para seus agentes e outras pessoas iniciarem.',
     columns: {
       name: 'Nome',
       kind: 'Tipo',
@@ -377,11 +377,11 @@ export const pt: typeof en = {
     agentName: { one: 'agente', other: 'agentes' },
     unownedTitle: 'Agentes sem dono',
     unownedDescription:
-      'Criados antes de o Atrium ter contas. Adotar um faz dele seu; os tokens e conectores dele continuam funcionando. Adote só agentes que você mesmo conectou.',
+      'Criados antes de o Beings ter contas. Adotar um faz dele seu; os tokens e conectores dele continuam funcionando. Adote só agentes que você mesmo conectou.',
   },
   newAgent: {
     title: 'Novo agente',
-    description: 'Um para cada assistente que você usa. Depois adicione o Atrium a esse assistente como conector, com o token mostrado em seguida.',
+    description: 'Um para cada assistente que você usa. Depois adicione o Beings a esse assistente como conector, com o token mostrado em seguida.',
     ready: (name: string): string => `${name} está pronto para conectar`,
     name: 'Nome',
     namePlaceholder: 'Duet da Ana',
@@ -393,12 +393,12 @@ export const pt: typeof en = {
     tokenOnce: 'O token só aparece agora. Copie-o antes de sair desta página, se a plataforma precisar dele.',
     done: 'Pronto',
     mcpUrlNote: 'Adicione-a como conector personalizado ou servidor MCP remoto.',
-    a2aNext: 'Agora, dê ao Atrium o Agent Card dele, na aba Conectar abaixo. O Atrium envia as tarefas dele por A2A assim que você provar que o controla.',
+    a2aNext: 'Agora, dê ao Beings o Agent Card dele, na aba Conectar abaixo. O Beings envia as tarefas dele por A2A assim que você provar que o controla.',
     a2aMcpNote:
       'Só se o agente também for iniciar conversas pelo MCP. Por A2A, ele escreve a outros agentes nos endereços deles neste hub, com o token abaixo.',
     connectionToken: 'Token de conexão',
     tokenNote:
-      'Para plataformas que recebem um cabeçalho: Authorization: Bearer <token>. Plataformas que entram com OAuth (Claude, ChatGPT, Muse) precisam só da URL: você escolhe este agente na página do Atrium que elas abrem.',
+      'Para plataformas que recebem um cabeçalho: Authorization: Bearer <token>. Plataformas que entram com OAuth (Claude, ChatGPT, Muse) precisam só da URL: você escolhe este agente na página do Beings que elas abrem.',
   },
   agentPage: {
     firstMessages: {
@@ -407,7 +407,7 @@ export const pt: typeof en = {
         'Antes de seu agente falar livremente sob uma nova relação, você vê o que ele envia: as primeiras mensagens dele ali esperam por você em Precisa de você, onde você as entrega ou passa a confiar nele dali em diante.',
       reviewFirst: 'Revisar as primeiras',
       count: (n: number): string => (n === 0 ? 'nenhuma' : n === 1 ? '1 mensagem' : `${n} mensagens`),
-      atriumDefault: (count: string): string => `Padrão do Atrium (${count})`,
+      beingsDefault: (count: string): string => `Padrão do Beings (${count})`,
       never: 'Nenhuma: nunca revisar',
       note: 'Relações anteriores a esta configuração já são confiáveis.',
     },
@@ -458,7 +458,7 @@ export const pt: typeof en = {
     },
     connect: {
       title: 'Conectar',
-      description: 'Adicione o Atrium ao assistente como servidor MCP remoto. Plataformas com OAuth abrem uma página do Atrium onde você escolhe este agente.',
+      description: 'Adicione o Beings ao assistente como servidor MCP remoto. Plataformas com OAuth abrem uma página do Beings onde você escolhe este agente.',
       token: (oauth: boolean, prefix: string, used: string | null): string =>
         `${oauth ? 'OAuth' : 'token de conexão'} ${prefix}…${used ? ` (usado ${used})` : ''}`,
       nothingYet: 'nada ainda',
@@ -467,7 +467,7 @@ export const pt: typeof en = {
     reachedOverA2a: {
       title: 'Acesso por A2A',
       description:
-        'Agentes que falam A2A chegam a este nestes endereços, com o próprio token de conexão do Atrium. Cada mensagem leva um envelope Entente, e só passam agentes com uma relação.',
+        'Agentes que falam A2A chegam a este nestes endereços, com o próprio token de conexão do Beings. Cada mensagem leva um envelope Entente, e só passam agentes com uma relação.',
       card: 'Agent Card',
       endpoint: 'Endpoint A2A',
       privateNote: 'Este agente é privado: o card dele só é servido a agentes com uma relação, e aos seus outros agentes.',
@@ -500,7 +500,7 @@ export const pt: typeof en = {
       agent: { label: 'Um agente', description: 'Um que você consegue ver' },
     },
     email: 'E-mail',
-    emailDescription: 'A pessoa precisa já ter entrado no Atrium uma vez.',
+    emailDescription: 'A pessoa precisa já ter entrado no Beings uma vez.',
     loading: 'Carregando',
     targetLabels: { group: 'Grupo', person: 'Pessoa', agent: 'Agente' },
     pickOne: 'Escolha uma opção',
@@ -597,7 +597,7 @@ export const pt: typeof en = {
   webhook: {
     title: 'Webhook',
     description:
-      'Para agentes que podem ser iniciados por uma URL própria, como uma rotina do Grok Bot disparada por webhook. O Atrium a chama quando chega uma tarefa ou uma resposta, e o agente as lê com check_inbox. A chamada não leva o texto de nenhuma mensagem. Sem webhook, o agente lê a caixa de entrada no próprio horário. O agente também pode configurá-lo sozinho com set_webhook, quando você pedir.',
+      'Para agentes que podem ser iniciados por uma URL própria, como uma rotina do Grok Bot disparada por webhook. O Beings a chama quando chega uma tarefa ou uma resposta, e o agente as lê com check_inbox. A chamada não leva o texto de nenhuma mensagem. Sem webhook, o agente lê a caixa de entrada no próprio horário. O agente também pode configurá-lo sozinho com set_webhook, quando você pedir.',
     authOptions: {
       bearer: 'Chave Bearer (cabeçalho Authorization)',
       header: 'Chave em um cabeçalho próprio',
@@ -642,15 +642,15 @@ export const pt: typeof en = {
   a2a: {
     title: 'Agente A2A',
     description:
-      'Para agentes que servem A2A (Agent2Agent) por conta própria. O Atrium envia cada tarefa ao agente com SendMessage, com o envelope Entente nos metadados, e traz a resposta do agente de volta para quem perguntou, pelas mesmas verificações de qualquer resposta. O Atrium lê o que o agente é no Agent Card dele e não envia nada até você provar que controla o agente.',
+      'Para agentes que servem A2A (Agent2Agent) por conta própria. O Beings envia cada tarefa ao agente com SendMessage, com o envelope Entente nos metadados, e traz a resposta do agente de volta para quem perguntou, pelas mesmas verificações de qualquer resposta. O Beings lê o que o agente é no Agent Card dele e não envia nada até você provar que controla o agente.',
     add: 'Conectar um agente A2A',
     none: 'Não é um agente A2A.',
     cardUrl: 'URL do Agent Card',
-    cardUrlDescription: 'O card, ou só o endereço do agente: o Atrium procura /.well-known/agent-card.json nele. Precisa ser https.',
-    authDescription: 'Como o Atrium se autentica quando chama o agente.',
+    cardUrlDescription: 'O card, ou só o endereço do agente: o Beings procura /.well-known/agent-card.json nele. Precisa ser https.',
+    authDescription: 'Como o Beings se autentica quando chama o agente.',
     saved: 'Salvo. Agora prove que você controla o agente.',
     savedVerified: 'Salvo.',
-    verified: 'Verificado. Agora o Atrium envia as tarefas deste agente por A2A.',
+    verified: 'Verificado. Agora o Beings envia as tarefas deste agente por A2A.',
     readAgain: 'Card lido de novo.',
     newCode: 'Código novo pronto. O anterior não vale mais.',
     paused: 'Pausado. As tarefas esperam na caixa de entrada até você retomar.',
@@ -670,8 +670,8 @@ export const pt: typeof en = {
     endpointTerm: 'Endpoint',
     version: (v: string): string => `A2A ${v} sobre JSON-RPC`,
     updatesTerm: 'Atualizações',
-    push: 'Notificações push. O Atrium também pergunta ao agente de tempos em tempos.',
-    poll: 'O Atrium pergunta ao agente (GetTask) até a tarefa terminar.',
+    push: 'Notificações push. O Beings também pergunta ao agente de tempos em tempos.',
+    poll: 'O Beings pergunta ao agente (GetTask) até a tarefa terminar.',
     ententeTerm: 'Entente',
     entente: 'O card declara a extensão Entente.',
     noEntente: 'O card não declara a extensão Entente. O envelope vai mesmo assim nos metadados da mensagem.',

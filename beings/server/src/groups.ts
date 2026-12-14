@@ -336,7 +336,7 @@ export class Groups {
 
   // ---- members -------------------------------------------------------------
 
-  /** Proposes membership to a person with an account. They accept in Atrium. */
+  /** Proposes membership to a person with an account. They accept in Beings. */
   async addPerson(user: User, key: string, email: unknown, role: unknown): Promise<Relation> {
     await this.requireAdmin(user, key);
     const r = this.role(role);
@@ -346,7 +346,7 @@ export class Groups {
     if (typeof email !== 'string' || !email.includes('@')) throw new RelationError('invalid_email', 'Give an e-mail address.');
     const [target] = await this.db.query<{ id: string }>('select id from users where email = $1', [email.trim().toLowerCase()]);
     if (!target) {
-      throw new RelationError('no_account', 'Nobody with that e-mail has signed in to Atrium yet. Send them an invitation link instead.', 404);
+      throw new RelationError('no_account', 'Nobody with that e-mail has signed in to Beings yet. Send them an invitation link instead.', 404);
     }
     await this.requireOrgMember(personKey(target.id), key);
     const { relation } = await this.relations.propose({

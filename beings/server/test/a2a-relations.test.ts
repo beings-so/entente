@@ -1,12 +1,12 @@
 import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 const ENTENTE = 'https://entente.example/draft';
 const DAY = 24 * 60 * 60 * 1000;
 
 describe('Relations over A2A', () => {
-  let atrium: Awaited<ReturnType<typeof startAtrium>>;
+  let beings: Awaited<ReturnType<typeof startBeings>>;
   let dana: Session, bruno: Session;
   /** Dana's agent, at whose endpoints Bruno's agent calls. */
   let desk: CreatedAgent, caller: CreatedAgent, other: CreatedAgent;
@@ -15,7 +15,7 @@ describe('Relations over A2A', () => {
   /** The consults relation Bruno's agent proposes, which Dana accepts. */
   let consults: string;
 
-  const relationsUrl = () => `${atrium.base}/a/${desk.agent.handle}/relations`;
+  const relationsUrl = () => `${beings.base}/a/${desk.agent.handle}/relations`;
   const rpc = async (method: string, params: unknown, opts: { url?: string; headers?: Record<string, string> } = {}) => {
     const res = await fetch(opts.url ?? relationsUrl(), {
       method: 'POST',
@@ -27,24 +27,24 @@ describe('Relations over A2A', () => {
   const proposal = (extra: Record<string, unknown> = {}) => ({ kind: 'consults', from: caller.agent.party, to: desk.agent.party, terms: { may_ask: ['ask', 'availability'] }, ...extra });
 
   beforeAll(async () => {
-    atrium = await startAtrium();
-    dana = await signInAs(atrium.base, 'Dana', 'dana@example.test');
-    bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
+    beings = await startBeings();
+    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
+    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
     desk = await createAgent(dana, 'Dana Desk', 'duet');
     caller = await createAgent(bruno, 'Bruno Bot', 'a2a');
     other = await createAgent(bruno, 'Bruno Other', 'other');
     for (const [s, a] of [[dana, desk], [bruno, caller]] as const) await s.call(`/api/agents/${a.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
-    deskMcp = await mcpClient(atrium.base, desk.connection_token);
-    otherMcp = await mcpClient(atrium.base, other.connection_token);
+    deskMcp = await mcpClient(beings.base, desk.connection_token);
+    otherMcp = await mcpClient(beings.base, other.connection_token);
   });
   afterAll(async () => {
     await deskMcp.close();
     await otherMcp.close();
-    await atrium.close();
+    await beings.close();
   });
 
   it('names the relations endpoint in the card', async () => {
-    const card = await (await fetch(`${atrium.base}/a/${desk.agent.handle}/agent-card.json`)).json();
+    const card = await (await fetch(`${beings.base}/a/${desk.agent.handle}/agent-card.json`)).json();
     expect(card.capabilities.extensions[0].params.relations_endpoint).toBe(relationsUrl());
   });
 
@@ -53,7 +53,7 @@ describe('Relations over A2A', () => {
     expect((await rpc('ListRelations', {}, { headers: { 'a2a-extensions': '' } })).body.error.code).toBe(-32008);
   });
 
-  it('proposes a relation, which the owner accepts in Atrium', async () => {
+  it('proposes a relation, which the owner accepts in Beings', async () => {
     const until = new Date(Date.now() + 30 * DAY).toISOString();
     const { body } = await rpc('ProposeRelation', { relation: proposal({ valid_until: until, terms: { may_ask: ['ask', 'availability'], may_not: ['send'] } }), note: 'For questions about Friday.' });
     expect(body.result).toMatchObject({
@@ -91,7 +91,7 @@ describe('Relations over A2A', () => {
           metadata: { [ENTENTE]: { v: 'draft', msg: messageId, from: caller.agent.party, to: desk.agent.party, mode: 'direct', purpose: 'availability' } },
         },
       },
-      { url: `${atrium.base}/a/${desk.agent.handle}/a2a` },
+      { url: `${beings.base}/a/${desk.agent.handle}/a2a` },
     );
     expect(sent.body.result.task.status.state).toBe('TASK_STATE_SUBMITTED');
   });
@@ -155,7 +155,7 @@ describe('Relations over A2A', () => {
   });
 
   it('takes the same methods at the A2A endpoint', async () => {
-    const res = await rpc('ListRelations', { state: 'revoked' }, { url: `${atrium.base}/a/${desk.agent.handle}/a2a` });
+    const res = await rpc('ListRelations', { state: 'revoked' }, { url: `${beings.base}/a/${desk.agent.handle}/a2a` });
     expect(res.body.result.relations.map((r: any) => r.id)).toEqual([consults]);
   });
 
@@ -167,7 +167,7 @@ describe('Relations over A2A', () => {
 
   it('hides a private agent’s relations endpoint', async () => {
     const quiet = await createAgent(dana, 'Dana Quiet', 'other');
-    const url = `${atrium.base}/a/${quiet.agent.handle}/relations`;
+    const url = `${beings.base}/a/${quiet.agent.handle}/relations`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'a2a-extensions': ENTENTE, authorization: `Bearer ${caller.connection_token}` },

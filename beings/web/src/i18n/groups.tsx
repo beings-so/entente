@@ -15,7 +15,7 @@ export const en = {
   demo: {
     title: 'Demo data',
     description:
-      'Fictional organizations to show how Atrium works: a company, its supplier, its law firm, a clinic and a recruiting agency, with teams, people with an agent each, three people on their own, and relations of every kind within and between them. You own the organizations; their people cannot sign in. Only operators see this.',
+      'Fictional organizations to show how Beings works: a company, its supplier, its law firm, a clinic and a recruiting agency, with teams, people with an agent each, three people on their own, and relations of every kind within and between them. You own the organizations; their people cannot sign in. Only operators see this.',
     counts: (teams: number, people: number, agents: number, relations: number): string => `· ${teams} teams, ${people} people, ${agents} agents, ${relations} relations`,
     remove: 'Hold to remove the demo',
     removed: 'Removed',
@@ -100,7 +100,7 @@ export const en = {
     title: 'Add people',
     teamsOnlyMembers: 'Teams only take members of the organization.',
     email: 'E-mail',
-    emailDescription: 'Of someone who has signed in to Atrium.',
+    emailDescription: 'Of someone who has signed in to Beings.',
     invite: 'Invite',
     invited: 'Invited. They accept in Needs you.',
     linkTitle: 'Invitation link',
@@ -124,7 +124,7 @@ export const pt: typeof en = {
   demo: {
     title: 'Dados de demonstração',
     description:
-      'Organizações fictícias para mostrar como o Atrium funciona: uma empresa, seu fornecedor, seu escritório de advocacia, uma clínica e uma consultoria de recrutamento, com equipes, pessoas com um agente cada, três pessoas por conta própria e relações de todos os tipos dentro delas e entre elas. As organizações ficam suas; as pessoas delas não podem entrar. Só operadores veem isto.',
+      'Organizações fictícias para mostrar como o Beings funciona: uma empresa, seu fornecedor, seu escritório de advocacia, uma clínica e uma consultoria de recrutamento, com equipes, pessoas com um agente cada, três pessoas por conta própria e relações de todos os tipos dentro delas e entre elas. As organizações ficam suas; as pessoas delas não podem entrar. Só operadores veem isto.',
     counts: (teams: number, people: number, agents: number, relations: number): string => `· ${teams} equipes, ${people} pessoas, ${agents} agentes, ${relations} relações`,
     remove: 'Segure para remover a demonstração',
     removed: 'Removida',
@@ -208,7 +208,7 @@ export const pt: typeof en = {
     title: 'Adicionar pessoas',
     teamsOnlyMembers: 'As equipes só aceitam membros da organização.',
     email: 'E-mail',
-    emailDescription: 'De alguém que já entrou no Atrium.',
+    emailDescription: 'De alguém que já entrou no Beings.',
     invite: 'Convidar',
     invited: 'Convite enviado. A pessoa aceita em Precisa de você.',
     linkTitle: 'Link de convite',

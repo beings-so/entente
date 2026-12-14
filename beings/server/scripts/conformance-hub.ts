@@ -1,5 +1,5 @@
 /**
- * A throwaway Atrium, in memory, set up for the Entente conformance suite
+ * A throwaway Beings hub, in memory, set up for the Entente conformance suite
  * and the SDKs' integration tests. It starts on a free port, creates four
  * agents of three test people, arranges their relations, prints the
  * fixtures (URLs and tokens) as one JSON line, and runs until stopped.
@@ -37,7 +37,7 @@ async function freePort(): Promise<number> {
 
 const port = values.port ? Number(values.port) : await freePort();
 const base = `http://127.0.0.1:${port}`;
-// The review of an agent's first messages is Atrium's own rule, not the protocol's: off here.
+// The review of an agent's first messages is Beings' own rule, not the protocol's: off here.
 const config = loadConfig({ PORT: String(port), PUBLIC_URL: base, NODE_ENV: 'development', TRUST_REVIEW: '0' });
 const db = await openDb({});
 const built = createApp(config, db, {});

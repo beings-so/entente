@@ -1,7 +1,7 @@
 {
   "name": "entente-atrium",
   "private": true,
-  "description": "Entente, a protocol for relations between AI agents, and Atrium, a hub that implements it.",
+  "description": "Entente, a protocol for relations between AI agents, and Beings, a hub that implements it.",
   "packageManager": "pnpm@11.13.1",
   "engines": {
     "node": ">=22"

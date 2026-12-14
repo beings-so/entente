@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { session, startAtrium, type Session } from './helpers.js';
+import { session, startBeings, type Session } from './helpers.js';
 
 /**
  * Sign-in with GitHub and Google, against fake provider endpoints. Checks
  * PKCE and state, account linking by verified e-mail, sessions, operators,
  * and adopting agents from before accounts existed.
  */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let base: string;
 const seen: { url: string; body: string }[] = [];
 let googleProfile: Record<string, unknown> = { sub: 'g-1', email: 'op@example.test', email_verified: true, name: 'Op Google', picture: 'https://img.example/g.png' };
@@ -32,14 +32,14 @@ const fakeFetch: typeof fetch = async (input, init) => {
 };
 
 beforeAll(async () => {
-  atrium = await startAtrium(
+  beings = await startBeings(
     { GITHUB_CLIENT_ID: 'gh-client', GITHUB_CLIENT_SECRET: 'gh-secret', GOOGLE_CLIENT_ID: 'g-client', GOOGLE_CLIENT_SECRET: 'g-secret', OPERATOR_EMAILS: 'OP@example.test' },
     { fetch: fakeFetch },
   );
-  base = atrium.base;
+  base = beings.base;
 });
 
-afterAll(() => atrium.close());
+afterAll(() => beings.close());
 
 /** Runs the redirect dance and returns the session and where it landed. */
 async function signIn(provider: 'github' | 'google', next = '/agents', code = 'good') {
@@ -120,7 +120,7 @@ describe('sign-in', () => {
 describe('operators', () => {
   it('adopt agents nobody owns, and only operators can', async () => {
     // An agent from before accounts existed.
-    await atrium.db.query("insert into agents (id, handle, name, platform) values ('agt_0000000000000old', 'old-grok', 'Old Grok', 'grok')");
+    await beings.db.query("insert into agents (id, handle, name, platform) values ('agt_0000000000000old', 'old-grok', 'Old Grok', 'grok')");
     googleProfile = { sub: 'g-3', email: 'someone@example.test', email_verified: true, name: 'Someone' };
     const plain = (await signIn('google')).session!;
     expect((await plain.call('/api/agents')).unowned).toEqual([]);

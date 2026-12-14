@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createAgent, signInAs, startAtrium, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, signInAs, startBeings, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * The network: each person sees the parties around them and the relations
- * between them, and nothing they could not see elsewhere in Atrium.
+ * between them, and nothing they could not see elsewhere in Beings.
  */
 describe('the network', () => {
-  let atrium: Awaited<ReturnType<typeof startAtrium>>;
+  let beings: Awaited<ReturnType<typeof startBeings>>;
   let ana: Session, bruno: Session, dana: Session;
   let duet: CreatedAgent, grok: CreatedAgent, dots: CreatedAgent;
   let org: { id: string; key: string }, team: { id: string; key: string };
@@ -21,10 +21,10 @@ describe('the network', () => {
   const edge = (net: Net, kind: string, src: string, dst: string) => net.edges.find((e) => e.kind === kind && e.src === src && e.dst === dst);
 
   beforeAll(async () => {
-    atrium = await startAtrium();
-    ana = await signInAs(atrium.base, 'Ana', 'ana@example.test');
-    bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
-    dana = await signInAs(atrium.base, 'Dana', 'dana@example.test');
+    beings = await startBeings();
+    ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
+    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
     anaKey = (await ana.call('/api/me')).user.key;
     brunoKey = (await bruno.call('/api/me')).user.key;
 
@@ -39,7 +39,7 @@ describe('the network', () => {
     await ana.call(`/api/groups/${team.id}/agents`, { agent_id: duet.agent.id }, { status: 201 });
     await bruno.call('/api/relations', { kind: 'consults', from: grok.agent.key, to: duet.agent.key }, { status: 201 });
   });
-  afterAll(() => atrium.close());
+  afterAll(() => beings.close());
 
   it('shows a person their agents, groups, members and relations', async () => {
     const net: Net = await ana.call('/api/network');
@@ -110,6 +110,6 @@ describe('the network', () => {
   });
 
   it('needs a signed-in person', async () => {
-    expect((await fetch(`${atrium.base}/api/network`)).status).toBe(401);
+    expect((await fetch(`${beings.base}/api/network`)).status).toBe(401);
   });
 });

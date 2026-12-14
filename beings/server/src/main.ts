@@ -9,7 +9,7 @@ const screener = config.screen ? new JevScreener(config.screen) : undefined;
 const { app, close } = createApp(config, db, { screener });
 
 const server = app.listen(config.port, () => {
-  console.log(`Atrium on ${config.publicUrl.origin} (port ${config.port})`);
+  console.log(`Beings on ${config.publicUrl.origin} (port ${config.port})`);
   console.log(`MCP endpoint: ${config.mcpUrl.href}`);
   const providers = [config.github && 'GitHub', config.google && 'Google', config.devLogin && 'test persons'].filter(Boolean);
   console.log(`Sign-in: ${providers.join(', ') || 'none configured'}`);

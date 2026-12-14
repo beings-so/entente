@@ -1,20 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { signInAs, startAtrium, type Session } from './helpers.js';
+import { signInAs, startBeings, type Session } from './helpers.js';
 
 /** Demo data, created and removed by an operator. */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let op: Session, someone: Session;
 
-const count = async (sql: string) => Number((await atrium.db.query<{ n: string }>(sql))[0]!.n);
+const count = async (sql: string) => Number((await beings.db.query<{ n: string }>(sql))[0]!.n);
 
 beforeAll(async () => {
-  atrium = await startAtrium({ OPERATOR_EMAILS: 'op@example.test' });
-  op = await signInAs(atrium.base, 'Olivia Operator', 'op@example.test');
-  someone = await signInAs(atrium.base, 'Sol', 'sol@example.test');
+  beings = await startBeings({ OPERATOR_EMAILS: 'op@example.test' });
+  op = await signInAs(beings.base, 'Olivia Operator', 'op@example.test');
+  someone = await signInAs(beings.base, 'Sol', 'sol@example.test');
 });
 
 afterAll(async () => {
-  await atrium.close();
+  await beings.close();
 });
 
 describe('demo data', () => {

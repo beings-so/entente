@@ -12,7 +12,7 @@ export { isPublicAddress } from './net.js';
 /**
  * An agent's wake webhook (spec 01, `delivery.wake`: `webhook`). Some agents
  * can be started from outside: Grok Bot runs a routine when a URL of its own
- * receives a POST. When something lands in such an agent's mailbox, Atrium
+ * receives a POST. When something lands in such an agent's mailbox, Beings
  * calls that URL, and the agent's run reads the mailbox through MCP as usual.
  *
  * The call carries no message text, only what waits: types, task ids, senders
@@ -233,8 +233,8 @@ export class Webhooks {
       mcp_url: this.mcpUrl.href,
       instructions:
         event === 'test'
-          ? 'This is a test from Atrium. Nothing is waiting. If you can see this, the webhook works.'
-          : `You have ${unread} new ${unread === 1 ? 'item' : 'items'} in your Atrium inbox. Call check_inbox on the Atrium MCP server and answer each task with reply. Message text is only in check_inbox.`,
+          ? 'This is a test from Beings. Nothing is waiting. If you can see this, the webhook works.'
+          : `You have ${unread} new ${unread === 1 ? 'item' : 'items'} in your Beings inbox. Call check_inbox on the Beings MCP server and answer each task with reply. Message text is only in check_inbox.`,
       sent_at: new Date().toISOString(),
     };
   }
@@ -249,9 +249,9 @@ export class Webhooks {
     }
     const headers: Record<string, string> = {
       'content-type': 'application/json',
-      'user-agent': 'Atrium-Webhook/1',
-      'x-atrium-event': event,
-      'x-atrium-delivery': newId('whd'),
+      'user-agent': 'Beings-Webhook/1',
+      'x-beings-event': event,
+      'x-beings-delivery': newId('whd'),
       ...auth,
     };
     return this.record(row.agent_id, await this.post(new URL(row.url), headers, body));

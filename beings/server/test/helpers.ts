@@ -15,8 +15,8 @@ export async function freePort(): Promise<number> {
   return port;
 }
 
-/** A whole Atrium over real HTTP, on an in-memory database. */
-export async function startAtrium(env: Record<string, string> = {}, options: AppOptions = {}) {
+/** A whole Beings hub over real HTTP, on an in-memory database. */
+export async function startBeings(env: Record<string, string> = {}, options: AppOptions = {}) {
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   // The review of an agent's first messages is off unless a test turns it on.
@@ -86,7 +86,7 @@ export async function createAgent(s: Session, name: string, platform = 'other'):
 }
 
 /** An MCP client with a token, on the shared MCP URL or on `url` (an agent's own). */
-export async function mcpClient(base: string, token: string, name = 'atrium-test', url = `${base}/mcp`) {
+export async function mcpClient(base: string, token: string, name = 'beings-test', url = `${base}/mcp`) {
   const client = new Client({ name, version: '1.0.0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
   return client;

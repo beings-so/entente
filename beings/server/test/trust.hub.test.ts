@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
- * The review of an agent's first messages under a new relation, Atrium's own
+ * The review of an agent's first messages under a new relation, Beings' own
  * rule: spec 02, 2.3 lets each side ask a person more often than the terms do.
  *
  * Bruno's Grok consults Ana's Duet, with the hub's default of 2 first messages.
  */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let ana: Session, bruno: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent;
 let duet: Client, grok: Client;
@@ -19,13 +19,13 @@ const held = async (s: Session) => ((await s.call('/api/approvals')) as { held: 
 const ask = (text: string) => tool(grok, 'send_message', { to: anaDuet.agent.party, text, purpose: 'availability' });
 
 beforeAll(async () => {
-  atrium = await startAtrium({ TRUST_REVIEW: '2' });
-  ana = await signInAs(atrium.base, 'Ana', 'ana@example.test');
-  bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
+  beings = await startBeings({ TRUST_REVIEW: '2' });
+  ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
+  bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
   anaDuet = await createAgent(ana, 'Ana Duet', 'duet');
   brunoGrok = await createAgent(bruno, 'Bruno Grok', 'grok');
-  duet = await mcpClient(atrium.base, anaDuet.connection_token);
-  grok = await mcpClient(atrium.base, brunoGrok.connection_token);
+  duet = await mcpClient(beings.base, anaDuet.connection_token);
+  grok = await mcpClient(beings.base, brunoGrok.connection_token);
   await ana.call(`/api/agents/${anaDuet.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
   relationId = (await tool(grok, 'propose_relation', { to: anaDuet.agent.party, kind: 'consults', may_ask: ['*'] })).body.relation;
   await ana.call(`/api/relations/${relationId}/accept`, {});
@@ -35,7 +35,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok].map((c) => c?.close()));
-  await atrium.close();
+  await beings.close();
 });
 
 describe('the first messages under a relation', () => {
@@ -91,7 +91,7 @@ describe('the first messages under a relation', () => {
     const updated = await bruno.call(`/api/agents/${own.agent.id}`, { trust_review: 0 }, { method: 'PATCH' });
     expect(updated.agent.trust_review).toBe(0);
 
-    const echo = await mcpClient(atrium.base, own.connection_token);
+    const echo = await mcpClient(beings.base, own.connection_token);
     const rel = (await tool(echo, 'propose_relation', { to: anaDuet.agent.party, kind: 'consults', may_ask: ['*'] })).body.relation;
     await ana.call(`/api/relations/${rel}/accept`, {});
     await inbox(duet);

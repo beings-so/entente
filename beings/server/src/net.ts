@@ -5,7 +5,7 @@ import { BlockList, isIP } from 'node:net';
 import { RelationError } from './errors.js';
 
 /**
- * Calls Atrium makes to addresses its users gave it: agents' webhooks and
+ * Calls Beings makes to addresses its users gave it: agents' webhooks and
  * the endpoints of outside A2A agents. In production such an address must be
  * https on the public internet, and the check holds when the name is looked
  * up, so a name that later points inside the network is still refused.

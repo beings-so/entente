@@ -144,7 +144,7 @@ function holdOf(own: Stage | null, theirs: Stage | null, purposes: Purpose[]): H
 
 /**
  * Adds the review of an agent's first messages to its own person's stage
- * (Atrium's own rule: spec 02, 2.3 lets a side ask a person more often than
+ * (Beings' own rule: spec 02, 2.3 lets a side ask a person more often than
  * the terms require).
  */
 function withTrust(own: Stage | null, trial: Trial | null, owner: string | null): Stage | null {
@@ -972,7 +972,7 @@ export class Messages {
     return row!;
   }
 
-  /** Puts an item in an agent's mailbox. Persons read their conversations in Atrium instead. */
+  /** Puts an item in an agent's mailbox. Persons read their conversations in Beings instead. */
   private async deliver(party: string, type: 'task' | 'answer' | 'check', ref: string) {
     const parsed = parseKey(party);
     if (parsed?.kind !== 'agent') return;
@@ -1060,10 +1060,10 @@ export class Messages {
             approved,
             note:
               check.code === 'answer_refused'
-                ? `${who} answered, but Atrium did not deliver the answer: ${check.reason} The task ended failed.`
+                ? `${who} answered, but Beings did not deliver the answer: ${check.reason} The task ended failed.`
                 : check.code === 'lost'
                   ? `${who} did not finish this task: ${check.reason} The task ended failed.`
-                  : `Atrium could not deliver this request to ${who}: ${check.reason} The task ended failed.`,
+                  : `Beings could not deliver this request to ${who}: ${check.reason} The task ended failed.`,
           };
         }
         const answer = m.from_party !== m.t_from;

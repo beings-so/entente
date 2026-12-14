@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * Data classes through a whole hub (spec 02, 2.3; spec 04, 4.3 step 8).
@@ -8,7 +8,7 @@ import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent,
  * Bruno's Grok consults Ana's Duet. What may leave Duet's side is data_in;
  * what may leave Grok's side is data_out. Both start at text.
  */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let ana: Session, bruno: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent;
 let duet: Client, grok: Client;
@@ -17,13 +17,13 @@ let relationId: string;
 const inbox = async (c: Client) => (await tool(c, 'check_inbox', {})).body.items as any[];
 
 beforeAll(async () => {
-  atrium = await startAtrium();
-  ana = await signInAs(atrium.base, 'Ana', 'ana@example.test');
-  bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
+  beings = await startBeings();
+  ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
+  bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
   anaDuet = await createAgent(ana, 'Ana Duet', 'duet');
   brunoGrok = await createAgent(bruno, 'Bruno Grok', 'grok');
-  duet = await mcpClient(atrium.base, anaDuet.connection_token);
-  grok = await mcpClient(atrium.base, brunoGrok.connection_token);
+  duet = await mcpClient(beings.base, anaDuet.connection_token);
+  grok = await mcpClient(beings.base, brunoGrok.connection_token);
   await ana.call(`/api/agents/${anaDuet.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
   relationId = (await tool(grok, 'propose_relation', { to: anaDuet.agent.party, kind: 'consults', may_ask: ['*'] })).body.relation;
   await ana.call(`/api/relations/${relationId}/accept`, {});
@@ -33,7 +33,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok].map((c) => c?.close()));
-  await atrium.close();
+  await beings.close();
 });
 
 async function ask(text: string, data_classes?: string[]) {

@@ -8,7 +8,7 @@ import { agentKey, personKey, slug, uniqueHandle } from './parties.js';
 import { DEMO_ORGS, DEMO_PEOPLE, DEMO_RELATIONS, INDEPENDENT_DOMAIN, type DemoPerson } from './demo-network.js';
 
 /**
- * Demo data: fictional organizations to show how Atrium works, created and
+ * Demo data: fictional organizations to show how Beings works, created and
  * removed by an operator. A company, its supplier, its law firm, a clinic
  * and a recruiting agency, with teams, people with an agent each, three
  * people on their own, and relations of every kind within and between them

@@ -1,5 +1,5 @@
 /**
- * Arranges a running Atrium for the Entente conformance suite: four agents
+ * Arranges a running Beings hub for the Entente conformance suite: four agents
  * of three test people and their relations, through the app's own API.
  * Returns the fixtures the suite takes (protocol/conformance/fixtures.schema.json):
  *
@@ -10,7 +10,7 @@
  * - b and c: no relation.
  * - d: a private agent no other agent can see.
  *
- * It needs test-person sign-in, which Atrium offers outside production.
+ * It needs test-person sign-in, which Beings offers outside production.
  */
 import { ENTENTE_VERSIONS } from '../src/mcp.js';
 

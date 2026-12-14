@@ -8,7 +8,7 @@ import type { Message, Task } from './messages.js';
  * metadata (spec 05, 5.3). A request carries the task's origin hops before
  * the sender's own `sent` hop; an answer goes back with `from` and `to`
  * swapped and an origin that starts with the answerer's `sent` hop (5.5).
- * Atrium does not sign yet: every hop is `asserted`.
+ * Beings does not sign yet: every hop is `asserted`.
  */
 export async function envelopeOf(parties: Parties, relations: Relations, task: Task, message: Message): Promise<Record<string, unknown>> {
   const answer = message.from_party !== task.from_party;

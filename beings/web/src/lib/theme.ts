@@ -7,7 +7,7 @@ import type { ThemePreference } from '@/components/arc/user-menu/user-menu';
 
 export type Theme = ThemePreference;
 
-const KEY = 'atrium_theme';
+const KEY = 'beings_theme';
 
 export function storedTheme(): Theme {
   try {

@@ -33,7 +33,7 @@ export const en = {
     owns: 'The person the agent acts for. It comes with the agent and cannot change here.',
     part_of: 'The organization the team belongs to.',
     starts:
-      'May start this Claude Code routine: an agent with run_routine, a person in Atrium, and for a group each of its members. Only the routine’s owner changes it.',
+      'May start this Claude Code routine: an agent with run_routine, a person in Beings, and for a group each of its members. Only the routine’s owner changes it.',
   } satisfies Record<NetEdgeKind, string>,
   /** What each choice in the menu after a drag would start. */
   createNotes: {
@@ -157,7 +157,7 @@ export const pt: typeof en = {
     owns: 'A pessoa em nome de quem o agente age. Vem com o agente e não pode ser mudada aqui.',
     part_of: 'A organização à qual a equipe pertence.',
     starts:
-      'Pode iniciar esta rotina do Claude Code: um agente com run_routine, uma pessoa no Atrium e, num grupo, cada um dos membros. Só o dono da rotina pode mudar isso.',
+      'Pode iniciar esta rotina do Claude Code: um agente com run_routine, uma pessoa no Beings e, num grupo, cada um dos membros. Só o dono da rotina pode mudar isso.',
   },
   createNotes: {
     consults: 'O primeiro pode fazer pedidos ao segundo, num sentido só.',

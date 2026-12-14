@@ -1,4 +1,4 @@
-# Atrium: one container serving the MCP endpoint, the OAuth server, the app
+# Beings: one container serving the MCP endpoint, the OAuth server, the app
 # API and the built web app. Build from the repository root, since the
 # server, the web app and the Entente SDK share one pnpm workspace and
 # lockfile:

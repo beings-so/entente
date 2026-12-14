@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkUrl, isPublicAddress } from '../src/webhooks.js';
-import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * Wake webhooks: an agent that can be started from outside (Grok Bot's
@@ -49,20 +49,20 @@ const until = async (check: () => boolean, ms = 2000) => {
 };
 
 describe('wake webhooks', () => {
-  let atrium: Awaited<ReturnType<typeof startAtrium>>;
+  let beings: Awaited<ReturnType<typeof startBeings>>;
   let hook: Awaited<ReturnType<typeof receiver>>;
   let bruno: Session, dana: Session;
   let grok: CreatedAgent;
 
   beforeAll(async () => {
-    atrium = await startAtrium({}, { webhooks: { gatherMs: 80, cooldownMs: 0, retryMs: [60], timeoutMs: 2000 } });
+    beings = await startBeings({}, { webhooks: { gatherMs: 80, cooldownMs: 0, retryMs: [60], timeoutMs: 2000 } });
     hook = await receiver();
-    bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
-    dana = await signInAs(atrium.base, 'Dana', 'dana@example.test');
+    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
     grok = await createAgent(bruno, 'Bruno Grok', 'grok');
   });
   afterAll(async () => {
-    await atrium.close();
+    await beings.close();
     await hook.close();
   });
 
@@ -91,7 +91,7 @@ describe('wake webhooks', () => {
     const { result, webhook } = await bruno.call(`/api/agents/${grok.agent.id}/webhook/test`, {});
     expect(result).toEqual({ ok: true, status: 200, error: null });
     expect(webhook.last_status).toBe(200);
-    expect(hook.hits[0]?.headers['x-atrium-event']).toBe('test');
+    expect(hook.hits[0]?.headers['x-beings-event']).toBe('test');
     expect(hook.hits[0]?.body.event).toBe('test');
   });
 
@@ -109,7 +109,7 @@ describe('wake webhooks', () => {
     expect(body.unread).toBe(2);
     expect(body.items.map((i: { task_id: string }) => i.task_id).sort()).toEqual([a.task_id, b.task_id].sort());
     expect(body.items[0]).toMatchObject({ type: 'task', purpose: 'ask' });
-    expect(body.mcp_url).toBe(`${atrium.base}/mcp`);
+    expect(body.mcp_url).toBe(`${beings.base}/mcp`);
     expect(JSON.stringify(body)).not.toContain(a.expect);
   });
 
@@ -147,7 +147,7 @@ describe('wake webhooks', () => {
   });
 
   it('lets the agent set, test and remove its own webhook over MCP', async () => {
-    const g = await mcpClient(atrium.base, grok.connection_token);
+    const g = await mcpClient(beings.base, grok.connection_token);
     const set = await tool(g, 'set_webhook', { url: `${hook.url}?by=agent`, auth_type: 'bearer', secret: 'agent-own-key-4321' });
     expect(set.error).toBe(false);
     expect(set.body.webhook).toMatchObject({ url: `${hook.url}?by=agent`, auth_type: 'bearer', secret_hint: '4321', set_by: 'agent', enabled: true });

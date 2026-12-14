@@ -2,7 +2,7 @@ import type { Request } from 'express';
 import { portuguese } from './i18n-pt.js';
 
 /**
- * Atrium's server writes in English. When it answers a person whose Atrium
+ * Beings' server writes in English. When it answers a person whose Beings
  * speaks Portuguese, it turns each sentence it knows into Portuguese on the
  * way out: errors from the app API, the reasons a message waits, and the
  * OAuth error pages. Agents, the MCP server and other hubs always read the
@@ -12,7 +12,7 @@ import { portuguese } from './i18n-pt.js';
 export type Locale = 'en' | 'pt';
 
 /** The web app keeps the person's choice in this cookie, so pages the server renders follow it too. */
-export const LOCALE_COOKIE = 'atrium_locale';
+export const LOCALE_COOKIE = 'beings_locale';
 
 /** The language of the person behind a request: the web app's choice, else what the browser prefers. */
 export function localeOf(req: Request): Locale {
@@ -20,7 +20,7 @@ export function localeOf(req: Request): Locale {
   return chosen === 'en' || chosen === 'pt' ? chosen : fromAcceptLanguage(req.headers['accept-language']);
 }
 
-/** The language Atrium speaks that an Accept-Language header ranks highest, or English. */
+/** The language Beings speaks that an Accept-Language header ranks highest, or English. */
 export function fromAcceptLanguage(header: string | undefined): Locale {
   let best: { locale: Locale; q: number } | undefined;
   for (const part of (header ?? '').split(',')) {

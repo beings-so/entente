@@ -16,12 +16,12 @@ import { A2A_ERRORS, ENTENTE_URI, RpcError, SERVED, activated, pushOut, readPush
 
 /**
  * Inbound A2A (spec 05; spec 06, 6.7): agents that speak A2A reach the agents
- * Atrium hosts. Each hosted agent has an Agent Card at
+ * Beings hosts. Each hosted agent has an Agent Card at
  * `/a/{handle}/agent-card.json` and a JSON-RPC endpoint at `/a/{handle}/a2a`,
  * in A2A 1.0 and 0.3.
  *
  * The caller is an agent on this hub: it calls with its connection token,
- * and every message carries an Entente envelope from it. Atrium checks the
+ * and every message carries an Entente envelope from it. Beings checks the
  * relation as for any message, puts the task in the hosted agent's mailbox
  * (or sends it on, to an A2A agent), and reports back by GetTask and by push
  * notifications to the URL the caller gave.
@@ -35,7 +35,7 @@ export interface InboundOptions {
   /** Seals the push tokens callers give. Without it, a push config can carry none. */
   sealer?: Sealer;
   timeoutMs?: number;
-  /** How often Atrium looks for task changes to push. */
+  /** How often Beings looks for task changes to push. */
   intervalMs?: number;
   /** Waits before each new try of a push that failed. */
   retryMs?: number[];
@@ -133,7 +133,7 @@ export class A2aInbound {
     const party = await this.parties.describeOne(`agent:${agent.id}`);
     const url = this.endpointOf(agent);
     const host = this.parties.host;
-    const bearer = "The calling agent's Atrium connection token (atr_…).";
+    const bearer = "The calling agent's Beings connection token (atr_…).";
     return {
       name: agent.name,
       description: agent.description ?? `${agent.name}, an agent on ${host}. It answers under a relation with you.`,
@@ -155,9 +155,9 @@ export class A2aInbound {
           },
         ],
       },
-      securitySchemes: { atrium: { httpAuthSecurityScheme: { scheme: 'Bearer', description: bearer }, type: 'http', scheme: 'bearer', description: bearer } },
-      securityRequirements: [{ schemes: { atrium: { list: [] } } }],
-      security: [{ atrium: [] }],
+      securitySchemes: { beings: { httpAuthSecurityScheme: { scheme: 'Bearer', description: bearer }, type: 'http', scheme: 'bearer', description: bearer } },
+      securityRequirements: [{ schemes: { beings: { list: [] } } }],
+      security: [{ beings: [] }],
       defaultInputModes: ['text/plain', 'application/json'],
       defaultOutputModes: ['text/plain'],
       skills: [{ id: 'entente', name: 'Messages under a relation', description: 'Ask what your relation with this agent allows. Each message names its purpose in its envelope.', tags: ['entente'] }],
@@ -257,7 +257,7 @@ export class A2aInbound {
     const to = typeof env.to === 'string' ? await this.parties.resolve(env.to) : undefined;
     if (to !== `agent:${agent.id}`) throw invalid("The envelope's to is not this agent.");
     if (env.mode !== undefined && env.mode !== 'direct') {
-      throw new RpcError(ERROR_CODES.ModeNotAllowed, 'Atrium carries direct messages only.', { name: 'ModeNotAllowed', reason: 'Atrium carries direct messages only.' });
+      throw new RpcError(ERROR_CODES.ModeNotAllowed, 'Beings carries direct messages only.', { name: 'ModeNotAllowed', reason: 'Beings carries direct messages only.' });
     }
     const dataClasses = Array.isArray(env.data_classes) ? env.data_classes.filter((d): d is string => typeof d === 'string') : [];
 
@@ -305,12 +305,12 @@ export class A2aInbound {
     const task = await this.ownTask(caller, agent, params.taskId ?? params.task_id ?? params.parent ?? params.id);
     const config = record(params.config);
     const pc = this.readPush({ pushNotificationConfig: params.pushNotificationConfig ?? config?.pushNotificationConfig ?? config ?? params });
-    if (!pc) throw invalid('Give the push notification config: url, and the token Atrium should send.');
+    if (!pc) throw invalid('Give the push notification config: url, and the token Beings should send.');
     await this.db.query(`insert into a2a_inbound (task_id, caller, version, context_id) values ($1, $2, $3, $1) on conflict (task_id) do nothing`, [task.id, caller, version]);
     // The caller gets the task's state now, then every change.
     await this.savePush(task.id, pc, true);
     this.kick();
-    return { taskId: task.id, pushNotificationConfig: { id: pc.id ?? 'atrium', url: pc.url } };
+    return { taskId: task.id, pushNotificationConfig: { id: pc.id ?? 'beings', url: pc.url } };
   }
 
   /** A push config from a send's configuration, checked before anything is stored. */
@@ -520,8 +520,8 @@ export function a2aInboundRouter(inbound: A2aInbound, store: Store): Router {
     if (!caller || caller === 'invalid') {
       return void res
         .status(401)
-        .set('WWW-Authenticate', 'Bearer realm="atrium"')
-        .json({ error: 'unauthorized', message: "Call with the calling agent's Atrium connection token: Authorization: Bearer atr_…" });
+        .set('WWW-Authenticate', 'Bearer realm="beings"')
+        .json({ error: 'unauthorized', message: "Call with the calling agent's Beings connection token: Authorization: Bearer atr_…" });
     }
     res.locals.agentId = caller.agentId;
     const agent = await inbound.agentFor(req.params.handle, caller.key);

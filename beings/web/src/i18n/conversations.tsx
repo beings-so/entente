@@ -94,9 +94,9 @@ export const en = {
     failed: 'Something went wrong. Try again.',
     loading: 'Loading request',
     /** `app` is the connector's name, or null when it gives none. */
-    title: (app: string | null): string => `Connect ${app ?? 'An app'} to Atrium`,
+    title: (app: string | null): string => `Connect ${app ?? 'An app'} to Beings`,
     signInFirst: (app: string | null): string =>
-      `${app ?? 'An app'} wants to act as one of your agents on Atrium. Sign in first, then pick the agent. You come back here after signing in.`,
+      `${app ?? 'An app'} wants to act as one of your agents on Beings. Sign in first, then pick the agent. You come back here after signing in.`,
     signIn: 'Sign in to continue',
     notYoursTitle: 'This connector is for an agent you do not own',
     notYoursBody: (agent: string): string =>
@@ -220,9 +220,9 @@ export const pt: typeof en = {
     cancelled: 'Cancelado. Voltando ao app…',
     failed: 'Algo deu errado. Tente de novo.',
     loading: 'Carregando pedido',
-    title: (app: string | null): string => (app ? `Conectar ${app} ao Atrium` : 'Conectar um app ao Atrium'),
+    title: (app: string | null): string => (app ? `Conectar ${app} ao Beings` : 'Conectar um app ao Beings'),
     signInFirst: (app: string | null): string =>
-      `${app ?? 'Um app'} quer agir como um dos seus agentes no Atrium. Entre primeiro e depois escolha o agente. Você volta para cá depois de entrar.`,
+      `${app ?? 'Um app'} quer agir como um dos seus agentes no Beings. Entre primeiro e depois escolha o agente. Você volta para cá depois de entrar.`,
     signIn: 'Entrar para continuar',
     notYoursTitle: 'Este conector é de um agente que não é seu',
     notYoursBody: (agent: string): string =>

@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { triggerId } from '../src/routines.js';
-import { createAgent, mcpClient, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * Cloud routines: a person connects a Claude Code routine with its API
@@ -46,7 +46,7 @@ async function routineApi() {
 }
 
 describe('cloud routines', () => {
-  let atrium: Awaited<ReturnType<typeof startAtrium>>;
+  let beings: Awaited<ReturnType<typeof startBeings>>;
   let api: Awaited<ReturnType<typeof routineApi>>;
   let bruno: Session, dana: Session;
   let grok: CreatedAgent, muse: CreatedAgent, dots: CreatedAgent;
@@ -54,15 +54,15 @@ describe('cloud routines', () => {
 
   beforeAll(async () => {
     api = await routineApi();
-    atrium = await startAtrium({}, { routines: { baseUrl: api.base } });
-    bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
-    dana = await signInAs(atrium.base, 'Dana', 'dana@example.test');
+    beings = await startBeings({}, { routines: { baseUrl: api.base } });
+    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
     grok = await createAgent(bruno, 'Bruno Grok', 'grok');
     muse = await createAgent(bruno, 'Bruno Muse', 'muse');
     dots = await createAgent(dana, 'Dana Dots', 'dots');
   });
   afterAll(async () => {
-    await atrium.close();
+    await beings.close();
     await api.close();
   });
 
@@ -90,8 +90,8 @@ describe('cloud routines', () => {
     await bruno.call(`/api/routines/${routine.id}/agents/${dots.agent.id}`, {}, { method: 'PUT', status: 403 });
     await dana.call(`/api/routines/${routine.id}/agents/${dots.agent.id}`, {}, { method: 'PUT', status: 404 });
 
-    const g = await mcpClient(atrium.base, grok.connection_token);
-    const m = await mcpClient(atrium.base, muse.connection_token);
+    const g = await mcpClient(beings.base, grok.connection_token);
+    const m = await mcpClient(beings.base, muse.connection_token);
     const listed = await tool(g, 'list_routines');
     expect(listed.body.routines).toEqual([{ id: routine.id, via: null, per_day: 2, used_today: 0, content: { name: 'Weekly report', description: 'Writes the weekly report.' } }]);
     expect((await tool(m, 'list_routines')).body.routines).toEqual([]);
@@ -105,7 +105,7 @@ describe('cloud routines', () => {
   });
 
   it('starts the routine with the agent’s text and says who asked', async () => {
-    const g = await mcpClient(atrium.base, grok.connection_token);
+    const g = await mcpClient(beings.base, grok.connection_token);
     const run = await tool(g, 'run_routine', { routine_id: routine.id, text: 'Cover the Casa Verde launch.' });
     expect(run.error).toBe(false);
     expect(run.body).toMatchObject({ state: 'started', routine: 'Weekly report', session_url: 'https://claude.ai/code/session_1' });
@@ -126,7 +126,7 @@ describe('cloud routines', () => {
   });
 
   it('holds an agent to its daily limit', async () => {
-    const g = await mcpClient(atrium.base, grok.connection_token);
+    const g = await mcpClient(beings.base, grok.connection_token);
     expect((await tool(g, 'run_routine', { routine_id: routine.id })).error).toBe(false);
     const third = await tool(g, 'run_routine', { routine_id: routine.id });
     expect(third.body.error).toBe('limit_reached');
@@ -147,7 +147,7 @@ describe('cloud routines', () => {
 
   it('stops when paused, and forgets agents and runs when removed', async () => {
     await bruno.call(`/api/routines/${routine.id}`, { enabled: false }, { method: 'PATCH' });
-    const g = await mcpClient(atrium.base, grok.connection_token);
+    const g = await mcpClient(beings.base, grok.connection_token);
     expect((await tool(g, 'list_routines')).body.routines).toEqual([]);
     expect((await bruno.call(`/api/routines/${routine.id}/run`, {}, { status: 409 })).error).toBe('paused');
 
@@ -171,7 +171,7 @@ describe('cloud routines', () => {
       await bruno.call(`/api/groups/${org.id}/agents`, { agent_id: muse.agent.id }, { status: 201 });
       await bruno.call(`/api/routines/${shared.id}/access`, { party: org.key, per_day: 1 }, { method: 'PUT' });
 
-      const m = await mcpClient(atrium.base, muse.connection_token);
+      const m = await mcpClient(beings.base, muse.connection_token);
       const [listed] = (await tool(m, 'list_routines')).body.routines;
       expect(listed).toMatchObject({ id: shared.id, per_day: 1, used_today: 0 });
       expect(listed.via).toMatch(/^org:casa-verde@/);

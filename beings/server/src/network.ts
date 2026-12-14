@@ -9,7 +9,7 @@ import { routineKey, type Routines } from './routines.js';
  * The network: one person's view of the parties around them and the relations
  * between them, drawn as a canvas (like the Network of beings).
  *
- * It shows only what the person may already see elsewhere in Atrium:
+ * It shows only what the person may already see elsewhere in Beings:
  * - themself, their agents and the groups they belong to;
  * - the teams of their organizations;
  * - the members of the groups whose page they can open;

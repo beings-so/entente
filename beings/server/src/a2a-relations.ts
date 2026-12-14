@@ -6,14 +6,14 @@ import type { Agent } from './store.js';
 import { A2A_ERRORS, RpcError } from './a2a-wire.js';
 
 /**
- * The relation methods of spec 04, 4.4, for the agents Atrium hosts. They
+ * The relation methods of spec 04, 4.4, for the agents Beings hosts. They
  * are served at each agent's relations endpoint, `/a/{handle}/relations`,
  * and at its A2A endpoint too (spec 05, 5.1).
  *
  * The caller is an agent on this hub, and every method is about relations
  * between it and the agent whose endpoint it calls. An agent proposes,
  * withdraws, suspends, resumes and revokes; accepting and rejecting are
- * its owner's, in Atrium, as over MCP. Atrium does not sign relations yet,
+ * its owner's, in Beings, as over MCP. Beings does not sign relations yet,
  * so it neither needs nor checks signatures.
  */
 
@@ -35,11 +35,11 @@ export const RELATION_METHODS = new Set([
   'NotifyRelationEvent',
 ]);
 
-/** Methods of 4.4 that Atrium does not offer yet, and what to do instead. */
+/** Methods of 4.4 that Beings does not offer yet, and what to do instead. */
 const NOT_OFFERED: Record<string, string> = {
   CounterRelation: 'Counter-proposals are not offered yet. Reject or withdraw, and propose again.',
-  AmendRelation: 'Amendments are not offered yet. The side being asked changes what may be asked in Atrium.',
-  ProveRelation: 'Proofs for third parties need signatures, which Atrium does not make yet.',
+  AmendRelation: 'Amendments are not offered yet. The side being asked changes what may be asked in Beings.',
+  ProveRelation: 'Proofs for third parties need signatures, which Beings does not make yet.',
   Introduce: 'Introductions are not offered yet.',
   Escalate: 'Escalations are not offered yet.',
   NotifyRelationEvent: 'Both sides are on this hub, which records every event itself.',
@@ -100,7 +100,7 @@ export class A2aRelations {
 
   /**
    * ProposeRelation: version 1 of a relation between the caller and this
-   * agent. Atrium keeps the kind, the two parties, what may be asked and how
+   * agent. Beings keeps the kind, the two parties, what may be asked and how
    * long it lasts; it says which other terms it did not take.
    */
   private async propose(me: string, them: string, actor: Actor, params: Record<string, unknown>) {
@@ -108,7 +108,7 @@ export class A2aRelations {
     if (!doc) throw invalid('Give the relation: kind, from, to and terms.');
     if (doc.version !== undefined && doc.version !== 1) throw invalid('A proposal is version 1 of a relation.');
     const kind = typeof doc.kind === 'string' ? doc.kind : '';
-    if (!(PROPOSABLE_KINDS as readonly string[]).includes(kind)) throw invalid(`Atrium supports ${PROPOSABLE_KINDS.join(', ')} for now.`, { kinds: PROPOSABLE_KINDS });
+    if (!(PROPOSABLE_KINDS as readonly string[]).includes(kind)) throw invalid(`Beings supports ${PROPOSABLE_KINDS.join(', ')} for now.`, { kinds: PROPOSABLE_KINDS });
     const from = typeof doc.from === 'string' ? await this.parties.resolve(doc.from) : undefined;
     const to = typeof doc.to === 'string' ? await this.parties.resolve(doc.to) : undefined;
     if (!((from === me && to === them) || (from === them && to === me))) {
@@ -218,6 +218,6 @@ export class A2aRelations {
 function rpcErrorOf(err: RelationError): RpcError {
   const data = { reason: err.message, ...(err.data ?? {}) };
   if (err.code === 'not_found') return new RpcError(ERROR_CODES.RelationNotFound, err.message, { name: 'RelationNotFound', ...data });
-  if (err.code === 'pending_owner') return new RpcError(A2A_ERRORS.unsupported, 'Your owner accepts or rejects proposals in Atrium.', { ...data, awaiting: 'owner' });
+  if (err.code === 'pending_owner') return new RpcError(A2A_ERRORS.unsupported, 'Your owner accepts or rejects proposals in Beings.', { ...data, awaiting: 'owner' });
   return new RpcError(-32602, err.message, { code: err.code, ...data });
 }

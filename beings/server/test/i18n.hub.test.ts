@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, session, signInAs, startAtrium, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, session, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * People read what the server writes in their language; agents always read
- * English. Ana's Atrium speaks Portuguese (the web app sets the cookie);
+ * English. Ana's Beings speaks Portuguese (the web app sets the cookie);
  * Bruno's Grok asks her Duet for a write, which waits for her.
  */
-let atrium: Awaited<ReturnType<typeof startAtrium>>;
+let beings: Awaited<ReturnType<typeof startBeings>>;
 let base: string;
 let ana: Session, anaPt: Session, bruno: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent;
@@ -15,10 +15,10 @@ let duet: Client, grok: Client;
 let taskId: string;
 
 beforeAll(async () => {
-  atrium = await startAtrium();
-  base = atrium.base;
+  beings = await startBeings();
+  base = beings.base;
   ana = await signInAs(base, 'Ana', 'ana@example.test');
-  anaPt = session(base, `${ana.cookie}; atrium_locale=pt`);
+  anaPt = session(base, `${ana.cookie}; beings_locale=pt`);
   bruno = await signInAs(base, 'Bruno', 'bruno@example.test');
   anaDuet = await createAgent(ana, 'Ana Duet', 'duet');
   brunoGrok = await createAgent(bruno, 'Bruno Grok', 'grok');
@@ -28,7 +28,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok].map((c) => c?.close()));
-  await atrium.close();
+  await beings.close();
 });
 
 describe('errors', () => {
@@ -39,12 +39,12 @@ describe('errors', () => {
     expect(await anaPt.call(missing, undefined, { status: 404 })).toEqual({ error: 'not_found', message: 'Esse agente não existe.' });
     const browser = await ana.fetch(missing, { headers: { 'accept-language': 'pt-BR,pt;q=0.9,en;q=0.8' } });
     expect((await browser.json()).message).toBe('Esse agente não existe.');
-    const chosen = await ana.fetch(missing, { headers: { cookie: `${ana.cookie}; atrium_locale=en`, 'accept-language': 'pt-BR' } });
+    const chosen = await ana.fetch(missing, { headers: { cookie: `${ana.cookie}; beings_locale=en`, 'accept-language': 'pt-BR' } });
     expect((await chosen.json()).message).toBe('No such agent.');
   });
 
   it('reach a person who is signed out, and values in them are translated', async () => {
-    const res = await fetch(`${base}/api/agents`, { headers: { cookie: 'atrium_locale=pt' } });
+    const res = await fetch(`${base}/api/agents`, { headers: { cookie: 'beings_locale=pt' } });
     expect(await res.json()).toEqual({ error: 'signed_out', message: 'Entre primeiro.' });
     const relation = await anaPt.call('/api/relations/rel_nope/accept', {}, { status: 404 });
     expect(relation.message).toBe('Essa relação não existe.');

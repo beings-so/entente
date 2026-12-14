@@ -67,7 +67,7 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
   }
 
   const appName = info?.client.name ?? null;
-  // An A2A agent does not sign in over MCP: Atrium calls it.
+  // An A2A agent does not sign in over MCP: Beings calls it.
   const platformOptions = PLATFORMS.filter((p) => p !== 'a2a').map((p) => ({ value: p, label: platformLabel(p) }));
   const here = `/consent?request=${encodeURIComponent(requestId ?? '')}`;
 
@@ -77,7 +77,7 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
-              Atrium
+              Beings
             </span>
             <Badge size="sm" color="violet" pill>
               Entente 0.1

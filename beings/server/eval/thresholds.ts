@@ -215,7 +215,7 @@ L.push(
 for (const sweep of SWEEPS) {
   L.push(`### ${sweep.title}`, '');
   for (const c of configs.filter((x) => x.sweep === sweep.key)) {
-    const own = JSON.stringify(c.thresholds) === JSON.stringify(BASE) ? ' (Atrium)' : '';
+    const own = JSON.stringify(c.thresholds) === JSON.stringify(BASE) ? ' (Beings)' : '';
     const m = c.summary.confusion;
     L.push(`**${c.value}${own}**`, '');
     L.push(`| Label (rows), hub (columns) | ${OUTCOMES.map((d) => OUTCOME_WORDS[d][1]).join(' | ')} | Total |`);

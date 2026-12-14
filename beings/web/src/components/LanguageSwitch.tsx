@@ -1,7 +1,7 @@
 import { Languages } from 'lucide-react';
 import { LOCALES, useLocale, useT } from '@/lib/i18n';
 
-/** The languages Atrium speaks, each named in itself, for pages outside the signed-in shell. */
+/** The languages Beings speaks, each named in itself, for pages outside the signed-in shell. */
 export function LanguageSwitch({ className }: { className?: string }) {
   const { locale, setLocale } = useLocale();
   const t = useT();

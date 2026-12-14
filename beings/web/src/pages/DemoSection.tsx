@@ -24,7 +24,7 @@ interface DemoState {
 }
 
 /**
- * Operators only: fictional organizations to show how Atrium works. Their
+ * Operators only: fictional organizations to show how Beings works. Their
  * people cannot sign in; the operator who creates them owns the organizations.
  */
 export function DemoSection({ onChange }: { onChange: () => void }) {

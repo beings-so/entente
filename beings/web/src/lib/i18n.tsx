@@ -2,7 +2,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, u
 import { dictionaries, type Messages } from '@/i18n';
 
 /**
- * The languages Atrium speaks. The words live in src/i18n, one file per area,
+ * The languages Beings speaks. The words live in src/i18n, one file per area,
  * English and Portuguese side by side; the Portuguese is typed against the
  * English, so a missing or misspelled key fails the typecheck.
  */
@@ -13,13 +13,13 @@ export const LOCALES: { value: Locale; label: string; intl: string }[] = [
   { value: 'pt', label: 'Português', intl: 'pt-BR' },
 ];
 
-const STORAGE_KEY = 'atrium.locale';
+const STORAGE_KEY = 'beings.locale';
 /** The server reads the language from this cookie, for its errors, the reasons a message waits and its own pages. */
-const COOKIE = 'atrium_locale';
+const COOKIE = 'beings_locale';
 
 const isLocale = (value: unknown): value is Locale => value === 'en' || value === 'pt';
 
-/** The saved choice, or the first language the browser prefers that Atrium speaks. */
+/** The saved choice, or the first language the browser prefers that Beings speaks. */
 function detect(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);

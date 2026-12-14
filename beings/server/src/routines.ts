@@ -5,12 +5,12 @@ import type { Relations } from './relations.js';
 import { newId, secretHint, type Sealer } from './secrets.js';
 
 /**
- * Claude Code cloud routines that a person connects to Atrium. A routine is
+ * Claude Code cloud routines that a person connects to Beings. A routine is
  * not an agent: it is a saved Claude Code task that an API call can start
  * (POST /v1/claude_code/routines/{trig_…}/fire, with the routine's own bearer
  * token). Its owner picks who else may start it: agents, people, and the
  * organizations and teams whose members may. Agents see it through
- * `list_routines` and start it with `run_routine`; people start it in Atrium.
+ * `list_routines` and start it with `run_routine`; people start it in Beings.
  *
  * Starting a routine returns the Claude Code session it opened, not a result.
  * The routine works on its own; whatever it reports stays in that session
@@ -211,7 +211,7 @@ export class Routines {
     return out;
   }
 
-  /** Someone else's routines a person may start in Atrium, directly or through a group. */
+  /** Someone else's routines a person may start in Beings, directly or through a group. */
   async sharedWith(userId: string) {
     const list = await this.startableBy(personKey(userId), userId);
     const info = await this.parties.describe([...list.map((x) => personKey(x.routine.owner_id)), ...list.flatMap((x) => (x.via ? [x.via] : []))]);
@@ -228,7 +228,7 @@ export class Routines {
   }
 
   async create(userId: string, input: Record<string, unknown>): Promise<Routine> {
-    if (!this.options.sealer) throw new RelationError('secrets_unavailable', 'This Atrium cannot store tokens yet: its operator must set SECRETS_KEY.', 503);
+    if (!this.options.sealer) throw new RelationError('secrets_unavailable', 'This Beings cannot store tokens yet: its operator must set SECRETS_KEY.', 503);
     const token = cleanToken(input.token);
     const [row] = await this.db.query<Row>(
       `insert into routines (id, owner_id, name, description, trigger_id, token_enc, token_hint)
@@ -244,7 +244,7 @@ export class Routines {
     let tokenEnc = row.token_enc;
     let hint = row.token_hint;
     if (input.token !== undefined && input.token !== '') {
-      if (!this.options.sealer) throw new RelationError('secrets_unavailable', 'This Atrium cannot store tokens yet: its operator must set SECRETS_KEY.', 503);
+      if (!this.options.sealer) throw new RelationError('secrets_unavailable', 'This Beings cannot store tokens yet: its operator must set SECRETS_KEY.', 503);
       const token = cleanToken(input.token);
       tokenEnc = this.options.sealer.seal(token);
       hint = secretHint(token);
@@ -391,7 +391,7 @@ export class Routines {
       [id],
     );
     if (Number(hour?.n ?? 0) >= PER_HOUR) throw new RelationError('limit_reached', 'The routine was started 30 times in the last hour, its limit. Try again later.', 429);
-    if (!this.options.sealer) throw new RelationError('secrets_unavailable', 'This Atrium cannot read routine tokens: SECRETS_KEY is not set.', 503);
+    if (!this.options.sealer) throw new RelationError('secrets_unavailable', 'This Beings cannot read routine tokens: SECRETS_KEY is not set.', 503);
 
     let token: string;
     try {
@@ -402,7 +402,7 @@ export class Routines {
     const who = (await this.parties.describeOne(party)) as PartyInfo | undefined;
     const group = via && isGroupKey(via) ? await this.parties.describeOne(via) : undefined;
     const payload = [
-      `Started from Atrium by ${who?.id ?? party}${who ? ` (${who.name})` : ''}${group ? `, a member of ${group.id} (${group.name})` : ''}.`,
+      `Started from Beings by ${who?.id ?? party}${who ? ` (${who.name})` : ''}${group ? `, a member of ${group.id} (${group.name})` : ''}.`,
       text ? `\n${text}` : '',
     ].join('');
 
