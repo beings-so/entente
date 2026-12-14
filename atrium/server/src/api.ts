@@ -59,7 +59,7 @@ const sayRuns = <T extends { last_error: string | null; runs: { error: string | 
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, auth, demo } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, a2aInbound, auth, demo } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -230,6 +230,8 @@ export function apiRouter(hub: Hub): Router {
       inbox: await messages.inboxSummary(agent.id),
       webhook: await webhookFor(req, agent.id),
       endpoint: await endpointFor(req, agent.id),
+      /** Where agents that speak A2A reach this one, through Atrium. */
+      a2a: { card_url: a2aInbound.cardUrlOf(agent), url: a2aInbound.endpointOf(agent) },
       /** What a null trust_review means: Atrium's default number of first messages to review. */
       trust_review_default: config.trustReview,
     });

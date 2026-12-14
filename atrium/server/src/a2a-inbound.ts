@@ -122,6 +122,11 @@ export class A2aInbound {
     return new URL(`/a/${encodeURIComponent(agent.handle)}/a2a`, this.publicUrl).href;
   }
 
+  /** Where a hosted agent's Agent Card is served. */
+  cardUrlOf(agent: Agent): string {
+    return new URL(`/a/${encodeURIComponent(agent.handle)}/agent-card.json`, this.publicUrl).href;
+  }
+
   /**
    * A hosted agent's Agent Card (spec 05, 5.7). It carries the fields of
    * A2A 1.0 (`supportedInterfaces`) and of 0.3 (`url`, `protocolVersion`),

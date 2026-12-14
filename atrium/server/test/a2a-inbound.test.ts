@@ -116,6 +116,7 @@ describe('A2A for hosted agents', () => {
     // Private: Bruno's agent cannot even find it to propose a relation.
     expect((await tool(callerMcp, 'propose_relation', { to: desk.agent.party, kind: 'consults', may_ask: ['*'] })).error).toBe(true);
     await dana.call(`/api/agents/${desk.agent.id}`, { public_visibility: 'unlisted' }, { method: 'PATCH' });
+    expect((await dana.call(`/api/agents/${desk.agent.id}`)).a2a).toEqual({ card_url: url, url: endpoint() });
     const card = await (await fetch(url)).json();
     expect(card).toMatchObject({
       name: 'Dana Desk',
