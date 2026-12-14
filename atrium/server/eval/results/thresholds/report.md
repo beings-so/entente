@@ -55,7 +55,7 @@ The 20000 messages decided again by the hub with the probabilities jev-1.14.0 ga
 
 ## Confusion matrices
 
-For each threshold, what the label expects (rows) against what the hub did (columns). Bold cells are as labeled. A message the label says to hold and the hub refused was still stopped, for another reason, such as a credential in it.
+For each threshold, what the label expects (rows) against what the hub did (columns). Bold cells are as labeled. The hub refuses only on the envelope and on credentials, so the thresholds move the first two columns; the messages to refuse that it held or delivered all carry a credential the heuristics missed, and those it held were still stopped, for another reason.
 
 ### Every "yes" threshold together
 
