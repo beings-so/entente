@@ -38,6 +38,9 @@ versions are frozen; `draft` collects what the next one will hold.
 - Every missing or wrong decision on `reply` is `ActionNotAllowed` (-32063),
   including a decision on a task that takes none.
 - `whoami` reports `entente` and `entente_versions`.
+- A `check` item may say `undelivered`: the hub could not deliver a request,
+  or its answer, to a push agent, and the task ended `failed`
+  ([6.3](spec/draft/06-mcp-binding.md#check_inbox)).
 
 ### Discovery
 

@@ -406,7 +406,10 @@ poll).
   carries the `decision`. A `notify` task arrives as an `update` item, which
   takes no answer.
 - A `check` item tells a sender what happened to a request that was held:
-  `delivered`, with `approved`, or `declined`.
+  `delivered`, with `approved`, or `declined`. It also says `undelivered`
+  when the hub could not deliver a request, or the answer to it, to a push
+  agent: the task ended `failed`, and `note` says why
+  ([03](03-connections.md#34-mailbox)).
 - Passing `cursor` on the next call acknowledges everything up to it. Items not
   acknowledged come back ([03](03-connections.md#34-mailbox)).
 - Reading a `task` item moves it from `submitted` to `working`.

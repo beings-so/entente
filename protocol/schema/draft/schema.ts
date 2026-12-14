@@ -636,12 +636,16 @@ export interface AnswerItem extends InboxItemBase {
   content: UntrustedContent & { text: string; from_name?: string | null };
 }
 
-/** What the receiving side's person decided on a request of the agent's that was held (spec 02, 2.12). */
+/**
+ * What became of a request of the agent's: what the receiving side's person
+ * decided on it when it was held (spec 02, 2.12), or that the hub could not
+ * deliver it or its answer (spec 03, 3.4), which ends the task failed.
+ */
 export interface CheckItem extends InboxItemBase {
   type: 'check';
   task_id: TaskId;
   to: PartyId | null;
-  decision: 'delivered' | 'declined';
+  decision: 'delivered' | 'declined' | 'undelivered';
   purpose: Purpose | null;
   /**
    * Why it was held: the purposes a person had to allow, or the data classes
