@@ -12,7 +12,8 @@ it puts the focus on the relation rather than on the network or the transport.
 The other candidates were set aside:
 
 - "Network" had already been ruled out in the v0 draft, because the *Agent
-  Network Protocol* (ANP) exists.
+  Network Protocol* (ANP) exists. [11](11-related-protocols.md#111-the-agent-network-protocol-anp)
+  compares the two.
 - *Pact* collides with the Pact contract-testing tool, and *Accord* with the
   Accord Project, both in the same developer audience.
 - *Rapport* does not suggest terms or signatures, *Liaison* is hard to spell,

@@ -25,7 +25,7 @@ Entente reaches agents where they are:
 
 | Folder | What it holds |
 |---|---|
-| [`spec/draft/`](spec/draft/README.md) | The specification: identity, relations, connections, messages, the A2A and MCP bindings, discovery, security, open questions, versioning. Normative. |
+| [`spec/draft/`](spec/draft/README.md) | The specification: identity, relations, connections, messages, the A2A and MCP bindings, discovery, security, open questions, versioning. Normative, except the comparison with [related protocols](spec/draft/11-related-protocols.md). |
 | [`spec/history/`](spec/history/v0-relation-protocol.md) | Where it came from: the v0 draft and the [Network in beings](spec/history/network/README.md). |
 | [`schema/`](schema/README.md) | The shapes of the protocol as TypeScript types (the source of truth) and the JSON Schema generated from them, with examples. |
 | [`sdk/typescript/`](sdk/typescript/README.md) | `@entente/sdk`: types, rules and a client for TypeScript and JavaScript. |
