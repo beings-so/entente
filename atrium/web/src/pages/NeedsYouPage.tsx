@@ -17,7 +17,7 @@ import { HeldCard } from './purpose-parts';
 /** What waits: a message held for the person's OK, a relation for them to accept, or one they proposed. */
 type Item = { kind: 'held'; held: HeldMessage } | { kind: 'accept'; relation: Relation } | { kind: 'waiting'; relation: Relation };
 /** One line of the list. The plain fields are what its columns sort by. */
-type Row = { key: string; between: string; type: string; when: string; item: Item } & Record<string, unknown>;
+type Row = { key: string; from: string; to: string; type: string; when: string; item: Item } & Record<string, unknown>;
 type Words = Messages['conversations']['needsYou'];
 
 const TONES = { held: 'warning', accept: 'info', waiting: 'neutral' } as const;
@@ -25,10 +25,10 @@ const TONES = { held: 'warning', accept: 'info', waiting: 'neutral' } as const;
 function rowOf(item: Item, t: Words): Row {
   if (item.kind === 'held') {
     const h = item.held;
-    return { key: `held:${h.id}`, between: h.from?.name ?? '', type: t.types.held, when: h.created_at, item };
+    return { key: `held:${h.id}`, from: h.from?.name ?? '', to: h.to?.name ?? '', type: t.types.held, when: h.created_at, item };
   }
   const r = item.relation;
-  return { key: `${item.kind}:${r.id}`, between: r.from.name, type: t.types[item.kind], when: r.created_at, item };
+  return { key: `${item.kind}:${r.id}`, from: r.from.name, to: r.to.name, type: t.types[item.kind], when: r.created_at, item };
 }
 
 /**
@@ -83,17 +83,20 @@ export function NeedsYouPage() {
   const selected = rows.find((row) => row.key === open)?.item ?? null;
 
   const columns: DataColumn<Row>[] = [
+    // Who sends and who receives, a column each: a held message's sender and receiver, a relation's two sides.
     {
-      key: 'between',
-      label: t.columns.between,
+      key: 'from',
+      label: t.columns.from,
       sortable: true,
-      width: 230,
-      render: (_v, { item }) =>
-        item.kind === 'held' ? (
-          <Between from={item.held.from} to={item.held.to} />
-        ) : (
-          <Between from={item.relation.from} to={item.relation.to} both={item.relation.kind === 'talks_to'} />
-        ),
+      width: 160,
+      render: (_v, { item }) => <Party party={item.kind === 'held' ? item.held.from : item.relation.from} />,
+    },
+    {
+      key: 'to',
+      label: t.columns.to,
+      sortable: true,
+      width: 160,
+      render: (_v, { item }) => <Party party={item.kind === 'held' ? item.held.to : item.relation.to} />,
     },
     {
       key: 'type',
@@ -107,14 +110,14 @@ export function NeedsYouPage() {
       ),
     },
     // Every column has a width: the table grows to their sum and scrolls on a narrow screen, so no column is squeezed to nothing.
-    { key: 'what', label: t.columns.what, width: 320, render: (_v, { item }) => <What item={item} /> },
+    { key: 'what', label: t.columns.what, width: 230, render: (_v, { item }) => <What item={item} /> },
     {
       key: 'when',
       label: t.columns.when,
       sortable: true,
-      width: 100,
+      width: 120,
       render: (_v, row) => (
-        <span className="muted text-sm" title={clock(row.when)}>
+        <span className="muted whitespace-nowrap text-sm" title={clock(row.when)}>
           {ago(row.when, now)}
         </span>
       ),
@@ -187,17 +190,14 @@ export function NeedsYouPage() {
   );
 }
 
-/** Who a row is between: the sender and the receiver, or both ways for a conversation. */
-function Between({ from, to, both }: { from: PartyInfo | null; to: PartyInfo | null; both?: boolean }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      {from && <PartyChip party={from} compact href={partyHref(from)} />}
-      {/* The arrow goes with the receiver, so a long pair wraps as sender, then "→ receiver". */}
-      <span className="inline-flex min-w-0 items-center gap-2">
-        <span className="muted">{both ? '⇄' : '→'}</span>
-        {to && <PartyChip party={to} compact href={partyHref(to)} />}
-      </span>
-    </div>
+/** A party in a row, or a dash when the hub did not say who. */
+function Party({ party }: { party: PartyInfo | null }) {
+  return party ? (
+    <span className="text-sm">
+      <PartyChip party={party} compact href={partyHref(party)} />
+    </span>
+  ) : (
+    <span className="muted">–</span>
   );
 }
 

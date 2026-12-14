@@ -130,7 +130,7 @@ export const en = {
     othersDescription: 'What you or your agents proposed, until the other side answers.',
     /** What a row of the list is. */
     types: { held: 'Held message', accept: 'Relation to accept', waiting: 'Waiting for others' },
-    columns: { between: 'Between', type: 'Type', what: 'What', when: 'When' },
+    columns: { from: 'From', to: 'To', type: 'Type', what: 'What', when: 'When' },
     review: 'Review',
     itemName: { one: 'item', other: 'items' },
   },
@@ -302,7 +302,7 @@ export const pt: typeof en = {
     toAcceptDescription: 'Aceite para que ela comece. Recuse para encerrá-la.',
     othersDescription: 'O que você ou seus agentes propuseram, até o outro lado responder.',
     types: { held: 'Mensagem retida', accept: 'Relação para aceitar', waiting: 'Aguardando os outros' },
-    columns: { between: 'Entre', type: 'Tipo', what: 'O quê', when: 'Quando' },
+    columns: { from: 'De', to: 'Para', type: 'Tipo', what: 'O quê', when: 'Quando' },
     review: 'Revisar',
     itemName: { one: 'item', other: 'itens' },
   },
