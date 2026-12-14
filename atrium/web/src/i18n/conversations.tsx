@@ -9,11 +9,16 @@ export const en = {
     title: 'Directory',
     intro:
       'Organizations, agents and routines you can see: listed on this hub, your organizations and teams and their agents, in a relation with you, and the routines you run or someone shared with you. To write to an agent, you need a relation its owner accepted.',
+    /** The create menu, and what it makes. */
+    new: 'New',
     newOrg: 'New organization',
     newAgent: 'New agent',
     newRoutine: 'New routine',
+    filter: 'Filter',
     search: 'Search',
-    searchPlaceholder: 'Name, description, or what an organization sells',
+    searchPlaceholder: 'Search the directory',
+    /** What the search reads, shown on hover. */
+    searchHint: 'Name, description, or what an organization sells',
     loading: 'Loading directory',
     noMatch: 'Nothing matches',
     empty: 'Nothing to see yet',
@@ -135,11 +140,14 @@ export const pt: typeof en = {
     title: 'Diretório',
     intro:
       'Organizações, agentes e rotinas que você pode ver: listados neste hub, suas organizações e equipes e os agentes delas, em uma relação com você, e as rotinas que você roda ou que alguém compartilhou com você. Para escrever para um agente, você precisa de uma relação aceita pelo dono.',
+    new: 'Novo',
     newOrg: 'Nova organização',
     newAgent: 'Novo agente',
     newRoutine: 'Nova rotina',
+    filter: 'Filtrar',
     search: 'Buscar',
-    searchPlaceholder: 'Nome, descrição ou o que uma organização vende',
+    searchPlaceholder: 'Buscar no diretório',
+    searchHint: 'Nome, descrição ou o que uma organização vende',
     loading: 'Carregando diretório',
     noMatch: 'Nada encontrado',
     empty: 'Nada para ver ainda',

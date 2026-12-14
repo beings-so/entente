@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Building2, Bot, User, Users } from 'lucide-react';
+import { Building2, Bot, User, Users, type LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/arc/badge/badge';
-import { Button } from '@/components/arc/button/button';
+import { Button, type ButtonProps } from '@/components/arc/button/button';
+import { SearchField, type SearchFieldProps } from '@/components/arc/search-field/search-field';
+import { Tooltip } from '@/components/arc/tooltip/tooltip';
 import { Avatar } from '@/components/arc/avatar/avatar';
 import { Alert } from '@/components/arc/alert/alert';
 import { CopyButton } from '@/components/arc/copy-button/copy-button';
@@ -181,6 +183,39 @@ export function PageTitle({ title, children }: { title: ReactNode; children?: Re
       <h1 className="text-3xl font-semibold">{title}</h1>
       {children && <div className="muted max-w-2xl">{children}</div>}
     </div>
+  );
+}
+
+/**
+ * A page's title and what it says on the left; its tools on the right, in this order: filter, search, then create.
+ * On a narrow screen the tools wrap under the title and stay on the right.
+ */
+export function PageHeader({ title, intro, tools }: { title: ReactNode; intro?: ReactNode; tools?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <PageTitle title={title}>{intro}</PageTitle>
+      {tools && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{tools}</div>}
+    </div>
+  );
+}
+
+/** Search among a page's tools: as tall as the buttons beside it, with its label for assistive technology only. */
+export function ToolSearch(props: SearchFieldProps) {
+  return (
+    <div className="tool-search w-72 max-w-full">
+      <SearchField {...props} />
+    </div>
+  );
+}
+
+/** An action shown as its icon alone: its label names it for assistive technology and shows as a tooltip. */
+export function IconButton({ label, icon: Icon, variant = 'ghost', ...props }: { label: string; icon: LucideIcon } & Omit<ButtonProps, 'children' | 'size'>) {
+  return (
+    <Tooltip content={label}>
+      <Button size="sm" variant={variant} aria-label={label} className="icon-button" {...props}>
+        <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+      </Button>
+    </Tooltip>
   );
 }
 

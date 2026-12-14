@@ -60,3 +60,22 @@ button.link {
   font: inherit;
   cursor: pointer;
 }
+
+/* An icon alone: Arc's small button, made square. Two classes, so it outranks the button's own size. */
+.icon-button.icon-button {
+  width: var(--control-height-sm);
+  padding-inline: 0;
+}
+
+/* Search among a page's tools: as tall as the buttons beside it; its label is for assistive technology only. */
+.tool-search label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tool-search > div > div {
+  min-height: var(--control-height-sm);
+}
