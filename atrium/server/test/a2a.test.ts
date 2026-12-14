@@ -60,7 +60,15 @@ describe('reading an Agent Card', () => {
       capabilities: { extensions: [{ uri: 'https://entente.example/draft', params: { hub_claims: ['hub.example:clm_1'] } }] },
       metadata: { hub_claims: ['hub.example:clm_2', 42] },
     });
-    expect(card).toMatchObject({ entente: true, claims: ['hub.example:clm_1', 'hub.example:clm_2'] });
+    expect(card).toMatchObject({ entente: true, relations: null, claims: ['hub.example:clm_1', 'hub.example:clm_2'] });
+  });
+
+  it('reads the relations endpoint from the Entente extension only', () => {
+    const card = (extensions: unknown[], metadata = {}) => readCard({ name: 'Sales', url: 'https://x.example/a2a', capabilities: { extensions }, metadata });
+    expect(card([{ uri: 'https://entente.example/draft', params: { relations_endpoint: ' https://x.example/relations ' } }])).toMatchObject({ relations: 'https://x.example/relations' });
+    expect(card([{ uri: 'https://other.example/ext', params: { relations_endpoint: 'https://x.example/relations' } }])).toMatchObject({ entente: false, relations: null });
+    expect(card([], { relations_endpoint: 'https://x.example/relations' })).toMatchObject({ relations: null });
+    expect(card([{ uri: 'https://entente.example/draft', params: { relations_endpoint: 42 } }])).toMatchObject({ entente: true, relations: null });
   });
 
   it('says why a card cannot be used', () => {
@@ -177,6 +185,16 @@ describe('registering an A2A agent', () => {
     agent.set({ name: '' });
     expect((await put({ card_url: agent.cardUrl }, 422)).message).toBe('That is not an Agent Card: it has no name.');
     agent.set({ name: 'Supplier sales' });
+  });
+
+  it('keeps the relations endpoint the card names, under the rules of its endpoint', async () => {
+    const put = (status = 200) => dana.call(`/api/agents/${sales.agent.id}/endpoint`, { card_url: agent.cardUrl }, { method: 'PUT', status });
+    agent.extension({ relations_endpoint: 'ftp://x.example/relations' });
+    expect(await put(400)).toMatchObject({ error: 'invalid_url', message: "The card's relations_endpoint must use https." });
+    agent.extension({ relations_endpoint: `${agent.base}/relations#here` });
+    expect((await put()).endpoint.card).toMatchObject({ entente: true, relations_endpoint: `${agent.base}/relations` });
+    agent.extension({ relations_endpoint: null });
+    expect((await put()).endpoint.card).toMatchObject({ entente: true, relations_endpoint: null });
   });
 
   it('is the owner’s alone, and pauses', async () => {

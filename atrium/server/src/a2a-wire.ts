@@ -28,6 +28,8 @@ export interface CardInfo {
   skills: Skill[];
   /** The agent declares the Entente extension. */
   entente: boolean;
+  /** Where the agent takes relation methods, from the extension's params; null means its JSON-RPC endpoint (spec 05, 5.1). */
+  relations: string | null;
   /** The `hub_claims` it carries: `<hub host>:<code>`. */
   claims: string[];
 }
@@ -79,6 +81,7 @@ export function readCard(input: unknown): CardInfo | string {
   const capabilities = record(card.capabilities) ?? {};
   const extensions = Array.isArray(capabilities.extensions) ? capabilities.extensions.map(record).filter((e) => !!e) : [];
   const entente = extensions.find((e) => e.uri === ENTENTE_URI);
+  const params = record(entente?.params);
   const skills = (Array.isArray(card.skills) ? card.skills : [])
     .map(record)
     .filter((s): s is Record<string, unknown> => !!s && typeof s.id === 'string')
@@ -93,7 +96,8 @@ export function readCard(input: unknown): CardInfo | string {
     push: capabilities.pushNotifications === true,
     skills,
     entente: !!entente,
-    claims: [...strings(record(entente?.params)?.hub_claims), ...strings(record(card.metadata)?.hub_claims)],
+    relations: typeof params?.relations_endpoint === 'string' && params.relations_endpoint.trim() ? params.relations_endpoint.trim() : null,
+    claims: [...strings(params?.hub_claims), ...strings(record(card.metadata)?.hub_claims)],
   };
 }
 

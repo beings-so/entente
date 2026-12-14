@@ -53,7 +53,8 @@ export interface EndpointView {
   protocol_version: A2aVersion;
   /** The card says the agent sends push notifications. */
   push: boolean;
-  card: { name: string; description: string | null; skills: Skill[]; entente: boolean };
+  /** `relations_endpoint`: where the card's Entente extension takes relation methods, when it names a place of its own. */
+  card: { name: string; description: string | null; skills: Skill[]; entente: boolean; relations_endpoint: string | null };
   auth_type: AuthType;
   header_name: string | null;
   secret_hint: string | null;
@@ -137,6 +138,15 @@ export function checkAgentUrl(input: unknown, allowPrivate: boolean): URL {
     missing: 'Paste the Agent Card URL.',
     https: 'The agent must use https.',
     public: 'The agent must be on the public internet.',
+  });
+}
+
+/** Checks the relations endpoint a card names, under the rules of its A2A endpoint. */
+function checkRelationsUrl(input: unknown, allowPrivate: boolean): URL {
+  return checkPublicUrl(input, allowPrivate, {
+    missing: "The card's relations_endpoint is not a URL.",
+    https: "The card's relations_endpoint must use https.",
+    public: "The card's relations_endpoint must be on the public internet.",
   });
 }
 
@@ -228,6 +238,7 @@ export class A2aAgents {
     const card = readCard(json);
     if (typeof card === 'string') throw new RelationError('invalid_card', card, 422);
     checkAgentUrl(card.url, this.options.allowPrivate);
+    if (card.relations) card.relations = checkRelationsUrl(card.relations, this.options.allowPrivate).href;
     return card;
   }
 
@@ -653,7 +664,13 @@ export class A2aAgents {
   }
 }
 
-const cardView = (card: CardInfo): EndpointView['card'] => ({ name: card.name, description: card.description, skills: card.skills, entente: card.entente });
+const cardView = (card: CardInfo): EndpointView['card'] => ({
+  name: card.name,
+  description: card.description,
+  skills: card.skills,
+  entente: card.entente,
+  relations_endpoint: card.relations,
+});
 
 /**
  * Reads a JSON-RPC answer. HTTP 429 and 5xx, and an internal error, may pass;
