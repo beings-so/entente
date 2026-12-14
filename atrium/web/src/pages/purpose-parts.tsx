@@ -334,7 +334,7 @@ export function AsksDialog({ relation: r, onClose, onDone }: { relation: Relatio
  * it carries go from now on, trust the agent under this relation after its
  * first messages, or block it.
  */
-export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outcome: string) => void }) {
+export function HeldCard({ held: h, onDone, bare }: { held: HeldMessage; onDone: (outcome: string) => void; /** Without its panel, inside a dialog. */ bare?: boolean }) {
   const now = useNow(30000);
   const [limit, setLimit] = useState('none');
   const [busy, setBusy] = useState<string | null>(null);
@@ -385,7 +385,7 @@ export function HeldCard({ held: h, onDone }: { held: HeldMessage; onDone: (outc
   }
 
   return (
-    <article className="panel space-y-3 p-4" aria-label={th.label(h.kind, sender)}>
+    <article className={bare ? 'space-y-3' : 'panel space-y-3 p-4'} aria-label={th.label(h.kind, sender)}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {h.from && <PartyChip party={h.from} compact />}
         <span className="muted">→</span>

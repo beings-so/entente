@@ -39,10 +39,11 @@ type Nav = Messages['shell']['nav'];
 type Item = { id: string; href: string; label: keyof Omit<Nav, 'label' | 'connections' | 'waiting'>; icon: LucideIcon; match: (path: string) => boolean };
 
 const YOURS: Item[] = [
+  // What waits for the person comes first: it is where they act.
+  { id: 'needs-you', href: '/needs-you', label: 'needsYou', icon: Inbox, match: (p) => p === '/needs-you' },
   { id: 'agents', href: '/', label: 'myAgents', icon: Bot, match: (p) => p === '/' || p.startsWith('/agents') },
   { id: 'routines', href: '/routines', label: 'routines', icon: Workflow, match: (p) => p.startsWith('/routines') },
   { id: 'conversations', href: '/conversations', label: 'conversations', icon: MessagesSquare, match: (p) => p.startsWith('/conversations') },
-  { id: 'needs-you', href: '/needs-you', label: 'needsYou', icon: Inbox, match: (p) => p === '/needs-you' },
 ];
 const CONNECTIONS: Item[] = [
   { id: 'network', href: '/network', label: 'network', icon: Waypoints, match: (p) => p === '/network' },

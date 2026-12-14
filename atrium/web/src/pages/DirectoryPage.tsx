@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Bot, Building2, KeyRound, LayoutGrid, Plus, Tag, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Bot, Building2, KeyRound, LayoutGrid, Plus, Tag, UserRound, Users, Workflow, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { SearchField } from '@/components/arc/search-field/search-field';
 import { FilterToolbar, type FilterChip, type FilterField } from '@/components/arc/filter-toolbar/filter-toolbar';
@@ -14,7 +14,18 @@ import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Textarea } from '@/components/arc/textarea/textarea';
 import type { Messages } from '@/i18n';
-import { api, errorText, platformLabel, type AgentSummary, type DirectoryAgent, type DirectoryOrg, type Group } from '@/lib/api';
+import {
+  api,
+  errorText,
+  platformLabel,
+  type AgentSummary,
+  type DirectoryAgent,
+  type DirectoryOrg,
+  type Group,
+  type PartyInfo,
+  type Routine,
+  type SharedRoutine,
+} from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
@@ -26,19 +37,39 @@ import { DemoSection } from './DemoSection';
 /** What the directory filters by. Each facet keeps what it describes and drops the rest: a platform shows agents only. */
 const FACETS = ['show', 'whose', 'access', 'platform', 'topic'] as const;
 type Facet = (typeof FACETS)[number];
-type Entry = { type: 'org'; org: DirectoryOrg & { role?: Group['role'] } } | { type: 'team'; team: Group } | { type: 'agent'; agent: DirectoryAgent };
+/** A routine the person runs, or one someone shared with them. */
+type DirectoryRoutine = { id: string; name: string; description: string | null; enabled: boolean; mine: boolean; owner: PartyInfo | null };
+type Entry =
+  | { type: 'org'; org: DirectoryOrg & { role?: Group['role'] } }
+  | { type: 'team'; team: Group }
+  | { type: 'agent'; agent: DirectoryAgent }
+  | { type: 'routine'; routine: DirectoryRoutine };
 
 /** Topics match whatever their case or accents, as find_orgs does. */
 const fold = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+/** Whether a row is the person's own: an organization they are in, or their team, agent or routine. */
+function isYours(entry: Entry): boolean {
+  switch (entry.type) {
+    case 'org':
+      return entry.org.member;
+    case 'team':
+      return true;
+    case 'agent':
+      return entry.agent.mine;
+    case 'routine':
+      return entry.routine.mine;
+  }
+}
+
 function matches(entry: Entry, facet: Facet, value: string): boolean {
   switch (facet) {
     case 'show':
-      return value === 'agents' ? entry.type === 'agent' : entry.type !== 'agent';
-    case 'whose': {
-      const yours = entry.type === 'org' ? entry.org.member : entry.type === 'team' || entry.agent.mine;
-      return value === 'yours' ? yours : !yours;
-    }
+      if (value === 'agents') return entry.type === 'agent';
+      if (value === 'routines') return entry.type === 'routine';
+      return entry.type === 'org' || entry.type === 'team';
+    case 'whose':
+      return value === 'yours' ? isYours(entry) : !isYours(entry);
     case 'access': {
       if (entry.type !== 'agent' || entry.agent.mine) return false;
       const { can_message, relation } = entry.agent;
@@ -71,6 +102,7 @@ function facetOptions(facet: Facet, f: Messages['conversations']['directory']['f
       return [
         { value: 'orgs', label: f.show.orgs },
         { value: 'agents', label: f.show.agents },
+        { value: 'routines', label: f.show.routines },
       ];
     case 'whose':
       return [
@@ -130,6 +162,7 @@ export function DirectoryPage() {
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
   const [creating, setCreating] = useState(false);
   const [details, setDetails] = useState<Entry | null>(null);
+  const [routines, setRoutines] = useState<DirectoryRoutine[]>([]);
 
   const load = useCallback(() => {
     api<{ agents: DirectoryAgent[]; orgs: DirectoryOrg[] }>(`/api/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`)
@@ -149,6 +182,17 @@ export function DirectoryPage() {
       .catch(() => {});
   }, []);
   useEffect(loadGroups, [loadGroups]);
+  // Routines: the person's own, and those someone shared with them. The directory searches them here.
+  useEffect(() => {
+    api<{ routines: Routine[]; shared: SharedRoutine[] }>('/api/routines')
+      .then((r) =>
+        setRoutines([
+          ...r.routines.map((x) => ({ id: x.id, name: x.name, description: x.description, enabled: x.enabled, mine: true, owner: null })),
+          ...r.shared.map((x) => ({ id: x.id, name: x.name, description: x.description, enabled: x.enabled, mine: false, owner: x.owner })),
+        ]),
+      )
+      .catch(() => {});
+  }, []);
 
   // The person's role in an organization comes from their groups; the directory does not say it.
   const roles = new Map(groups.map((g) => [g.id, g.role]));
@@ -163,6 +207,7 @@ export function DirectoryPage() {
     ]),
     ...teams.filter((team) => !orgs.some((org) => org.id === team.org_id)).map((team) => ({ type: 'team' as const, team })),
     ...(agents ?? []).map((agent) => ({ type: 'agent' as const, agent })),
+    ...routines.filter((r) => fold(`${r.name} ${r.description ?? ''}`).includes(words)).map((routine) => ({ type: 'routine' as const, routine })),
   ];
   const passes = (entry: Entry, skip?: Facet) => active.every((a) => a.facet === skip || matches(entry, a.facet, a.value));
   const shown = entries.filter((entry) => passes(entry));
@@ -253,7 +298,7 @@ export function DirectoryPage() {
 }
 
 /** One line of the directory's table. The plain fields are what its columns sort by. */
-type Row = { key: string; name: string; type: string; about: string; whose: string; entry: Entry } & Record<string, unknown>;
+type Row = { key: string; name: string; type: string; platform: string; about: string; whose: string; entry: Entry } & Record<string, unknown>;
 
 /** The words a row sorts and shows by, in the person's language. */
 function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => string | null): Row {
@@ -263,16 +308,36 @@ function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => strin
     case 'org': {
       const { org } = entry;
       const about = org.profile.description ?? org.profile.topics.join(' · ');
-      return { key: org.key, name: org.name, type: t.organization, about, whose: org.member ? (org.role ? role(org.role) : t.yours) : '', entry };
+      return { key: org.key, name: org.name, type: t.organization, platform: '', about, whose: org.member ? (org.role ? role(org.role) : t.yours) : '', entry };
     }
     case 'team': {
       const { team } = entry;
       const org = orgName(team.org_id);
-      return { key: team.key, name: team.name, type: t.team, about: org ? t.teamOf(org) : '', whose: role(team.role), entry };
+      return { key: team.key, name: team.name, type: t.team, platform: '', about: org ? t.teamOf(org) : '', whose: role(team.role), entry };
     }
     case 'agent': {
       const { agent } = entry;
-      return { key: agent.key, name: agent.name, type: t.agent, about: agent.description ?? '', whose: agent.mine ? t.yours : (agent.owner_name ?? ''), entry };
+      return {
+        key: agent.key,
+        name: agent.name,
+        type: t.agent,
+        platform: agent.platform ? platformLabel(agent.platform) : '',
+        about: agent.description ?? '',
+        whose: agent.mine ? t.yours : (agent.owner_name ?? ''),
+        entry,
+      };
+    }
+    case 'routine': {
+      const { routine } = entry;
+      return {
+        key: `routine:${routine.id}`,
+        name: routine.name,
+        type: t.routine,
+        platform: '',
+        about: routine.description ?? '',
+        whose: routine.mine ? t.yours : (routine.owner?.name ?? ''),
+        entry,
+      };
     }
   }
 }
@@ -281,10 +346,27 @@ function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => strin
 function pageOf(entry: Entry): string | null {
   if (entry.type === 'org') return entry.org.member ? `/groups/${entry.org.id}` : null;
   if (entry.type === 'team') return `/groups/${entry.team.id}`;
+  // Routines, shared ones too, are started and managed on the routines page.
+  if (entry.type === 'routine') return '/routines';
   return entry.agent.mine ? `/agents/${entry.agent.key.split(':')[1]}` : null;
 }
 
-const TYPE_ICONS: Record<Entry['type'], LucideIcon> = { org: Building2, team: Users, agent: Bot };
+/** What shows under a row's name: its Entente id, or that a routine is paused. */
+function subtitleOf(entry: Entry, paused: string): { text: string; mono: boolean } | null {
+  switch (entry.type) {
+    case 'org':
+      return { text: entry.org.party, mono: true };
+    case 'team':
+      return { text: entry.team.party, mono: true };
+    case 'agent':
+      return { text: entry.agent.id, mono: true };
+    case 'routine':
+      return entry.routine.enabled ? null : { text: paused, mono: false };
+  }
+}
+
+const TYPE_ICONS: Record<Entry['type'], LucideIcon> = { org: Building2, team: Users, agent: Bot, routine: Workflow };
+const TYPE_COLORS = { org: 'violet', team: 'violet', agent: undefined, routine: 'teal' } as const;
 
 /** Arc's table, one row per organization, team or agent. */
 function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (entry: Entry) => void; onAsk: (agent: DirectoryAgent, mode: 'access' | 'connect') => void }) {
@@ -295,10 +377,12 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
       key: 'name',
       label: t.columns.name,
       sortable: true,
+      // A long id truncates.
+      width: 240,
       render: (_v, row) => {
         const Icon = TYPE_ICONS[row.entry.type];
         const page = pageOf(row.entry);
-        const id = row.entry.type === 'org' ? row.entry.org.party : row.entry.type === 'team' ? row.entry.team.party : row.entry.agent.id;
+        const subtitle = subtitleOf(row.entry, tr.routines.paused);
         return (
           <div className="flex min-w-0 items-start gap-2.5">
             <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -310,7 +394,7 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
               ) : (
                 <span className="font-medium">{row.name}</span>
               )}
-              <div className="muted mono truncate">{id}</div>
+              {subtitle && <div className={`muted truncate ${subtitle.mono ? 'mono' : 'text-xs'}`}>{subtitle.text}</div>}
             </div>
           </div>
         );
@@ -322,27 +406,34 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
       sortable: true,
       width: 130,
       render: (_v, row) => (
-        <div className="flex flex-col items-start gap-1">
-          <Badge size="sm" color={row.entry.type === 'agent' ? undefined : 'violet'} outline>
-            {row.type}
-          </Badge>
-          {row.entry.type === 'agent' && row.entry.agent.platform && <span className="muted text-xs">{platformLabel(row.entry.agent.platform)}</span>}
-        </div>
+        <Badge size="sm" color={TYPE_COLORS[row.entry.type]} outline>
+          {row.type}
+        </Badge>
       ),
+    },
+    // Where an agent runs, such as Claude or Grok: a column of its own, apart from what the row is.
+    {
+      key: 'platform',
+      label: t.filters.platform.label,
+      sortable: true,
+      width: 110,
+      render: (_v, row) => (row.platform ? <span className="text-sm">{row.platform}</span> : <span className="muted">–</span>),
     },
     {
       key: 'about',
       label: t.columns.about,
+      // Every column has a width: the table grows to their sum and scrolls on a narrow screen, so About is never squeezed to nothing.
+      width: 220,
       render: (_v, row) => (row.about ? <span className="line-clamp-2 text-sm">{row.about}</span> : <span className="muted">–</span>),
     },
     {
       key: 'whose',
       label: t.filters.whose.label,
       sortable: true,
-      width: 130,
+      width: 120,
       render: (_v, row) => {
         const { entry } = row;
-        const yours = entry.type === 'team' || (entry.type === 'org' ? entry.org.member : entry.agent.mine);
+        const yours = isYours(entry);
         if (!row.whose) return <span className="muted">–</span>;
         return yours ? (
           <Badge size="sm" color="violet">
@@ -359,6 +450,7 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
     columns.push({
       key: 'actions',
       label: '',
+      width: 240,
       render: (_v, row) => {
         const { entry } = row;
         if (pageOf(entry)) return null;
@@ -408,8 +500,8 @@ function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode:
  */
 function DetailsDialog({ entry, onClose, onAsk }: { entry: Entry; onClose: () => void; onAsk: (agent: DirectoryAgent, mode: 'access' | 'connect') => void }) {
   const t = useT().conversations.directory;
-  const title = entry.type === 'org' ? entry.org.name : entry.type === 'team' ? entry.team.name : entry.agent.name;
-  const id = entry.type === 'org' ? entry.org.party : entry.type === 'team' ? entry.team.party : entry.agent.id;
+  const title = entry.type === 'org' ? entry.org.name : entry.type === 'team' ? entry.team.name : entry.type === 'agent' ? entry.agent.name : entry.routine.name;
+  const id = subtitleOf(entry, '')?.text;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent title={title} description={id}>

@@ -291,26 +291,10 @@ export function relationSentence(r: Relation): ReactNode {
   return t.shared.relations.sentence[r.kind](a, b);
 }
 
-/** Relations with the moves the person may make on each. */
-export function RelationList({
-  relations,
-  onChange,
-  empty,
-  mine,
-}: {
-  relations: Relation[];
-  onChange: () => void;
-  empty: string;
-  mine?: Set<string>;
-}) {
+/** Makes a move on a relation, one at a time, and keeps the error of the last one. */
+export function useRelationActions(onChange: () => void) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Relation | null>(null);
-  const t = useT();
-  const tr = t.shared.relations;
-  const [sharing, setSharing] = useState<Relation | null>(null);
-  if (!relations.length) return <p className="muted text-sm">{empty}</p>;
-
   async function act(r: Relation, action: Action) {
     setBusy(`${r.id}:${action}`);
     setError(null);
@@ -323,6 +307,47 @@ export function RelationList({
       setBusy(null);
     }
   }
+  return { busy, error, act, clearError: () => setError(null) };
+}
+
+/** A button for each move the person may make on a relation: accept, reject, withdraw and the rest. */
+export function RelationActions({ relation: r, busy, onAct }: { relation: Relation; busy: string | null; onAct: (r: Relation, action: Action) => void }) {
+  const t = useT();
+  return (
+    <>
+      {r.can.map((action) => (
+        <Button
+          key={action}
+          size="sm"
+          variant={action === 'accept' ? 'primary' : action === 'revoke' || action === 'reject' ? 'danger' : 'secondary'}
+          loading={busy === `${r.id}:${action}`}
+          onClick={() => onAct(r, action)}
+        >
+          {r.kind === 'member_of' && action === 'revoke' ? t.common.actions.remove : t.common.relationActions[action]}
+        </Button>
+      ))}
+    </>
+  );
+}
+
+/** Relations with the moves the person may make on each. */
+export function RelationList({
+  relations,
+  onChange,
+  empty,
+  mine,
+}: {
+  relations: Relation[];
+  onChange: () => void;
+  empty: string;
+  mine?: Set<string>;
+}) {
+  const { busy, error, act } = useRelationActions(onChange);
+  const [editing, setEditing] = useState<Relation | null>(null);
+  const t = useT();
+  const tr = t.shared.relations;
+  const [sharing, setSharing] = useState<Relation | null>(null);
+  if (!relations.length) return <p className="muted text-sm">{empty}</p>;
 
   return (
     <div className="space-y-3">
@@ -364,17 +389,7 @@ export function RelationList({
                   {tr.whatMayBeShared}
                 </Button>
               )}
-              {r.can.map((action) => (
-                <Button
-                  key={action}
-                  size="sm"
-                  variant={action === 'accept' ? 'primary' : action === 'revoke' || action === 'reject' ? 'danger' : 'secondary'}
-                  loading={busy === `${r.id}:${action}`}
-                  onClick={() => act(r, action)}
-                >
-                  {r.kind === 'member_of' && action === 'revoke' ? t.common.actions.remove : t.common.relationActions[action]}
-                </Button>
-              ))}
+              <RelationActions relation={r} busy={busy} onAct={act} />
             </div>
           </li>
         ))}
