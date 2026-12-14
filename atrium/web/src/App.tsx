@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, BookUser, Bot, Building2, Inbox, Languages, MessagesSquare, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
+import { Activity, BookUser, Bot, Inbox, Languages, MessagesSquare, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
 import { SidebarRail, type Crumb, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
@@ -7,7 +7,7 @@ import type { Messages } from '@/i18n';
 import { api, ApiError, type Me } from '@/lib/api';
 import { LOCALES, useLocale, useT } from '@/lib/i18n';
 import { SessionContext } from '@/lib/me';
-import { Link, navigate, useLocation } from '@/lib/router';
+import { Link, navigate, Redirect, useLocation } from '@/lib/router';
 import { useTheme } from '@/lib/theme';
 import { usePolling } from '@/lib/time';
 import { TrailProvider, usePageTrail } from '@/lib/trail';
@@ -18,7 +18,6 @@ import { CallsPage } from '@/pages/CallsPage';
 import { ConsentPage } from '@/pages/ConsentPage';
 import { DirectoryPage } from '@/pages/DirectoryPage';
 import { ConversationsPage } from '@/pages/ConversationsPage';
-import { GroupsPage } from '@/pages/GroupsPage';
 import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
@@ -47,15 +46,15 @@ const YOURS: Item[] = [
 ];
 const CONNECTIONS: Item[] = [
   { id: 'network', href: '/network', label: 'network', icon: Waypoints, match: (p) => p === '/network' },
-  { id: 'directory', href: '/directory', label: 'directory', icon: BookUser, match: (p) => p === '/directory' },
-  { id: 'groups', href: '/groups', label: 'organizations', icon: Building2, match: (p) => p.startsWith('/groups') },
+  // Organizations are in the directory: an organization's page sits under it.
+  { id: 'directory', href: '/directory', label: 'directory', icon: BookUser, match: (p) => p === '/directory' || p.startsWith('/groups') },
 ];
 const OPERATOR: Item[] = [{ id: 'calls', href: '/calls', label: 'allCalls', icon: Activity, match: (p) => p === '/calls' }];
 
 /** The trail after the root until a page names its own: the section, and under it the kind of page a detail page is. */
 function crumbsFor(path: string, item: Item | undefined, t: Messages['shell']): Crumb[] {
   if (/^\/agents\/[^/]+$/.test(path)) return [{ label: t.nav.myAgents, href: '/' }, { label: t.crumbs.agent }];
-  if (/^\/groups\/[^/]+$/.test(path)) return [{ label: t.nav.organizations, href: '/groups' }, { label: t.crumbs.organization }];
+  if (/^\/groups\/[^/]+$/.test(path)) return [{ label: t.nav.directory, href: '/directory' }, { label: t.crumbs.organization }];
   return [{ label: t.nav[item?.label ?? 'myAgents'] }];
 }
 
@@ -103,7 +102,8 @@ function Shell({ path, search }: { path: string; search: string }) {
   ) : path === '/directory' ? (
     <DirectoryPage />
   ) : path === '/groups' ? (
-    <GroupsPage />
+    // The organizations page joined the directory; old links land there.
+    <Redirect to="/directory" />
   ) : path === '/needs-you' ? (
     <NeedsYouPage />
   ) : path === '/calls' && me.operator ? (

@@ -1,5 +1,5 @@
 /**
- * Words of the organization and team pages: the list of organizations and a
+ * Words of the organization and team pages: making an organization, and a
  * single organization or team (people, agents, teams, access).
  */
 import type { Group, Role } from '@/lib/api';
@@ -24,16 +24,13 @@ export const en = {
   /** A role as an option in a role picker. */
   roleOptions: { member: 'Member', admin: 'Admin', owner: 'Owner' } as Record<Role, string>,
   role: 'Role',
-  groupsPage: {
-    title: 'Organizations',
-    intro:
+  newOrg: {
+    title: 'New organization',
+    description:
       'An organization groups people and agents. Teams live inside it. Give a team or the whole organization access to an agent, and every member can use it while they are a member.',
-    newLabel: 'New organization',
-    newPlaceholder: 'Casa Verde',
+    name: 'Name',
+    placeholder: 'Casa Verde',
     create: 'Create organization',
-    loading: 'Loading organizations',
-    emptyTitle: 'No organizations yet',
-    emptyDescription: 'Create one, or open an invitation link someone sent you.',
   },
   groupPage: {
     missing: 'This group does not exist, or you are not a member.',
@@ -135,16 +132,13 @@ export const pt: typeof en = {
   },
   roleOptions: { member: 'Membro', admin: 'Administrador', owner: 'Dono' },
   role: 'Função',
-  groupsPage: {
-    title: 'Organizações',
-    intro:
+  newOrg: {
+    title: 'Nova organização',
+    description:
       'Uma organização reúne pessoas e agentes. As equipes ficam dentro dela. Dê a uma equipe ou à organização inteira acesso a um agente, e cada membro pode usá-lo enquanto for membro.',
-    newLabel: 'Nova organização',
-    newPlaceholder: 'Casa Verde',
+    name: 'Nome',
+    placeholder: 'Casa Verde',
     create: 'Criar organização',
-    loading: 'Carregando organizações',
-    emptyTitle: 'Nenhuma organização ainda',
-    emptyDescription: 'Crie uma ou abra um link de convite que alguém enviou a você.',
   },
   groupPage: {
     missing: 'Este grupo não existe, ou você não é membro dele.',
