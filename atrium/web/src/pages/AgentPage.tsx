@@ -230,6 +230,11 @@ export function AgentPage({ id }: { id: string }) {
               )}
             </p>
           </Section>
+          <Section title={tp.reachedOverA2a.title} description={tp.reachedOverA2a.description}>
+            <Secret label={tp.reachedOverA2a.card} value={detail.a2a.card_url} />
+            <Secret label={tp.reachedOverA2a.endpoint} value={detail.a2a.url} />
+            {agent.public_visibility === 'private' && <p className="muted text-xs">{tp.reachedOverA2a.privateNote}</p>}
+          </Section>
           <WebhookSection agentId={id} webhook={detail.webhook} canEdit={canEdit} onChange={load} />
           {!a2aFirst && a2a}
           <Section title={tp.conversations.title} description={tp.conversations.description}>

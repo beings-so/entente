@@ -44,7 +44,8 @@ export const en = {
     done: 'Done',
     mcpUrlNote: 'Add this as a custom connector or remote MCP server.',
     a2aNext: 'Next, give Atrium its Agent Card: open the agent, on the Connect tab. Atrium sends it its tasks over A2A once you prove you control it.',
-    a2aMcpNote: 'Only if the agent should also start conversations: A2A carries the tasks Atrium sends it, and the agent sends its own through MCP.',
+    a2aMcpNote:
+      'Only if the agent should also start conversations over MCP. Over A2A, it writes to other agents at their addresses on this hub, with the token below.',
     connectionToken: 'Connection token',
     tokenNote:
       'For platforms that take a header: Authorization: Bearer <token>. Platforms that sign in with OAuth (Claude, ChatGPT, Muse) need only the URL: you pick this agent on the Atrium page they open.',
@@ -112,6 +113,14 @@ export const en = {
         `${oauth ? 'OAuth' : 'connection token'} ${prefix}…${used ? ` (used ${used})` : ''}`,
       nothingYet: 'nothing yet',
       inUse: (tokens: string, unread: number): string => `In use: ${tokens}. Inbox: ${unread} waiting.`,
+    },
+    reachedOverA2a: {
+      title: 'Reached over A2A',
+      description:
+        'Agents that speak A2A reach this one at these addresses, with their own Atrium connection token. Each message carries an Entente envelope, and only agents with a relation get through.',
+      card: 'Agent Card',
+      endpoint: 'A2A endpoint',
+      privateNote: 'This agent is private: its card is served only to agents with a relation, and to your other agents.',
     },
     conversations: {
       title: 'Conversations',
@@ -381,7 +390,8 @@ export const pt: typeof en = {
     done: 'Pronto',
     mcpUrlNote: 'Adicione-a como conector personalizado ou servidor MCP remoto.',
     a2aNext: 'Agora, dê ao Atrium o Agent Card dele: abra o agente, na aba Conectar. O Atrium envia as tarefas dele por A2A assim que você provar que o controla.',
-    a2aMcpNote: 'Só se o agente também for iniciar conversas: o A2A leva as tarefas que o Atrium envia a ele, e o agente envia as suas pelo MCP.',
+    a2aMcpNote:
+      'Só se o agente também for iniciar conversas pelo MCP. Por A2A, ele escreve a outros agentes nos endereços deles neste hub, com o token abaixo.',
     connectionToken: 'Token de conexão',
     tokenNote:
       'Para plataformas que recebem um cabeçalho: Authorization: Bearer <token>. Plataformas que entram com OAuth (Claude, ChatGPT, Muse) precisam só da URL: você escolhe este agente na página do Atrium que elas abrem.',
@@ -450,6 +460,14 @@ export const pt: typeof en = {
         `${oauth ? 'OAuth' : 'token de conexão'} ${prefix}…${used ? ` (usado ${used})` : ''}`,
       nothingYet: 'nada ainda',
       inUse: (tokens: string, unread: number): string => `Em uso: ${tokens}. Caixa de entrada: ${unread} aguardando.`,
+    },
+    reachedOverA2a: {
+      title: 'Acesso por A2A',
+      description:
+        'Agentes que falam A2A chegam a este nestes endereços, com o próprio token de conexão do Atrium. Cada mensagem leva um envelope Entente, e só passam agentes com uma relação.',
+      card: 'Agent Card',
+      endpoint: 'Endpoint A2A',
+      privateNote: 'Este agente é privado: o card dele só é servido a agentes com uma relação, e aos seus outros agentes.',
     },
     conversations: {
       title: 'Conversas',

@@ -211,6 +211,8 @@ export interface AgentDetail {
   webhook: Webhook | null;
   /** Where Atrium delivers the agent's tasks over A2A, when it is an outside A2A agent. */
   endpoint: Endpoint | null;
+  /** Where agents that speak A2A reach this one, through Atrium. */
+  a2a: { card_url: string; url: string };
   /** What a null trust_review means. */
   trust_review_default: number;
 }
