@@ -185,14 +185,17 @@ export function PageTitle({ title, children }: { title: ReactNode; children?: Re
 }
 
 /**
- * A page's title and what it says on the left; its tools on the right, in this order: filter, search, then create.
- * On a narrow screen the tools wrap under the title and stay on the right.
+ * A page's title with its tools on the same line, on the right, in this order: filter, search, then create; what the page
+ * says goes under both. On a narrow screen the tools wrap under the title and stay on the right.
  */
 export function PageHeader({ title, intro, tools }: { title: ReactNode; intro?: ReactNode; tools?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <PageTitle title={title}>{intro}</PageTitle>
-      {tools && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{tools}</div>}
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h1 className="text-3xl font-semibold">{title}</h1>
+        {tools && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{tools}</div>}
+      </div>
+      {intro && <div className="muted max-w-2xl">{intro}</div>}
     </div>
   );
 }
