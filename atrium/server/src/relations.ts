@@ -254,12 +254,13 @@ export class Relations {
       if (isGroupKey(from) && isGroupKey(to)) {
         throw new RelationError('invalid_parties', 'A relation between two groups is not defined in Entente 0.1.');
       }
-      if (!GROUP_KINDS.includes(kind) && (isGroupKey(from) || isGroupKey(to))) {
-        throw new RelationError('invalid_parties', `${kind} needs one accountable party on each side, never a group.`);
-      }
       // Decisions and delegated work come from agents: a person decides in Needs you, and only agents get tasks.
+      // Checked before groups: the spec lets an organization authorize (2.10), Atrium does not yet.
       if ((kind === 'authorizes' || kind === 'reviews') && (a.kind !== 'agent' || b.kind !== 'agent')) {
         throw new RelationError('invalid_parties', `${kind} is between two agents. A person already decides on their agents' requests in Needs you.`);
+      }
+      if (!GROUP_KINDS.includes(kind) && (isGroupKey(from) || isGroupKey(to))) {
+        throw new RelationError('invalid_parties', `${kind} needs one accountable party on each side, never a group.`);
       }
       if (kind === 'delegates' && b.kind !== 'agent') throw new RelationError('invalid_parties', 'delegates hands tasks to an agent.');
     } else {
