@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Building2, Bot, User, Users, type LucideIcon } from 'lucide-react';
+import { Ban, Bot, Building2, Check, Database, Info, MessageCircleQuestion, Pause, Play, Undo2, User, UserMinus, Users, X, type LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/arc/badge/badge';
 import { Button, type ButtonProps } from '@/components/arc/button/button';
 import { SearchField, type SearchFieldProps } from '@/components/arc/search-field/search-field';
@@ -133,11 +133,9 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
     {
       key: 'id',
       label: '',
-      width: 90,
+      width: 56,
       render: (_v, r) => (
-        <Button size="sm" variant="ghost" onClick={() => setSelected(r)}>
-          {t.common.actions.details}
-        </Button>
+        <IconButton label={t.common.actions.details} icon={Info} onClick={() => setSelected(r)} />
       ),
     },
   ];
@@ -209,15 +207,24 @@ export function ToolSearch(props: SearchFieldProps) {
 }
 
 /** An action shown as its icon alone: its label names it for assistive technology and shows as a tooltip. */
-export function IconButton({ label, icon: Icon, variant = 'ghost', ...props }: { label: string; icon: LucideIcon } & Omit<ButtonProps, 'children' | 'size'>) {
+export function IconButton({
+  label,
+  icon: Icon,
+  danger,
+  variant = 'ghost',
+  ...props
+}: { label: string; icon: LucideIcon; danger?: boolean } & Omit<ButtonProps, 'children' | 'size'>) {
   return (
     <Tooltip content={label}>
-      <Button size="sm" variant={variant} aria-label={label} className="icon-button" {...props}>
+      <Button size="sm" variant={variant} aria-label={label} className={danger ? 'icon-button icon-button-danger' : 'icon-button'} {...props}>
         <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
       </Button>
     </Tooltip>
   );
 }
+
+/** The icon for each move on a relation. Revoking a membership removes the member. */
+const RELATION_ICONS: Record<Action, LucideIcon> = { accept: Check, reject: X, withdraw: Undo2, suspend: Pause, resume: Play, revoke: Ban };
 
 export function Section({ title, description, action, children }: { title: string; description?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
@@ -321,22 +328,24 @@ export function useRelationActions(onChange: () => void) {
   return { busy, error, act, clearError: () => setError(null) };
 }
 
-/** A button for each move the person may make on a relation: accept, reject, withdraw and the rest. */
+/** An icon for each move the person may make on a relation: accept, reject, withdraw and the rest. */
 export function RelationActions({ relation: r, busy, onAct }: { relation: Relation; busy: string | null; onAct: (r: Relation, action: Action) => void }) {
   const t = useT();
   return (
     <>
-      {r.can.map((action) => (
-        <Button
-          key={action}
-          size="sm"
-          variant={action === 'accept' ? 'primary' : action === 'revoke' || action === 'reject' ? 'danger' : 'secondary'}
-          loading={busy === `${r.id}:${action}`}
-          onClick={() => onAct(r, action)}
-        >
-          {r.kind === 'member_of' && action === 'revoke' ? t.common.actions.remove : t.common.relationActions[action]}
-        </Button>
-      ))}
+      {r.can.map((action) => {
+        const removes = r.kind === 'member_of' && action === 'revoke';
+        return (
+          <IconButton
+            key={action}
+            label={removes ? t.common.actions.remove : t.common.relationActions[action]}
+            icon={removes ? UserMinus : RELATION_ICONS[action]}
+            danger={action === 'revoke' || action === 'reject'}
+            loading={busy === `${r.id}:${action}`}
+            onClick={() => onAct(r, action)}
+          />
+        );
+      })}
     </>
   );
 }
@@ -389,17 +398,9 @@ export function RelationList({
                 {r.note ? ` · “${r.note}”` : ''}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {(r.edit_asks?.from || r.edit_asks?.to) && (
-                <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>
-                  {tr.whatTheyMayAsk}
-                </Button>
-              )}
-              {r.kind !== 'member_of' && (r.edit_data?.from || r.edit_data?.to) && (
-                <Button size="sm" variant="ghost" onClick={() => setSharing(r)}>
-                  {tr.whatMayBeShared}
-                </Button>
-              )}
+            <div className="flex flex-wrap gap-1">
+              {(r.edit_asks?.from || r.edit_asks?.to) && <IconButton label={tr.whatTheyMayAsk} icon={MessageCircleQuestion} onClick={() => setEditing(r)} />}
+              {r.kind !== 'member_of' && (r.edit_data?.from || r.edit_data?.to) && <IconButton label={tr.whatMayBeShared} icon={Database} onClick={() => setSharing(r)} />}
               <RelationActions relation={r} busy={busy} onAct={act} />
             </div>
           </li>
