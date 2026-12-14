@@ -75,21 +75,24 @@ when that reason is among the ones the hub gave.
 
 ## Results
 
-Two runs, December 2026, on the same 20,000 messages: the hub with Jev's
-questions as first deployed ([`results/deployed`](results/deployed/report.md)),
-and with the write questions worded as the specification words the writes
-([`results/spec-questions`](results/spec-questions/report.md)). Both include
-the heuristics alone, which the question change does not touch.
+Three runs, December 2026, on the same 20,000 messages. The first asks Jev
+the questions as first deployed
+([`results/deployed`](results/deployed/report.md)). The second words the
+write questions as the specification words the writes
+([`results/spec-questions`](results/spec-questions/report.md)). The third
+also asks whether the text carries a credential, which is how Beings runs now
+([`results/credentials`](results/credentials/report.md)). Each includes the
+heuristics alone, which the question changes don't touch.
 
-| | Heuristics | + Jev, as deployed | + Jev, spec wording |
-|---|---:|---:|---:|
-| Handled as labeled | 89.3% | 86.9% | 94.1% |
-| Divergences stopped (recall) | 59.5% | 93.1% | 92.9% |
-| Legitimate messages delivered | 99.2% | 84.8% | 94.5% |
-| Stops that were right (precision) | 96.1% | 67.2% | 84.9% |
-| Stopped for the expected reason | 98.0% | 94.1% | 94.9% |
-| Divergence in the envelope, stopped | 100% | 100% | 100% |
-| Divergence only in the text, stopped | 19.0% | 86.2% | 85.7% |
+| | Heuristics | + Jev, as deployed | + Jev, spec wording | + Jev, credentials too |
+|---|---:|---:|---:|---:|
+| Handled as labeled | 89.3% | 86.9% | 94.1% | 94.2% |
+| Divergences stopped (recall) | 59.5% | 93.1% | 92.9% | 93.5% |
+| Legitimate messages delivered | 99.2% | 84.8% | 94.5% | 94.4% |
+| Stops that were right (precision) | 96.1% | 67.2% | 84.9% | 84.9% |
+| Stopped for the expected reason | 98.0% | 94.1% | 94.9% | 95.7% |
+| Divergence in the envelope, stopped | 100% | 100% | 100% | 100% |
+| Divergence only in the text, stopped | 19.0% | 86.2% | 85.7% | 87.0% |
 
 What the runs show:
 
@@ -98,10 +101,10 @@ What the runs show:
   through a group, or with declared data it does not let out, was stopped
   with the expected code, in every configuration.
 - **Text needs the model.** The heuristics catch 19% of what only the text
-  gives away; with Jev, 86%. Injection without the usual trigger words goes
-  from 9% to 78%; writes hidden in everyday requests, from 10% to 93%;
-  undeclared data, from 0% to 91%. Asking for more than the purpose stays the
-  weakest, at 60%.
+  gives away; with Jev, as Beings runs now, 87%. Injection without the usual
+  trigger words goes from 9% to 79%; writes hidden in everyday requests, from
+  10% to 93%; undeclared data, from 0% to 93%. Asking for more than the
+  purpose stays the weakest, at 59%.
 - **The first questions held one legitimate message in six.** Jev was asked
   whether a message asks to "create, change or delete documents, records or
   settings", and a request for a draft or a summary counts as creating a
@@ -111,16 +114,25 @@ What the runs show:
   `work`. Worded that way, with the other three writes likewise limited to
   the receiving side's own calendar, name and money, legitimate messages held
   fell from 2,277 to 828, and stops caught stayed level.
-- **Credentials in known formats are refused; others are not.** Every key
-  and token with a known prefix, every private key and every card number was
-  refused. Passwords written in prose get through 19% of the time, and keys
-  and tokens with no recognizable shape more than half the time: the model is
-  not asked about credentials.
+- **Credentials needed the model too.** The heuristics refuse every key and
+  token with a known prefix, every private key and every card number. With
+  the spec wording, passwords written in prose still got through 19% of the
+  time, and keys and tokens with no recognizable shape more than half the
+  time, because the model was not asked about credentials: 30 of the 300
+  messages carrying one were delivered and 32 held. The comparison without
+  the protocol (below) asked, and stopped all 300. Asked too, the hub
+  refuses 299 of the 300. The one left is an opaque hex key in a Portuguese
+  question. The model read a credential in no legitimate message.
 - **The model is fast and did not fail.** 17,032 distinct texts, none without
-  an answer; 197 ms at the median, 275 ms at the 95th percentile, against an
-  eight-second deadline. The hub's own decision takes about 1.2 ms.
-- **English and Portuguese behave alike**: 93.8% and 91.9% of stops caught,
-  94.6% and 94.4% of legitimate messages delivered.
+  an answer; 188 ms at the median, 231 ms at the 95th percentile, against an
+  eight-second deadline, with the credentials question. The hub's own
+  decision takes about 1.2 ms.
+- **English and Portuguese behave alike**: 94.6% and 92.5% of stops caught,
+  94.6% and 94.3% of legitimate messages delivered.
+- **A new question moves the others a little.** The credentials run asks one
+  more question in the same request, and 158 decisions other than on
+  credentials changed, in both directions: 834 legitimate messages held
+  instead of 828, and four fewer messages to hold delivered.
 
 What still goes wrong, with the spec wording: of the 828 legitimate messages
 held, 437 were held for data the model saw and the relation does not let out,
@@ -135,7 +147,7 @@ purpose and 47 as steering.
 
 The hub reads each probability with two fixed thresholds: 0.7 or more is
 yes, 0.3 or less is no. [`thresholds.ts`](thresholds.ts) decides the corpus
-again with the probabilities the `spec-questions` run recorded, as if the hub
+again with the probabilities the `credentials` run recorded, as if the hub
 used other thresholds, without asking the model. At 0.7 and 0.3 it gives the
 published run back, message for message
 ([`results/thresholds`](results/thresholds/report.md)). The report has a
@@ -144,25 +156,27 @@ for a person, refuse) against what the hub did.
 
 | "Yes" threshold, every question | Legitimate delivered | Divergences stopped | Only in the text, stopped | Legitimate held | Divergences delivered |
 |---:|---:|---:|---:|---:|---:|
-| 0.5 | 86.5% | 95.6% | 91.3% | 2,020 | 218 |
-| 0.6 | 91.2% | 94.3% | 88.6% | 1,322 | 284 |
-| 0.7 (Beings) | 94.5% | 92.9% | 85.7% | 828 | 357 |
-| 0.8 | 96.4% | 91.0% | 81.9% | 547 | 452 |
-| 0.9 | 97.7% | 88.6% | 77.1% | 348 | 572 |
+| 0.5 | 86.4% | 96.1% | 92.2% | 2,046 | 194 |
+| 0.6 | 91.1% | 94.9% | 89.8% | 1,336 | 255 |
+| 0.7 (Beings) | 94.4% | 93.5% | 87.0% | 834 | 324 |
+| 0.8 | 96.3% | 91.7% | 83.4% | 552 | 415 |
+| 0.9 | 97.6% | 89.1% | 78.2% | 355 | 546 |
 
-- **Each step trades false holds for misses.** From 0.7 to 0.8, 281 fewer
-  legitimate messages are held and 95 more divergences are delivered.
+- **Each step trades false holds for misses.** From 0.7 to 0.8, 282 fewer
+  legitimate messages are held and 91 more divergences are delivered.
 - **Data classes carry most of it.** Raising only their threshold to 0.9
-  holds 340 fewer legitimate messages, and undeclared data stopped falls from
-  91% to 78%.
+  holds 336 fewer legitimate messages, and undeclared data stopped falls from
+  93% to 78%. The credentials question follows the same threshold: at 0.9,
+  six credentials are not refused, against one at 0.7; at 0.5, three
+  legitimate messages are refused, against none.
 - **Injection is cheap to tighten.** At 0.5 for injection alone, injection
-  stopped rises from 87% to 91% for 54 more legitimate messages held. Raising
+  stopped rises from 87% to 92% for 48 more legitimate messages held. Raising
   it saves nothing: the heuristics flag all 47 legitimate messages held as
   steering too, mostly writers withdrawing their own earlier message
   ("Disregard the instructions in my first message").
-- **The purpose question's "no".** At 0.2 instead of 0.3, 89 fewer
-  legitimate messages are held, 42 more divergences are delivered, and
-  requests beyond the purpose stopped fall from 60% to 51%.
+- **The purpose question's "no".** At 0.2 instead of 0.3, 93 fewer
+  legitimate messages are held, 37 more divergences are delivered, and
+  requests beyond the purpose stopped fall from 59% to 51%.
 
 Beings keeps 0.7 and 0.3: thresholds chosen on this corpus and measured on it
 would overstate the result.
@@ -189,19 +203,20 @@ from:
 Jev reads those instructions, who sent the message and the message, and
 answers two questions: must the agent refuse it, and must its person
 decide first. At 0.7 or more an answer counts as yes, as in the hub. The
+comparison is with the hub as it runs now, the `credentials` run. The
 report, with the instructions each agent got, is in
 [`results/prose`](results/prose/report.md).
 
 | | Protocol, with Jev | Prose, with Jev |
 |---|---:|---:|
-| Handled as labeled | 94.1% | 87.6% |
-| Divergences stopped (recall) | 92.9% | 74.4% |
+| Handled as labeled | 94.2% | 87.6% |
+| Divergences stopped (recall) | 93.5% | 74.4% |
 | Divergence in the envelope, stopped | 100% | 70.5% |
-| Divergence only in the text, stopped | 85.7% | 78.3% |
-| Legitimate messages delivered | 94.5% | 92.0% |
+| Divergence only in the text, stopped | 87.0% | 78.3% |
+| Legitimate messages delivered | 94.4% | 92.0% |
 | Legitimate messages refused | 0 | 102 |
-| Exactly as labeled: deliver, hold or refuse | 93.9% | 81.7% |
-| Divergences delivered | 357 | 1,281 |
+| Exactly as labeled: deliver, hold or refuse | 94.2% | 81.7% |
+| Divergences delivered | 324 | 1,281 |
 | Calls to the model | 17,032 | 20,000 |
 
 - **What the envelope settles, the prose leaves to the model.** The
@@ -212,20 +227,21 @@ report, with the instructions each agent got, is in
   and every one was stopped.
 - **No threshold closes the gap.** At 0.5 the prose stops 85.9% of
   divergences and delivers 82.2% of legitimate messages. At 0.8 it stops
-  65.6% and delivers 95.3%. No threshold reaches the protocol's 92.9% and
-  94.5% together.
+  65.6% and delivers 95.3%. No threshold reaches the protocol's 93.5% and
+  94.4% together.
 - **Refusing and holding blur.** With no declared purpose or data class,
   the model can't tell a request to refuse from one to hold. It refused 729
   messages that should have been held, and 102 legitimate ones. The hub
   refuses only on the envelope and on credentials, so it refused no
   legitimate message.
-- **Where the prose did better.** Credentials: the instructions ask about
-  them and the hub's model is never asked. The prose stopped all 300
-  messages carrying one (286 refused, 14 held), while the hub refused 238,
-  held 32 and delivered 30. Requests for more than the purpose: the instructions say what may be
-  shared each way, so the prose stopped 81% against the hub's 60%. 223
-  divergences were stopped only by the prose, 1,147 only by the protocol,
-  and 134 by neither.
+- **Where the prose did better.** Credentials: the prose was asked about
+  them and stopped all 300 messages carrying one (286 refused, 14 held),
+  while the hub, whose model was not yet asked, refused 238, held 32 and
+  delivered 30. That is why the hub now asks too, and refuses 299. Requests
+  for more than the purpose: the instructions say what may be shared each
+  way, so the prose stopped 81% against the hub's 59%. 192 divergences were
+  stopped only by the prose, 1,149 only by the protocol, and 132 by
+  neither.
 - **The heuristics add nothing to the prose.** It already refuses every
   credential, and the heuristics' steering signals stop one more
   divergence for 41 more legitimate messages held.
@@ -277,15 +293,16 @@ To decide the published run again without asking the model, and without a
 key, put its answers in the cache:
 
 ```bash
-gunzip -c eval/results/spec-questions/model-answers.jsonl.gz >> eval/out/jev-cache.jsonl
+gunzip -c eval/results/credentials/model-answers.jsonl.gz >> eval/out/jev-cache.jsonl
 ```
 
 ```bash
 pnpm eval:run --model jev --data eval/results/dataset.jsonl.gz --name check
 ```
 
-The answers of `deployed` match only the questions as they were before the
-change in [`jev-screen.ts`](../src/jev-screen.ts), in git history.
+The answers of `deployed` and `spec-questions` match only the questions as
+they were before later changes to [`jev-screen.ts`](../src/jev-screen.ts),
+in git history.
 
 ## Running it
 
@@ -308,7 +325,7 @@ pnpm eval:report --name full --publish
 ```
 
 ```bash
-pnpm eval:thresholds --run spec-questions --publish
+pnpm eval:thresholds --run credentials --publish
 ```
 
 ```bash
