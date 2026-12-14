@@ -24,32 +24,34 @@ describe('demo data', () => {
     expect(await op.call('/api/demo')).toMatchObject({ exists: false, org: null });
   });
 
-  it('makes an organization with teams, people, agents and relations, owned by the operator', async () => {
+  it('makes organizations with teams, people, agents and relations, owned by the operator', async () => {
     const made = await op.call('/api/demo', {});
-    expect(made).toMatchObject({ exists: true, org: { name: 'Meridian Demo Co.' }, people: 8, agents: 8, relations: 11 });
+    expect(made).toMatchObject({ exists: true, org: { name: 'Meridian Demo Co.' }, teams: 11, people: 23, agents: 23, relations: 37 });
+    expect(made.orgs.map((o: { name: string }) => o.name)).toEqual(['Meridian Demo Co.', 'Northwind Supply', 'Harbor Legal', 'Lumen Clinic', 'Brightpath Recruiting']);
 
     const { groups } = await op.call('/api/groups');
-    const names = groups.map((g: { name: string }) => g.name).sort();
-    expect(names).toEqual(['Engineering', 'Finance', 'Meridian Demo Co.', 'People', 'Sales']);
-    expect(groups.find((g: { kind: string }) => g.kind === 'org').role).toBe('owner');
+    const orgs = groups.filter((g: { kind: string }) => g.kind === 'org');
+    expect(orgs).toHaveLength(5);
+    for (const org of orgs) expect(org.role).toBe('owner');
+    expect(groups.filter((g: { kind: string }) => g.kind === 'team')).toHaveLength(11);
 
     // Every non-membership relation is active, trusted, and between demo parties.
     expect(await count("select count(*) as n from relations where kind <> 'member_of' and state <> 'active'")).toBe(0);
     expect(await count("select count(*) as n from relations where kind <> 'member_of' and (from_trusted_at is null or to_trusted_at is null)")).toBe(0);
-    expect(await count("select count(*) as n from agents where trust_review = 0 and last_seen_at is not null and description is not null")).toBe(8);
+    expect(await count("select count(*) as n from agents where trust_review = 0 and last_seen_at is not null and description is not null")).toBe(23);
 
     // Its members see how the demo's agents are connected, not only their own relations.
     const net = await op.call('/api/network');
     expect(net.nodes.length).toBeGreaterThan(12);
     const kinds = net.edges.map((e: { kind: string }) => e.kind);
     for (const kind of ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes']) expect(kinds).toContain(kind);
-    expect(kinds.filter((k: string) => k !== 'member_of' && k !== 'owns' && k !== 'part_of')).toHaveLength(11);
+    expect(kinds.filter((k: string) => k !== 'member_of' && k !== 'owns' && k !== 'part_of')).toHaveLength(37);
     // Someone outside it sees none of it.
     expect((await someone.call('/api/network')).edges).toEqual([]);
 
     // Asking again changes nothing.
     expect(await op.call('/api/demo', {})).toEqual(made);
-    expect(await count('select count(*) as n from users')).toBe(10);
+    expect(await count('select count(*) as n from users')).toBe(25);
   });
 
   it('is removed whole, and can be made again', async () => {
@@ -61,6 +63,6 @@ describe('demo data', () => {
     expect(await count('select count(*) as n from demo_parties')).toBe(0);
     expect((await op.call('/api/groups')).groups).toEqual([]);
 
-    expect(await op.call('/api/demo', {})).toMatchObject({ exists: true, relations: 11 });
+    expect(await op.call('/api/demo', {})).toMatchObject({ exists: true, relations: 37 });
   });
 });

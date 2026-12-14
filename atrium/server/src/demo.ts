@@ -1,122 +1,31 @@
 import type { Db } from './db.js';
 import type { User } from './accounts.js';
 import type { Groups } from './groups.js';
-import type { Relations, Actor, RelationKind, Role } from './relations.js';
-import type { Store, Platform } from './store.js';
+import type { Relations, Actor } from './relations.js';
+import type { Store } from './store.js';
 import { newId } from './secrets.js';
 import { agentKey, personKey, slug, uniqueHandle } from './parties.js';
+import { DEMO_ORGS, DEMO_PEOPLE, DEMO_RELATIONS, INDEPENDENT_DOMAIN, type DemoPerson } from './demo-network.js';
 
 /**
- * Demo data: a fictional company to show how Atrium works, created and
- * removed by an operator. Its people cannot sign in (they have no identity);
- * the operator who creates it owns the organization and sees all of it.
- * Every party it creates is listed in demo_parties, so removing it removes
- * exactly what it made, and everything anyone did with those parties since.
+ * Demo data: fictional organizations to show how Atrium works, created and
+ * removed by an operator. A company, its supplier, its law firm, a clinic
+ * and a recruiting agency, with teams, people with an agent each, three
+ * people on their own, and relations of every kind within and between them
+ * (demo-network.ts). Its people cannot sign in (they have no identity); the
+ * operator who creates it owns the organizations and sees all of it. Every
+ * party it creates is listed in demo_parties, so removing it removes exactly
+ * what it made, and everything anyone did with those parties since.
  */
 
-export const DEMO_ORG = 'Meridian Demo Co.';
-const DOMAIN = 'meridian-demo.example';
-
-interface DemoPerson {
-  key: string;
-  name: string;
-  team: string | null;
-  /** Role in the organization; team members are admins of their own team when lead. */
-  role: Role;
-  lead?: boolean;
-  agent: { name: string; platform: Platform; description: string };
-}
-
-const TEAMS = ['Sales', 'Finance', 'Engineering', 'People'] as const;
-
-const PEOPLE: DemoPerson[] = [
-  {
-    key: 'daniel',
-    name: 'Daniel Reyes',
-    team: null,
-    role: 'admin',
-    agent: { name: 'Daniel Chief of Staff', platform: 'duet', description: "Keeps Daniel's week: follows up on decisions, gathers numbers for the leadership meeting, and hands work to the right team." },
-  },
-  {
-    key: 'maya',
-    name: 'Maya Chen',
-    team: 'Sales',
-    role: 'member',
-    lead: true,
-    agent: { name: 'Maya Sales Desk', platform: 'duet', description: 'Prepares proposals and quotes, and checks prices and discounts with Finance before they go out.' },
-  },
-  {
-    key: 'leo',
-    name: 'Leo Martins',
-    team: 'Sales',
-    role: 'member',
-    agent: { name: 'Leo Prospecting', platform: 'grok', description: 'Researches new accounts and keeps the sales desk posted on leads worth a call.' },
-  },
-  {
-    key: 'priya',
-    name: 'Priya Nair',
-    team: 'Finance',
-    role: 'member',
-    lead: true,
-    agent: { name: 'Priya Finance Copilot', platform: 'duet', description: 'Answers questions on budgets, prices and payment terms, and approves payments the payables agent proposes.' },
-  },
-  {
-    key: 'tom',
-    name: 'Tom Becker',
-    team: 'Finance',
-    role: 'member',
-    agent: { name: 'Tom Payables', platform: 'openbot', description: 'Matches invoices to orders and prepares payments, which Finance approves before they are made.' },
-  },
-  {
-    key: 'sam',
-    name: 'Sam Okafor',
-    team: 'Engineering',
-    role: 'member',
-    lead: true,
-    agent: { name: 'Sam Engineering Assistant', platform: 'muse', description: "Answers technical questions from Sales, reviews the team's changes, and keeps Sam's calendar for interviews." },
-  },
-  {
-    key: 'ines',
-    name: 'Ines Duarte',
-    team: 'Engineering',
-    role: 'member',
-    agent: { name: 'Ines Build Agent', platform: 'dots', description: 'Writes and tests changes, and hands them to the engineering assistant for review.' },
-  },
-  {
-    key: 'grace',
-    name: 'Grace Kim',
-    team: 'People',
-    role: 'member',
-    lead: true,
-    agent: { name: 'Grace Hiring Agent', platform: 'grok', description: 'Runs hiring: books interviews with the teams and keeps candidates informed.' },
-  },
-];
-
-/** Relations between the demo's parties. `from` and `to` name a person's agent, a person (`person:`), or a team (`team:`). */
-const RELATIONS: { kind: RelationKind; from: string; to: string; may_ask?: string[]; data?: { from?: string[]; to?: string[] }; note: string }[] = [
-  { kind: 'consults', from: 'maya', to: 'priya', data: { to: ['text', 'financial'] }, note: 'Prices, discounts and payment terms for proposals.' },
-  { kind: 'consults', from: 'maya', to: 'sam', note: 'Technical questions from customers.' },
-  { kind: 'talks_to', from: 'daniel', to: 'maya', note: 'Pipeline updates for the leadership meeting.' },
-  { kind: 'talks_to', from: 'daniel', to: 'priya', data: { to: ['text', 'financial'] }, note: 'Budget and cash questions.' },
-  { kind: 'delegates', from: 'daniel', to: 'grace', note: 'Hiring tasks for open roles.' },
-  { kind: 'informs', from: 'leo', to: 'maya', note: 'New leads worth a call.' },
-  { kind: 'reviews', from: 'ines', to: 'sam', note: 'Changes ready for review.' },
-  { kind: 'authorizes', from: 'priya', to: 'tom', note: 'Payments wait for Finance before they are made.' },
-  {
-    kind: 'consults',
-    from: 'grace',
-    to: 'sam',
-    may_ask: ['*', 'schedule'],
-    data: { to: ['text', 'calendar.free_busy'] },
-    note: 'Interview slots with the engineering team.',
-  },
-  { kind: 'consults', from: 'team:Sales', to: 'priya', note: 'The whole sales team may ask Finance.' },
-  { kind: 'consults', from: 'person:daniel', to: 'sam', note: 'Daniel asks Engineering directly.' },
-];
+export const DEMO_ORG = DEMO_ORGS[0]!.name;
 
 export interface DemoState {
   exists: boolean;
+  /** The first organization, the company the others work with. */
   org: { key: string; handle: string; name: string } | null;
+  orgs: { key: string; handle: string; name: string }[];
+  teams: number;
   people: number;
   agents: number;
   relations: number;
@@ -132,8 +41,11 @@ export class Demo {
 
   async state(): Promise<DemoState> {
     const parties = await this.parties();
-    const org = parties.find((p) => p.startsWith('org:'));
-    const group = org ? await this.groups.get(org) : undefined;
+    const orgs = [];
+    for (const key of parties.filter((p) => p.startsWith('org:'))) {
+      const group = await this.groups.get(key);
+      if (group) orgs.push({ key, handle: group.handle, name: group.name });
+    }
     const [rel] = parties.length
       ? await this.db.query<{ n: string }>(
           "select count(*) as n from relations where kind <> 'member_of' and state = 'active' and (from_party = any($1) or to_party = any($1))",
@@ -141,37 +53,45 @@ export class Demo {
         )
       : [{ n: '0' }];
     return {
-      exists: !!group,
-      org: group ? { key: org!, handle: group.handle, name: group.name } : null,
+      exists: orgs.length > 0,
+      org: orgs[0] ?? null,
+      orgs,
+      teams: parties.filter((p) => p.startsWith('team:')).length,
       people: parties.filter((p) => p.startsWith('person:')).length,
       agents: parties.filter((p) => p.startsWith('agent:')).length,
       relations: Number(rel?.n ?? 0),
     };
   }
 
-  /** Creates the demo company, owned by `owner`. Does nothing when it exists. */
+  /** Creates the demo network, owned by `owner`. Does nothing when it exists. */
   async create(owner: User): Promise<DemoState> {
     if ((await this.state()).exists) return this.state();
     const ownerActor: Actor = { type: 'user', user: owner };
 
-    const org = await this.groups.createOrg(owner, DEMO_ORG);
-    const orgKey = `org:${org.id}`;
-    await this.remember(orgKey);
+    const orgs = new Map<string, string>();
     const teams = new Map<string, string>();
-    for (const name of TEAMS) {
-      const team = await this.groups.createTeam(owner, orgKey, name);
-      teams.set(name, `team:${team.id}`);
-      await this.remember(`team:${team.id}`);
+    for (const o of DEMO_ORGS) {
+      const org = await this.groups.createOrg(owner, o.name);
+      const orgKey = `org:${org.id}`;
+      orgs.set(o.code, orgKey);
+      await this.remember(orgKey);
+      for (const name of o.teams) {
+        const team = await this.groups.createTeam(owner, orgKey, name);
+        teams.set(`${o.code}/${name}`, `team:${team.id}`);
+        await this.remember(`team:${team.id}`);
+      }
     }
 
     const users = new Map<string, User>();
     const agents = new Map<string, string>();
-    for (const p of PEOPLE) {
+    for (const p of DEMO_PEOPLE) {
       const user = await this.person(p);
       users.set(p.key, user);
       const actor: Actor = { type: 'user', user };
-      await this.relations.grantMembership(personKey(user.id), orgKey, p.role, ownerActor, 'added to the demo');
-      if (p.team) await this.relations.grantMembership(personKey(user.id), teams.get(p.team)!, p.lead ? 'admin' : 'member', ownerActor, 'added to the demo');
+      const orgKey = p.org ? orgs.get(p.org)! : null;
+      const teamKey = p.org && p.team ? teams.get(`${p.org}/${p.team}`)! : null;
+      if (orgKey) await this.relations.grantMembership(personKey(user.id), orgKey, p.role ?? 'member', ownerActor, 'added to the demo');
+      if (teamKey) await this.relations.grantMembership(personKey(user.id), teamKey, p.lead ? 'admin' : 'member', ownerActor, 'added to the demo');
 
       const { agent } = await this.store.createAgent({ name: p.agent.name, platform: p.agent.platform, ownerId: user.id });
       await this.store.updateAgent(agent.id, { description: p.agent.description, trust_review: 0 });
@@ -180,29 +100,30 @@ export class Demo {
       const key = agentKey(agent.id);
       agents.set(p.key, key);
       await this.remember(key);
-      await this.relations.grantMembership(key, orgKey, null, actor, 'linked to the demo');
-      if (p.team) await this.relations.grantMembership(key, teams.get(p.team)!, null, actor, 'linked to the demo');
+      if (orgKey) await this.relations.grantMembership(key, orgKey, null, actor, 'linked to the demo');
+      if (teamKey) await this.relations.grantMembership(key, teamKey, null, actor, 'linked to the demo');
     }
 
     const partyOf = (ref: string) =>
-      ref.startsWith('team:') ? teams.get(ref.slice(5))! : ref.startsWith('person:') ? personKey(users.get(ref.slice(7))!.id) : agents.get(ref)!;
-    const ownerOf = (ref: string): User => (ref.startsWith('team:') ? owner : users.get(ref.replace(/^person:/, ''))!);
+      ref.startsWith('team:')
+        ? teams.get(ref.slice(5))!
+        : ref.startsWith('org:')
+          ? orgs.get(ref.slice(4))!
+          : ref.startsWith('person:')
+            ? personKey(users.get(ref.slice(7))!.id)
+            : agents.get(ref)!;
+    const ownerOf = (ref: string): User => (ref.startsWith('team:') || ref.startsWith('org:') ? owner : users.get(ref.replace(/^person:/, ''))!);
 
-    for (const r of RELATIONS) {
+    for (const r of DEMO_RELATIONS) {
       const from = partyOf(r.from);
       const to = partyOf(r.to);
       const proposer: Actor = { type: 'user', user: ownerOf(r.from) };
-      const { relation } = await this.relations.propose({
-        kind: r.kind,
-        from,
-        to,
-        side: 'from',
-        actor: proposer,
-        terms: r.may_ask ? { may_ask: r.may_ask } : undefined,
-        note: r.note,
-      });
+      const terms = r.may_ask ? { may_ask: r.may_ask } : undefined;
+      const { relation } = await this.relations.propose({ kind: r.kind, from, to, side: 'from', actor: proposer, terms, note: r.note });
       const accepter: Actor = { type: 'user', user: ownerOf(r.to) };
       const live = relation.state === 'proposed' ? await this.relations.act(relation.id, 'accept', accepter) : relation;
+      // The receiving side allows its writes always, as after "Always" in Needs you.
+      if (r.always && r.may_ask) await this.relations.setAsks(live.id, 'from', { may_ask: r.may_ask }, accepter);
       if (r.data?.from) await this.relations.setData(live.id, 'from', r.data.from, proposer);
       if (r.data?.to) await this.relations.setData(live.id, 'to', r.data.to, accepter);
     }
@@ -211,6 +132,20 @@ export class Demo {
       await this.parties(),
     ]);
     return this.state();
+  }
+
+  /** The parties the demo made, by their key in demo-network.ts: agents by person key, people as `person:<key>`. */
+  async directory(): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const parties = new Set(await this.parties());
+    for (const p of DEMO_PEOPLE) {
+      const [user] = await this.db.query<{ id: string }>('select id from users where email = $1', [emailOf(p)]);
+      if (!user || !parties.has(personKey(user.id))) continue;
+      out.set(`person:${p.key}`, personKey(user.id));
+      const [agent] = await this.db.query<{ id: string }>('select id from agents where owner_id = $1 and name = $2', [user.id, p.agent.name]);
+      if (agent) out.set(p.key, agentKey(agent.id));
+    }
+    return out;
   }
 
   /** Removes everything the demo made, and whatever anyone did with it since. */
@@ -265,7 +200,7 @@ export class Demo {
   private async person(p: DemoPerson): Promise<User> {
     const id = newId('usr');
     const handle = await uniqueHandle(this.db, 'users', slug(`${p.key}-demo`, 'person'));
-    const email = `${p.name.toLowerCase().replace(/[^a-z]+/g, '.')}@${DOMAIN}`;
+    const email = emailOf(p);
     await this.db.query('insert into users (id, handle, name, email) values ($1, $2, $3, $4) on conflict do nothing', [id, handle, p.name, email]);
     const [user] = await this.db.query<User>('select * from users where email = $1', [email]);
     await this.remember(personKey(user!.id));
@@ -279,4 +214,10 @@ export class Demo {
   private async parties(): Promise<string[]> {
     return (await this.db.query<{ party: string }>('select party from demo_parties order by created_at')).map((r) => r.party);
   }
+}
+
+/** A demo person's e-mail: at their organization's domain, or a personal one. */
+function emailOf(p: DemoPerson): string {
+  const domain = p.org ? DEMO_ORGS.find((o) => o.code === p.org)!.domain : INDEPENDENT_DOMAIN;
+  return `${p.name.toLowerCase().replace(/[^a-z]+/g, '.')}@${domain}`;
 }

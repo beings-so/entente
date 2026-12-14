@@ -15,8 +15,8 @@ export const en = {
   demo: {
     title: 'Demo data',
     description:
-      'A fictional company to show how Atrium works: an organization with four teams, eight people with an agent each, and relations of every kind between them. You own the organization; its people cannot sign in. Only operators see this.',
-    counts: (people: number, agents: number, relations: number): string => `· ${people} people, ${agents} agents, ${relations} relations`,
+      'Fictional organizations to show how Atrium works: a company, its supplier, its law firm, a clinic and a recruiting agency, with teams, people with an agent each, three people on their own, and relations of every kind within and between them. You own the organizations; their people cannot sign in. Only operators see this.',
+    counts: (teams: number, people: number, agents: number, relations: number): string => `· ${teams} teams, ${people} people, ${agents} agents, ${relations} relations`,
     remove: 'Hold to remove the demo',
     removed: 'Removed',
     create: 'Create demo data',
@@ -124,8 +124,8 @@ export const pt: typeof en = {
   demo: {
     title: 'Dados de demonstração',
     description:
-      'Uma empresa fictícia para mostrar como o Atrium funciona: uma organização com quatro equipes, oito pessoas com um agente cada e relações de todos os tipos entre elas. A organização fica sua; as pessoas dela não podem entrar. Só operadores veem isto.',
-    counts: (people: number, agents: number, relations: number): string => `· ${people} pessoas, ${agents} agentes, ${relations} relações`,
+      'Organizações fictícias para mostrar como o Atrium funciona: uma empresa, seu fornecedor, seu escritório de advocacia, uma clínica e uma consultoria de recrutamento, com equipes, pessoas com um agente cada, três pessoas por conta própria e relações de todos os tipos dentro delas e entre elas. As organizações ficam suas; as pessoas delas não podem entrar. Só operadores veem isto.',
+    counts: (teams: number, people: number, agents: number, relations: number): string => `· ${teams} equipes, ${people} pessoas, ${agents} agentes, ${relations} relações`,
     remove: 'Segure para remover a demonstração',
     removed: 'Removida',
     create: 'Criar dados de demonstração',
