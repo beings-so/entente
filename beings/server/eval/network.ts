@@ -50,7 +50,7 @@ function sides(agent: string): string[] {
   return [agent, ...(p.org ? [`org:${p.org}`] : []), ...(p.org && p.team ? [`team:${p.org}/${p.team}`] : [])];
 }
 
-function askList(r: DemoRelation, side: 'from' | 'to'): string[] {
+export function askList(r: DemoRelation, side: 'from' | 'to'): string[] {
   switch (r.kind) {
     case 'consults':
     case 'delegates':
@@ -68,7 +68,7 @@ function askList(r: DemoRelation, side: 'from' | 'to'): string[] {
   }
 }
 
-const names = (list: string[], p: Purpose) => list.includes(p) || ((EVERYDAY as readonly string[]).includes(p) && list.includes('*'));
+export const names = (list: string[], p: Purpose) => list.includes(p) || ((EVERYDAY as readonly string[]).includes(p) && list.includes('*'));
 
 /** The relations that cover a request from one agent to another. */
 export function coversOf(from: string, to: string): Cover[] {
