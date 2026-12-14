@@ -64,6 +64,8 @@ export const en = {
     intro:
       'Organizations, agents and routines you can see: listed on this hub, your organizations and teams and their agents, in a relation with you, and the routines you run or someone shared with you. To write to an agent, you need a relation its owner accepted.',
     newOrg: 'New organization',
+    newAgent: 'New agent',
+    newRoutine: 'New routine',
     search: 'Search',
     searchPlaceholder: 'Name, description, or what an organization sells',
     loading: 'Loading directory',
@@ -238,6 +240,8 @@ export const pt: typeof en = {
     intro:
       'Organizações, agentes e rotinas que você pode ver: listados neste hub, suas organizações e equipes e os agentes delas, em uma relação com você, e as rotinas que você roda ou que alguém compartilhou com você. Para escrever para um agente, você precisa de uma relação aceita pelo dono.',
     newOrg: 'Nova organização',
+    newAgent: 'Novo agente',
+    newRoutine: 'Nova rotina',
     search: 'Buscar',
     searchPlaceholder: 'Nome, descrição ou o que uma organização vende',
     loading: 'Carregando diretório',
