@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Building2, Plus, Users } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
@@ -9,27 +10,32 @@ import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Textarea } from '@/components/arc/textarea/textarea';
-import { api, errorText, type AgentSummary, type DirectoryAgent, type DirectoryOrg } from '@/lib/api';
+import { api, errorText, type AgentSummary, type DirectoryAgent, type DirectoryOrg, type Group } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { PageTitle, PartyChip, PlatformBadge, StateBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
+import { DemoSection } from './DemoSection';
 
 /**
  * Organizations and agents the person can see: listed ones, their groups and
- * their groups' agents, those they have relations with, and their own. Seeing
- * an agent never lets anyone write to it; that takes a relation its owner
- * accepted.
+ * their groups' agents, those they have relations with, and their own. Their
+ * own organizations show their role and teams, and a new one starts here.
+ * Seeing an agent never lets anyone write to it; that takes a relation its
+ * owner accepted.
  */
 export function DirectoryPage() {
   const t = useT().conversations.directory;
-  const { refresh } = useSession();
+  const { me, refresh } = useSession();
   const [q, setQ] = useState('');
   const [agents, setAgents] = useState<DirectoryAgent[] | null>(null);
   const [orgs, setOrgs] = useState<DirectoryOrg[]>([]);
+  // The person's own groups, for their role and their teams.
+  const [groups, setGroups] = useState<Group[]>([]);
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const load = useCallback(() => {
     api<{ agents: DirectoryAgent[]; orgs: DirectoryOrg[] }>(`/api/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`)
@@ -43,107 +49,66 @@ export function DirectoryPage() {
     const t = setTimeout(load, 200);
     return () => clearTimeout(t);
   }, [load]);
+  const loadGroups = useCallback(() => {
+    api<{ groups: Group[] }>('/api/groups')
+      .then((r) => setGroups(r.groups))
+      .catch(() => {});
+  }, []);
+  useEffect(loadGroups, [loadGroups]);
+
+  const mine = new Map(groups.map((g) => [g.id, g]));
+  const teamsOf = (orgId: string) => groups.filter((g) => g.kind === 'team' && g.org_id === orgId);
+  // A team of an organization the person is not in still belongs on their list.
+  const looseTeams = groups.filter((g) => g.kind === 'team' && !groups.some((o) => o.kind === 'org' && o.id === g.org_id));
+  const words = q.trim().toLowerCase();
+  const shownTeams = words ? looseTeams.filter((g) => g.name.toLowerCase().includes(words)) : looseTeams;
+  const hasGroups = orgs.length + shownTeams.length > 0;
 
   return (
     <div className="space-y-6">
-      <PageTitle title={t.title}>{t.intro}</PageTitle>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <PageTitle title={t.title}>{t.intro}</PageTitle>
+        <Button onClick={() => setCreating(true)}>
+          <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {t.newOrg}
+        </Button>
+      </div>
       <div className="max-w-md">
         <Input label={t.search} type="search" placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      {orgs.length > 0 && (
+      {hasGroups && (
         <section className="space-y-3" aria-labelledby="directory-orgs">
           <h2 id="directory-orgs" className="text-xl font-semibold">
             {t.organizations}
           </h2>
           <ul className="grid gap-4 md:grid-cols-2">
             {orgs.map((o) => (
-              <OrgCard key={o.key} org={o} />
+              <OrgCard key={o.key} org={o} group={mine.get(o.id)} teams={teamsOf(o.id)} />
+            ))}
+            {shownTeams.map((team) => (
+              <TeamCard key={team.key} team={team} />
             ))}
           </ul>
         </section>
       )}
-      {orgs.length > 0 && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
+      {hasGroups && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
       {agents === null ? (
         <Skeleton lines={5} label={t.loading} />
       ) : agents.length === 0 ? (
-        <EmptyState title={q ? t.noMatch : t.empty} description={t.emptyDescription} />
+        !hasGroups && <EmptyState title={q ? t.noMatch : t.empty} description={t.emptyDescription} />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {agents.map((a) => (
-            <li key={a.key} className="panel flex flex-col gap-3 p-5">
-              <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  {a.mine ? (
-                    <Link href={`/agents/${a.key.split(':')[1]}`} className="link font-semibold">
-                      {a.name}
-                    </Link>
-                  ) : (
-                    <span className="font-semibold">{a.name}</span>
-                  )}
-                  <div className="muted mono truncate">{a.id}</div>
-                </div>
-                {a.platform && <PlatformBadge platform={a.platform} />}
-              </div>
-              {a.description && <p className="text-sm">{a.description}</p>}
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                {a.mine ? (
-                  <Badge size="sm" color="violet">
-                    {t.yours}
-                  </Badge>
-                ) : (
-                  <span className="muted">{t.by(a.owner_name)}</span>
-                )}
-                {a.relation && (
-                  <>
-                    <span className="muted">· {a.relation.kind}</span>
-                    <StateBadge state={a.relation.state} />
-                  </>
-                )}
-                {a.can_message && !a.mine && (
-                  <Badge size="sm" tone="success" dot>
-                    {t.mayAskIt}
-                  </Badge>
-                )}
-              </div>
-              {a.can_message && !a.mine && (
-                <div className="space-y-1 text-xs">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="muted">{t.youMayAsk}</span>
-                    {a.purposes.allowed.map((p) => (
-                      <PurposeBadge key={p} purpose={p} />
-                    ))}
-                  </div>
-                  {a.purposes.ask_first.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="muted">{t.asksFirst(a.owner_name)}</span>
-                      {a.purposes.ask_first.map((p) => (
-                        <PurposeBadge key={p} purpose={p} />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              <div className="mt-auto flex flex-wrap gap-2">
-                {a.can_message ? (
-                  <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
-                    {t.message}
-                  </Button>
-                ) : (
-                  a.relation?.state !== 'proposed' && (
-                    <Button size="sm" variant="secondary" onClick={() => setAsking({ agent: a, mode: 'access' })}>
-                      {t.requestAccess}
-                    </Button>
-                  )
-                )}
-                {!a.mine && (
-                  <Button size="sm" variant="ghost" onClick={() => setAsking({ agent: a, mode: 'connect' })}>
-                    {t.connectMyAgent}
-                  </Button>
-                )}
-              </div>
-            </li>
+            <AgentCard key={a.key} agent={a} onAsk={(mode) => setAsking({ agent: a, mode })} />
           ))}
         </ul>
+      )}
+      {me.operator && (
+        <DemoSection
+          onChange={() => {
+            load();
+            loadGroups();
+          }}
+        />
       )}
       {asking && (
         <AskDialog
@@ -156,16 +121,22 @@ export function DirectoryPage() {
           }}
         />
       )}
+      {creating && <NewOrgDialog onClose={() => setCreating(false)} />}
     </div>
   );
 }
 
-/** An organization's card: its profile, and the agents of it the person can see. */
-function OrgCard({ org }: { org: DirectoryOrg }) {
-  const t = useT().conversations.directory;
+/**
+ * An organization's card: its profile, and the agents of it the person can
+ * see. In the person's own organizations, their role and its teams.
+ */
+function OrgCard({ org, group, teams }: { org: DirectoryOrg; group: Group | undefined; teams: Group[] }) {
+  const tr = useT();
+  const t = tr.conversations.directory;
   return (
     <li className="panel flex flex-col gap-3 p-5">
       <div className="flex items-start gap-3">
+        <Building2 size={18} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
         <div className="min-w-0 flex-1">
           {org.member ? (
             <Link href={`/groups/${org.id}`} className="link font-semibold">
@@ -176,9 +147,9 @@ function OrgCard({ org }: { org: DirectoryOrg }) {
           )}
           <div className="muted mono truncate">{org.party}</div>
         </div>
-        {org.member ? (
+        {group?.role ? (
           <Badge size="sm" color="violet">
-            {t.yourOrg}
+            {tr.common.roles[group.role]}
           </Badge>
         ) : (
           <Badge size="sm" color="violet" outline>
@@ -187,6 +158,22 @@ function OrgCard({ org }: { org: DirectoryOrg }) {
         )}
       </div>
       <OrgProfileView profile={org.profile} />
+      {teams.length > 0 && (
+        <div className="space-y-2">
+          <div className="muted text-xs">{t.itsTeams}</div>
+          <ul className="space-y-1 text-sm">
+            {teams.map((team) => (
+              <li key={team.id} className="flex items-center gap-2">
+                <Users size={14} strokeWidth={1.75} aria-hidden="true" />
+                <Link href={`/groups/${team.id}`} className="link">
+                  {team.name}
+                </Link>
+                <span className="muted text-xs">{team.role && tr.common.roles[team.role]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="mt-auto space-y-2 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
         <div className="muted text-xs">{org.agents.length ? t.itsAgents : t.noAgentsVisible}</div>
         {org.agents.length > 0 && (
@@ -200,6 +187,145 @@ function OrgCard({ org }: { org: DirectoryOrg }) {
         )}
       </div>
     </li>
+  );
+}
+
+/** A team the person is in, in an organization they are not a member of. */
+function TeamCard({ team }: { team: Group }) {
+  const tr = useT();
+  return (
+    <li className="panel flex items-start gap-3 p-5">
+      <Users size={18} strokeWidth={1.75} aria-hidden="true" className="mt-1 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <Link href={`/groups/${team.id}`} className="link font-semibold">
+          {team.name}
+        </Link>
+        <div className="muted mono truncate">{team.party}</div>
+      </div>
+      <Badge size="sm" color="violet">
+        {team.role ? tr.common.roles[team.role] : tr.conversations.directory.team}
+      </Badge>
+    </li>
+  );
+}
+
+/** An agent's card: whose it is, what the person may ask it, and how to reach it. */
+function AgentCard({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
+  const t = useT().conversations.directory;
+  return (
+    <li className="panel flex flex-col gap-3 p-5">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          {a.mine ? (
+            <Link href={`/agents/${a.key.split(':')[1]}`} className="link font-semibold">
+              {a.name}
+            </Link>
+          ) : (
+            <span className="font-semibold">{a.name}</span>
+          )}
+          <div className="muted mono truncate">{a.id}</div>
+        </div>
+        {a.platform && <PlatformBadge platform={a.platform} />}
+      </div>
+      {a.description && <p className="text-sm">{a.description}</p>}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {a.mine ? (
+          <Badge size="sm" color="violet">
+            {t.yours}
+          </Badge>
+        ) : (
+          <span className="muted">{t.by(a.owner_name)}</span>
+        )}
+        {a.relation && (
+          <>
+            <span className="muted">· {a.relation.kind}</span>
+            <StateBadge state={a.relation.state} />
+          </>
+        )}
+        {a.can_message && !a.mine && (
+          <Badge size="sm" tone="success" dot>
+            {t.mayAskIt}
+          </Badge>
+        )}
+      </div>
+      {a.can_message && !a.mine && (
+        <div className="space-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="muted">{t.youMayAsk}</span>
+            {a.purposes.allowed.map((p) => (
+              <PurposeBadge key={p} purpose={p} />
+            ))}
+          </div>
+          {a.purposes.ask_first.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="muted">{t.asksFirst(a.owner_name)}</span>
+              {a.purposes.ask_first.map((p) => (
+                <PurposeBadge key={p} purpose={p} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="mt-auto flex flex-wrap gap-2">
+        {a.can_message ? (
+          <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
+            {t.message}
+          </Button>
+        ) : (
+          a.relation?.state !== 'proposed' && (
+            <Button size="sm" variant="secondary" onClick={() => onAsk('access')}>
+              {t.requestAccess}
+            </Button>
+          )
+        )}
+        {!a.mine && (
+          <Button size="sm" variant="ghost" onClick={() => onAsk('connect')}>
+            {t.connectMyAgent}
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Makes an organization, with the person as its owner, and opens it. */
+function NewOrgDialog({ onClose }: { onClose: () => void }) {
+  const tr = useT();
+  const t = tr.groups.newOrg;
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const { group } = await api<{ group: Group }>('/api/orgs', { body: { name } });
+      navigate(`/groups/${group.id}`);
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent title={t.title} description={t.description}>
+        <form onSubmit={create} className="space-y-4">
+          <Input label={t.name} placeholder={t.placeholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
+          {error && <Alert tone="danger" title={error} />}
+          <div className="flex gap-2">
+            <Button type="submit" loading={busy} disabled={!name.trim()}>
+              {t.create}
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {tr.common.actions.cancel}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -37,7 +37,7 @@ export function GroupPage({ id }: { id: string }) {
   useTrail(
     detail
       ? [
-          { label: t.shell.nav.organizations, href: '/groups' },
+          { label: t.shell.nav.directory, href: '/directory' },
           ...(detail.group.kind === 'team' && detail.org ? [{ label: detail.org.name, href: `/groups/${detail.org.id}` }] : []),
           { label: detail.group.name },
         ]
