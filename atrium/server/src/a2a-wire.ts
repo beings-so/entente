@@ -287,6 +287,17 @@ export const SERVED: Readonly<Record<string, { version: A2aVersion; op: 'send' |
   'tasks/resubscribe': { version: '0.3', op: 'stream' },
 };
 
+/** A JSON-RPC error the caller gets as is. */
+export class RpcError extends Error {
+  constructor(
+    readonly code: number,
+    message: string,
+    readonly data?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
+}
+
 /** A2A's own JSON-RPC error codes. */
 export const A2A_ERRORS = {
   taskNotFound: -32001,

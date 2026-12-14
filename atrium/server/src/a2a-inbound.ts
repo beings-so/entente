@@ -11,7 +11,7 @@ import { MAX_TEXT, UNDELIVERED_CODES, type Messages, type Task } from './message
 import { newId, type Sealer } from './secrets.js';
 import type { Agent, Store } from './store.js';
 import { envelopeOf } from './envelope.js';
-import { A2A_ERRORS, ENTENTE_URI, SERVED, activated, pushOut, readPushConfig, resultOut, taskOut, textOf, type A2aVersion, type MessageOut, type PushConfig } from './a2a-wire.js';
+import { A2A_ERRORS, ENTENTE_URI, RpcError, SERVED, activated, pushOut, readPushConfig, resultOut, taskOut, textOf, type A2aVersion, type MessageOut, type PushConfig } from './a2a-wire.js';
 
 /**
  * Inbound A2A (spec 05; spec 06, 6.7): agents that speak A2A reach the agents
@@ -49,17 +49,6 @@ interface Link {
   push_url: string | null;
   push_secret_enc: string | null;
   push_tries: number;
-}
-
-/** A JSON-RPC error the caller gets as is. */
-class RpcError extends Error {
-  constructor(
-    readonly code: number,
-    message: string,
-    readonly data?: Record<string, unknown>,
-  ) {
-    super(message);
-  }
 }
 
 const invalid = (message: string, data?: Record<string, unknown>) => new RpcError(-32602, message, data);
