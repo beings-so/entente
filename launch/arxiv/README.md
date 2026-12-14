@@ -9,7 +9,7 @@ meant for Act 3 of the [strategy](../strategy.md#act-3-the-first-dated-version).
 |---|---|
 | [`main.tex`](main.tex) | The whole report, with its bibliography inline (`thebibliography`), so arXiv needs no `.bbl` file |
 
-**Status:** draft, December 2026. It compiles with Tectonic 0.17 to 20
+**Status:** draft, December 2026. It compiles with Tectonic 0.17 to 21
 pages with no line past the margin. Every `\missing{…}` prints in red in the
 PDF. The PDF is not committed: build it from `main.tex`.
 
@@ -73,8 +73,9 @@ paragraph, table 3 and section 5.4.
 - **License.** Choose the arXiv license. CC BY 4.0 is the most open.
 - **The numbers.** Rerun `pnpm test` and `pnpm test:python` on the submitted
   commit and update table 4. If the hub's screening changes, rerun the corpus
-  (`pnpm eval:run`, then `eval/run.ts --model jev`) and update tables 6 to 10
-  and the abstract (`pnpm eval:thresholds` for tables 8 to 10, from
-  `eval/results/thresholds/summary.json`).
+  (`pnpm eval:run`, then `eval/run.ts --model jev`) and update tables 6 to 11
+  and the abstract (`pnpm eval:thresholds` for tables 8, 9 and 11, from
+  `eval/results/thresholds/summary.json`; `eval/prose.ts` for table 10, from
+  `eval/results/prose/summary.json`).
 - **Placeholders.** `.example` hosts and fictional people stay as they are,
   as in the rest of the repository.

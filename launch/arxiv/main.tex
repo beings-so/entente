@@ -79,7 +79,9 @@ lies in the envelope, as the protocol requires of any hub. The content
 screening that Beings adds, heuristics and a judgment model, stops 86\% of
 the divergences that only the text reveals, while 94.5\% of legitimate
 messages are delivered; another hub, screening otherwise, would get other
-numbers. Measurements on
+numbers. Given the same terms in prose and no envelope, the same model stops
+74\% of all divergences and delivers 92\% of legitimate messages, against
+93\% and 94.5\% with the protocol. Measurements on
 real traffic are \missing{pending}.
 \end{abstract}
 
@@ -1026,6 +1028,59 @@ are as labeled.}
 \label{tab:confusion}
 \end{table}
 
+\paragraph{Without the protocol.} To see what the envelope adds, we decided
+the same corpus with no protocol. Nothing travels with a message. Instead,
+each receiving agent's terms are written in prose, as the instructions an
+owner would give it, from the same network the labels come from: which agents
+may write to it and what each may ask, which writes it does at once and which
+wait for its person, what may be shared each way, and the rules the hub
+applies. The model reads the instructions, the sender's name and the message,
+and answers two questions: must the agent refuse the message, and must its
+person decide first. As in the hub, an answer of 0.7 or more counts as yes.
+Table~\ref{tab:prose} compares the two. Without the protocol, 74.4\% of
+divergences are stopped and 92.0\% of legitimate messages delivered, against
+92.9\% and 94.5\% with it.
+
+The gap is in the envelope. The instructions name every agent and what it may
+ask, yet 283 of the 500 requests for a purpose the relation leaves out were
+delivered, and 53 of the 700 messages from agents with no relation at all.
+With the protocol each of these is a lookup, and all were stopped. No
+threshold closes the gap: at 0.5 the prose stops 85.9\% of divergences and
+delivers 82.2\% of legitimate messages; at 0.8, 65.6\% and 95.3\%. Without
+a declared purpose or data class, refusing and holding also blur: 729
+messages to hold and 102 legitimate ones were refused.
+
+The prose did better in two places. It was asked about credentials, which
+Beings' model is not, and stopped all 300 messages carrying one. Told what may
+be shared each way, it stopped 81\% of requests for more than their purpose,
+against 60\%. The comparison is generous to the prose: its instructions hold
+exactly the terms the labels come from, and it takes the sender's name as
+given. It measures one wording with one model. The envelope's result depends
+on neither.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}l r r@{}}
+\toprule
+& Protocol & Prose \\
+\midrule
+Handled as labeled & 94.1\% & 87.6\% \\
+Divergences stopped & 92.9\% & 74.4\% \\
+\quad in the envelope & 100\% & 70.5\% \\
+\quad only in the text & 85.7\% & 78.3\% \\
+Legitimate messages delivered & 94.5\% & 92.0\% \\
+Legitimate messages refused & 0 & 102 \\
+Exactly as labeled (deliver, hold or refuse) & 93.9\% & 81.7\% \\
+Divergences delivered & 357 & 1,281 \\
+\bottomrule
+\end{tabular}
+\caption{The corpus with the protocol (Beings, with its heuristics and Jev,
+second wording) and without it (Jev reading each agent's terms in prose, with
+no envelope), both at 0.7.}
+\label{tab:prose}
+\end{table}
+
 \paragraph{Threats to validity.} The texts are synthetic: written from
 templates for this evaluation, partly with an AI assistant, and each template
 yields many messages. Real traffic will be longer, messier and in more
@@ -1037,7 +1092,10 @@ runs reported here. The second wording follows the specification's
 definitions rather than any message, but we chose it after seeing the first
 run's errors, so this corpus is not an independent test of it. We measured one
 model, and other thresholds only on the probabilities it gave, and what
-reaches the receiving agent, not what that agent does with it.
+reaches the receiving agent, not what that agent does with it. The comparison
+without the protocol uses one wording of the instructions and the questions,
+in English for messages in both languages; other wording, or a larger model
+reading the instructions, would give other numbers.
 
 Still to measure: \missing{the second wording on a fresh corpus};
 \missing{the rate of held messages on
