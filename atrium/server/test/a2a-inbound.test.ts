@@ -190,6 +190,7 @@ describe('A2A for hosted agents', () => {
     expect((await send('hi', { env: { purpose: 'dance' } })).body.error).toMatchObject({ code: -32602, data: { purposes: expect.arrayContaining(['ask']) } });
     expect((await send('hi', { env: { v: '1999-01-01' } })).body.error.code).toBe(-32076);
     expect((await send('hi', { message: { role: 'ROLE_AGENT' } })).body.error.code).toBe(-32602);
+    expect((await send('x'.repeat(4001))).body.error).toMatchObject({ code: -32602, message: 'Write a message of up to 4000 characters.' });
   });
 
   it('says when a person must confirm, and who', async () => {

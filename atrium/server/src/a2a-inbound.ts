@@ -7,7 +7,7 @@ import { checkPublicUrl, request, Unreachable } from './net.js';
 import type { Parties } from './parties.js';
 import { PURPOSES } from './purposes.js';
 import type { Relations } from './relations.js';
-import { UNDELIVERED_CODES, type Messages, type Task } from './messages.js';
+import { MAX_TEXT, UNDELIVERED_CODES, type Messages, type Task } from './messages.js';
 import { newId, type Sealer } from './secrets.js';
 import type { Agent, Store } from './store.js';
 import { envelopeOf } from './envelope.js';
@@ -261,13 +261,15 @@ export class A2aInbound {
     }
     const dataClasses = Array.isArray(env.data_classes) ? env.data_classes.filter((d): d is string => typeof d === 'string') : [];
 
+    const text = textOf(m.parts);
+    if (text.length > MAX_TEXT) throw invalid(`Write a message of up to ${MAX_TEXT} characters.`);
     const continued = m.taskId !== undefined && m.taskId !== null ? await this.ownTask(caller, agent, m.taskId) : undefined;
     const pc = this.readPush(configuration);
     const { task, message } = await this.messages.send({
       from: caller,
       to: continued ? undefined : `agent:${agent.id}`,
       taskId: continued?.id,
-      text: textOf(m.parts),
+      text,
       purpose: typeof env.purpose === 'string' ? env.purpose : null,
       dataClasses: dataClasses.length ? dataClasses : null,
     });
