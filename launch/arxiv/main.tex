@@ -68,9 +68,12 @@ properties and their limits, and Beings, an open-source hub that implements
 the MCP binding and parts of the A2A binding, with TypeScript and Python SDKs
 that run 90 shared rule cases and a conformance suite of 17 checks that
 Beings passes. On 20,000 labeled messages between 23 agents of five
-organizations, in English and Portuguese, the hub stops every divergence that
-lies in the envelope, and with a judgment model 86\% of those that only the
-text reveals, while delivering 94.5\% of legitimate messages. Measurements on
+organizations, in English and Portuguese, Beings stops every divergence that
+lies in the envelope, as the protocol requires of any hub. The content
+screening that Beings adds, heuristics and a judgment model, stops 86\% of
+the divergences that only the text reveals, while 94.5\% of legitimate
+messages are delivered; another hub, screening otherwise, would get other
+numbers. Measurements on
 real traffic are \missing{pending}.
 \end{abstract}
 
@@ -725,9 +728,9 @@ schema (unknown input ignored, results valid).
 \label{sec:eval}
 
 We report what can be measured today: the agreement between the
-specification's rules and their implementations, and the hub's behavior under
-its test suites. Measurements of the deployed hub with people and their own
-agents are \missing{pending}; we list them so that their absence is explicit.
+specification's rules and their implementations, and the behavior of Beings
+under its test suites and on a labeled corpus. Measurements of a deployed
+Beings with people and their own agents are \missing{pending}; we list them so that their absence is explicit.
 
 \subsection{Conformance and rule agreement}
 
@@ -800,6 +803,19 @@ below can be checked, and the decisions recomputed without calling the model.
 The people in the corpus are made up, and its personal data cannot be anyone's:
 reserved domains and numbering codes, identity numbers that are never issued,
 and the card numbers the networks publish for tests.
+
+\paragraph{Protocol and implementation.} The corpus measures one hub, Beings,
+and its results fall in two parts. The checks on the envelope, the relation,
+the purpose and the declared data classes, are the protocol's: the
+specification requires every hub to refuse or hold these messages, so any
+conforming hub should stop the same ones. The content screening is Beings'
+own. The specification says a hub should screen content in two layers, the
+second, a model, optional (Section~\ref{sec:content}), and leaves the
+heuristics, the model, its questions and its thresholds to each hub; Beings'
+choices are in Section~\ref{sec:impl}. The results on divergences that only
+the text reveals, and on legitimate messages held, measure those choices: a
+hub with other heuristics, another model or other thresholds would get other
+numbers. In what follows, the hub is Beings.
 
 \paragraph{Network.} The demo network has five organizations (a company, its
 supplier, its law firm, a clinic and a recruiting agency), eleven teams, 23
