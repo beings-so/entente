@@ -67,7 +67,8 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
   }
 
   const appName = info?.client.name ?? null;
-  const platformOptions = PLATFORMS.map((p) => ({ value: p, label: platformLabel(p) }));
+  // An A2A agent does not sign in over MCP: Atrium calls it.
+  const platformOptions = PLATFORMS.filter((p) => p !== 'a2a').map((p) => ({ value: p, label: platformLabel(p) }));
   const here = `/consent?request=${encodeURIComponent(requestId ?? '')}`;
 
   return (

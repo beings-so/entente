@@ -168,7 +168,7 @@ function CreatedPanel({ created, onClose }: { created: Created; onClose: () => v
           <p className="muted text-sm">{t.created.tokenOnce}</p>
         </div>
         <div className="flex gap-2">
-          <Button size="sm" variant="secondary" onClick={() => navigate(`/agents/${created.agent.id}`)}>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/agents/${created.agent.id}${created.agent.platform === 'a2a' ? '?tab=connect' : ''}`)}>
             {t.created.open}
           </Button>
           <Button size="sm" variant="ghost" onClick={onClose}>
@@ -176,7 +176,8 @@ function CreatedPanel({ created, onClose }: { created: Created; onClose: () => v
           </Button>
         </div>
       </div>
-      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={t.created.mcpUrlNote} />
+      {created.agent.platform === 'a2a' && <Alert tone="info" title={t.created.a2aNext} />}
+      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={created.agent.platform === 'a2a' ? t.created.a2aMcpNote : t.created.mcpUrlNote} />
       <Secret
         label={t.created.connectionToken}
         value={created.connection_token}

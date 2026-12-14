@@ -18,6 +18,7 @@ import { useTrail } from '@/lib/trail';
 import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge, TaskBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
+import { A2aSection } from './A2aSection';
 import { WebhookSection } from './WebhookSection';
 
 const VISIBILITIES: Visibility[] = ['private', 'unlisted', 'listed'];
@@ -58,6 +59,9 @@ export function AgentPage({ id }: { id: string }) {
   const { agent } = detail;
   const revoked = Boolean(agent.revoked_at);
   const canEdit = detail.mine && !revoked;
+  // An A2A agent is reached through its endpoint first; any other agent may have one too.
+  const a2aFirst = agent.platform === 'a2a' || !!detail.endpoint;
+  const a2a = <A2aSection agentId={id} endpoint={detail.endpoint} canEdit={canEdit} onChange={load} />;
   const mine = new Set([agent.key]);
   // Who may ask whom comes from each relation's lists: in an authorizes, the to side asks.
   const usedBy = detail.relations.filter((r) => (r.to.key === agent.key && r.asks.from.length > 0) || (r.from.key === agent.key && r.asks.to.length > 0));
@@ -125,7 +129,7 @@ export function AgentPage({ id }: { id: string }) {
         </section>
       )}
 
-      <Tabs defaultValue="access">
+      <Tabs defaultValue={firstTab()}>
         <TabsList aria-label={tp.tabs.label}>
           <TabsTrigger value="access">{tp.tabs.access}</TabsTrigger>
           <TabsTrigger value="groups">{tp.tabs.groups}</TabsTrigger>
@@ -213,6 +217,7 @@ export function AgentPage({ id }: { id: string }) {
         </TabsContent>
 
         <TabsContent value="connect" className="space-y-6 pt-6">
+          {a2aFirst && a2a}
           <Section title={tp.connect.title} description={tp.connect.description}>
             <Secret label={t.mcpServerUrl} value={detail.mcp_url} />
             <p className="muted text-sm">
@@ -226,6 +231,7 @@ export function AgentPage({ id }: { id: string }) {
             </p>
           </Section>
           <WebhookSection agentId={id} webhook={detail.webhook} canEdit={canEdit} onChange={load} />
+          {!a2aFirst && a2a}
           <Section title={tp.conversations.title} description={tp.conversations.description}>
             {conversations.length ? (
               <ul className="space-y-2">
@@ -442,4 +448,12 @@ function RelationDialog({ mode, agent, onClose, onDone }: { mode: 'share' | 'con
       </DialogContent>
     </Dialog>
   );
+}
+
+const TABS = ['access', 'groups', 'activity', 'connect', 'calls'];
+
+/** The tab a link asks for (?tab=connect), or the first one. */
+function firstTab(): string {
+  const asked = new URLSearchParams(window.location.search).get('tab');
+  return asked && TABS.includes(asked) ? asked : 'access';
 }
