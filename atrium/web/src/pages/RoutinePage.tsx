@@ -19,7 +19,7 @@ import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { PageTools } from '@/lib/topbar';
 import { useTrail } from '@/lib/trail';
-import { IconButton, PageTitle, Section } from './shared';
+import { IconButton, Section } from './shared';
 
 /** Daily limits offered for each party that may start a routine; "none" comes first. */
 const LIMIT_VALUES = [1, 2, 3, 5, 10, 20];
@@ -92,13 +92,12 @@ export function RoutinePage({ id }: { id: string }) {
   return <OwnRoutine routine={data.routine} agents={agents} targets={targets} me={`person:${me.user.id}`} onChange={load} />;
 }
 
-/** The routine's name and its kind, state and trigger under it; the page's actions go to the top bar. */
-function RoutineHeader({ name, enabled, detail, description, actions }: { name: string; enabled: boolean; detail: string; description: string | null; actions: ReactNode }) {
+/** The routine's kind, state and trigger, and what it does; the trail names it, and the page's actions go to the top bar. */
+function RoutineHeader({ enabled, detail, description, actions }: { enabled: boolean; detail: string; description: string | null; actions: ReactNode }) {
   const w = useT().routines.routine;
   return (
     <div className="flex flex-wrap items-start gap-4">
       <div className="min-w-0 flex-1 space-y-2">
-        <PageTitle title={name} />
         <div className="flex flex-wrap items-center gap-2">
           <Badge size="sm" color="teal" outline>
             {w.kind}
@@ -138,7 +137,6 @@ function OwnRoutine({ routine: r, agents, targets, me, onChange }: { routine: Ro
   return (
     <div className="space-y-8">
       <RoutineHeader
-        name={r.name}
         enabled={r.enabled}
         detail={r.trigger_id}
         description={r.description}
@@ -559,7 +557,6 @@ function SharedRoutineView({ routine: r, onChange }: { routine: SharedRoutine; o
   return (
     <div className="space-y-8">
       <RoutineHeader
-        name={r.name}
         enabled={r.enabled}
         detail={detail}
         description={r.description}

@@ -14,7 +14,6 @@ import { api, errorText, platformLabel, type Action, type Call, type PartyInfo, 
 import { formatDate, messages, useT } from '@/lib/i18n';
 import { ago, clock } from '@/lib/time';
 import { Link } from '@/lib/router';
-import { PageTools } from '@/lib/topbar';
 import { AsksDialog, AsksSummary, DataDialog } from './purpose-parts';
 
 /** A labelled value with a copy button, for URLs, tokens and codes. */
@@ -176,31 +175,6 @@ function shortAgent(ua: string | null): string {
 // ---- page furniture ---------------------------------------------------------
 
 /** A page's heading. Detail pages name their place in the top bar's trail, so there is no back link here. */
-export function PageTitle({ title, children }: { title: ReactNode; children?: ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <h1 className="text-3xl font-semibold">{title}</h1>
-      {children && <div className="muted max-w-2xl">{children}</div>}
-    </div>
-  );
-}
-
-/**
- * A page's title and what the page says under it. Its tools go to the top bar, on the trail's line; on a narrow
- * screen they stay on the title's line, on the right.
- */
-export function PageHeader({ title, intro, tools }: { title: ReactNode; intro?: ReactNode; tools?: ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 className="text-3xl font-semibold">{title}</h1>
-        {tools && <PageTools>{tools}</PageTools>}
-      </div>
-      {intro && <div className="muted max-w-2xl">{intro}</div>}
-    </div>
-  );
-}
-
 /** Search among a page's tools: as tall as the buttons beside it, with its label for assistive technology only. */
 export function ToolSearch(props: SearchFieldProps) {
   return (

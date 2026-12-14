@@ -11,7 +11,8 @@ import { api, type HeldMessage, type PartyInfo, type Relation } from '@/lib/api'
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { ago, clock, useNow, usePolling } from '@/lib/time';
-import { IconButton, PageTitle, PartyChip, RelationActions, RelationList, partyHref, relationSentence, useRelationActions } from './shared';
+import { PageInfo } from '@/lib/topbar';
+import { IconButton, PartyChip, RelationActions, RelationList, partyHref, relationSentence, useRelationActions } from './shared';
 import { HeldCard } from './purpose-parts';
 
 /** What waits: a message held for the person's OK, a relation for them to accept, or one they proposed. */
@@ -143,7 +144,7 @@ export function NeedsYouPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle title={t.title}>{t.intro}</PageTitle>
+      <PageInfo>{t.intro}</PageInfo>
       {done && <Alert tone="success" title={done} onDismiss={() => setDone(null)} />}
       {error && <Alert tone="danger" title={error} onDismiss={clearError} />}
       {approvals === null ? (

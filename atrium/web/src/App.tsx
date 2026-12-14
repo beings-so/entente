@@ -10,7 +10,7 @@ import { SessionContext } from '@/lib/me';
 import { Link, navigate, Redirect, useLocation } from '@/lib/router';
 import { useTheme } from '@/lib/theme';
 import { usePolling } from '@/lib/time';
-import { ToolsPlaceProvider } from '@/lib/topbar';
+import { InfoPlaceProvider, ToolsPlaceProvider } from '@/lib/topbar';
 import { TrailProvider, usePageTrail } from '@/lib/trail';
 import { LoginPage } from '@/pages/LoginPage';
 import { AgentsPage } from '@/pages/AgentsPage';
@@ -64,8 +64,9 @@ function Shell({ path, search }: { path: string; search: string }) {
   const [waiting, setWaiting] = useState(0);
   const [theme, setTheme] = useTheme();
   const [pageTrail, setPageTrail] = usePageTrail();
-  // The right end of the top bar, where the page puts its tools.
+  // The right end of the top bar, where the page puts its tools, and the place beside the trail for what it is for.
   const [toolsPlace, setToolsPlace] = useState<HTMLElement | null>(null);
+  const [infoPlace, setInfoPlace] = useState<HTMLElement | null>(null);
   const t = useT().shell;
   const { locale, setLocale } = useLocale();
   // Two languages: the menu offers the other one, named in itself.
@@ -142,6 +143,7 @@ function Shell({ path, search }: { path: string; search: string }) {
             sections={sections}
             active={current?.id ?? ''}
             crumbs={crumbs}
+            trailEnd={<div ref={setInfoPlace} className="flex items-center" />}
             topbarEnd={<div ref={setToolsPlace} className="topbar-tools flex items-center gap-2" />}
             // The network is a canvas: it takes the whole area under the top bar.
             bleed={path === '/network'}
@@ -165,7 +167,9 @@ function Shell({ path, search }: { path: string; search: string }) {
             )}
           >
             <ToolsPlaceProvider value={toolsPlace}>
-              {path === '/network' ? page : <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>}
+              <InfoPlaceProvider value={infoPlace}>
+                {path === '/network' ? page : <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>}
+              </InfoPlaceProvider>
             </ToolsPlaceProvider>
           </SidebarRail>
         </ArcProvider>

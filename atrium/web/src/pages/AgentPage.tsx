@@ -17,7 +17,7 @@ import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
 import { PageTools } from '@/lib/topbar';
 import { useTrail } from '@/lib/trail';
-import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge } from './shared';
+import { CallsTable, PlatformBadge, RelationList, Secret, Section, SeenBadge } from './shared';
 import { AskPresetField, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
 import { A2aSection } from './A2aSection';
@@ -82,7 +82,6 @@ export function AgentPage({ id }: { id: string }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1 space-y-2">
-          <PageTitle title={agent.name} />
           <div className="flex flex-wrap items-center gap-2">
             <PlatformBadge platform={agent.platform} />
             <SeenBadge lastSeen={agent.last_seen_at} revoked={agent.revoked_at} now={now} />
