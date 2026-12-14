@@ -167,8 +167,8 @@ export type Side = 'from' | 'to';
 export type Role = 'owner' | 'admin' | 'member';
 
 /**
- * A standard data class (spec 02, 2.3), or a namespaced one such as
- * `x-retail.sku`. `credentials` is never allowed.
+ * A standard data class (spec 02, 2.3), or one under an extension name such
+ * as `acme.com/sku` (spec 11, 11.1). `credentials` is never allowed.
  */
 export type DataClass =
   | 'text'
@@ -184,10 +184,18 @@ export type DataClass =
   | NamespacedDataClass;
 
 /**
- * A data class outside the standard list, under a namespace.
- * @pattern ^x-[a-z0-9-]+\.[a-z0-9_.-]+$
+ * A data class outside the standard list, under an extension name
+ * (`acme.com/sku`), or under a deprecated `x-` namespace (`x-retail.sku`).
+ * @pattern ^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}|x-[a-z0-9-]+\.[a-z0-9_.-]+)$
  */
 export type NamespacedDataClass = string;
+
+/**
+ * A name outside Entente's standard vocabularies: `<domain>/<name>`, where
+ * the domain's owner decides what it means (spec 11, 11.1).
+ * @pattern ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$
+ */
+export type ExtensionName = string;
 
 /** An amount of money, for `needs_human.above` and the envelope's `amount`. */
 export interface Amount {
@@ -267,7 +275,7 @@ export interface Terms {
   role?: Role;
   /** For `custom`: what the relation documents. */
   label?: string;
-  /** Industry- or app-specific terms, keyed by a namespace such as `x-retail`. */
+  /** Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 11, 11.1). */
   ext?: { [namespace: string]: unknown };
 }
 

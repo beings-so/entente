@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { askList, dataAllowed, dataProblem, decisionProblem, ERROR_CODES, expand, judge, parseAskList, parseDataList, type Purpose, type Side, type Terms } from '../src/index.js';
+import { askList, dataAllowed, dataProblem, decisionProblem, ERROR_CODES, expand, isExtensionName, judge, parseAskList, parseDataList, type Purpose, type Side, type Terms } from '../src/index.js';
 
 /** The shared cases (protocol/sdk/cases/rules.json), the same the Python SDK runs. */
 const cases = JSON.parse(readFileSync(new URL('../../cases/rules.json', import.meta.url), 'utf8'));
@@ -51,6 +51,12 @@ describe('parseDataList', () => {
       if (c.error) expect(() => parseDataList(c.input)).toThrow();
       else expect(parseDataList(c.input)).toEqual(c.expect);
     });
+  }
+});
+
+describe('isExtensionName', () => {
+  for (const c of cases.isExtensionName) {
+    it(c.description, () => expect(isExtensionName(c.input)).toBe(c.expect));
   }
 });
 

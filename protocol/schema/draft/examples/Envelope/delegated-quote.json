@@ -16,7 +16,7 @@
   "on_behalf_of": "person:maria@orion.example",
   "data_classes": [
     "text",
-    "x-commerce.product_specs"
+    "commerce.example/product_specs"
   ],
   "deadline": "2026-12-18T21:00:00Z",
   "idempotency_key": "orion-quote-chairs-0007",

@@ -18,7 +18,7 @@ lifecycle.
   "terms": {
     "may_ask": ["quote", "order_status"],
     "may_not": ["place_order"],
-    "data_out": ["text", "x-commerce.product_specs"],
+    "data_out": ["text", "commerce.example/product_specs"],
     "data_in": ["text", "financial"],
     "needs_human": { "above": { "amount": 5000, "currency": "BRL" } },
     "max_autonomy": 2,
@@ -162,7 +162,7 @@ missing field means the most restrictive default, shown in the table.
 | `hops` | `0` | How many further parties the receiver may pass a request on to. `0` means it handles the request itself and may not re-delegate it. | receiver |
 | `retention` | `{ "days": 30, "train": false }` | How long the receiver may keep what it received, and whether it may use it to train models. | receiver (declared; cannot be checked from outside) |
 | `modes` | `["direct", "mailbox"]` | The [connection modes](03-connections.md) allowed. | hub, and receiver |
-| `ext` | — | Industry- or app-specific terms, keyed by a namespace: `{"x-retail": {…}}`. Parties that don't understand a namespace MUST treat the relation as not allowing anything that depends on it. | both |
+| `ext` | — | Industry- or app-specific terms, keyed by an [extension name](11-extensions.md#111-extension-names): `{"acme.com/retail": {…}}`. Parties that don't understand a name MUST treat the relation as not allowing anything that depends on it. | both |
 
 ### needs_human
 
@@ -201,10 +201,12 @@ Data classes are a short, standard list, so filters can be written once.
 | `pii.sensitive` | Government ids, and anything else the law treats as sensitive. |
 | `credentials` | Passwords, keys, tokens. **Never allowed.** A relation that lists it is invalid. |
 
-Namespaced classes (`x-retail.sku`) MAY be added. A message declares the
-classes it carries ([04](04-messages.md#41-the-envelope)). A hub checks the
-declaration against the terms. It cannot fully check the content, so the
-declaration is a statement the sender answers for.
+Classes of an industry or a company MAY be added under an
+[extension name](11-extensions.md#111-extension-names) (`acme.com/sku`). A
+message declares the classes it carries
+([04](04-messages.md#41-the-envelope)). A hub checks the declaration against
+the terms. It cannot fully check the content, so the declaration is a
+statement the sender answers for.
 
 ## 2.4 Scope
 

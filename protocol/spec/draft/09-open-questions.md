@@ -72,8 +72,10 @@ against Claude's usage limits). Open points:
 ## Term vocabulary
 
 How much of `terms` and of the data classes should be standard, and how much
-free-form per industry? Who maintains the namespaced extensions (`x-retail`,
-`x-health`)? A registry next to the A2A extension registry is one option.
+left to each industry? Who owns an extension is settled: the domain in its
+name ([11.1](11-extensions.md#111-extension-names)). Still open: where people
+find the vocabularies of an industry. A registry next to the A2A extension
+registry is one option.
 
 ## Selective disclosure
 

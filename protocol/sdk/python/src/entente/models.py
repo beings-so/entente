@@ -83,10 +83,29 @@ A task id.
 
 NamespacedDataClass = TypeAliasType(
     "NamespacedDataClass",
-    Annotated[str, Field(pattern='^x-[a-z0-9-]+\\.[a-z0-9_.-]+$')],
+    Annotated[
+        str,
+        Field(
+            pattern='^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}|x-[a-z0-9-]+\\.[a-z0-9_.-]+)$'
+        ),
+    ],
 )
 """
-A data class outside the standard list, under a namespace.
+A data class outside the standard list, under an extension name (`acme.com/sku`), or under a deprecated `x-` namespace (`x-retail.sku`).
+"""
+
+
+ExtensionName = TypeAliasType(
+    "ExtensionName",
+    Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ],
+)
+"""
+A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
 """
 
 
@@ -2423,7 +2442,7 @@ class Terms(BaseModel):
     """
     ext: dict[str, Any] | None = None
     """
-    Industry- or app-specific terms, keyed by a namespace such as `x-retail`.
+    Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 11, 11.1).
     """
 
 

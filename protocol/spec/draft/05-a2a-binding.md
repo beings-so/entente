@@ -102,7 +102,7 @@ and the message lists the URI in its `extensions` array:
           "to": "agent:sales@supplier.com",
           "mode": "direct",
           "purpose": "quote",
-          "data_classes": ["text", "x-commerce.product_specs"],
+          "data_classes": ["text", "commerce.example/product_specs"],
           "deadline": "2026-12-18T21:00:00Z",
           "sent_at": "2026-12-15T13:02:11Z",
           "origin": ["…"]

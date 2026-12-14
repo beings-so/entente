@@ -132,6 +132,7 @@ v0.1 adds three:
 | 08 | [Security and privacy](08-security-privacy.md) | Threats and mitigations, what a hub may and may not do |
 | 09 | [Open questions](09-open-questions.md) | What is not settled yet |
 | 10 | [Versioning](10-versioning.md) | Dated versions, how clients and hubs agree on one, and what may change between them |
+| 11 | [Extending Entente](11-extensions.md) | Extension names under a domain, for data classes, terms and shared skills |
 
 Read 01 to 04 for the model. Read 05 or 06 for the wire format of your agent.
 
@@ -207,6 +208,7 @@ against the schema of the version it announces.
 | **Room** | A conversation with more than two parties. |
 | **Feed** | A one-to-many stream of updates. |
 | **Handoff** | Moving a live conversation from one agent to another. |
+| **Extension name** | A name outside the standard vocabularies, under a domain its author controls: `acme.com/sku`. |
 | **Assurance level** | How strongly a party's identity is proven: `domain`, `hub` or `key`. |
 | **Autonomy level** | How far an agent goes without a person: 0 Observe, 1 Propose, 2 Act on what can be undone, 3 Deliverable. |
 

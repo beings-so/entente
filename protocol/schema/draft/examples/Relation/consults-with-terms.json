@@ -18,7 +18,7 @@
     ],
     "data_out": [
       "text",
-      "x-commerce.product_specs"
+      "commerce.example/product_specs"
     ],
     "data_in": [
       "text",

@@ -218,20 +218,27 @@ export const DATA_CLASSES = [
 /** What a message carries when it declares nothing: its plain text. */
 export const DEFAULT_DATA: readonly DataClass[] = ['text'];
 
-const NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
+/** `<domain>/<name>`: a name outside the standard vocabularies (spec 11, 11.1). */
+export const EXTENSION_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+\/[a-z0-9][a-z0-9_.-]{0,63}$/;
+/** The deprecated `x-<namespace>.<name>` form, still accepted (spec 11, 11.1). */
+const LEGACY_NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
+
+/** Whether a string is an extension name, `acme.com/sku`. */
+export const isExtensionName = (x: unknown): x is string => typeof x === 'string' && EXTENSION_NAME.test(x);
 
 /**
- * A standard data class, or a namespaced one such as `x-retail.sku`. Not a
- * type guard: a namespaced class is any string to the type system.
+ * A standard data class, one under an extension name such as `acme.com/sku`,
+ * or one under a deprecated `x-` namespace. Not a type guard: a class outside
+ * the standard list is any string to the type system.
  */
 export const isDataClass = (x: unknown): boolean =>
-  typeof x === 'string' && ((DATA_CLASSES as readonly string[]).includes(x) || NAMESPACED.test(x));
+  typeof x === 'string' && ((DATA_CLASSES as readonly string[]).includes(x) || EXTENSION_NAME.test(x) || LEGACY_NAMESPACED.test(x));
 
 /**
  * Reads a list of data classes as a caller gave it (an array, or a
- * comma-separated string): known or namespaced classes, at least one, never
- * `credentials`. Returns it without repeats, in the specification's order,
- * namespaced classes last.
+ * comma-separated string): standard classes or extension names, at least
+ * one, never `credentials`. Returns it without repeats, in the
+ * specification's order, extension names last.
  */
 export function parseDataList(input: unknown, field = 'data_classes'): DataClass[] {
   const list = typeof input === 'string' ? input.split(',').map((s) => s.trim()) : input;
@@ -239,7 +246,7 @@ export function parseDataList(input: unknown, field = 'data_classes'): DataClass
   const out = [...new Set(list.map((x) => String(x).trim()))].filter(Boolean);
   if (!out.length) throw new TermsError(`${field} names at least one data class.`);
   for (const c of out) {
-    if (!isDataClass(c)) throw new TermsError(`Unknown data class "${c.slice(0, 40)}" in ${field}. Use ${DATA_CLASSES.slice(0, -1).join(', ')}, or x-namespace.name.`);
+    if (!isDataClass(c)) throw new TermsError(`Unknown data class "${c.slice(0, 40)}" in ${field}. Use ${DATA_CLASSES.slice(0, -1).join(', ')}, or domain/name.`);
     if (c === 'credentials') throw new TermsError(`credentials never travel between parties, so ${field} cannot name it.`);
   }
   const rank = (c: string) => ((DATA_CLASSES as readonly string[]).includes(c) ? DATA_CLASSES.indexOf(c as (typeof DATA_CLASSES)[number]) : DATA_CLASSES.length);

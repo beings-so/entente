@@ -744,7 +744,7 @@
   ],
   "parseDataList": [
     {
-      "description": "sorts in the specification's order, namespaced classes last",
+      "description": "sorts in the specification's order, extension names last",
       "input": [
         "x-retail.sku",
         "financial",
@@ -754,6 +754,17 @@
         "text",
         "financial",
         "x-retail.sku"
+      ]
+    },
+    {
+      "description": "accepts an extension name under a domain",
+      "input": [
+        "acme.com/sku",
+        "text"
+      ],
+      "expect": [
+        "text",
+        "acme.com/sku"
       ]
     },
     {
@@ -785,9 +796,23 @@
       "error": true
     },
     {
-      "description": "refuses a namespace without a name",
+      "description": "refuses a deprecated x- namespace without a name",
       "input": [
         "x-retail"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses a domain without a name",
+      "input": [
+        "acme.com/"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses a name whose namespace is not a domain",
+      "input": [
+        "acme/sku"
       ],
       "error": true
     }
@@ -946,6 +971,48 @@
         "x-retail.sku"
       ],
       "ok": true
+    }
+  ],
+  "isExtensionName": [
+    {
+      "description": "a name under a domain",
+      "input": "commerce.example/quote",
+      "expect": true
+    },
+    {
+      "description": "a name with dots, digits and dashes",
+      "input": "acme.co.uk/v2.retail-sku",
+      "expect": true
+    },
+    {
+      "description": "a standard data class",
+      "input": "calendar.free_busy",
+      "expect": false
+    },
+    {
+      "description": "a deprecated x- name",
+      "input": "x-retail.sku",
+      "expect": false
+    },
+    {
+      "description": "a namespace that is not a domain",
+      "input": "acme/sku",
+      "expect": false
+    },
+    {
+      "description": "upper case",
+      "input": "Acme.com/sku",
+      "expect": false
+    },
+    {
+      "description": "a domain without a name",
+      "input": "acme.com/",
+      "expect": false
+    },
+    {
+      "description": "a name longer than 64 characters",
+      "input": "acme.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": false
     }
   ],
   "errors": [

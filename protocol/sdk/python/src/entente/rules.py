@@ -253,19 +253,28 @@ DATA_CLASSES: tuple[str, ...] = (
 DEFAULT_DATA: tuple[str, ...] = ("text",)
 """What a message carries when it declares nothing: its plain text."""
 
-_NAMESPACED = re.compile(r"^x-[a-z0-9-]+\.[a-z0-9_.-]+$")
+EXTENSION_NAME = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$")
+"""``<domain>/<name>``: a name outside the standard vocabularies (spec 11, 11.1)."""
+
+_LEGACY_NAMESPACED = re.compile(r"^x-[a-z0-9-]+\.[a-z0-9_.-]+$")
+
+
+def is_extension_name(x: object) -> bool:
+    """Whether a string is an extension name, ``acme.com/sku``."""
+    return isinstance(x, str) and bool(EXTENSION_NAME.match(x))
 
 
 def is_data_class(x: object) -> bool:
-    """A standard data class, or a namespaced one such as ``x-retail.sku``."""
-    return isinstance(x, str) and (x in DATA_CLASSES or bool(_NAMESPACED.match(x)))
+    """A standard data class, one under an extension name such as
+    ``acme.com/sku``, or one under a deprecated ``x-`` namespace."""
+    return isinstance(x, str) and (x in DATA_CLASSES or is_extension_name(x) or bool(_LEGACY_NAMESPACED.match(x)))
 
 
 def parse_data_list(value: object, field: str = "data_classes") -> list[str]:
     """Reads a list of data classes as a caller gave it (a list, or a
-    comma-separated string): known or namespaced classes, at least one, never
-    ``credentials``. Returns it without repeats, in the specification's order,
-    namespaced classes last."""
+    comma-separated string): standard classes or extension names, at least
+    one, never ``credentials``. Returns it without repeats, in the
+    specification's order, extension names last."""
     items = [s.strip() for s in value.split(",")] if isinstance(value, str) else value
     if not isinstance(items, (list, tuple)):
         raise TermsError(f"{field} is a list of data classes.")
@@ -275,7 +284,7 @@ def parse_data_list(value: object, field: str = "data_classes") -> list[str]:
     for c in out:
         if not is_data_class(c):
             known = ", ".join(DATA_CLASSES[:-1])
-            raise TermsError(f'Unknown data class "{c[:40]}" in {field}. Use {known}, or x-namespace.name.')
+            raise TermsError(f'Unknown data class "{c[:40]}" in {field}. Use {known}, or domain/name.')
         if c == "credentials":
             raise TermsError(f"credentials never travel between parties, so {field} cannot name it.")
     return sorted(out, key=lambda c: DATA_CLASSES.index(c) if c in DATA_CLASSES else len(DATA_CLASSES))

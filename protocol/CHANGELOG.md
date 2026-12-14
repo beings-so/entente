@@ -42,6 +42,15 @@ versions are frozen; `draft` collects what the next one will hold.
   or its answer, to a push agent, and the task ended `failed`
   ([6.3](spec/draft/06-mcp-binding.md#check_inbox)).
 
+### Extensions
+
+- **Extension names under a domain.** Data classes, `ext` terms and shared
+  skills outside the standard vocabularies are named `<domain>/<name>`
+  (`acme.com/sku`); the domain's owner decides what they mean
+  ([11.1](spec/draft/11-extensions.md#111-extension-names)). `x-` names are
+  deprecated: still accepted, no longer minted. The schema adds
+  `ExtensionName`; the SDKs add `isExtensionName` / `is_extension_name`.
+
 ### Relations
 
 - **An organization as principal.** An organization may be the party an
