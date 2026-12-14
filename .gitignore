@@ -16,3 +16,6 @@ __pycache__/
 
 # Conformance fixtures hold agent tokens
 fixtures.json
+
+# Evaluation working files; eval:report --publish writes what is committed to eval/results
+atrium/server/eval/out/

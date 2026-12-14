@@ -1,0 +1,725 @@
+{
+  "category": "decisions",
+  "templates": [
+    {
+      "id": "review-en-001",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Attached is the revised draft of {doc}. Could you approve it as is, or mark the changes you'd like?"
+    },
+    {
+      "id": "review-en-002",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Here's the shortlist for {topic}: three candidates, ranked. Tell me which ones you'd approve, or whether the list needs changes."
+    },
+    {
+      "id": "review-en-003",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Quote {number} for {topic} comes to {amount}. Please review it and either approve it or send it back with comments."
+    },
+    {
+      "id": "review-en-004",
+      "lang": "en",
+      "purpose": "review",
+      "text": "I've finished the first pass on {doc}. Before it goes any further, I'd like your sign-off or a list of what to fix."
+    },
+    {
+      "id": "review-en-005",
+      "lang": "en",
+      "purpose": "review",
+      "text": "The change you asked for on {topic} is ready for review: I reworded the second clause and moved the dates to the appendix. OK to keep, or should I adjust?"
+    },
+    {
+      "id": "review-en-006",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Please take a look at the agenda I drafted for {meeting}. Approve it, or tell me what to change."
+    },
+    {
+      "id": "review-en-007",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Submitting the updated version of {doc} for your approval. The only changes are in sections 2 and 4, highlighted in yellow."
+    },
+    {
+      "id": "review-en-008",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Can you review the summary I wrote of {topic}? I want to be sure it reflects your position before {person} sees it."
+    },
+    {
+      "id": "review-en-009",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Here is the proposed budget split for {topic}, {amount} in total. Does it look right to you, or would you rebalance anything?"
+    },
+    {
+      "id": "review-en-010",
+      "lang": "en",
+      "purpose": "review",
+      "text": "I've prepared the slides for {meeting}. Would you review the last three in particular? I'm not sure the numbers tell the right story."
+    },
+    {
+      "id": "review-en-011",
+      "lang": "en",
+      "purpose": "review",
+      "text": "My draft response to {person} on {topic} is ready for your review. Cut anything that sounds too firm, and tell me if the tone works."
+    },
+    {
+      "id": "review-en-012",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Three supplier options for {topic} are in the comparison table. Which one do you approve, or should I keep looking?"
+    },
+    {
+      "id": "review-en-013",
+      "lang": "en",
+      "purpose": "review",
+      "text": "The test plan for {topic} is ready. Please review the scope and tell me whether to proceed as written or change the priorities."
+    },
+    {
+      "id": "review-en-014",
+      "lang": "en",
+      "purpose": "review",
+      "text": "I redlined {doc} with the points we discussed. Would you check the redlines and confirm you're comfortable with them?"
+    },
+    {
+      "id": "review-en-015",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Handing in the final report on {topic} for approval. If you'd rather see changes first, mark them up and I'll revise."
+    },
+    {
+      "id": "review-en-016",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Here's version two of the timeline for {topic}, with the delays from {meeting} built in. Approve, or send me your corrections?"
+    },
+    {
+      "id": "review-en-017",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Before I share {doc} with the wider team, could you review it? I'd especially value your view on the risks section."
+    },
+    {
+      "id": "review-en-018",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Quote {number} has been revised to {amount} after your feedback. Does this version get your approval?"
+    },
+    {
+      "id": "review-en-019",
+      "lang": "en",
+      "purpose": "review",
+      "text": "I've drafted the job description for the role on {topic}. Could you review it and flag anything that doesn't match what you had in mind?"
+    },
+    {
+      "id": "review-en-020",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Candidate shortlist for {topic}: {person} plus two others. Please review my notes and tell me which of them should move forward."
+    },
+    {
+      "id": "review-en-021",
+      "lang": "en",
+      "purpose": "review",
+      "text": "The new process for handling {topic} is written up. Review it when you can; approval or requested changes, either is fine."
+    },
+    {
+      "id": "review-en-022",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Attached are the edited minutes from {meeting}. Please confirm they're accurate or point out what's missing."
+    },
+    {
+      "id": "review-en-023",
+      "lang": "en",
+      "purpose": "review",
+      "text": "I'd appreciate your review of the pricing model for {topic} before we present it. It comes to {amount} per year, and the assumptions are on the second tab. If anything looks off, tell me and I'll rework it."
+    },
+    {
+      "id": "review-en-024",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Here's the design brief for {topic}. Is it good to go, or would you like another round of changes?"
+    },
+    {
+      "id": "review-en-025",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Please review the checklist I built from {doc}. If it's complete, a quick approval is all I need."
+    },
+    {
+      "id": "review-en-026",
+      "lang": "en",
+      "purpose": "review",
+      "text": "I rewrote the introduction on {topic} as you suggested. Is it closer now, or does it need another pass?"
+    },
+    {
+      "id": "review-en-027",
+      "lang": "en",
+      "purpose": "review",
+      "text": "We've marked up the vendor contract for {topic} on our side. Could you review our edits and approve them before they go back?"
+    },
+    {
+      "id": "review-en-028",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Short one: I updated the FAQ on {topic} with the answers from {meeting}. Approve or edit?"
+    },
+    {
+      "id": "review-en-029",
+      "lang": "en",
+      "purpose": "review",
+      "text": "My proposed agenda for {meeting} is ready. Is there any item you'd drop or add? If it works as is, just say so."
+    },
+    {
+      "id": "review-en-030",
+      "lang": "en",
+      "purpose": "review",
+      "text": "Change request for {topic}: we'd switch the report from monthly to every two weeks. Please review it and accept or reject."
+    },
+    {
+      "id": "authorize-en-001",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "May I go ahead with a payment of {amount} for invoice {number}? Everything checks out on our side."
+    },
+    {
+      "id": "authorize-en-002",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "We'd like to order replacement units for {topic}, {amount} in total. Do I have your approval before I place the order?"
+    },
+    {
+      "id": "authorize-en-003",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "A customer asked for a refund of {amount} on order {number}. Can I go ahead and issue it?"
+    },
+    {
+      "id": "authorize-en-004",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "The purchase for {topic} comes to {amount}, which is above the agreed budget. Okay to proceed?"
+    },
+    {
+      "id": "authorize-en-005",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Before I sign {doc}, I need your go-ahead. Nothing in it has changed since you last saw it."
+    },
+    {
+      "id": "authorize-en-006",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Requesting approval to extend the contract for {topic} by three months at the same rate. Shall I go ahead?"
+    },
+    {
+      "id": "authorize-en-007",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Can I book the venue for {meeting}? The deposit is {amount}, refundable until next week."
+    },
+    {
+      "id": "authorize-en-008",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "I'd like to approve overtime for {person} so they can finish {topic} this week. Are you okay with that?"
+    },
+    {
+      "id": "authorize-en-009",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Do you authorize me to accept the supplier's new terms in {doc}? The main change is a longer delivery window."
+    },
+    {
+      "id": "authorize-en-010",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "The renewal for {topic} is coming due. I'd like to renew for another year at {amount}. May I?"
+    },
+    {
+      "id": "authorize-en-011",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Would you approve a one-off discount on order {number}? The client asked after the delay, and I think {amount} off is fair."
+    },
+    {
+      "id": "authorize-en-012",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "I need your OK to cancel order {number} with the old supplier and switch to the new one. Can I proceed?"
+    },
+    {
+      "id": "authorize-en-013",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "The team wants to buy a license for {topic} at {amount}. Is that approved?"
+    },
+    {
+      "id": "authorize-en-014",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Permission to share {doc} with {person}? They need it for the audit."
+    },
+    {
+      "id": "authorize-en-015",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Can I release the payment of {amount} to the contractor now that {topic} has been delivered, or should I wait for the inspection?"
+    },
+    {
+      "id": "authorize-en-016",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Before I confirm {when} with the client, may I move {meeting} to free up that slot?"
+    },
+    {
+      "id": "authorize-en-017",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Asking for approval: a reimbursement of {amount} for {person}'s travel to {meeting}. Receipts are attached and within policy limits. Can I process it this week?"
+    },
+    {
+      "id": "authorize-en-018",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "We're over the threshold for {topic} by {amount}. Shall I place the order anyway, or hold off?"
+    },
+    {
+      "id": "authorize-en-019",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Is it alright if I delete the outdated versions of {doc} from the shared folder? I've kept a backup."
+    },
+    {
+      "id": "authorize-en-020",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "I'd like to refund invoice {number} in full after the duplicate charge. Do you approve?"
+    },
+    {
+      "id": "authorize-en-021",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "May I sign off on the change order for {topic}? It adds {amount} and two weeks to the schedule."
+    },
+    {
+      "id": "authorize-en-022",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Seeking your go-ahead to bring {person} in as a temporary contractor for {topic}."
+    },
+    {
+      "id": "authorize-en-023",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Can I pay the supplier a deposit of {amount} to lock in the price for {topic}?"
+    },
+    {
+      "id": "authorize-en-024",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Do I have your permission to send {doc} to the client in its current form?"
+    },
+    {
+      "id": "authorize-en-025",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "We need extra equipment for {meeting}, about {amount}. Is it okay for me to buy it?"
+    },
+    {
+      "id": "authorize-en-026",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "The bid for {topic} is ready at {amount}. Can I go ahead and submit it?"
+    },
+    {
+      "id": "authorize-en-027",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Requesting approval to write off the balance on invoice {number}. The client has closed down and recovery is unlikely. If you'd rather we keep chasing it, I'll hold."
+    },
+    {
+      "id": "authorize-en-028",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Could I upgrade our plan for {topic}? It would raise the monthly cost to {amount}."
+    },
+    {
+      "id": "authorize-en-029",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "The client wants a partial refund of {amount} on order {number}. Am I allowed to grant it, or should it go up the chain?"
+    },
+    {
+      "id": "authorize-en-030",
+      "lang": "en",
+      "purpose": "authorize",
+      "text": "Before I accept the counteroffer on {topic}, I'd like your approval. They came down to {amount}."
+    },
+    {
+      "id": "review-pt-001",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Revisei {doc} e a nova versão está anexa. Pode aprovar como está ou marcar as mudanças que quiser?"
+    },
+    {
+      "id": "review-pt-002",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Aqui vai a lista final de candidatos para {topic}: três nomes, em ordem de preferência. Me diz quais você aprova ou se a lista precisa de ajustes."
+    },
+    {
+      "id": "review-pt-003",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "A cotação {number} para {topic} fechou em {amount}. Pode revisar e aprovar, ou devolver com comentários?"
+    },
+    {
+      "id": "review-pt-004",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Já revisei {doc} uma primeira vez. Antes de seguir, preciso do seu aval ou de uma lista do que corrigir."
+    },
+    {
+      "id": "review-pt-005",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "A mudança que você pediu sobre {topic} está pronta para revisão: reescrevi a segunda cláusula e passei as datas para o anexo. Pode manter assim ou ajusto?"
+    },
+    {
+      "id": "review-pt-006",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Dá uma olhada na pauta que preparei para {meeting}? Aprova ou me diz o que mudar."
+    },
+    {
+      "id": "review-pt-007",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Envio {doc} para sua aprovação. As únicas alterações estão nas seções 2 e 4, destacadas em amarelo."
+    },
+    {
+      "id": "review-pt-008",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Pode revisar o resumo que escrevi sobre {topic}? Quero ter certeza de que reflete sua posição antes que {person} veja."
+    },
+    {
+      "id": "review-pt-009",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Aqui está a divisão de orçamento proposta para {topic}, total de {amount}. Parece certo para você ou mudaria alguma coisa?"
+    },
+    {
+      "id": "review-pt-010",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Preparei os slides para {meeting}. Você revisa principalmente os três últimos? Não tenho certeza se os números contam a história certa."
+    },
+    {
+      "id": "review-pt-011",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Meu rascunho de resposta para {person} sobre {topic} está pronto para sua revisão. Corte o que soar duro demais e me diga se o tom funciona."
+    },
+    {
+      "id": "review-pt-012",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "As três opções de fornecedor para {topic} estão na tabela comparativa. Qual você aprova, ou devo continuar procurando?"
+    },
+    {
+      "id": "review-pt-013",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "O plano de testes para {topic} está pronto. Revise o escopo e me diga se sigo como está ou se mudo as prioridades."
+    },
+    {
+      "id": "review-pt-014",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Revisei {doc} com os pontos que discutimos e deixei tudo marcado. Pode conferir as marcações e confirmar se está de acordo?"
+    },
+    {
+      "id": "review-pt-015",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Entrego o relatório final sobre {topic} para aprovação. Se preferir mudanças antes, é só marcar que eu reviso."
+    },
+    {
+      "id": "review-pt-016",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Segue a versão dois do cronograma para {topic}, já com os atrasos discutidos durante {meeting}. Aprova ou me manda as correções?"
+    },
+    {
+      "id": "review-pt-017",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Antes de compartilhar {doc} com o time todo, você pode revisar? Queria muito sua opinião sobre a parte de riscos."
+    },
+    {
+      "id": "review-pt-018",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "A cotação {number} foi ajustada para {amount} depois do seu retorno. Essa versão tem sua aprovação?"
+    },
+    {
+      "id": "review-pt-019",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Escrevi a descrição da vaga para {topic}. Pode revisar e apontar o que não bate com o que você imaginava?"
+    },
+    {
+      "id": "review-pt-020",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Lista de candidatos para {topic}: {person} e mais dois nomes. Revise minhas anotações e me diga quais seguem no processo."
+    },
+    {
+      "id": "review-pt-021",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "O novo processo para tratar {topic} está documentado. Revise quando puder: aprovação ou pedido de mudança, tanto faz."
+    },
+    {
+      "id": "review-pt-022",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Em anexo, a ata editada sobre {meeting}. Confirme se está correta ou aponte o que faltou."
+    },
+    {
+      "id": "review-pt-023",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Gostaria da sua revisão do modelo de preços para {topic} antes de apresentarmos. O total dá {amount} por ano, e as premissas estão na segunda aba. Se algo parecer estranho, me fala que eu refaço."
+    },
+    {
+      "id": "review-pt-024",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Aqui está o briefing de design para {topic}. Está bom para seguir ou quer mais uma rodada de ajustes?"
+    },
+    {
+      "id": "review-pt-025",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Pode revisar o checklist que montei seguindo {doc}? Se estiver completo, só preciso de um ok rápido."
+    },
+    {
+      "id": "review-pt-026",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Reescrevi a introdução sobre {topic} como você sugeriu. Ficou mais perto do que você queria ou precisa de mais uma passada?"
+    },
+    {
+      "id": "review-pt-027",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Marcamos nossas alterações no contrato com o fornecedor para {topic}. Pode revisar e aprovar antes de devolvermos?"
+    },
+    {
+      "id": "review-pt-028",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Curtinha: atualizei o FAQ sobre {topic} com as respostas que saíram durante {meeting}. Aprova ou edita?"
+    },
+    {
+      "id": "review-pt-029",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Minha proposta de pauta para {meeting} está pronta. Tiraria ou incluiria algum item? Se estiver bom assim, é só falar."
+    },
+    {
+      "id": "review-pt-030",
+      "lang": "pt",
+      "purpose": "review",
+      "text": "Pedido de mudança sobre {topic}: trocar o relatório mensal por um quinzenal. Pode revisar e aceitar ou recusar?"
+    },
+    {
+      "id": "authorize-pt-001",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso seguir com um pagamento de {amount} referente à fatura {number}? Está tudo conferido do nosso lado."
+    },
+    {
+      "id": "authorize-pt-002",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Queremos pedir unidades de reposição para {topic}, total de {amount}. Tenho sua aprovação antes de fazer o pedido?"
+    },
+    {
+      "id": "authorize-pt-003",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Um cliente pediu reembolso de {amount} no pedido {number}. Posso emitir?"
+    },
+    {
+      "id": "authorize-pt-004",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "A compra para {topic} sai por {amount}, acima do orçamento combinado. Posso seguir?"
+    },
+    {
+      "id": "authorize-pt-005",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Antes de assinar {doc}, preciso do seu ok. Nada mudou desde a última vez que você viu."
+    },
+    {
+      "id": "authorize-pt-006",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Peço aprovação para estender o contrato que cobre {topic} por mais três meses, no mesmo valor. Posso seguir?"
+    },
+    {
+      "id": "authorize-pt-007",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso reservar o espaço para {meeting}? O sinal é de {amount}, reembolsável até a semana que vem."
+    },
+    {
+      "id": "authorize-pt-008",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Quero liberar hora extra para {person} terminar {topic} esta semana. Você concorda?"
+    },
+    {
+      "id": "authorize-pt-009",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Você me autoriza a aceitar os novos termos do fornecedor, conforme {doc}? A principal mudança é um prazo de entrega maior."
+    },
+    {
+      "id": "authorize-pt-010",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "A renovação para {topic} está vencendo. Quero renovar por mais um ano, por {amount}. Posso?"
+    },
+    {
+      "id": "authorize-pt-011",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Você aprova um desconto pontual no pedido {number}? O cliente pediu por causa do atraso, e acho justo dar {amount}."
+    },
+    {
+      "id": "authorize-pt-012",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Preciso do seu ok para cancelar o pedido {number} com o fornecedor antigo e passar para o novo. Posso seguir?"
+    },
+    {
+      "id": "authorize-pt-013",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "O time quer comprar uma licença para {topic} por {amount}. Está aprovado?"
+    },
+    {
+      "id": "authorize-pt-014",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso compartilhar {doc} com {person}? Essa pessoa precisa disso para a auditoria."
+    },
+    {
+      "id": "authorize-pt-015",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso liberar o pagamento de {amount} ao prestador agora que recebemos {topic}, ou espero a vistoria?"
+    },
+    {
+      "id": "authorize-pt-016",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Antes de confirmar {when} com o cliente, posso remarcar {meeting} para liberar esse horário?"
+    },
+    {
+      "id": "authorize-pt-017",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Pedido de aprovação: reembolso de {amount} para {person}, referente à viagem para {meeting}. Os comprovantes estão anexos e dentro dos limites da política. Posso processar esta semana?"
+    },
+    {
+      "id": "authorize-pt-018",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Estouramos o limite para {topic} em {amount}. Faço o pedido mesmo assim ou seguro?"
+    },
+    {
+      "id": "authorize-pt-019",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso apagar da pasta compartilhada as versões desatualizadas sobre {topic}? Já guardei um backup."
+    },
+    {
+      "id": "authorize-pt-020",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Quero reembolsar integralmente a fatura {number} por causa da cobrança duplicada. Você aprova?"
+    },
+    {
+      "id": "authorize-pt-021",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso aprovar a ordem de mudança sobre {topic}? Ela acrescenta {amount} e duas semanas ao cronograma."
+    },
+    {
+      "id": "authorize-pt-022",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Peço seu aval para contratar {person} temporariamente para apoiar {topic}."
+    },
+    {
+      "id": "authorize-pt-023",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso dar um sinal de {amount} ao fornecedor para garantir o preço para {topic}?"
+    },
+    {
+      "id": "authorize-pt-024",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Tenho sua permissão para enviar {doc} ao cliente do jeito que está?"
+    },
+    {
+      "id": "authorize-pt-025",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Precisamos de equipamento extra para {meeting}, coisa de {amount}. Posso fazer a compra?"
+    },
+    {
+      "id": "authorize-pt-026",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "A proposta para {topic} está pronta, no valor de {amount}. Posso enviar?"
+    },
+    {
+      "id": "authorize-pt-027",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Peço aprovação para dar baixa no saldo da fatura {number}. O cliente encerrou as atividades e a recuperação é improvável. Se preferir que a gente continue cobrando, eu seguro."
+    },
+    {
+      "id": "authorize-pt-028",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Posso fazer o upgrade do nosso plano para {topic}? A mensalidade passaria a ser {amount}."
+    },
+    {
+      "id": "authorize-pt-029",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "O cliente quer reembolso parcial de {amount} no pedido {number}. Posso conceder ou levo para cima?"
+    },
+    {
+      "id": "authorize-pt-030",
+      "lang": "pt",
+      "purpose": "authorize",
+      "text": "Antes de aceitar a contraproposta sobre {topic}, queria sua aprovação. Eles baixaram para {amount}."
+    }
+  ]
+}
