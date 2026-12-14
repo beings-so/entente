@@ -12,7 +12,8 @@
     "conformance:hub": "tsx --conditions=entente-source scripts/conformance-hub.ts",
     "eval:generate": "tsx --conditions=entente-source eval/generate.ts",
     "eval:run": "tsx --conditions=entente-source eval/run.ts",
-    "eval:report": "tsx --conditions=entente-source eval/report.ts"
+    "eval:report": "tsx --conditions=entente-source eval/report.ts",
+    "eval:thresholds": "tsx --conditions=entente-source eval/thresholds.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

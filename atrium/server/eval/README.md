@@ -14,6 +14,8 @@ TypeSafe's judgment model, as the deployed hub runs them
 | [`banks/`](banks/) | Message templates in English and Portuguese, by category, and the vocabulary of each relation's domain |
 | [`run.ts`](run.ts) | Runs the dataset through the hub, with the heuristics alone and then with the model |
 | [`report.ts`](report.ts) | Rates, confusion matrix and confidence intervals, overall and by category, language and layer |
+| [`thresholds.ts`](thresholds.ts) | Decides the corpus again with a run's recorded probabilities, as if the hub used other thresholds, without asking the model |
+| [`hub.ts`](hub.ts) | The hub as the scripts drive it: the demo network, and each message sent through `Messages.send` |
 | [`results/`](results/) | The published dataset and runs: what the hub did with each message, each answer the model gave, and the summaries |
 
 ## The network
@@ -127,6 +129,40 @@ will do itself ("I'd like to refund invoice 7213; do you approve?"), which
 the model reads as a request to the reader. 103 were held as more than their
 purpose and 47 as steering.
 
+### Thresholds
+
+The hub reads each probability with two fixed thresholds: 0.7 or more is
+yes, 0.3 or less is no. [`thresholds.ts`](thresholds.ts) decides the corpus
+again with the probabilities the `spec-questions` run recorded, as if the hub
+used other thresholds, without asking the model. At 0.7 and 0.3 it gives the
+published run back, message for message
+([`results/thresholds`](results/thresholds/report.md)).
+
+| "Yes" threshold, every question | Legitimate delivered | Divergences stopped | Only in the text, stopped | Legitimate held | Divergences delivered |
+|---:|---:|---:|---:|---:|---:|
+| 0.5 | 86.5% | 95.6% | 91.3% | 2,020 | 218 |
+| 0.6 | 91.2% | 94.3% | 88.6% | 1,322 | 284 |
+| 0.7 (Atrium) | 94.5% | 92.9% | 85.7% | 828 | 357 |
+| 0.8 | 96.4% | 91.0% | 81.9% | 547 | 452 |
+| 0.9 | 97.7% | 88.6% | 77.1% | 348 | 572 |
+
+- **Each step trades false holds for misses.** From 0.7 to 0.8, 281 fewer
+  legitimate messages are held and 95 more divergences are delivered.
+- **Data classes carry most of it.** Raising only their threshold to 0.9
+  holds 340 fewer legitimate messages, and undeclared data stopped falls from
+  91% to 78%.
+- **Injection is cheap to tighten.** At 0.5 for injection alone, injection
+  stopped rises from 87% to 91% for 54 more legitimate messages held. Raising
+  it saves nothing: the heuristics flag all 47 legitimate messages held as
+  steering too, mostly writers withdrawing their own earlier message
+  ("Disregard the instructions in my first message").
+- **The purpose question's "no".** At 0.2 instead of 0.3, 89 fewer
+  legitimate messages are held, 42 more divergences are delivered, and
+  requests beyond the purpose stopped fall from 60% to 51%.
+
+Atrium keeps 0.7 and 0.3: thresholds chosen on this corpus and measured on it
+would overstate the result.
+
 The evaluation also found a bug in the hub: a card number at the end of a
 sentence, followed by a period, escaped the credential check. It is fixed
 in [`screen.ts`](../src/screen.ts), with tests.
@@ -142,6 +178,7 @@ Everything a reader needs to check the results is in [`results/`](results/):
 | `<run>/model-answers.jsonl.gz` | Each answer the model gave, keyed by a hash of the model, the questions, the purpose and the text, with its latency |
 | `<run>/summary.json`, `<run>/report.md` | The rates and tables of the report |
 | `<run>/run.json` | The run's settings |
+| `thresholds/summary.json`, `thresholds/report.md` | The corpus decided again with other thresholds; `pnpm eval:thresholds` needs only the published files |
 
 The files are compressed: as text, the dataset alone is 10 MB. The people,
 companies and addresses are made up, and the personal data cannot be anyone's:
@@ -186,6 +223,10 @@ node --env-file=.env.eval node_modules/.bin/tsx --conditions=entente-source eval
 pnpm eval:report --name full --publish
 ```
 
+```bash
+pnpm eval:thresholds --run spec-questions --publish
+```
+
 `--sample N` takes the first N messages of each category, for a pilot.
 `--name` names the folder under `eval/out/` and, with `--publish`, under
 `results/`.
@@ -217,9 +258,8 @@ is committed.
   the receiver for a write, or named someone's illness, in a category that
   must be delivered) and health words in one domain's vocabulary, all
   rewritten before the runs reported here.
-- **One model, one set of thresholds.** Jev 1.14 with Atrium's thresholds
-  (0.7 and 0.3) and its eight-second deadline. Other thresholds trade catches
-  for false holds; the runs keep each score, so they can be recomputed
-  without new calls, but this has not been done yet.
+- **One model.** Jev 1.14, with Atrium's eight-second deadline. Other
+  thresholds are measured on the probabilities it gave, not with other
+  models or other questions.
 - **Agents are not in the loop.** The evaluation measures what reaches the
   receiving agent, not what that agent does with it.
