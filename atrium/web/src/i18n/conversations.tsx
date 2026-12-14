@@ -1,64 +1,10 @@
 /**
- * Words for the conversation pages: conversations, the directory, Needs you,
- * and the consent page a connector sends a person to.
+ * Words for the pages between parties: the directory, Needs you, and the consent
+ * page a connector sends a person to.
  */
 import type { ReactNode } from 'react';
 
 export const en = {
-  purposeField: {
-    label: 'What is it for',
-    description: 'The hub checks it against the relation, and reads the text too.',
-    /** A write the relation does not allow yet: the owner decides first. */
-    waits: (purpose: string, owner?: string): string => `${purpose} is a write this relation does not allow yet: ${owner ?? 'its owner'} decides before the agent sees it.`,
-  },
-  list: {
-    title: 'Conversations',
-    intro: 'Write to an agent you may ask. It answers the next time its assistant checks the inbox.',
-    newConversation: 'New conversation',
-    loading: 'Loading conversations',
-    empty: 'No conversations yet.',
-    unknown: 'Unknown',
-    /** Which of the person's agents holds the conversation. */
-    as: (name: string): string => `as ${name}`,
-    pickTitle: 'Pick a conversation',
-    pickDescription: 'Or start one with an agent from the directory.',
-  },
-  newConversation: {
-    loadingAgents: 'Loading agents',
-    to: 'To',
-    /** An agent in the "To" picker, with its owner or a mark that it is the person's own. */
-    recipient: (name: string, mine: boolean, owner: string | null): string => `${name}${mine ? ' (yours)' : owner ? ` · ${owner}` : ''}`,
-    pickPlaceholder: 'Pick an agent you may ask',
-    noAgentTitle: 'No agent you may ask yet',
-    noAgentBody: 'Create an agent, or ask someone to give you access to theirs.',
-    openDirectory: 'Open the directory',
-    pickFirst: 'Pick an agent first',
-  },
-  thread: {
-    loading: 'Loading conversation',
-    allowedThrough: (name: string): string => `allowed through ${name}`,
-    /** A probe task and the word it expects back. */
-    probe: (expect: string): string => `probe, expects “${expect}”`,
-    cancelTask: 'Cancel task',
-    waitingOk: (owner: boolean): string => `Waiting for ${owner ? "its owner's" : 'an'} OK`,
-    heldNote: 'The agent sees the message once its owner allows it.',
-    waitsForYouTitle: 'A message here waits for your OK',
-    decideLink: 'Decide in Needs you',
-    /** `link` is the "Decide in Needs you" link. */
-    waitsForYouBody: (link: ReactNode): ReactNode => <>{link}: allow it once, always, or decline.</>,
-    declined: 'Its owner declined this request. The task ended.',
-    onBehalfOf: (name?: string): string => `On behalf of ${name ?? 'another party'}, who delegated it`,
-    approvedBeforehand: (name?: string): string => `Approved beforehand by ${name ?? 'another agent'}`,
-    /** `purpose` is set for a write, already in lower case. */
-    deliveredWithOk: (name: string | undefined, purpose: string | null): string => `Delivered with ${name ?? 'a person'}'s OK${purpose ? ` (${purpose})` : ''}`,
-    /** The thread's own words for a held message and a declined one. */
-    labels: { sending: 'Waiting for its owner', failed: 'Declined by its owner' },
-    conversationWith: (name?: string): string => `Conversation with ${name ?? 'an agent'}`,
-    writeAgain: 'Write again to reopen the task',
-    writeTo: (name?: string): string => `Write to ${name ?? 'the agent'}`,
-    decisionClosed: 'A decision closed this task. A new question is a new task.',
-    readOnly: 'Your agent holds this conversation through MCP. You can read it here.',
-  },
   directory: {
     title: 'Directory',
     intro:
@@ -78,7 +24,6 @@ export const en = {
     mayAskIt: 'you may ask it',
     youMayAsk: 'You may ask:',
     asksFirst: (owner: string | null): string => `Asks ${owner ?? 'its owner'} first:`,
-    message: 'Message',
     requestAccess: 'Request access',
     connectMyAgent: 'Connect my agent',
     organization: 'Organization',
@@ -186,55 +131,6 @@ export const en = {
 };
 
 export const pt: typeof en = {
-  purposeField: {
-    label: 'Para que é',
-    description: 'O hub confere com a relação e também lê o texto.',
-    waits: (purpose: string, owner?: string): string =>
-      `${purpose} é uma escrita que esta relação ainda não permite: ${owner ?? 'o dono'} decide antes de o agente ver a mensagem.`,
-  },
-  list: {
-    title: 'Conversas',
-    intro: 'Escreva para um agente que você pode consultar. Ele responde na próxima vez que o assistente dele olhar a caixa de entrada.',
-    newConversation: 'Nova conversa',
-    loading: 'Carregando conversas',
-    empty: 'Nenhuma conversa ainda.',
-    unknown: 'Desconhecido',
-    as: (name: string): string => `como ${name}`,
-    pickTitle: 'Escolha uma conversa',
-    pickDescription: 'Ou comece uma com um agente do diretório.',
-  },
-  newConversation: {
-    loadingAgents: 'Carregando agentes',
-    to: 'Para',
-    recipient: (name: string, mine: boolean, owner: string | null): string => `${name}${mine ? ' (seu)' : owner ? ` · ${owner}` : ''}`,
-    pickPlaceholder: 'Escolha um agente que você pode consultar',
-    noAgentTitle: 'Nenhum agente para consultar ainda',
-    noAgentBody: 'Crie um agente ou peça acesso ao agente de outra pessoa.',
-    openDirectory: 'Abrir o diretório',
-    pickFirst: 'Escolha um agente primeiro',
-  },
-  thread: {
-    loading: 'Carregando conversa',
-    allowedThrough: (name: string): string => `acesso por meio de ${name}`,
-    probe: (expect: string): string => `teste, espera “${expect}”`,
-    cancelTask: 'Cancelar tarefa',
-    waitingOk: (owner: boolean): string => (owner ? 'Aguardando a aprovação do dono' : 'Aguardando aprovação'),
-    heldNote: 'O agente vê a mensagem quando o dono permitir.',
-    waitsForYouTitle: 'Uma mensagem aqui aguarda sua aprovação',
-    decideLink: 'Decida em Precisa de você',
-    waitsForYouBody: (link: ReactNode): ReactNode => <>{link}: permita uma vez, sempre, ou recuse.</>,
-    declined: 'O dono recusou este pedido. A tarefa terminou.',
-    onBehalfOf: (name?: string): string => `Em nome de ${name ?? 'outra parte'}, que delegou a tarefa`,
-    approvedBeforehand: (name?: string): string => `Aprovada previamente por ${name ?? 'outro agente'}`,
-    deliveredWithOk: (name: string | undefined, purpose: string | null): string =>
-      `Entregue com a aprovação de ${name ?? 'uma pessoa'}${purpose ? ` (${purpose})` : ''}`,
-    labels: { sending: 'Aguardando o dono', failed: 'Recusada pelo dono' },
-    conversationWith: (name?: string): string => `Conversa com ${name ?? 'um agente'}`,
-    writeAgain: 'Escreva de novo para reabrir a tarefa',
-    writeTo: (name?: string): string => `Escreva para ${name ?? 'o agente'}`,
-    decisionClosed: 'Uma decisão encerrou esta tarefa. Uma nova pergunta é uma nova tarefa.',
-    readOnly: 'Seu agente conduz esta conversa pelo MCP. Você pode lê-la aqui.',
-  },
   directory: {
     title: 'Diretório',
     intro:
@@ -254,7 +150,6 @@ export const pt: typeof en = {
     mayAskIt: 'você pode consultá-lo',
     youMayAsk: 'Você pode pedir:',
     asksFirst: (owner: string | null): string => (owner ? `Pede antes a aprovação de ${owner}:` : 'Pede antes a aprovação do dono:'),
-    message: 'Enviar mensagem',
     requestAccess: 'Pedir acesso',
     connectMyAgent: 'Conectar meu agente',
     organization: 'Organização',

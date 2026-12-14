@@ -461,26 +461,6 @@ export function HeldCard({ held: h, onDone, bare }: { held: HeldMessage; onDone:
   );
 }
 
-/** Purposes for the composer: allowed ones first, then the writes that would wait for the owner. */
-export function purposeOptions(purposes: { allowed: Purpose[]; ask_first: Purpose[] } | null, ownerName?: string) {
-  const t = messages().shared.purposeOptions;
-  if (!purposes) return PURPOSES.map((p) => ({ value: p, label: `${purposeLabel(p)} · ${purposeHint(p).toLowerCase()}` }));
-  return PURPOSES.map((p) => {
-    const allowed = purposes.allowed.includes(p);
-    const first = purposes.ask_first.includes(p);
-    return {
-      value: p,
-      label: `${purposeLabel(p)}${first ? t.asksFirst(ownerName) : allowed ? '' : t.notAllowed}`,
-      disabled: !allowed && !first,
-    };
-  });
-}
-
-export function defaultPurpose(purposes: { allowed: Purpose[] } | null): Purpose {
-  if (!purposes) return 'ask';
-  return purposes.allowed.includes('ask') ? 'ask' : (purposes.allowed[0] ?? 'ask');
-}
-
 /** What may be asked under a new relation. Writes are never granted up front. */
 export function AskPresetField({ value, onChange, receiver }: { value: string; onChange: (v: string) => void; receiver: string }) {
   const t = useT().shared.askPreset;

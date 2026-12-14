@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, BookUser, Bot, Inbox, Languages, MessagesSquare, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
+import { Activity, BookUser, Bot, Inbox, Languages, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
 import { SidebarRail, type Crumb, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
@@ -17,7 +17,6 @@ import { AgentPage } from '@/pages/AgentPage';
 import { CallsPage } from '@/pages/CallsPage';
 import { ConsentPage } from '@/pages/ConsentPage';
 import { DirectoryPage } from '@/pages/DirectoryPage';
-import { ConversationsPage } from '@/pages/ConversationsPage';
 import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
@@ -43,7 +42,6 @@ const YOURS: Item[] = [
   { id: 'needs-you', href: '/needs-you', label: 'needsYou', icon: Inbox, match: (p) => p === '/needs-you' },
   { id: 'agents', href: '/', label: 'myAgents', icon: Bot, match: (p) => p === '/' || p.startsWith('/agents') },
   { id: 'routines', href: '/routines', label: 'routines', icon: Workflow, match: (p) => p.startsWith('/routines') },
-  { id: 'conversations', href: '/conversations', label: 'conversations', icon: MessagesSquare, match: (p) => p.startsWith('/conversations') },
 ];
 const CONNECTIONS: Item[] = [
   { id: 'network', href: '/network', label: 'network', icon: Waypoints, match: (p) => p === '/network' },
@@ -89,13 +87,13 @@ function Shell({ path, search }: { path: string; search: string }) {
 
   const agent = /^\/agents\/([^/]+)$/.exec(path);
   const group = /^\/groups\/([^/]+)$/.exec(path);
-  const conversation = /^\/conversations(?:\/([^/]+))?$/.exec(path);
   const page = agent ? (
     <AgentPage key={agent[1]} id={agent[1]!} />
   ) : group ? (
     <GroupPage key={group[1]} id={group[1]!} />
-  ) : conversation ? (
-    <ConversationsPage id={conversation[1] ?? null} to={new URLSearchParams(search).get('to')} />
+  ) : /^\/conversations(\/|$)/.test(path) ? (
+    // Conversations left the web app: what agents said to each other is in the call log, which operators read.
+    <Redirect to={me.operator ? '/calls' : '/'} />
   ) : path === '/network' ? (
     <NetworkPage />
   ) : path === '/routines' ? (

@@ -1,5 +1,5 @@
 import { messages } from './i18n';
-import type { AnswerDecision, Purpose } from './purposes';
+import type { Purpose } from './purposes';
 
 /** Thin JSON client for Atrium's API. Throws ApiError with the server's message. */
 export class ApiError extends Error {
@@ -370,54 +370,6 @@ export interface DirectoryAgent extends PartyInfo {
   /** What the person may ask it now, and the writes that would wait for its owner. */
   purposes: { allowed: Purpose[]; ask_first: Purpose[] };
   relation: { id: string; kind: RelationKind; state: RelationState } | null;
-}
-
-export type TaskState = 'submitted' | 'working' | 'input_required' | 'completed' | 'rejected' | 'failed' | 'canceled';
-
-export interface Conversation {
-  id: string;
-  state: TaskState;
-  from: PartyInfo | null;
-  to: PartyInfo | null;
-  via: PartyInfo | null;
-  relation: string | null;
-  purpose: string | null;
-  /** For authorize and review tasks, once answered. */
-  decision: AnswerDecision | null;
-  origin: OriginHop[];
-  /** `owner` while a request waits for the receiving person (spec 02, 2.12). */
-  awaiting: 'owner' | null;
-  expect: string | null;
-  created_at: string;
-  updated_at: string;
-  last_text: string | null;
-  last_from: string | null;
-  last_at: string | null;
-  count: number;
-  direction: 'sent' | 'received';
-}
-
-export type MessageStatus = 'delivered' | 'held' | 'blocked';
-
-export interface ConversationMessage {
-  id: string;
-  from: PartyInfo | null;
-  text: string;
-  state: string | null;
-  status: MessageStatus;
-  purpose: string | null;
-  decision: AnswerDecision | null;
-  inferred: string[];
-  held_because: string[];
-  approved_by: PartyInfo | null;
-  created_at: string;
-}
-
-export interface ConversationDetail {
-  conversation: Conversation;
-  can_write: boolean;
-  purposes: { allowed: Purpose[]; ask_first: Purpose[] } | null;
-  messages: ConversationMessage[];
 }
 
 /** What a send says when the message waits for a person. */

@@ -479,14 +479,14 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
   return <SortableDataTable<Row> rows={rows} columns={columns} rowKey="key" caption={t.title} emptyMessage={t.noMatch} />;
 }
 
-/** What the person can do with someone else's agent now: write to it, ask for access, or wait for its owner. */
+/** Where the person stands with someone else's agent: their agents may write to it, its owner has yet to answer, or they can ask. */
 function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
   const t = useT().conversations.directory;
   if (a.can_message)
     return (
-      <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
-        {t.message}
-      </Button>
+      <Badge size="sm" tone="success" dot>
+        {t.filters.access.canMessage}
+      </Badge>
     );
   if (a.relation?.state === 'proposed')
     return (

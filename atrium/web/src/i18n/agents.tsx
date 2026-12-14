@@ -70,7 +70,6 @@ export const en = {
     loading: 'Loading agent',
     probeSent: (name: string, expect: string): string => `Probe sent. ${name} should answer "${expect}" the next time it checks its inbox.`,
     ownedBy: (owner: string | null): string => `Owned by ${owner ?? 'nobody'}. You see it as an operator.`,
-    writeToIt: 'Write to it',
     sendProbe: 'Send a probe',
     newToken: 'New token',
     holdToRevoke: 'Hold to revoke',
@@ -121,14 +120,6 @@ export const en = {
       card: 'Agent Card',
       endpoint: 'A2A endpoint',
       privateNote: 'This agent is private: its card is served only to agents with a relation, and to your other agents.',
-    },
-    conversations: {
-      title: 'Conversations',
-      description: 'Tasks this agent sent or received, including probes.',
-      to: (name: string): string => `To ${name}`,
-      from: (name: string): string => `From ${name}`,
-      probe: (expect: string): string => `probe, expects “${expect}”`,
-      empty: 'None yet. Send a probe to check the connection.',
     },
   },
   groupsTab: {
@@ -418,7 +409,6 @@ export const pt: typeof en = {
       `Mensagem de teste enviada. ${name} deve responder "${expect}" na próxima vez que verificar a caixa de entrada.`,
     ownedBy: (owner: string | null): string =>
       owner ? `Pertence a ${owner}. Você o vê como operador.` : 'Não pertence a ninguém. Você o vê como operador.',
-    writeToIt: 'Escrever para ele',
     sendProbe: 'Enviar mensagem de teste',
     newToken: 'Novo token',
     holdToRevoke: 'Segure para revogar',
@@ -468,14 +458,6 @@ export const pt: typeof en = {
       card: 'Agent Card',
       endpoint: 'Endpoint A2A',
       privateNote: 'Este agente é privado: o card dele só é servido a agentes com uma relação, e aos seus outros agentes.',
-    },
-    conversations: {
-      title: 'Conversas',
-      description: 'Tarefas que este agente enviou ou recebeu, incluindo mensagens de teste.',
-      to: (name: string): string => `Para ${name}`,
-      from: (name: string): string => `De ${name}`,
-      probe: (expect: string): string => `teste, espera “${expect}”`,
-      empty: 'Nenhuma ainda. Envie uma mensagem de teste para verificar a conexão.',
     },
   },
   groupsTab: {

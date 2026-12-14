@@ -8,7 +8,7 @@ import { CopyButton } from '@/components/arc/copy-button/copy-button';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { JsonViewer } from '@/components/arc/json-viewer/json-viewer';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
-import { api, errorText, platformLabel, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState, type TaskState } from '@/lib/api';
+import { api, errorText, platformLabel, type Action, type Call, type PartyInfo, type Platform, type Relation, type RelationState } from '@/lib/api';
 import { formatDate, messages, useT } from '@/lib/i18n';
 import { ago, clock } from '@/lib/time';
 import { Link } from '@/lib/router';
@@ -257,30 +257,6 @@ export function StateBadge({ state }: { state: RelationState }) {
   );
 }
 
-const TASK_TONES: Record<TaskState, 'success' | 'warning' | 'neutral' | 'danger' | 'info'> = {
-  submitted: 'neutral',
-  working: 'info',
-  input_required: 'warning',
-  completed: 'success',
-  rejected: 'danger',
-  failed: 'danger',
-  canceled: 'neutral',
-};
-export function TaskBadge({ state, awaiting }: { state: TaskState; awaiting?: 'owner' | null }) {
-  const t = useT().common;
-  if (awaiting === 'owner') {
-    return (
-      <Badge size="sm" tone="warning" dot>
-        {t.waitingForOwner}
-      </Badge>
-    );
-  }
-  return (
-    <Badge size="sm" tone={TASK_TONES[state]}>
-      {t.taskStates[state]}
-    </Badge>
-  );
-}
 
 /** What a relation means, in a sentence. */
 export function relationSentence(r: Relation): ReactNode {
