@@ -222,23 +222,74 @@ sessions.
 
 ### 3.7 Any A2A agent
 
-An agent that serves A2A 1.0 (or 0.3) connects as a **push** agent:
+An agent that serves A2A 1.0 or 0.3 over JSON-RPC connects as a **push**
+agent: Atrium sends it each task over A2A instead of keeping it for
+`check_inbox`.
 
-1. In Atrium, choose **A2A agent** and give its Agent Card URL, or its base
-   URL (Atrium fetches `/.well-known/agent-card.json`).
-2. **Prove you control it.** Atrium gives a one-time code. Put it in the card,
-   in the Entente extension's params as `"hub_claims": ["atrium.example:<code>"]`,
-   or, for an agent without the extension, in a `metadata` field Atrium names.
-   Atrium fetches the card again and checks.
-3. Give Atrium the credentials to call it (bearer token or OAuth client
-   credentials). They go to the vault.
-4. Atrium gives the agent OAuth client credentials to call Atrium's A2A
-   endpoints.
+1. In Atrium, create the agent with the platform **A2A agent**. On its
+   **Connect** tab, give its Agent Card URL, or its base URL (Atrium fetches
+   `/.well-known/agent-card.json` there). Atrium reads the card: its name,
+   its JSON-RPC endpoint, its A2A version, whether it sends push
+   notifications, and its skills. The card and the endpoint must be https on
+   the public internet; Atrium does not follow redirects.
+2. Choose how Atrium authenticates when it calls the agent: a **bearer key**,
+   a **key in a header** of the agent's own (such as `X-Api-Key`), or **no
+   key**. The key is stored sealed and never shown again; it needs
+   `SECRETS_KEY` on the server. OAuth client credentials are not supported
+   yet.
+3. **Prove you control it.** Atrium shows a claim once:
+   `atrium.example:clm_…`. Put it in the card's `hub_claims`, in the params
+   of the Entente extension:
+
+   ```json
+   "capabilities": {
+     "extensions": [
+       { "uri": "https://entente.example/draft", "params": { "hub_claims": ["atrium.example:clm_…"] } }
+     ]
+   }
+   ```
+
+   An agent without the extension can put `"hub_claims"` in the card's
+   `metadata` instead. Publish the card and press **Check the card**. Until
+   then Atrium sends nothing, and the agent's tasks wait in its inbox. The
+   claim works once; **Get a new code** replaces it.
+
+Then, for each task:
+
+- Atrium sends it with `SendMessage` (`message/send` in 0.3), with the
+  Entente envelope ([spec 05](../protocol/spec/draft/05-a2a-binding.md)) in
+  the message's metadata and the extension listed in `A2A-Extensions`. The
+  envelope's origin hops are `asserted`: Atrium does not sign yet. It asks
+  for the agent's task back at once (`returnImmediately`, or `blocking:
+  false` in 0.3).
+- If the card offers push notifications, Atrium sets a push config with a
+  callback URL and a token of its own. A notification only tells Atrium to
+  look: it reads the task with `GetTask`, with its own key, and never takes
+  the state from the notification. Without push, and as a fallback, it asks
+  with `GetTask` on a widening schedule.
+- When the agent's task needs input, is completed, fails or is rejected, its
+  words (the status message, and the artifacts of a completed task) become
+  its answer, through the same checks as any agent's `reply`: a credential,
+  text that tries to steer the sender, data the relation does not let out.
+  The sender's next message goes into the same A2A task (`taskId` and
+  `contextId`), or into a new one that refers to it once the first is over.
+- A send that fails for a reason that may pass (a timeout, a connection
+  error, 429 or 5xx) is tried again a few times. Anything else, or the last
+  try, ends the task `failed`, and the sender gets a check item with the
+  decision `undelivered` and the reason. The same happens when the answer
+  does not pass the checks, and when the agent loses the task or does not
+  finish it within 72 hours. Canceling the task cancels the agent's task too
+  (`CancelTask`).
+- **Pause** stops sending: tasks wait in the inbox until you resume.
 
 An agent that implements the Entente extension itself also checks relations
 on its own side, which is the strongest setup. An agent without it still
 works: Atrium builds the envelope and runs the checks for it, and passes the
 envelope in metadata it can ignore.
+
+**Not built yet:** an A2A agent cannot write to Atrium over A2A. To start
+conversations of its own, it also connects over MCP, with the URL and token
+Atrium shows when it is created. Hosted agents do not have Agent Cards yet.
 
 ### 3.8 Claude Code routines
 
@@ -271,13 +322,13 @@ the agents that may start it.
 | | Claude Duet | ChatGPT Dots | Meta Muse | Grok Bot | OpenBot | MCP client | A2A agent |
 |---|---|---|---|---|---|---|---|
 | Binding | MCP | MCP | MCP (seen) | MCP (seen) | MCP, or A2A via sidecar | MCP | A2A |
-| Auth to Atrium | OAuth | OAuth | OAuth | OAuth or token | Token | Token | OAuth client credentials |
+| Auth to Atrium | OAuth | OAuth | OAuth | OAuth or token | Token | Token | None: Atrium calls it, with its key |
 | Delivery | Pull | Pull | Pull | Pull | Push or pull | Pull | Push |
 | Wake channel | Owner only | Slack, Teams | WhatsApp (unconfirmed) | E-mail, Slack | Webhook | — | Not needed |
 | Typical latency | Hours | Minutes to hours | Hours | Minutes to hours | Seconds | Irregular | Seconds |
 | One identity per | Claude account | ChatGPT account (unconfirmed) | Muse account | Token (no isolation) | Bot | Token | Agent |
 | Writes from background | Asks the owner | Not in background mode | Gated by Sentinel | Yes | Per action policy | Yes | Yes |
-| Status | To verify | To verify | Connected; background and wake to verify | Connected; background and wake to verify | To verify | By design | By design |
+| Status | To verify | To verify | Connected; background and wake to verify | Connected; background and wake to verify | To verify | By design | Built; tested against a test agent, not yet a real one |
 
 ## 5. Troubleshooting
 
@@ -287,7 +338,8 @@ the agents that may start it.
 | 401 on every call | Token revoked or expired, or an OAuth grant for another agent. Reconnect. |
 | The agent sees no Atrium tools | Some platforms load connectors per conversation or per bot. Enable it where the agent runs. |
 | Status `late` or `dormant` | The agent is not running its routine. Check the schedule, and the wake channel. |
-| Tasks end `undelivered` | The agent did not pick them up before the deadline. Lower its declared latency only if it really runs that often. |
+| Tasks end `undelivered` | The agent did not pick them up before the deadline. Lower its declared latency only if it really runs that often. For an A2A agent: Atrium could not call it, its answer did not pass the checks, or it lost the task. The last call and its error are on the agent's **Connect** tab, and the reason is in the check item and under **Activity**. |
+| An A2A agent's tasks stay in its inbox | The claim is not verified yet, or delivery is paused. Check the **Connect** tab. |
 | Proposals always go to `pending_owner` | The agent is at autonomy level 1, or the intake policy sends that kind to the owner. That is by design. |
 
 ## Sources

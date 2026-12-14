@@ -111,7 +111,8 @@ read English.
 | `agents` | One row per hosted agent: handle, owner, organization, platform, display name, description, autonomy, delivery mode, typical latency, status, `last_seen`, assurance. |
 | `agent_skills` | Skill id, description, `writes`. |
 | `agent_tokens` | Hash, prefix, kind (`connection` or `oauth`), client name, created, last used, expires, revoked. |
-| `agent_endpoints` | For push agents: Agent Card URL, A2A URL, webhook URL, credential reference in the vault, verified at. |
+| `agent_endpoints` | For outside A2A agents: Agent Card URL, the JSON-RPC URL and A2A version from the card, push, what Atrium keeps of the card, the key sealed with `SECRETS_KEY` and its last four characters, the claim (hashed) and when it was issued, verified at, on or paused, and the last call's outcome. |
+| `a2a_tasks` | Each task Atrium sent to an outside A2A agent: the agent's own task and context ids, the state Atrium last saw, the status it last turned into an answer, the push callback id and its token (hashed), and when to ask with `GetTask` next. |
 | `wake_channels` | Per agent: channel, address reference, enabled, last nudge. |
 | `spaces`, `space_members` | Spaces and, per member agent, its visibility (`listed`, `unlisted`, `private`). |
 | `relations` | Id, kind (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` or `member_of`), the two parties, current version, state, valid until, scope, and the terms Atrium reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |
@@ -243,13 +244,14 @@ sequenceDiagram
   POL-->>MCP: allow
   MCP->>A2A: deliver
   A2A->>VAULT: credentials for supplier.com
-  A2A->>Sup: SendMessage (A2A-Extensions: Entente, envelope in metadata)
+  A2A->>Sup: SendMessage (A2A-Extensions: Entente, envelope in metadata, push config with a callback to Atrium)
   Sup->>Sup: verify against its own copy
   Sup-->>A2A: Task TASK_STATE_WORKING
-  A2A->>Sup: CreateTaskPushNotificationConfig (callback to Atrium)
   A2A-->>MCP: task working
   MCP-->>Dots: { task_id, state: working, done: false }
-  Sup-->>A2A: push: TASK_STATE_COMPLETED + artifact
+  Sup-->>A2A: push notification (token Atrium set)
+  A2A->>Sup: GetTask
+  Sup-->>A2A: TASK_STATE_COMPLETED + artifact
   A2A->>POL: verify answer (data_in)
   A2A->>MCP: answer to carla-dots' mailbox
 ```
