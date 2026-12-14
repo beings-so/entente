@@ -1,4 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react';
+import { Plus } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
@@ -12,7 +13,7 @@ import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { useNow, usePolling } from '@/lib/time';
-import { PageTitle, PlatformBadge, Secret, Section, SeenBadge } from './shared';
+import { PageHeader, PlatformBadge, Secret, Section, SeenBadge } from './shared';
 
 type Row = AgentSummary & Record<string, unknown>;
 
@@ -21,7 +22,7 @@ export function AgentsPage() {
   const tp = t.agentsPage;
   const { me } = useSession();
   const [data, setData] = useState<{ agents: AgentSummary[]; unowned: AgentSummary[] } | null>(null);
-  const [created, setCreated] = useState<Created | null>(null);
+  const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const now = useNow();
 
@@ -83,21 +84,13 @@ export function AgentsPage() {
 
   return (
     <div className="space-y-8">
-      <PageTitle title={tp.title}>{tp.intro}</PageTitle>
-
-      <NewAgent
-        onCreated={(c) => {
-          setCreated(c);
-          load();
-        }}
-      />
-
-      {created && <CreatedPanel created={created} onClose={() => setCreated(null)} />}
+      <PageHeader title={tp.title} intro={tp.intro} tools={<NewAgentButton onClick={() => setCreating(true)} />} />
+      {creating && <NewAgentDialog onClose={() => setCreating(false)} onCreated={load} />}
 
       {data === null ? (
         <Skeleton lines={4} label={tp.loading} />
       ) : data.agents.length === 0 ? (
-        <EmptyState title={tp.emptyTitle} description={tp.emptyDescription(me.mcp_url)} />
+        <EmptyState title={tp.emptyTitle} description={tp.emptyDescription(me.mcp_url)} action={<NewAgentButton onClick={() => setCreating(true)} />} />
       ) : (
         <SortableDataTable<Row>
           rows={data.agents as Row[]}
@@ -119,66 +112,12 @@ export function AgentsPage() {
   );
 }
 
-function NewAgent({ onCreated }: { onCreated: (c: Created) => void }) {
+function NewAgentButton({ onClick }: { onClick: () => void }) {
   const t = useT().agents.newAgent;
-  const platformOptions = PLATFORMS.map((p) => ({ value: p, label: platformLabel(p) }));
-  const [name, setName] = useState('');
-  const [platform, setPlatform] = useState<Platform>('duet');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      onCreated(await api<Created>('/api/agents', { body: { name, platform } }));
-      setName('');
-    } catch (err) {
-      setError(errorText(err, t.failed));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-[1fr_220px_auto] md:items-end">
-      <Input label={t.name} placeholder={t.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
-      <Select label={t.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
-      <Button type="submit" loading={busy} disabled={!name.trim()}>
-        {t.create}
-      </Button>
-      {error && (
-        <div className="md:col-span-3">
-          <Alert tone="danger" title={error} />
-        </div>
-      )}
-    </form>
-  );
-}
-
-function CreatedPanel({ created, onClose }: { created: Created; onClose: () => void }) {
-  const t = useT().agents;
-  return (
-    <section className="panel space-y-5 p-6" aria-labelledby="created-title">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="created-title" className="text-xl font-semibold">
-            {t.created.ready(created.agent.name)}
-          </h2>
-          <p className="muted text-sm">{t.created.tokenOnce}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="secondary" onClick={() => navigate(agentHref(created))}>
-            {t.created.open}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={onClose}>
-            {t.created.done}
-          </Button>
-        </div>
-      </div>
-      <CreatedAgent created={created} />
-    </section>
+    <Button size="sm" onClick={onClick}>
+      <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {t.title}
+    </Button>
   );
 }
 

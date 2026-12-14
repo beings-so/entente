@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ExternalLink, Workflow } from 'lucide-react';
+import { ExternalLink, Plus, Workflow } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Button } from '@/components/arc/button/button';
@@ -14,7 +14,7 @@ import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Rou
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { ago, useNow, usePolling } from '@/lib/time';
-import { PageTitle, Section } from './shared';
+import { PageHeader, Section } from './shared';
 
 /** Daily limits offered for each party that may start a routine; "none" comes first. */
 const LIMIT_VALUES = [1, 2, 3, 5, 10, 20];
@@ -64,35 +64,32 @@ export function RoutinesPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title={w.title}>{w.intro}</PageTitle>
-        {routines && routines.length > 0 && !adding && <Button onClick={() => setAdding(true)}>{w.connect}</Button>}
-      </div>
+      <PageHeader
+        title={w.title}
+        intro={w.intro}
+        tools={
+          routines?.length ? (
+            <Button size="sm" onClick={() => setAdding(true)}>
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {w.connect}
+            </Button>
+          ) : null
+        }
+      />
 
       {!secrets && <Alert tone="warning" title={w.noSecrets} />}
-      {adding && (
-        <AddRoutine
-          onDone={() => {
-            setAdding(false);
-            load();
-          }}
-          onCancel={() => setAdding(false)}
-        />
-      )}
+      {adding && <NewRoutineDialog onClose={() => setAdding(false)} onDone={load} />}
 
       {!routines ? (
         <Skeleton lines={3} label={w.loading} />
       ) : routines.length ? (
         routines.map((r) => <RoutineCard key={r.id} routine={r} agents={agents} targets={targets} me={`person:${me.user.id}`} onChange={load} />)
       ) : (
-        !adding && (
-          <EmptyState
-            icon={<Workflow size={24} strokeWidth={1.5} />}
-            title={w.emptyTitle}
-            description={w.emptyDescription}
-            action={<Button onClick={() => setAdding(true)}>{w.connect}</Button>}
-          />
-        )
+        <EmptyState
+          icon={<Workflow size={24} strokeWidth={1.5} />}
+          title={w.emptyTitle}
+          description={w.emptyDescription}
+          action={<Button onClick={() => setAdding(true)}>{w.connect}</Button>}
+        />
       )}
 
       {shared.length > 0 && (
@@ -172,15 +169,6 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
         </div>
       )}
     </li>
-  );
-}
-
-function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
-  const t = useT();
-  return (
-    <Section title={t.routines.page.connect} description={t.routines.addRoutine.description}>
-      <RoutineForm onDone={onDone} onCancel={onCancel} />
-    </Section>
   );
 }
 

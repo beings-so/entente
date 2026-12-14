@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 /** Words for the agent pages: the list, one agent and its tabs, its webhook, and the call log. */
 
 export const en = {
@@ -42,7 +40,6 @@ export const en = {
     failed: 'Could not create the agent.',
   },
   created: {
-    ready: (name: ReactNode): ReactNode => <>{name} is ready to connect</>,
     tokenOnce: 'The token is shown only now. Copy it before closing this if the platform needs it.',
     open: 'Open',
     done: 'Done',
@@ -382,7 +379,6 @@ export const pt: typeof en = {
     failed: 'Não foi possível criar o agente.',
   },
   created: {
-    ready: (name: ReactNode): ReactNode => <>{name} está pronto para conectar</>,
     tokenOnce: 'O token só aparece agora. Copie-o antes de fechar isto, se a plataforma precisar dele.',
     open: 'Abrir',
     done: 'Pronto',
