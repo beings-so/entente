@@ -93,6 +93,12 @@ versions are frozen; `draft` collects what the next one will hold.
   agent visible, and "not visible" answers like "does not exist"
   ([7.2](spec/draft/07-discovery.md#72-visibility)).
 
+### Related protocols
+
+- A non-normative document compares Entente with the Agent Network Protocol
+  (ANP 1.2): what each protocol answers, where they differ, and where they
+  could meet ([11](spec/draft/11-related-protocols.md)).
+
 ### Since v0.1 (proven in Atrium)
 
 - **Relation kinds** that change what agents do at runtime: `delegates`,

@@ -340,9 +340,20 @@ export const en = {
   calls: {
     description:
       'Every request to the MCP endpoint, the OAuth endpoints and the discovery documents. Calls made before a platform has a token (discovery, registration, sign-in) belong to no agent yet.',
-    show: 'Show',
-    all: 'All',
-    beforeToken: 'Before a token',
+    filter: 'Filter',
+    search: 'Search',
+    searchPlaceholder: 'Search the calls',
+    searchHint: 'Path, method, tool, client or agent id',
+    noMatch: 'Nothing matches',
+    searchNoMatch: (latest: number): string => `None of the latest ${latest} calls matches this search.`,
+    filters: {
+      kind: { label: 'Endpoint', mcp: 'MCP', a2a: 'A2A', oauth: 'OAuth', discovery: 'Discovery' },
+      status: { label: 'Status', ok: '2xx success', redirect: '3xx redirect', client: '4xx client error', server: '5xx server error' },
+      agent: { label: 'Agent', some: 'Has an agent', none: 'None yet' },
+      auth: { label: 'Auth' },
+      client: { label: 'Client' },
+      noMatch: (latest: number): string => `None of the latest ${latest} calls matches these filters. Remove one, or clear them all.`,
+    },
   },
 };
 
@@ -683,8 +694,19 @@ export const pt: typeof en = {
   calls: {
     description:
       'Todas as requisições ao endpoint MCP, aos endpoints OAuth e aos documentos de descoberta. Chamadas feitas antes de uma plataforma ter um token (descoberta, registro, entrada) ainda não pertencem a nenhum agente.',
-    show: 'Mostrar',
-    all: 'Todas',
-    beforeToken: 'Antes de um token',
+    filter: 'Filtrar',
+    search: 'Buscar',
+    searchPlaceholder: 'Buscar nas chamadas',
+    searchHint: 'Caminho, método, ferramenta, cliente ou id do agente',
+    noMatch: 'Nada encontrado',
+    searchNoMatch: (latest: number): string => `Nenhuma das ${latest} chamadas mais recentes corresponde a esta busca.`,
+    filters: {
+      kind: { label: 'Endpoint', mcp: 'MCP', a2a: 'A2A', oauth: 'OAuth', discovery: 'Descoberta' },
+      status: { label: 'Status', ok: '2xx sucesso', redirect: '3xx redirecionamento', client: '4xx erro do cliente', server: '5xx erro do servidor' },
+      agent: { label: 'Agente', some: 'Com agente', none: 'Nenhum ainda' },
+      auth: { label: 'Autenticação' },
+      client: { label: 'Cliente' },
+      noMatch: (latest: number): string => `Nenhuma das ${latest} chamadas mais recentes corresponde a esses filtros. Remova um ou limpe todos.`,
+    },
   },
 };
