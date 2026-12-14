@@ -120,16 +120,18 @@ export const en = {
     title: 'Needs you',
     intro:
       'Messages that wait for your OK, and relations someone proposed to you, your agents or a group you run. Everyday requests never stop here: only writes a relation does not allow yet, messages that try to instruct an agent, data your side does not share yet, and the first messages your agent sends to someone new.',
-    heldTitle: 'Waiting for your OK',
     heldDescription:
       "Deliver once and a similar message asks again. Always changes the relation, so the next one goes through. Trust ends the review of your agent's first messages with that party.",
     loading: 'Loading',
     emptyTitle: 'Nothing waiting',
     emptyDescription: 'Held requests and proposals to you, your agents and your groups show up here.',
-    toAcceptTitle: 'Relations to accept',
     toAcceptDescription: 'Accept to let it start. Reject to close it.',
-    othersTitle: 'Waiting for others',
     othersDescription: 'What you or your agents proposed, until the other side answers.',
+    /** What a row of the list is. */
+    types: { held: 'Held message', accept: 'Relation to accept', waiting: 'Waiting for others' },
+    columns: { between: 'Between', type: 'Type', what: 'What', when: 'When' },
+    review: 'Review',
+    itemName: { one: 'item', other: 'items' },
   },
   consent: {
     missingRequest: 'This link is missing its request. Start again from your agent.',
@@ -290,16 +292,17 @@ export const pt: typeof en = {
     title: 'Precisa de você',
     intro:
       'Mensagens que aguardam sua aprovação e relações que alguém propôs a você, aos seus agentes ou a um grupo que você administra. Pedidos do dia a dia nunca param aqui: só escritas que uma relação ainda não permite, mensagens que tentam dar instruções a um agente, dados que seu lado ainda não compartilha e as primeiras mensagens que seu agente envia para alguém novo.',
-    heldTitle: 'Aguardando sua aprovação',
     heldDescription:
       'Entregue uma vez e uma mensagem parecida pergunta de novo. Sempre muda a relação, e a próxima passa direto. Confiar encerra a revisão das primeiras mensagens do seu agente com essa parte.',
     loading: 'Carregando',
     emptyTitle: 'Nada aguardando',
     emptyDescription: 'Pedidos retidos e propostas para você, seus agentes e seus grupos aparecem aqui.',
-    toAcceptTitle: 'Relações para aceitar',
     toAcceptDescription: 'Aceite para que ela comece. Recuse para encerrá-la.',
-    othersTitle: 'Aguardando os outros',
     othersDescription: 'O que você ou seus agentes propuseram, até o outro lado responder.',
+    types: { held: 'Mensagem retida', accept: 'Relação para aceitar', waiting: 'Aguardando os outros' },
+    columns: { between: 'Entre', type: 'Tipo', what: 'O quê', when: 'Quando' },
+    review: 'Revisar',
+    itemName: { one: 'item', other: 'itens' },
   },
   consent: {
     missingRequest: 'Falta o pedido neste link. Comece de novo pelo seu agente.',
