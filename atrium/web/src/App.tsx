@@ -103,7 +103,7 @@ function Shell({ path, search }: { path: string; search: string }) {
     <DirectoryPage />
   ) : path === '/groups' ? (
     // The organizations page joined the directory; old links land there.
-    <Redirect to="/directory" />
+    <Redirect to="/directory?show=orgs&whose=yours" />
   ) : path === '/needs-you' ? (
     <NeedsYouPage />
   ) : path === '/calls' && me.operator ? (
