@@ -472,4 +472,32 @@ alter table groups add column if not exists topics text[] not null default '{}';
 -- What it sells or provides: [{name, description}].
 alter table groups add column if not exists offerings jsonb not null default '[]'::jsonb;
 create index if not exists groups_listed on groups(public_visibility) where kind = 'org';
+
+-- An outside A2A agent's endpoint (spec 05): where Atrium delivers the agent's
+-- tasks over A2A instead of keeping them for check_inbox. The owner proves
+-- they control the agent by putting a one-time code in its Agent Card; until
+-- then nothing is sent. The code is stored hashed, the key sealed with SECRETS_KEY.
+create table if not exists agent_endpoints (
+  agent_id text primary key references agents(id) on delete cascade,
+  card_url text not null,
+  url text not null,
+  protocol_version text not null,
+  push boolean not null default false,
+  -- What Atrium read of the card: name, description, skills, whether it speaks Entente.
+  card jsonb not null,
+  auth_type text not null check (auth_type in ('none', 'bearer', 'header')),
+  header_name text,
+  secret_enc text,
+  secret_hint text,
+  claim_hash text,
+  claim_issued_at timestamptz,
+  verified_at timestamptz,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_called_at timestamptz,
+  last_status integer,
+  last_error text,
+  last_ok_at timestamptz
+);
 `;

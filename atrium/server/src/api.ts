@@ -15,6 +15,7 @@ import type { Checks } from './checks.js';
 import type { Network } from './network.js';
 import type { Webhooks } from './webhooks.js';
 import type { Routines } from './routines.js';
+import type { A2aAgents } from './a2a.js';
 import { say } from './i18n.js';
 
 /**
@@ -34,6 +35,7 @@ export interface Hub {
   network: Network;
   webhooks: Webhooks;
   routines: Routines;
+  a2a: A2aAgents;
   auth: Auth;
   demo: Demo;
 }
@@ -55,7 +57,7 @@ const sayRuns = <T extends { last_error: string | null; runs: { error: string | 
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth, demo } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, auth, demo } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -225,6 +227,7 @@ export function apiRouter(hub: Hub): Router {
       via_groups: await renderRelations(viaGroups.filter((r) => r.state === 'active'), user),
       inbox: await messages.inboxSummary(agent.id),
       webhook: await webhookFor(req, agent.id),
+      endpoint: await endpointFor(req, agent.id),
       /** What a null trust_review means: Atrium's default number of first messages to review. */
       trust_review_default: config.trustReview,
     });
@@ -305,6 +308,53 @@ export function apiRouter(hub: Hub): Router {
     const agent = await ownAgent(me(res), req.params.id as string);
     const result = await webhooks.test(agent.id);
     res.json({ result: { ...result, error: result.error && say(req, result.error) }, webhook: await webhookFor(req, agent.id) });
+  });
+
+  // ---- an outside A2A agent's endpoint ---------------------------------------------
+
+  async function endpointFor(req: Request, agentId: string) {
+    const endpoint = await a2a.get(agentId);
+    return endpoint && sayFailure(req, endpoint);
+  }
+
+  async function editableAgent(user: User, id: string) {
+    const agent = await ownAgent(user, id);
+    if (agent.revoked_at) throw fail('revoked', 'This agent was revoked.', 409);
+    return agent;
+  }
+
+  router.get('/api/agents/:id/endpoint', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string, { operator: true });
+    res.json({ endpoint: await endpointFor(req, agent.id), secrets: !!config.secretsKey, claim_prefix: a2a.claimFor('') });
+  });
+
+  router.put('/api/agents/:id/endpoint', auth.requireUser, async (req, res) => {
+    const agent = await editableAgent(me(res), req.params.id as string);
+    const { endpoint, claim } = await a2a.save(agent.id, (req.body ?? {}) as Record<string, unknown>);
+    res.json({ endpoint: sayFailure(req, endpoint), claim });
+  });
+
+  router.patch('/api/agents/:id/endpoint', auth.requireUser, async (req, res) => {
+    const agent = await editableAgent(me(res), req.params.id as string);
+    const { enabled } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof enabled !== 'boolean') throw fail('invalid_endpoint', 'Say whether delivery is on: enabled is true or false.');
+    res.json({ endpoint: sayFailure(req, await a2a.setEnabled(agent.id, enabled)) });
+  });
+
+  router.post('/api/agents/:id/endpoint/verify', auth.requireUser, async (req, res) => {
+    const agent = await editableAgent(me(res), req.params.id as string);
+    res.json({ endpoint: sayFailure(req, await a2a.verify(agent.id)) });
+  });
+
+  router.post('/api/agents/:id/endpoint/claim', auth.requireUser, async (req, res) => {
+    const agent = await editableAgent(me(res), req.params.id as string);
+    const { endpoint, claim } = await a2a.newClaim(agent.id);
+    res.json({ endpoint: sayFailure(req, endpoint), claim });
+  });
+
+  router.delete('/api/agents/:id/endpoint', auth.requireUser, async (req, res) => {
+    const agent = await ownAgent(me(res), req.params.id as string);
+    res.json({ removed: await a2a.remove(agent.id) });
   });
 
   router.patch('/api/agents/:id', auth.requireUser, async (req, res) => {

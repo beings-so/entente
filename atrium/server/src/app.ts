@@ -22,6 +22,7 @@ import { Network } from './network.js';
 import { Webhooks, type WebhookOptions } from './webhooks.js';
 import { Sealer } from './secrets.js';
 import { Routines, type RoutineOptions } from './routines.js';
+import { A2aAgents, type A2aOptions } from './a2a.js';
 import { Demo } from './demo.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
@@ -37,6 +38,8 @@ export interface AppOptions {
   webhooks?: Pick<WebhookOptions, 'gatherMs' | 'cooldownMs' | 'retryMs' | 'timeoutMs'>;
   /** Where and how routines are started (tests use a stand-in for the routine API). */
   routines?: Pick<RoutineOptions, 'baseUrl' | 'fetch' | 'timeoutMs'>;
+  /** Timing of calls to outside A2A agents (tests shorten it). */
+  a2a?: Omit<A2aOptions, 'allowPrivate' | 'sealer'>;
 }
 
 export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub {
@@ -53,8 +56,9 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const network = new Network(db, relations, groups, parties, routines);
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   messages.onDeliver = (agentId) => webhooks.nudge(agentId);
+  const a2a = new A2aAgents(db, parties.host, { allowPrivate: !config.production, sealer, ...options.a2a });
   const demo = new Demo(db, store, groups, relations);
-  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, auth, demo };
+  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, auth, demo };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

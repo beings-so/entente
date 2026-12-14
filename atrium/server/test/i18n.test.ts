@@ -72,7 +72,7 @@ function sentencesIn(file: string, anchors: RegExp): string[] {
 const SRC = path.resolve(import.meta.dirname, '../src');
 const ANCHORS = /\b(?:new RelationError|fail|invalid|termsError|errorPage|say)\(|\b(?:message|reason|error):\s|\b(?:const )?(?:reason|error) =\s/g;
 /** Files whose words reach people. mcp.ts and jev-screen.ts write only for agents and models. */
-const FILES = ['api.ts', 'auth.ts', 'credentials.ts', 'groups.ts', 'messages.ts', 'net.ts', 'oauth.ts', 'purposes.ts', 'relations.ts', 'routines.ts', 'webhooks.ts'].map((f) => path.join(SRC, f));
+const FILES = ['a2a.ts', 'api.ts', 'auth.ts', 'credentials.ts', 'groups.ts', 'messages.ts', 'net.ts', 'oauth.ts', 'purposes.ts', 'relations.ts', 'routines.ts', 'webhooks.ts'].map((f) => path.join(SRC, f));
 /** The Entente SDK's own refusals of relation terms, which the app API passes on. */
 const SDK_RULES = path.resolve(import.meta.dirname, '../../../protocol/sdk/typescript/src/rules.ts');
 
@@ -103,6 +103,14 @@ const BUILT = [
   'This relation does not let documents leave your side. It allows nothing.',
   'This relation does not allow schedule, which the text asks for. You may ask: ask, availability.',
   'Looks like a private key and a card number.',
+  // a2a.ts and a2a-wire.ts: the agent's addresses and its card
+  'Paste the Agent Card URL.',
+  'The agent must use https.',
+  'The agent must be on the public internet.',
+  'That is not an Agent Card: it is not a JSON object.',
+  'That is not an Agent Card: it has no name.',
+  'That is not an Agent Card: it names no endpoint.',
+  'The card offers no JSON-RPC interface. Atrium speaks A2A over JSON-RPC.',
   // routines.ts, failure()
   'The token does not match this routine. Generate a new one in the routine’s API trigger and paste it here.',
   'The Claude account behind this routine cannot start routines through the API.',
