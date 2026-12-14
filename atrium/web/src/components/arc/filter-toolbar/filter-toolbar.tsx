@@ -5,6 +5,8 @@ import type { FocusEvent, KeyboardEvent, MouseEvent, ReactNode, RefObject } from
 import { Check, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform, type HTMLMotionProps, type MotionValue, type Variants } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
+import { useArcMessages } from "../lib/arc-provider";
+import type { ArcMessages } from "../lib/arc-messages";
 import styles from "./filter-toolbar.module.css";
 
 export interface FilterChip { id: string; label: string; value?: string; }
@@ -123,13 +125,15 @@ function useReflowGlide(list: RefObject<HTMLElement | null>, armed: RefObject<nu
   }, [armed, list, reduced]);
 }
 
-function describeChange(before: FilterChip[], after: FilterChip[]) {
-  const text = (filter: FilterChip) => filter.value ? `${filter.label}: ${filter.value}` : filter.label;
+const chipText = (filter: FilterChip) => filter.value ? `${filter.label}: ${filter.value}` : filter.label;
+
+function describeChange(before: FilterChip[], after: FilterChip[], words: ArcMessages["filterToolbar"]) {
+  const text = chipText;
   const removed = before.filter(old => !after.some(filter => filter.id === old.id));
-  if (!after.length && removed.length > 1) return "All filters cleared";
+  if (!after.length && removed.length > 1) return words.allCleared;
   const added = after.filter(filter => !before.some(old => old.id === filter.id));
   const changed = after.filter(filter => before.some(old => old.id === filter.id && old.value !== filter.value));
-  return [...added.map(filter => `Added ${text(filter)}`), ...changed.map(filter => `${filter.label} changed to ${filter.value ?? "any"}`), ...removed.map(filter => `Removed ${text(filter)}`)].join(". ");
+  return [...added.map(filter => words.added(text(filter))), ...changed.map(filter => words.changed(filter.label, filter.value ?? words.any)), ...removed.map(filter => words.removed(text(filter)))].join(". ");
 }
 
 type Row = { key: string; label: string; icon?: ReactNode; meta?: ReactNode; checked?: boolean; drill?: boolean };
@@ -214,7 +218,9 @@ function roomFor(node: HTMLElement) {
 
 /** An Add filter button that grows into its own menu: pick a field, then a value. The shape springs between the
  *  button and the panel, and the panel renders in place, so keep its ancestors free of overflow clipping. */
-export function FilterMenu({ fields, onSelect, active = [], label = "Add filter", align = "end" }: FilterMenuProps) {
+export function FilterMenu({ fields, onSelect, active = [], label: given, align = "end" }: FilterMenuProps) {
+  const words = useArcMessages().filterToolbar;
+  const label = given ?? words.addFilter;
   const reduced = useReducedMotion() ?? false;
   const id = useId(), panelId = `${id}panel`, titleId = `${id}title`;
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
@@ -371,7 +377,7 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
         <motion.div style={contentStyle}>
           <div className={styles.head}>
             <AnimatePresence initial={false}>
-              {field ? <motion.button key="back" type="button" className={styles.back} aria-label="Back to fields" onClick={event => goBack(event.detail === 0)}
+              {field ? <motion.button key="back" type="button" className={styles.back} aria-label={words.backToFields} onClick={event => goBack(event.detail === 0)}
                 initial={reduced ? { opacity: 0, width: 28, marginRight: 2 } : { opacity: 0, width: 0, marginRight: 0, scale: .6 }} animate={{ opacity: 1, width: 28, marginRight: 2, scale: 1 }}
                 exit={reduced ? { opacity: 0, transition: still } : { opacity: 0, width: 0, marginRight: 0, scale: .6, transition: { ...motionTokens.spring.snappy, opacity: leave } }}
                 transition={reduced ? fade : { ...motionTokens.spring.snappy, opacity: enter }}><ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" /></motion.button> : null}
@@ -395,13 +401,15 @@ export function FilterMenu({ fields, onSelect, active = [], label = "Add filter"
   </div>;
 }
 
-export function FilterToolbar({ filters, onRemove, onClearAll, children, label = "Active filters", addFilter }: FilterToolbarProps) {
+export function FilterToolbar({ filters, onRemove, onClearAll, children, label: given, addFilter }: FilterToolbarProps) {
+  const words = useArcMessages().filterToolbar;
+  const label = given ?? words.label;
   const reduced = useReducedMotion() ?? false;
   const root = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
   const armed = useRef(0), pendingFocus = useRef<number | null>(null);
   const [seen, setSeen] = useState(filters);
   const [message, setMessage] = useState("");
-  if (seen !== filters) { setSeen(filters); const next = describeChange(seen, filters); if (next) setMessage(next); }
+  if (seen !== filters) { setSeen(filters); const next = describeChange(seen, filters, words); if (next) setMessage(next); }
   const signature = filters.map(filter => `${filter.id}:${filter.value ?? ""}`).join("|");
   // Layout motion runs only for a moment after the filters change, so window resizes and font swaps settle at once.
   useLayoutEffect(() => { armed.current = performance.now() + 900; }, [signature]);
@@ -439,11 +447,11 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
     <motion.div className={styles.frame} style={{ height: frameHeight }}>
       <div ref={list} className={styles.chips}>
         <AnimatePresence initial={false}>
-          {filters.map((filter, index) => <motion.span className={styles.slot} key={filter.id} {...slot(8)}><motion.span className={styles.chip} {...chip}><span className={styles.chipLabel}>{filter.label}{filter.value ? <span className={styles.value}><span className={styles.separator}> · </span><MorphText text={filter.value} /></span> : null}</span><button type="button" data-chip-remove={filter.id} aria-label={`Remove ${filter.label}${filter.value ? `: ${filter.value}` : ""}`} onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}><X size={14} strokeWidth={1.8} aria-hidden="true" /></button></motion.span></motion.span>)}
+          {filters.map((filter, index) => <motion.span className={styles.slot} key={filter.id} {...slot(8)}><motion.span className={styles.chip} {...chip}><span className={styles.chipLabel}>{filter.label}{filter.value ? <span className={styles.value}><span className={styles.separator}> · </span><MorphText text={filter.value} /></span> : null}</span><button type="button" data-chip-remove={filter.id} aria-label={words.remove(chipText(filter))} onClick={event => { if (document.activeElement === event.currentTarget) pendingFocus.current = index; onRemove(filter.id); }}><X size={14} strokeWidth={1.8} aria-hidden="true" /></button></motion.span></motion.span>)}
         </AnimatePresence>
         {/* The empty note sits over the leading edge instead of in the flow, so it fades in where the chips were rather than riding their collapsing slots across the row. */}
         <AnimatePresence initial={false}>
-          {filters.length ? null : <motion.span key="empty" className={styles.empty} {...emptyText}>No filters applied</motion.span>}
+          {filters.length ? null : <motion.span key="empty" className={styles.empty} {...emptyText}>{words.empty}</motion.span>}
         </AnimatePresence>
       </div>
     </motion.div>
@@ -451,7 +459,7 @@ export function FilterToolbar({ filters, onRemove, onClearAll, children, label =
       {addFilter ? <FilterMenu fields={addFilter.fields} onSelect={addFilter.onAdd} active={filters} label={addFilter.label} align={addFilter.align} /> : null}
       {children}
       <AnimatePresence initial={false}>
-        {filters.length > 0 ? <motion.span key="clear" className={styles.slot} {...slot(12)}><button className={styles.clear} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className={styles.clearText} {...text}>Clear all</motion.span></button></motion.span> : null}
+        {filters.length > 0 ? <motion.span key="clear" className={styles.slot} {...slot(12)}><button className={styles.clear} type="button" onClick={() => { pendingFocus.current = -1; onClearAll?.(); }}><motion.span className={styles.clearText} {...text}>{words.clearAll}</motion.span></button></motion.span> : null}
       </AnimatePresence>
     </div>
     <span className={styles.srOnly} role="status">{message}</span>

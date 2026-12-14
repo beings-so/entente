@@ -14,6 +14,22 @@ export interface ArcMessages {
   holdToConfirm: { done: string; hint: (seconds: string) => string };
   skeleton: { loading: string };
   searchField: { clear: string };
+  filterToolbar: {
+    /** The toolbar's accessible name. */
+    label: string;
+    addFilter: string;
+    backToFields: string;
+    empty: string;
+    clearAll: string;
+    /** `filter` is "Field: value", or the field alone. */
+    remove: (filter: string) => string;
+    added: (filter: string) => string;
+    removed: (filter: string) => string;
+    changed: (field: string, value: string) => string;
+    /** A field's value once it has none. */
+    any: string;
+    allCleared: string;
+  };
   tabs: { scrollLeft: string; scrollRight: string };
   passwordField: PasswordFieldMessages;
   table: {
@@ -84,6 +100,19 @@ export const defaultArcMessages: ArcMessages = {
   holdToConfirm: { done: "Done", hint: seconds => `Press and hold for ${seconds} seconds to confirm. With a keyboard, hold Space or Enter.` },
   skeleton: { loading: "Loading content" },
   searchField: { clear: "Clear search" },
+  filterToolbar: {
+    label: "Active filters",
+    addFilter: "Add filter",
+    backToFields: "Back to fields",
+    empty: "No filters applied",
+    clearAll: "Clear all",
+    remove: filter => `Remove ${filter}`,
+    added: filter => `Added ${filter}`,
+    removed: filter => `Removed ${filter}`,
+    changed: (field, value) => `${field} changed to ${value}`,
+    any: "any",
+    allCleared: "All filters cleared",
+  },
   tabs: { scrollLeft: "Scroll tabs left", scrollRight: "Scroll tabs right" },
   passwordField: { showPassword: "Show password", hidePassword: "Hide password" },
   table: {
