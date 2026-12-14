@@ -1,7 +1,7 @@
 import { ERROR_CODES } from '@entente/sdk';
 import { RelationError } from './errors.js';
 import type { Parties } from './parties.js';
-import { PROPOSABLE_KINDS, type Actor, type Relation, type RelationKind, type RelationState, type Relations } from './relations.js';
+import { PROPOSABLE_KINDS, type Actor, type Relation, type RelationEvent, type RelationKind, type RelationState, type Relations } from './relations.js';
 import type { Agent } from './store.js';
 import { A2A_ERRORS, RpcError } from './a2a-wire.js';
 
@@ -174,7 +174,11 @@ export class A2aRelations {
     return { id: r.id, version: r.version, state: r.state };
   }
 
-  /** The relation in Entente's words (spec 02, 2.1), with the parties' public ids. */
+  /**
+   * The relation in Entente's words (spec 02, 2.1), with the parties' public
+   * ids. GetRelation gives it, and so does a NotifyRelationEvent to an
+   * outside agent about a proposal (a2a.ts).
+   */
   async document(r: Relation): Promise<Record<string, unknown>> {
     const info = await this.parties.describe([r.from_party, r.to_party, r.proposed_by]);
     return {
@@ -192,9 +196,12 @@ export class A2aRelations {
     };
   }
 
-  /** Its history (spec 04, 4.5): which side moved it, when and why. Never who pressed the button. */
-  private async events(r: Relation) {
-    const rows = await this.relations.events(r.id);
+  /**
+   * Its history (spec 04, 4.5), or the events given: which side moved it,
+   * when, at which version and why. Never who pressed the button.
+   */
+  async events(r: Relation, rows?: RelationEvent[]): Promise<Record<string, unknown>[]> {
+    rows ??= await this.relations.events(r.id);
     const info = await this.parties.describe(rows.map((e) => e.side).filter((s): s is string => !!s));
     return rows.map((e) => ({
       relation: r.id,
