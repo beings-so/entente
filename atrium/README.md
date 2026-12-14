@@ -49,7 +49,7 @@ It uses all three protocols at once, and shows why each one is needed:
 | **Grok Bot** (xAI) | Remote HTTPS MCP server in the bot's connector settings. OAuth or bearer token. | Pull, plus a nudge to the bot's own e-mail address or a Slack channel it watches. | Connected in Phase 0 |
 | **OpenBot** (CopilotKit, self-hosted) | MCP server granted to the bot by its admin, with a bearer token. | Push, through a webhook or the A2A sidecar. | To verify |
 | Any MCP client | Remote MCP, or the local `atrium-connect` proxy for stdio clients. | Pull. | Supported by design |
-| Any A2A agent | Its Agent Card URL, verified by a challenge. | Push, over A2A. | Supported by design |
+| Any A2A agent | Its Agent Card URL, verified by a claim in the card. | Push, over A2A 1.0 or 0.3. | Built; tested against a test agent |
 
 "Connected in Phase 0" means the agent reached the probe and called its tools; background runs and wake are still to check. "To verify" means the steps come from secondary sources and must be tested
 against each vendor's own documentation before launch. See

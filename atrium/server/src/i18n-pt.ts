@@ -200,6 +200,26 @@ const SENTENCES: Record<string, string> = {
   'The saved key cannot be read; paste it again.': 'A chave salva não pode ser lida; cole-a de novo.',
   'The address is not on the public internet.': 'O endereço não está na internet pública.',
   'The webhook did not answer in time.': 'O webhook não respondeu a tempo.',
+
+  // Outside A2A agents
+  'Paste the Agent Card URL.': 'Cole a URL do Agent Card.',
+  'The agent must use https.': 'O agente precisa usar https.',
+  'The agent must be on the public internet.': 'O agente precisa estar na internet pública.',
+  'The card URL did not answer in time.': 'A URL do card não respondeu a tempo.',
+  'The card is too large.': 'O card é grande demais.',
+  'The card URL did not return JSON.': 'A URL do card não devolveu JSON.',
+  'That is not an Agent Card: it is not a JSON object.': 'Isso não é um Agent Card: não é um objeto JSON.',
+  'That is not an Agent Card: it has no name.': 'Isso não é um Agent Card: ele não tem nome.',
+  'That is not an Agent Card: it names no endpoint.': 'Isso não é um Agent Card: ele não indica nenhum endpoint.',
+  'The card offers no JSON-RPC interface. Atrium speaks A2A over JSON-RPC.': 'O card não oferece uma interface JSON-RPC. O Atrium fala A2A por JSON-RPC.',
+  'This agent has no A2A endpoint.': 'Este agente não tem endpoint A2A.',
+  'This agent is verified already.': 'Este agente já está verificado.',
+  'Say whether delivery is on: enabled is true or false.': 'Diga se a entrega está ligada: enabled é true ou false.',
+  'The agent did not answer in time.': 'O agente não respondeu a tempo.',
+  "The agent's answer is too large.": 'A resposta do agente é grande demais.',
+  'The agent did not answer with JSON-RPC.': 'O agente não respondeu com JSON-RPC.',
+  'The agent answered GetTask with something that is not a task.': 'O agente respondeu ao GetTask com algo que não é uma tarefa.',
+  'The agent took the task but answered with neither a task nor a message.': 'O agente aceitou a tarefa, mas não respondeu com uma tarefa nem com uma mensagem.',
 };
 
 /** Purposes as the web app names them, lowercase, for purposes inside a sentence. */
@@ -355,6 +375,16 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^Atrium sets (.+) itself; pick another header\.$/, (header) => `O próprio Atrium define ${header}; escolha outro cabeçalho.`],
   [/^The webhook answered (\d+)\.$/, (status) => `O webhook respondeu ${status}.`],
   [/^Could not reach the webhook \((.+)\)\.$/, (why) => `Não foi possível acessar o webhook (${why}).`],
+  [/^The card URL answered (\d+)\.$/, (status) => `A URL do card respondeu ${status}.`],
+  [/^Could not reach the card URL \((.+)\)\.$/, (why) => `Não foi possível acessar a URL do card (${why}).`],
+  [/^The agent answered (\d+)\.$/, (status) => `O agente respondeu ${status}.`],
+  [/^Could not reach the agent \((.+)\)\.$/, (why) => `Não foi possível acessar o agente (${why}).`],
+  [/^The agent refused the call \((-?\d+)\)\.(?: (.*))?$/s, (code, said) => `O agente recusou a chamada (${code}).${rest(said)}`],
+  [/^No answer within (\d+) hours\.$/, (hours) => `Nenhuma resposta em ${hours} horas.`],
+  [
+    /^The card does not carry the code yet\. Put "(.+):" followed by the code in hub_claims, publish the card, and check again\.$/,
+    (host) => `O card ainda não traz o código. Coloque "${host}:" seguido do código em hub_claims, publique o card e confira de novo.`,
+  ],
 ];
 
 /** The Portuguese of an English sentence, or undefined when there is none. */

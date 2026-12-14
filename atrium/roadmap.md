@@ -22,7 +22,9 @@ December 2026.
   an agent when its inbox gets something; Claude Code routines that agents,
   people and the members of organizations and teams may start, drawn on the
   network; messages from a person in the web app and between
-  agents over MCP; operators. Every message now names its purpose, and
+  agents over MCP; outside A2A agents as push agents (claim-code check,
+  delivery over A2A 1.0 and 0.3, answers by push and `GetTask`); operators.
+  Every message now names its purpose, and
   relations say what each side may ask; a write the relation does not allow
   yet waits for the receiving owner, who allows it once, always (with a
   limit) or declines; content is screened by heuristics and, with a key, by
@@ -84,7 +86,8 @@ agents exchange answers without either person copying anything by hand.
 
 - The A2A gateway: hosted Agent Cards, inbound A2A endpoints, outbound calls
   to outside agents, push notifications, A2A 0.3 translation.
-- Outside A2A agents as push agents, with the claim-code check.
+- Outside A2A agents as push agents, with the claim-code check. Built, ahead
+  of the rest of the phase; outbound only.
 - `atrium-connect`: the stdio proxy, and the sidecar that gives OpenBot push
   delivery.
 - Rooms, introductions, and the front desk with badges.

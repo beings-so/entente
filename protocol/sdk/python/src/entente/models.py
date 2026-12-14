@@ -1642,7 +1642,7 @@ class UpdateItem(BaseModel):
 
 class CheckItem(BaseModel):
     """
-    What the receiving side's person decided on a request of the agent's that was held (spec 02, 2.12).
+    What became of a request of the agent's: what the receiving side's person decided on it when it was held (spec 02, 2.12), or that the hub could not deliver it or its answer (spec 03, 3.4), which ends the task failed.
     """
 
     model_config = ConfigDict(
@@ -1662,7 +1662,7 @@ class CheckItem(BaseModel):
     A task id.
     """
     to: PartyId | None
-    decision: Literal['delivered', 'declined']
+    decision: Literal['delivered', 'declined', 'undelivered']
     purpose: (
         Literal['ask', 'availability', 'propose', 'work', 'notify']
         | Literal['authorize', 'review']

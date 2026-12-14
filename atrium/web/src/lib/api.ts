@@ -31,12 +31,15 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 
 export const errorText = (err: unknown, fallback?: string) => (err instanceof ApiError ? err.message : (fallback ?? messages().common.errors.generic));
 
-export type Platform = 'duet' | 'grok' | 'dots' | 'muse' | 'openbot' | 'other';
+export type Platform = 'duet' | 'grok' | 'dots' | 'muse' | 'openbot' | 'a2a' | 'other';
 
-export const PLATFORMS: Platform[] = ['duet', 'grok', 'dots', 'muse', 'openbot', 'other'];
+export const PLATFORMS: Platform[] = ['duet', 'grok', 'dots', 'muse', 'openbot', 'a2a', 'other'];
 
-/** Product names stay as they are; only "Other MCP client" is translated. */
-const PRODUCT_NAMES: Record<Exclude<Platform, 'other'>, string> = {
+/** Platforms whose name is a description, not a product: translated. */
+type Described = 'a2a' | 'other';
+
+/** Product names stay as they are; only "A2A agent" and "Other MCP client" are translated. */
+const PRODUCT_NAMES: Record<Exclude<Platform, Described>, string> = {
   duet: 'Claude Duet',
   grok: 'Grok Bot',
   dots: 'ChatGPT Dots',
@@ -45,7 +48,7 @@ const PRODUCT_NAMES: Record<Exclude<Platform, 'other'>, string> = {
 };
 
 export const platformLabel = (platform: Platform | string): string =>
-  platform === 'other' ? messages().common.platforms.other : (PRODUCT_NAMES[platform as Exclude<Platform, 'other'>] ?? platform);
+  platform === 'other' || platform === 'a2a' ? messages().common.platforms[platform] : (PRODUCT_NAMES[platform as Exclude<Platform, Described>] ?? platform);
 
 export type PartyKind = 'person' | 'agent' | 'org' | 'team';
 
@@ -206,6 +209,8 @@ export interface AgentDetail {
   via_groups: Relation[];
   inbox: { unread: number; oldest: string | null };
   webhook: Webhook | null;
+  /** Where Atrium delivers the agent's tasks over A2A, when it is an outside A2A agent. */
+  endpoint: Endpoint | null;
   /** What a null trust_review means. */
   trust_review_default: number;
 }
@@ -253,6 +258,29 @@ export interface Webhook {
   enabled: boolean;
   /** Who saved it last: the owner here, or the agent itself with set_webhook. */
   set_by: 'owner' | 'agent';
+  created_at: string;
+  updated_at: string;
+  last_called_at: string | null;
+  last_status: number | null;
+  last_error: string | null;
+  last_ok_at: string | null;
+}
+
+/** An outside A2A agent's endpoint: Atrium sends it each task over A2A once its owner proved they control it. */
+export interface Endpoint {
+  card_url: string;
+  /** The agent's JSON-RPC endpoint, from its card. */
+  url: string;
+  protocol_version: '1.0' | '0.3';
+  /** The card says the agent sends push notifications. */
+  push: boolean;
+  card: { name: string; description: string | null; skills: { id: string; name: string; description: string | null }[]; entente: boolean };
+  auth_type: WebhookAuth;
+  header_name: string | null;
+  secret_hint: string | null;
+  verified_at: string | null;
+  claim_issued_at: string | null;
+  enabled: boolean;
   created_at: string;
   updated_at: string;
   last_called_at: string | null;

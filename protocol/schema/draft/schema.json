@@ -1752,7 +1752,8 @@
           "type": "string",
           "enum": [
             "delivered",
-            "declined"
+            "declined",
+            "undelivered"
           ]
         },
         "purpose": {
@@ -1798,7 +1799,7 @@
         "to",
         "type"
       ],
-      "description": "What the receiving side's person decided on a request of the agent's that was held (spec 02, 2.12)."
+      "description": "What became of a request of the agent's: what the receiving side's person decided on it when it was held (spec 02, 2.12), or that the hub could not deliver it or its answer (spec 03, 3.4), which ends the task failed."
     },
     "ProposalItem": {
       "type": "object",

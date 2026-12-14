@@ -6,7 +6,7 @@ export const ACCESS_TTL_SECONDS = 60 * 60;
 export const REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60;
 export const CONNECTION_TTL_SECONDS = 365 * 24 * 60 * 60;
 
-export const PLATFORMS = ['duet', 'grok', 'dots', 'muse', 'openbot', 'other'] as const;
+export const PLATFORMS = ['duet', 'grok', 'dots', 'muse', 'openbot', 'a2a', 'other'] as const;
 export type Platform = (typeof PLATFORMS)[number];
 export const VISIBILITIES = ['listed', 'unlisted', 'private'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];

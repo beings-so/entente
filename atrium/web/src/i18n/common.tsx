@@ -81,7 +81,7 @@ export const en = {
     days30: 'For 30 days',
     days7: 'For 7 days',
   },
-  platforms: { other: 'Other MCP client' },
+  platforms: { a2a: 'A2A agent', other: 'Other MCP client' },
   /** Data classes (spec 02, 2.3): what may leave each side of a relation. */
   dataClasses: {
     text: { label: 'Plain text', hint: 'Ordinary words, with nothing below in them.' },
@@ -169,7 +169,7 @@ export const pt: typeof en = {
     days30: 'Por 30 dias',
     days7: 'Por 7 dias',
   },
-  platforms: { other: 'Outro cliente MCP' },
+  platforms: { a2a: 'Agente A2A', other: 'Outro cliente MCP' },
   dataClasses: {
     text: { label: 'Texto simples', hint: 'Palavras comuns, sem nada do que vem abaixo.' },
     contact: { label: 'Dados de contato', hint: 'Nomes com e-mails, telefones ou endereços.' },

@@ -472,4 +472,58 @@ alter table groups add column if not exists topics text[] not null default '{}';
 -- What it sells or provides: [{name, description}].
 alter table groups add column if not exists offerings jsonb not null default '[]'::jsonb;
 create index if not exists groups_listed on groups(public_visibility) where kind = 'org';
+
+-- What the sender of a message declared its text carries (spec 02, 2.3), so
+-- the envelope Atrium sends on over A2A says it too.
+alter table messages add column if not exists data_classes text[];
+
+-- An outside A2A agent's endpoint (spec 05): where Atrium delivers the agent's
+-- tasks over A2A instead of keeping them for check_inbox. The owner proves
+-- they control the agent by putting a one-time code in its Agent Card; until
+-- then nothing is sent. The code is stored hashed, the key sealed with SECRETS_KEY.
+create table if not exists agent_endpoints (
+  agent_id text primary key references agents(id) on delete cascade,
+  card_url text not null,
+  url text not null,
+  protocol_version text not null,
+  push boolean not null default false,
+  -- What Atrium read of the card: name, description, skills, whether it speaks Entente.
+  card jsonb not null,
+  auth_type text not null check (auth_type in ('none', 'bearer', 'header')),
+  header_name text,
+  secret_enc text,
+  secret_hint text,
+  claim_hash text,
+  claim_issued_at timestamptz,
+  verified_at timestamptz,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_called_at timestamptz,
+  last_status integer,
+  last_error text,
+  last_ok_at timestamptz
+);
+
+-- Each task Atrium delivered to an outside A2A agent: the agent's own task and
+-- conversation ids, the state Atrium last saw, and when to ask again (GetTask).
+-- The agent may also post changes to /callbacks/a2a/<callback_id>, with a token
+-- stored hashed. "answered" is the status Atrium last turned into an answer.
+create table if not exists a2a_tasks (
+  task_id text primary key references tasks(id) on delete cascade,
+  agent_id text not null references agents(id) on delete cascade,
+  remote_task_id text,
+  context_id text,
+  remote_state text,
+  answered text,
+  callback_id text not null unique,
+  callback_hash text,
+  polls integer not null default 0,
+  next_poll_at timestamptz,
+  sent_at timestamptz,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists a2a_tasks_due on a2a_tasks(next_poll_at) where next_poll_at is not null;
 `;
