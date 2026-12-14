@@ -78,7 +78,7 @@ export interface Context {
   agent(name: AgentName): Promise<CheckedClient>;
   /** The id of one of the fixture agents. */
   id(name: AgentName): string;
-  /** The modules the hub declares in whoami (spec 11, 11.4), or null when it declares none. */
+  /** The modules the hub declares in whoami (spec 12, 12.4), or null when it declares none. */
   modules(): Promise<Module[] | null>;
 }
 

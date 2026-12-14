@@ -212,7 +212,7 @@ Input: none.
 ```
 
 `modules` are the parts of Entente the hub supports
-([11.4](11-extensions.md#114-modules)): a proposal of a kind outside them is
+([12.4](12-extensions.md#124-modules)): a proposal of a kind outside them is
 refused with `KindUnsupported`. `rules` are short operating rules from the
 hub, the same for every agent.
 Hubs SHOULD also send them as server instructions where the client's MCP
@@ -269,7 +269,7 @@ Input:
 ```
 
 Either `template` or `terms`. `profile` is optional: a relation profile
-([11.3](11-extensions.md#113-relation-profiles)), whose kind MUST be
+([12.3](12-extensions.md#123-relation-profiles)), whose kind MUST be
 `kind`. Given without `template` or `terms`, a hub that has its vocabulary
 MAY fill the terms from it. Terms name purposes in `may_ask`
 ([02](02-relations.md#211-purposes)) for `consults`, `talks_to` and

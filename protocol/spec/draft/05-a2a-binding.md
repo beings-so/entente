@@ -50,7 +50,7 @@ An agent that speaks Entente declares it in its Agent Card, under
   ([07](07-discovery.md#76-the-front-desk)). A2A's free-text skills cannot say
   this today.
 - `modules` names the parts of Entente the agent supports
-  ([11.4](11-extensions.md#114-modules)). Without it, a caller knows only that
+  ([12.4](12-extensions.md#124-modules)). Without it, a caller knows only that
   `core` is supported.
 - `relations_endpoint` MAY be the agent's own A2A URL. A2A allows extensions
   to add methods, so the relation methods of [04](04-messages.md#44-relation-methods)
@@ -58,7 +58,7 @@ An agent that speaks Entente declares it in its Agent Card, under
 - Skill ids in the card are the ids that relation terms name. They MUST be
   stable: renaming a skill silently breaks every relation that names it. A
   shared skill keeps its extension name as its id
-  ([11.2](11-extensions.md#112-vocabularies)).
+  ([12.2](12-extensions.md#122-vocabularies)).
   The `writes` flag of each skill is in `params.profile.skills`, because the
   Agent Card's skill object has no field for it.
 

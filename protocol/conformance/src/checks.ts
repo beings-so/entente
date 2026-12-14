@@ -71,7 +71,7 @@ export const checks: Check[] = [
   {
     id: 'whoami.modules',
     title: 'whoami declares the modules the hub supports, core among them',
-    spec: '11-extensions.md#114-modules',
+    spec: '12-extensions.md#124-modules',
     async run(ctx) {
       const modules = await ctx.modules();
       if (!modules) throw new Skip('The hub declares no modules, so it is known to support core only.');

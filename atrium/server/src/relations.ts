@@ -36,7 +36,7 @@ import type { Module } from '@entente/sdk';
 export { PROPOSABLE_KINDS };
 export type ProposableKind = (typeof PROPOSABLE_KINDS)[number];
 /**
- * The modules of Entente Atrium supports as a whole (spec 11, 11.4). Not
+ * The modules of Entente Atrium supports as a whole (spec 12, 12.4). Not
  * representation, rooms, commerce, handoff, audit, custom or profiles yet.
  */
 export const MODULES = ['core', 'decisions', 'delegation', 'groups'] as const satisfies readonly Module[];

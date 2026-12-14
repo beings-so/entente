@@ -71,7 +71,7 @@ export const RELATION_KINDS = [
   'custom',
 ] as const satisfies readonly RelationKind[];
 
-/** The modules of Entente and the kinds each brings (spec 11, 11.4). `member_of` comes with groups and with rooms. */
+/** The modules of Entente and the kinds each brings (spec 12, 12.4). `member_of` comes with groups and with rooms. */
 export const MODULES: Readonly<Record<Module, readonly RelationKind[]>> = {
   core: ['consults', 'talks_to', 'informs'],
   decisions: ['authorizes', 'reviews'],
@@ -87,7 +87,7 @@ export const MODULES: Readonly<Record<Module, readonly RelationKind[]>> = {
 };
 
 /**
- * Whether a party that declares `modules` supports `kind` (spec 11, 11.4).
+ * Whether a party that declares `modules` supports `kind` (spec 12, 12.4).
  * A party that declares none is known to support `core` only. Unknown module
  * names are ignored.
  */
@@ -243,9 +243,9 @@ export const DATA_CLASSES = [
 /** What a message carries when it declares nothing: its plain text. */
 export const DEFAULT_DATA: readonly DataClass[] = ['text'];
 
-/** `<domain>/<name>`: a name outside the standard vocabularies (spec 11, 11.1). */
+/** `<domain>/<name>`: a name outside the standard vocabularies (spec 12, 12.1). */
 export const EXTENSION_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+\/[a-z0-9][a-z0-9_.-]{0,63}$/;
-/** The deprecated `x-<namespace>.<name>` form, still accepted (spec 11, 11.1). */
+/** The deprecated `x-<namespace>.<name>` form, still accepted (spec 12, 12.1). */
 const LEGACY_NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
 
 /** Whether a string is an extension name, `acme.com/sku`. */
@@ -253,7 +253,7 @@ export const isExtensionName = (x: unknown): x is string => typeof x === 'string
 
 /**
  * Checks a skill an agent declares against the vocabulary of its domain
- * (spec 11, 11.2): a shared skill takes the purpose its vocabulary gives it,
+ * (spec 12, 12.2): a shared skill takes the purpose its vocabulary gives it,
  * and may be marked stricter, never looser. Returns null when it is fine, or
  * the reason it is not. A skill without a domain is the agent's own, and
  * without the vocabulary there is nothing to check.
@@ -270,7 +270,7 @@ export function sharedSkillProblem(skill: { id: string; purpose: string; writes?
 }
 
 /**
- * Checks a relation's profile against its vocabulary (spec 11, 11.3): a
+ * Checks a relation's profile against its vocabulary (spec 12, 12.3): a
  * relation's kind is the kind its profile has there. Returns null when it is
  * fine, or the reason it is not. A relation without a profile, or a profile
  * whose vocabulary is not at hand, has nothing to check beyond its name.

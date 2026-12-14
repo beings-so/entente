@@ -74,10 +74,10 @@ judge({ kind: 'consults', terms: { may_ask: ['*'] }, side: 'from', direct: true,
 expand(['*']);                                         // → ['ask', 'availability', 'propose', 'work', 'notify']
 decisionProblem('authorize', 'completed', undefined);  // → 'Answer this authorize with a decision, approved or denied, …'
 
-kindSupported('transacts', ['core', 'decisions']);     // → false: no module brings it (spec 11.4)
-isExtensionName('acme.com/sku');                       // → true (spec 11.1)
+kindSupported('transacts', ['core', 'decisions']);     // → false: no module brings it (spec 12.4)
+isExtensionName('acme.com/sku');                       // → true (spec 12.1)
 profileProblem('talks_to', 'commerce.example/supplier-quotes', vocabulary);
-// → 'commerce.example/supplier-quotes is a consults relation, not talks_to.' (spec 11.3)
+// → 'commerce.example/supplier-quotes is a consults relation, not talks_to.' (spec 12.3)
 ```
 
 The rules run the cases in [`../cases/rules.json`](../cases/rules.json), the

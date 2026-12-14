@@ -25,7 +25,7 @@ allowed" from "this hub does not do that".
 
 ## Proposal
 
-### 1. Modules ([11](../spec/draft/11-extensions.md), new section 11.4)
+### 1. Modules ([12](../spec/draft/12-extensions.md), new section 12.4)
 
 A module is a part of Entente an implementation supports as a whole:
 

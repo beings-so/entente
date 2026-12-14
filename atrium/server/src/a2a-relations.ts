@@ -109,7 +109,7 @@ export class A2aRelations {
     if (doc.version !== undefined && doc.version !== 1) throw invalid('A proposal is version 1 of a relation.');
     const kind = typeof doc.kind === 'string' ? doc.kind : '';
     if ((RELATION_KINDS as readonly string[]).includes(kind) && !kindSupported(kind, MODULES)) {
-      // A kind Entente defines but no module Atrium supports brings (spec 11, 11.4).
+      // A kind Entente defines but no module Atrium supports brings (spec 12, 12.4).
       throw new RpcError(ERROR_CODES.KindUnsupported, `Atrium does not implement ${kind}. It supports ${MODULES.join(', ')}.`, { name: 'KindUnsupported', modules: MODULES, kinds: PROPOSABLE_KINDS });
     }
     if (!(PROPOSABLE_KINDS as readonly string[]).includes(kind)) throw invalid(`Atrium supports ${PROPOSABLE_KINDS.join(', ')} for now.`, { kinds: PROPOSABLE_KINDS });

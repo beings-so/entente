@@ -109,7 +109,7 @@ something together.
   in Phase 1.
 - `reviews`, `hands_off`, `transacts` with commitments, `audits`, feeds.
 - Relation profiles and vocabularies
-  ([spec 11](../protocol/spec/draft/11-extensions.md)): a company's own kinds
+  ([spec 12](../protocol/spec/draft/12-extensions.md)): a company's own kinds
   of relation shown by name next to their kind, shared skills checked
   against their vocabulary, intake by profile.
 - Proofs for third parties.

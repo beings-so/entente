@@ -222,7 +222,7 @@
           "$ref": "#/definitions/NamespacedDataClass"
         }
       ],
-      "description": "A standard data class (spec 02, 2.3), or one under an extension name such as `acme.com/sku` (spec 11, 11.1). `credentials` is never allowed."
+      "description": "A standard data class (spec 02, 2.3), or one under an extension name such as `acme.com/sku` (spec 12, 12.1). `credentials` is never allowed."
     },
     "NamespacedDataClass": {
       "type": "string",
@@ -231,7 +231,7 @@
     },
     "ExtensionName": {
       "type": "string",
-      "description": "A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).",
+      "description": "A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).",
       "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$"
     },
     "Amount": {
@@ -429,7 +429,7 @@
         "ext": {
           "type": "object",
           "additionalProperties": {},
-          "description": "Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 11, 11.1)."
+          "description": "Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 12, 12.1)."
         }
       },
       "description": "What a relation allows (spec 02, 2.3). Every field is optional; a missing field means the most restrictive default."
@@ -533,7 +533,7 @@
         },
         "profile": {
           "$ref": "#/definitions/ExtensionName",
-          "description": "The company's or the industry's own name for this kind of relation (spec 11, 11.3). It never allows more than `kind`."
+          "description": "The company's or the industry's own name for this kind of relation (spec 12, 12.3). It never allows more than `kind`."
         },
         "from": {
           "$ref": "#/definitions/PartyId"
@@ -691,7 +691,7 @@
         "custom",
         "profiles"
       ],
-      "description": "A part of Entente an implementation supports as a whole, and declares (spec 11, 11.4). `core` is always supported."
+      "description": "A part of Entente an implementation supports as a whole, and declares (spec 12, 12.4). `core` is always supported."
     },
     "VocabularyName": {
       "type": "object",
@@ -734,7 +734,7 @@
         "purpose",
         "description"
       ],
-      "description": "A shared skill a vocabulary defines (spec 11, 11.2)."
+      "description": "A shared skill a vocabulary defines (spec 12, 12.2)."
     },
     "VocabularyProfile": {
       "type": "object",
@@ -760,7 +760,7 @@
         "kind",
         "description"
       ],
-      "description": "A relation profile a vocabulary defines (spec 11, 11.3)."
+      "description": "A relation profile a vocabulary defines (spec 12, 12.3)."
     },
     "Vocabulary": {
       "type": "object",
@@ -1086,7 +1086,7 @@
           "items": {
             "$ref": "#/definitions/Module"
           },
-          "description": "For `KindUnsupported`: the modules the hub supports (spec 11, 11.4)."
+          "description": "For `KindUnsupported`: the modules the hub supports (spec 12, 12.4)."
         }
       },
       "required": [
@@ -1265,7 +1265,7 @@
               "type": "null"
             }
           ],
-          "description": "The relation's profile, when it has one (spec 11, 11.3)."
+          "description": "The relation's profile, when it has one (spec 12, 12.3)."
         },
         "state": {
           "$ref": "#/definitions/RelationState"
@@ -1984,7 +1984,7 @@
               "type": "null"
             }
           ],
-          "description": "The proposed relation's profile, when it has one (spec 11, 11.3)."
+          "description": "The proposed relation's profile, when it has one (spec 12, 12.3)."
         },
         "from": {
           "anyOf": [
@@ -2228,7 +2228,7 @@
           "items": {
             "$ref": "#/definitions/Module"
           },
-          "description": "The modules the hub supports, `core` among them (spec 11, 11.4)."
+          "description": "The modules the hub supports, `core` among them (spec 12, 12.4)."
         },
         "autonomy": {
           "$ref": "#/definitions/AutonomyLevel"
@@ -2445,7 +2445,7 @@
         },
         "profile": {
           "$ref": "#/definitions/ExtensionName",
-          "description": "A relation profile whose kind is `kind` (spec 11, 11.3)."
+          "description": "A relation profile whose kind is `kind` (spec 12, 12.3)."
         },
         "may_ask": {
           "type": "array",
@@ -3419,7 +3419,7 @@
               "purpose"
             ]
           },
-          "description": "Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 11, 11.2)."
+          "description": "Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 12, 12.2)."
         }
       }
     },

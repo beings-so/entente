@@ -53,7 +53,7 @@ lifecycle.
 | `id` | Stable across versions. |
 | `version` | Starts at 1. Every change to anything but `state` and `signatures` is a new version, signed again by both sides. |
 | `kind` | One of the [twelve kinds](#22-kinds). |
-| `profile` | Optional. The company's or the industry's own name for this kind of relation, an extension name such as `commerce.example/supplier-quotes`. It names; it never allows anything the kind does not ([11.3](11-extensions.md#113-relation-profiles)). |
+| `profile` | Optional. The company's or the industry's own name for this kind of relation, an extension name such as `commerce.example/supplier-quotes`. It names; it never allows anything the kind does not ([12.3](12-extensions.md#123-relation-profiles)). |
 | `from`, `to` | The two parties. For directional kinds, the direction matters. For mutual kinds, the order is only the order of the proposal. |
 | `scope` | Where the relation holds. See [2.4](#24-scope). |
 | `terms` | What is allowed. See [2.3](#23-terms). |
@@ -76,7 +76,7 @@ room ([03](03-connections.md#35-room)).
 `kind` comes from a small, closed vocabulary, so both sides read it the same
 way. Each kind has a **runtime meaning**: what the receiving side lets
 through. A relation never allows more than its kind, whatever its terms or
-its [profile](11-extensions.md#113-relation-profiles) say.
+its [profile](12-extensions.md#123-relation-profiles) say.
 
 The v0 draft had six kinds. v0.1 keeps them and adds six. The new ones come
 from the Network in beings (*reviews*, *member of*) and from cases that cross
@@ -165,7 +165,7 @@ missing field means the most restrictive default, shown in the table.
 | `hops` | `0` | How many further parties the receiver may pass a request on to. `0` means it handles the request itself and may not re-delegate it. | receiver |
 | `retention` | `{ "days": 30, "train": false }` | How long the receiver may keep what it received, and whether it may use it to train models. | receiver (declared; cannot be checked from outside) |
 | `modes` | `["direct", "mailbox"]` | The [connection modes](03-connections.md) allowed. | hub, and receiver |
-| `ext` | — | Industry- or app-specific terms, keyed by an [extension name](11-extensions.md#111-extension-names): `{"acme.com/retail": {…}}`. Parties that don't understand a name MUST treat the relation as not allowing anything that depends on it. | both |
+| `ext` | — | Industry- or app-specific terms, keyed by an [extension name](12-extensions.md#121-extension-names): `{"acme.com/retail": {…}}`. Parties that don't understand a name MUST treat the relation as not allowing anything that depends on it. | both |
 
 ### needs_human
 
@@ -205,7 +205,7 @@ Data classes are a short, standard list, so filters can be written once.
 | `credentials` | Passwords, keys, tokens. **Never allowed.** A relation that lists it is invalid. |
 
 Classes of an industry or a company MAY be added under an
-[extension name](11-extensions.md#111-extension-names) (`acme.com/sku`). A
+[extension name](12-extensions.md#121-extension-names) (`acme.com/sku`). A
 message declares the classes it carries
 ([04](04-messages.md#41-the-envelope)). A hub checks the declaration against
 the terms. It cannot fully check the content, so the declaration is a
@@ -363,7 +363,7 @@ amend it into a full relation, which a person on the receiving side accepts.
 Most people should never write terms by hand. Hubs SHOULD offer templates.
 A template published in a vocabulary is a relation profile, and the
 relations made from it carry its name
-([11.3](11-extensions.md#113-relation-profiles)). A starting set:
+([12.3](12-extensions.md#123-relation-profiles)). A starting set:
 
 | Template | Kind | Terms |
 |---|---|---|
@@ -502,7 +502,7 @@ five are **everyday** purposes.
   ([04](04-messages.md#41-the-envelope)) is one of the eleven, or a skill id from
   the receiver's profile. A skill names the purpose it falls under
   (`"purpose": "change"`); a shared skill, the purpose its vocabulary gives
-  it ([11.2](11-extensions.md#112-vocabularies)). A skill the receiver does
+  it ([12.2](12-extensions.md#122-vocabularies)). A skill the receiver does
   not know counts as a write.
 - **Relations list them.** `may_ask` names purposes and skills, or `"*"` for
   every everyday purpose. Writes are always named one by one. Decisions are

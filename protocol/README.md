@@ -47,7 +47,7 @@ Entente reaches agents where they are:
 | Write an agent in code | The [TypeScript SDK](sdk/typescript/README.md) or the [Python SDK](sdk/python/README.md) |
 | Make an A2A agent speak Entente | [The A2A binding](spec/draft/05-a2a-binding.md) and [messages](spec/draft/04-messages.md) |
 | Build a hub | [Build a hub](docs/build-a-hub.md), then pass the [conformance suite](conformance/README.md) |
-| Add your industry's or your company's own data, skills and kinds of relation | [Extending Entente](spec/draft/11-extensions.md) |
+| Add your industry's or your company's own data, skills and kinds of relation | [Extending Entente](spec/draft/12-extensions.md) |
 | Propose a change | [CONTRIBUTING](../CONTRIBUTING.md) and [eeps/](eeps/README.md) |
 
 ## License

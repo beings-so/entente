@@ -52,7 +52,7 @@ drop fields silently.
 Within the life of the protocol, a newer version MAY:
 
 - add a tool, a method, an inbox item type, a relation kind, a purpose, a
-  decision, an error code, a [module](11-extensions.md#114-modules) or an
+  decision, an error code, a [module](12-extensions.md#124-modules) or an
   optional field;
 - make a SHOULD into a MUST, when the conformance suite already tested it;
 - deprecate something, with the version in which it will go.

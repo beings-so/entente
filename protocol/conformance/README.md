@@ -8,7 +8,7 @@ against the [schema](../schema/README.md).
 
 ## Modules
 
-A hub declares the [modules](../spec/draft/11-extensions.md#114-modules) it
+A hub declares the [modules](../spec/draft/12-extensions.md#124-modules) it
 supports in `whoami`. The suite runs the checks of `core` and of every
 declared module, and skips the checks of a module the hub leaves out, with
 the reason. A hub that declares no modules gets every check, as before.
@@ -69,7 +69,7 @@ pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another 
 | `auth.token-required` | The MCP endpoint refuses a request without a token | [06](../spec/draft/06-mcp-binding.md#authorization) |
 | `auth.token-bound-to-agent` | An agent's token does not work on another agent's endpoint | [06](../spec/draft/06-mcp-binding.md#authorization) |
 | `whoami.identity` | whoami names the agent the token is bound to, and the version the hub speaks | [06](../spec/draft/06-mcp-binding.md#whoami) |
-| `whoami.modules` | whoami declares the modules the hub supports, `core` among them | [11](../spec/draft/11-extensions.md#114-modules) |
+| `whoami.modules` | whoami declares the modules the hub supports, `core` among them | [12](../spec/draft/12-extensions.md#124-modules) |
 | `schema.unknown-input-ignored` | A tool ignores input fields it does not know | [10](../spec/draft/10-versioning.md#104-compatibility) |
 | `relation.required` | A task without a relation is refused with RelationRequired | [04](../spec/draft/04-messages.md#410-errors) |
 | `purpose.not-allowed` | A purpose the relation does not allow is refused with ActionNotAllowed | [02](../spec/draft/02-relations.md#211-purposes) |

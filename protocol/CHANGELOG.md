@@ -47,21 +47,21 @@ versions are frozen; `draft` collects what the next one will hold.
 - **Extension names under a domain.** Data classes, `ext` terms and shared
   skills outside the standard vocabularies are named `<domain>/<name>`
   (`acme.com/sku`); the domain's owner decides what they mean
-  ([11.1](spec/draft/11-extensions.md#111-extension-names)). `x-` names are
+  ([12.1](spec/draft/12-extensions.md#121-extension-names)). `x-` names are
   deprecated: still accepted, no longer minted. The schema adds
   `ExtensionName`; the SDKs add `isExtensionName` / `is_extension_name`.
 - **Vocabularies and shared skills.** A domain publishes what its names mean
   at `/.well-known/entente/vocabulary.json`. A skill named under a domain is
   shared: every agent that declares it gives it its vocabulary's purpose, and
   may mark it stricter, never looser
-  ([11.2](spec/draft/11-extensions.md#112-vocabularies)). The schema adds
+  ([12.2](spec/draft/12-extensions.md#122-vocabularies)). The schema adds
   `Vocabulary`; the SDKs add `sharedSkillProblem` / `shared_skill_problem`.
 - **Relation profiles.** A relation may carry `profile`, a company's or an
   industry's own name for its kind (`commerce.example/supplier-quotes` for a
   `consults`). The kind still decides what is allowed; a profile's kind is
   fixed by its vocabulary, its terms are a starting point, and intake rules
   may match on it only next to `kind` and `purposes_within`
-  ([11.3](spec/draft/11-extensions.md#113-relation-profiles)). The schema
+  ([12.3](spec/draft/12-extensions.md#123-relation-profiles)). The schema
   adds `profile` to `Relation`, `RelationView`, `ProposalItem` and
   `ProposeRelationInput`, and `VocabularyProfile`; the SDKs add
   `profileProblem` / `profile_problem`.
@@ -71,7 +71,7 @@ versions are frozen; `draft` collects what the next one will hold.
   `audit`, `custom`, `profiles`. A hub lists them in `whoami`, an A2A agent
   in its extension's `params.modules`, a domain in its configuration
   document; a proposal of a kind outside them is refused with the new error
-  `KindUnsupported` (-32077) ([11.4](spec/draft/11-extensions.md#114-modules)).
+  `KindUnsupported` (-32077) ([12.4](spec/draft/12-extensions.md#124-modules)).
   Conformance is for `core` and the declared modules: the suite adds
   `whoami.modules` and skips the checks of modules a hub leaves out. The
   schema adds `Module` and `modules` on `WhoamiOutput` and `ToolError`; the

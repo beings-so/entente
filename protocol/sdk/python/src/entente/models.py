@@ -105,7 +105,7 @@ ExtensionName = TypeAliasType(
     ],
 )
 """
-A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
 """
 
 
@@ -330,7 +330,7 @@ class VocabularyName(BaseModel):
         ),
     ]
     """
-    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
     """
     description: Annotated[str, Field(max_length=500)]
 
@@ -491,7 +491,7 @@ class ToolError(BaseModel):
         | None
     ) = None
     """
-    For `KindUnsupported`: the modules the hub supports (spec 11, 11.4).
+    For `KindUnsupported`: the modules the hub supports (spec 12, 12.4).
     """
 
 
@@ -1231,7 +1231,7 @@ ToolName = TypeAliasType(
 
 class VocabularySkill(BaseModel):
     """
-    A shared skill a vocabulary defines (spec 11, 11.2).
+    A shared skill a vocabulary defines (spec 12, 12.2).
     """
 
     model_config = ConfigDict(
@@ -1244,7 +1244,7 @@ class VocabularySkill(BaseModel):
         ),
     ]
     """
-    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
     """
     purpose: (
         Literal['ask', 'availability', 'propose', 'work', 'notify']
@@ -1472,7 +1472,7 @@ class RelationView(BaseModel):
     """
     profile: ExtensionName | None = None
     """
-    The relation's profile, when it has one (spec 11, 11.3).
+    The relation's profile, when it has one (spec 12, 12.3).
     """
     state: Literal[
         'proposed', 'active', 'suspended', 'rejected', 'withdrawn', 'revoked', 'expired'
@@ -1816,7 +1816,7 @@ class WhoamiOutput(BaseModel):
         | None
     ) = None
     """
-    The modules the hub supports, `core` among them (spec 11, 11.4).
+    The modules the hub supports, `core` among them (spec 12, 12.4).
     """
     autonomy: Literal[0, 1, 2, 3] | None = None
     """
@@ -1888,7 +1888,7 @@ class ProposeRelationInput(BaseModel):
         ),
     ] = None
     """
-    A relation profile whose kind is `kind` (spec 11, 11.3).
+    A relation profile whose kind is `kind` (spec 12, 12.3).
     """
     may_ask: Annotated[
         list[
@@ -2212,7 +2212,7 @@ class UpdateProfileInput(BaseModel):
     description: str | None = None
     skills: list[Skill] | None = None
     """
-    Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 11, 11.2).
+    Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 12, 12.2).
     """
 
 
@@ -2325,7 +2325,7 @@ class ProposalItem(BaseModel):
     """
     profile: ExtensionName | None = None
     """
-    The proposed relation's profile, when it has one (spec 11, 11.3).
+    The proposed relation's profile, when it has one (spec 12, 12.3).
     """
     from_: Annotated[PartyId | None, Field(alias='from')]
     to: PartyId | None
@@ -2558,7 +2558,7 @@ class Terms(BaseModel):
     """
     ext: dict[str, Any] | None = None
     """
-    Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 11, 11.1).
+    Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 12, 12.1).
     """
 
 
@@ -2615,7 +2615,7 @@ class Relation(BaseModel):
         ),
     ] = None
     """
-    The company's or the industry's own name for this kind of relation (spec 11, 11.3). It never allows more than `kind`.
+    The company's or the industry's own name for this kind of relation (spec 12, 12.3). It never allows more than `kind`.
     """
     from_: Annotated[
         str, Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$')
@@ -2661,7 +2661,7 @@ class Relation(BaseModel):
 
 class VocabularyProfile(BaseModel):
     """
-    A relation profile a vocabulary defines (spec 11, 11.3).
+    A relation profile a vocabulary defines (spec 12, 12.3).
     """
 
     model_config = ConfigDict(
@@ -2674,7 +2674,7 @@ class VocabularyProfile(BaseModel):
         ),
     ]
     """
-    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
     """
     kind: Literal[
         'consults',

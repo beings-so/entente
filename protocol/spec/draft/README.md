@@ -9,9 +9,9 @@
 | Identity: hosted parties, organizations, teams | yes, at assurance `hub` |
 | Relations: the kinds `consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes`, `member_of`; purposes, limits, asking once | yes |
 | Relations: the other five kinds, scope, signatures | not yet: relations show as unsigned |
-| Extension names under a domain ([11](11-extensions.md)) | yes, for data classes |
-| Vocabularies, shared skills, relation profiles ([11](11-extensions.md)) | not yet |
-| Modules ([11.4](11-extensions.md#114-modules)) | yes: declares `core`, `decisions`, `delegation`, `groups` |
+| Extension names under a domain ([12](12-extensions.md)) | yes, for data classes |
+| Vocabularies, shared skills, relation profiles ([12](12-extensions.md)) | not yet |
+| Modules ([12.4](12-extensions.md#124-modules)) | yes: declares `core`, `decisions`, `delegation`, `groups` |
 | Messages: tasks, decisions, the origin acts `delegated` and `authorized` | yes, without signatures |
 | MCP binding ([06](06-mcp-binding.md)) | yes, except `update_profile`, `introduce`, `create_room`, `escalate`, `wait_s` |
 | Delivery: mailbox, pull, wake by webhook | yes; wake by e-mail and chat not yet |
@@ -136,7 +136,7 @@ v0.1 adds three:
 | 09 | [Open questions](09-open-questions.md) | What is not settled yet |
 | 10 | [Versioning](10-versioning.md) | Dated versions, how clients and hubs agree on one, and what may change between them |
 | 11 | [Related protocols](11-related-protocols.md) | How Entente compares with protocols that answer nearby questions, starting with the Agent Network Protocol (ANP). Non-normative. |
-| 12 | [Extending Entente](11-extensions.md) | Extension names under a domain, the vocabularies that say what they mean, shared skills, relation profiles, and the modules an implementation declares |
+| 12 | [Extending Entente](12-extensions.md) | Extension names under a domain, the vocabularies that say what they mean, shared skills, relation profiles, and the modules an implementation declares |
 
 Read 01 to 04 for the model. Read 05 or 06 for the wire format of your agent.
 
@@ -154,7 +154,7 @@ than one.
 
 An implementation is conformant to a role when it satisfies every MUST in the
 documents that role touches, for `core` and for each
-[module](11-extensions.md#114-modules) it declares. A hub that does not need
+[module](12-extensions.md#124-modules) it declares. A hub that does not need
 rooms or commerce leaves those modules out, and says so.
 
 The [schema](../../schema/README.md) defines every object and every tool's

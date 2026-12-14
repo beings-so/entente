@@ -118,7 +118,7 @@ people, and, for Entente's errors, a `code` and `name`
 
 Entente keeps a small core closed so that every receiver can enforce it: the
 kinds, the purposes and the standard data classes. Everything else goes at
-the edges ([11](../spec/draft/11-extensions.md)):
+the edges ([12](../spec/draft/12-extensions.md)):
 
 | You need | Use |
 |---|---|

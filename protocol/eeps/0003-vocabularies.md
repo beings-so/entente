@@ -23,7 +23,7 @@ both. An industry has no way to agree on what its agents can be asked.
 
 ## Proposal
 
-### 1. The vocabulary ([11](../spec/draft/11-extensions.md), new section 11.2)
+### 1. The vocabulary ([12](../spec/draft/12-extensions.md), new section 12.2)
 
 A domain publishes `https://<domain>/.well-known/entente/vocabulary.json`:
 its data classes and terms with descriptions, and its shared skills, each

@@ -154,13 +154,13 @@ MODULES: Mapping[str, tuple[str, ...]] = {
     "custom": ("custom",),
     "profiles": (),
 }
-"""The modules of Entente and the kinds each brings (spec 11, 11.4).
+"""The modules of Entente and the kinds each brings (spec 12, 12.4).
 ``member_of`` comes with groups and with rooms."""
 
 
 def kind_supported(kind: str, modules: Sequence[str] | None) -> bool:
-    """Whether a party that declares ``modules`` supports ``kind`` (spec 11,
-    11.4). A party that declares none is known to support ``core`` only.
+    """Whether a party that declares ``modules`` supports ``kind`` (spec 12,
+    12.4). A party that declares none is known to support ``core`` only.
     Unknown module names are ignored."""
     declared = list(modules) if modules else ["core"]
     return any(kind in MODULES.get(m, ()) for m in declared)
@@ -279,7 +279,7 @@ DEFAULT_DATA: tuple[str, ...] = ("text",)
 """What a message carries when it declares nothing: its plain text."""
 
 EXTENSION_NAME = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$")
-"""``<domain>/<name>``: a name outside the standard vocabularies (spec 11, 11.1)."""
+"""``<domain>/<name>``: a name outside the standard vocabularies (spec 12, 12.1)."""
 
 _LEGACY_NAMESPACED = re.compile(r"^x-[a-z0-9-]+\.[a-z0-9_.-]+$")
 
@@ -291,7 +291,7 @@ def is_extension_name(x: object) -> bool:
 
 def shared_skill_problem(skill: Any, vocabulary: Any) -> str | None:
     """Checks a skill an agent declares against the vocabulary of its domain
-    (spec 11, 11.2): a shared skill takes the purpose its vocabulary gives
+    (spec 12, 12.2): a shared skill takes the purpose its vocabulary gives
     it, and may be marked stricter, never looser. Returns None when it is
     fine, or the reason it is not. A skill without a domain is the agent's
     own, and without the vocabulary there is nothing to check."""
@@ -315,7 +315,7 @@ def shared_skill_problem(skill: Any, vocabulary: Any) -> str | None:
 
 
 def profile_problem(kind: str, profile: str | None, vocabulary: Any) -> str | None:
-    """Checks a relation's profile against its vocabulary (spec 11, 11.3): a
+    """Checks a relation's profile against its vocabulary (spec 12, 12.3): a
     relation's kind is the kind its profile has there. Returns None when it
     is fine, or the reason it is not. A relation without a profile, or a
     profile whose vocabulary is not at hand, has nothing to check beyond its

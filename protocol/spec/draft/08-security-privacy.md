@@ -21,7 +21,7 @@ lists what can go wrong and what the protocol does about it.
 | Proposal spam and scraping | See [07](07-discovery.md#79-against-spam-and-impersonation). | Limits, blocks, membership-gated search, cards without relations. |
 | Stolen agent token | Someone copies an agent's connector token. | Tokens are bound to one agent, revocable one by one, never sent in URLs, with last-use shown. A stolen token cannot act beyond that agent's relations and autonomy, and every use is in the ledger. |
 | Hub compromise | The hub's database or keys leak. | Keys in an HSM or KMS, one key per hosted party, a signed and timestamped ledger, and the option to self-host or move ([8.5](#85-what-a-hub-may-and-may-not-do)). |
-| Misleading vocabulary | A vocabulary calls a skill that books meetings an `ask`. | A vocabulary never grants anything. Receivers enforce their own profile and the relation's terms; an agent may not mark a shared skill looser than its vocabulary; an unknown skill counts as a write ([11.2](11-extensions.md#112-vocabularies)). |
+| Misleading vocabulary | A vocabulary calls a skill that books meetings an `ask`. | A vocabulary never grants anything. Receivers enforce their own profile and the relation's terms; an agent may not mark a shared skill looser than its vocabulary; an unknown skill counts as a write ([12.2](12-extensions.md#122-vocabularies)). |
 | Wake channel abuse | Nudges carry a stranger's text into Slack or WhatsApp. | Nudges carry no content and no names ([03](03-connections.md#wake-nudges)). |
 
 ## 8.2 Prompt injection across parties

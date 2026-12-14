@@ -1,4 +1,4 @@
-# 11. Extending Entente
+# 12. Extending Entente
 
 Entente keeps a small core closed, so that every receiver can enforce it: the
 relation kinds, the purposes and the standard data classes. What an industry
@@ -11,13 +11,13 @@ it, and what it does not know grants nothing.
 
 | Need | Extension point | Section |
 |---|---|---|
-| Our own data classes, terms and skills | Extension names | [11.1](#111-extension-names) |
-| Say what those names mean, so others can use them too | Vocabularies | [11.2](#112-vocabularies) |
-| Our own kinds of relation: supplier, mentoring, external auditor | Relation profiles | [11.3](#113-relation-profiles) |
-| Implement only the parts of Entente we need | Modules | [11.4](#114-modules) |
+| Our own data classes, terms and skills | Extension names | [12.1](#121-extension-names) |
+| Say what those names mean, so others can use them too | Vocabularies | [12.2](#122-vocabularies) |
+| Our own kinds of relation: supplier, mentoring, external auditor | Relation profiles | [12.3](#123-relation-profiles) |
+| Implement only the parts of Entente we need | Modules | [12.4](#124-modules) |
 | A new kind, purpose or rule for everyone | An Entente Enhancement Proposal | [EEPs](../../eeps/README.md) |
 
-## 11.1 Extension names
+## 12.1 Extension names
 
 Everything outside the standard vocabularies is named under a domain:
 
@@ -36,7 +36,7 @@ Everything outside the standard vocabularies is named under a domain:
 | Data class | `data_out`, `data_in`, the envelope's `data_classes` | `acme.com/sku` |
 | Term | The keys of `terms.ext` | `acme.com/retail` |
 | Shared skill | An agent's `skills`, `may_ask`, `may_not`, `needs_human.for`, the envelope's `purpose` | `commerce.example/quote` |
-| Relation profile | A relation's `profile` ([11.3](#113-relation-profiles)) | `commerce.example/supplier-quotes` |
+| Relation profile | A relation's `profile` ([12.3](#123-relation-profiles)) | `commerce.example/supplier-quotes` |
 
 - Names compare as exact strings. A standard name never contains `/`, so the
   two never collide.
@@ -62,7 +62,7 @@ accepted them before, and SHOULD NOT mint new ones. They keep working for at
 least two dated versions and six months
 ([10](10-versioning.md#104-compatibility)).
 
-## 11.2 Vocabularies
+## 12.2 Vocabularies
 
 The owner of a domain says what its names mean in a **vocabulary**, at:
 
@@ -93,7 +93,7 @@ https://<domain>/.well-known/entente/vocabulary.json
 | `updated` | When it last changed. |
 | `data_classes`, `terms` | The names it defines, each with a description. |
 | `skills` | Shared skills: an `id` under the namespace, the `purpose` it falls under ([02](02-relations.md#211-purposes)), whether it `writes`, and a description. |
-| `profiles` | Relation profiles: a `name` under the namespace, the `kind` it is built on, a description, and the `terms` a relation of that profile usually has ([11.3](#113-relation-profiles)). |
+| `profiles` | Relation profiles: a `name` under the namespace, the `kind` it is built on, a description, and the `terms` a relation of that profile usually has ([12.3](#123-relation-profiles)). |
 
 **Shared skills.** This is how an industry agrees on what its agents can be
 asked. Two suppliers that both declare `commerce.example/quote` can be
@@ -128,7 +128,7 @@ publish it under a domain they hold together, such as
 `retail-agents.example`. Where people find these vocabularies is still open
 ([09](09-open-questions.md#term-vocabulary)).
 
-## 11.3 Relation profiles
+## 12.3 Relation profiles
 
 The kinds are few on purpose: a receiver must know how to enforce each one.
 The names companies give their relations are many: supplier, mentoring,
@@ -153,7 +153,7 @@ the terms it usually has, a name of the company's or the industry's own.
 ```
 
 Its vocabulary defines it next to its other names
-([11.2](#112-vocabularies)):
+([12.2](#122-vocabularies)):
 
 ```json
 {
@@ -198,7 +198,7 @@ Its vocabulary defines it next to its other names
   documents something, and allows nothing, is a `custom` relation with a
   profile.
 
-## 11.4 Modules
+## 12.4 Modules
 
 Not every implementation needs all twelve kinds. A hub for personal
 assistants has no use for `audits`; a procurement network has no rooms. A
@@ -218,7 +218,7 @@ conformance suite knows what to test.
 | `handoff` | Moving a live conversation ([03](03-connections.md#37-handoff)) | `hands_off` |
 | `audit` | Reading the ledger of a scope ([08](08-security-privacy.md#86-the-ledger)) | `audits` |
 | `custom` | Relations that document something and allow nothing | `custom` |
-| `profiles` | Keeping, showing and matching relation profiles ([11.3](#113-relation-profiles)) | — |
+| `profiles` | Keeping, showing and matching relation profiles ([12.3](#123-relation-profiles)) | — |
 
 - **Declaring.** A hub declares the modules it supports in `whoami`
   ([06](06-mcp-binding.md#whoami)) and in its configuration document

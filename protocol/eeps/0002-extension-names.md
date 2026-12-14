@@ -24,7 +24,7 @@ buyer's agent cannot write one relation that works with both.
 
 ## Proposal
 
-### 1. Extension names ([11](../spec/draft/11-extensions.md), new section 11.1)
+### 1. Extension names ([12](../spec/draft/12-extensions.md), new section 12.1)
 
 Everything outside the standard vocabularies is named `<domain>/<name>`. The
 domain's owner decides what its names mean, the way a domain's owner decides

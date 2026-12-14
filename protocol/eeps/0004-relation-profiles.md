@@ -30,7 +30,7 @@ have to learn before it could enforce it.
 
 ## Proposal
 
-### 1. The `profile` field ([02 2.1](../spec/draft/02-relations.md#21-the-relation-object), [11](../spec/draft/11-extensions.md), new section 11.3)
+### 1. The `profile` field ([02 2.1](../spec/draft/02-relations.md#21-the-relation-object), [12](../spec/draft/12-extensions.md), new section 12.3)
 
 A relation of any kind MAY carry `profile`, an extension name
 ([EEP-0002](0002-extension-names.md)). It is signed with the rest.
@@ -43,7 +43,7 @@ A relation of any kind MAY carry `profile`, an extension name
 - A profile's terms are a starting point. The relation's own terms hold.
 - A hub shows the name with the kind and the terms beside it.
 
-### 2. Profiles in vocabularies ([11 11.2](../spec/draft/11-extensions.md#112-vocabularies))
+### 2. Profiles in vocabularies ([12 12.2](../spec/draft/12-extensions.md#122-vocabularies))
 
 A vocabulary lists `profiles`: a name, the kind, a description, the usual
 terms.

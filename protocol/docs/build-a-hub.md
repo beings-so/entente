@@ -69,7 +69,7 @@ version for anything you ship; `draft` changes without notice
 
 You do not have to implement all twelve kinds. Start with `core`
 (`consults`, `talks_to`, `informs`), add the
-[modules](../spec/draft/11-extensions.md#114-modules) your users need, and
+[modules](../spec/draft/12-extensions.md#124-modules) your users need, and
 list them in `whoami` as `modules`. Refuse a proposal of a kind no declared
 module brings with `KindUnsupported` (-32077). The conformance suite then
 checks `core` and your modules, and skips the rest.

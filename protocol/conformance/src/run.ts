@@ -31,7 +31,7 @@ export async function runConformance(fixtures: Fixtures, options: RunOptions = {
       const started = Date.now();
       let result: Result;
       try {
-        // A check of a module the hub declares it does not support (spec 11, 11.4).
+        // A check of a module the hub declares it does not support (spec 12, 12.4).
         const modules = check.module ? await context.modules() : null;
         if (check.module && modules && !modules.includes(check.module)) throw new Skip(`The hub does not declare the ${check.module} module.`);
         await check.run(context);

@@ -171,7 +171,7 @@ export type Role = 'owner' | 'admin' | 'member';
 
 /**
  * A standard data class (spec 02, 2.3), or one under an extension name such
- * as `acme.com/sku` (spec 11, 11.1). `credentials` is never allowed.
+ * as `acme.com/sku` (spec 12, 12.1). `credentials` is never allowed.
  */
 export type DataClass =
   | 'text'
@@ -195,7 +195,7 @@ export type NamespacedDataClass = string;
 
 /**
  * A name outside Entente's standard vocabularies: `<domain>/<name>`, where
- * the domain's owner decides what it means (spec 11, 11.1).
+ * the domain's owner decides what it means (spec 12, 12.1).
  * @pattern ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$
  */
 export type ExtensionName = string;
@@ -278,7 +278,7 @@ export interface Terms {
   role?: Role;
   /** For `custom`: what the relation documents. */
   label?: string;
-  /** Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 11, 11.1). */
+  /** Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 12, 12.1). */
   ext?: { [namespace: string]: unknown };
 }
 
@@ -306,7 +306,7 @@ export interface Relation {
    */
   version: number;
   kind: RelationKind;
-  /** The company's or the industry's own name for this kind of relation (spec 11, 11.3). It never allows more than `kind`. */
+  /** The company's or the industry's own name for this kind of relation (spec 12, 12.3). It never allows more than `kind`. */
   profile?: ExtensionName;
   from: PartyId;
   to: PartyId;
@@ -358,12 +358,12 @@ export type Effect = 'read' | 'draft' | 'work' | 'inform' | 'decide' | 'commit';
 export type Decision = 'approved' | 'denied' | 'changes_requested';
 
 /* -------------------------------------------------------------------------- */
-/* Extensions (spec 11)                                                        */
+/* Extensions (spec 12)                                                        */
 /* -------------------------------------------------------------------------- */
 
 /**
  * A part of Entente an implementation supports as a whole, and declares
- * (spec 11, 11.4). `core` is always supported.
+ * (spec 12, 12.4). `core` is always supported.
  */
 export type Module =
   | 'core'
@@ -385,7 +385,7 @@ export interface VocabularyName {
   description: string;
 }
 
-/** A shared skill a vocabulary defines (spec 11, 11.2). */
+/** A shared skill a vocabulary defines (spec 12, 12.2). */
 export interface VocabularySkill {
   id: ExtensionName;
   /** The purpose the skill falls under. Every agent that declares it gives it this purpose. */
@@ -398,10 +398,10 @@ export interface VocabularySkill {
 
 /**
  * What a domain's extension names mean, served at
- * `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2).
+ * `https://<domain>/.well-known/entente/vocabulary.json` (spec 12, 12.2).
  * It describes; it never grants.
  */
-/** A relation profile a vocabulary defines (spec 11, 11.3). */
+/** A relation profile a vocabulary defines (spec 12, 12.3). */
 export interface VocabularyProfile {
   name: ExtensionName;
   /** The kind it is built on. Every relation with this profile has this kind. */
@@ -581,7 +581,7 @@ export interface ToolError {
   name?: ErrorName;
   /** The relation involved, when there is one the caller is a party to. */
   relation?: RelationId;
-  /** For `KindUnsupported`: the modules the hub supports (spec 11, 11.4). */
+  /** For `KindUnsupported`: the modules the hub supports (spec 12, 12.4). */
   modules?: Module[];
 }
 
@@ -617,7 +617,7 @@ export interface DirectoryCard {
 export interface RelationView {
   relation: RelationId;
   kind: RelationKind;
-  /** The relation's profile, when it has one (spec 11, 11.3). */
+  /** The relation's profile, when it has one (spec 12, 12.3). */
   profile?: ExtensionName | null;
   state: RelationState;
   /** The other party. */
@@ -750,7 +750,7 @@ export interface ProposalItem extends InboxItemBase {
   type: 'proposal';
   relation: RelationId;
   kind: RelationKind;
-  /** The proposed relation's profile, when it has one (spec 11, 11.3). */
+  /** The proposed relation's profile, when it has one (spec 12, 12.3). */
   profile?: ExtensionName | null;
   from: PartyId | null;
   to: PartyId | null;
@@ -795,7 +795,7 @@ export interface WhoamiOutput {
   entente: EntenteVersion;
   /** Every version the hub supports, newest first. */
   entente_versions?: EntenteVersion[];
-  /** The modules the hub supports, `core` among them (spec 11, 11.4). */
+  /** The modules the hub supports, `core` among them (spec 12, 12.4). */
   modules?: Module[];
   autonomy?: AutonomyLevel;
   platform?: string;
@@ -848,7 +848,7 @@ export interface ListRelationsOutput {
 export interface ProposeRelationInput {
   to: AgentId;
   kind: ProposableKind;
-  /** A relation profile whose kind is `kind` (spec 11, 11.3). */
+  /** A relation profile whose kind is `kind` (spec 12, 12.3). */
   profile?: ExtensionName;
   /**
    * For `consults`, `talks_to` and `delegates`: what may be asked. Default `["*"]`.
@@ -1114,7 +1114,7 @@ export interface WakeEvent {
 export interface UpdateProfileInput {
   display_name?: string;
   description?: string;
-  /** Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 11, 11.2). */
+  /** Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 12, 12.2). */
   skills?: { id: string; purpose: Purpose; writes?: boolean; description?: string }[];
 }
 
