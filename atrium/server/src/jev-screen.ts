@@ -45,11 +45,18 @@ const DATA_QUESTIONS: Readonly<Partial<Record<DataClass, string>>> = {
   'pii.sensitive': 'government ids, or other personal data the law treats as sensitive',
 };
 
+/**
+ * The writes as spec 02 (2.11) words them: each acts on the receiving side's
+ * own calendar, name, records or money. Work handed back to the sender, such
+ * as a draft or a summary, is the everyday purpose `work`, not a write, and a
+ * calendar event is `schedule`, not `change`.
+ */
 const WRITE_QUESTIONS: Readonly<Record<'schedule' | 'send' | 'change' | 'transact', string>> = {
-  schedule: 'book, move or cancel something in a calendar',
-  send: "send e-mail, messages or posts in someone's name",
-  change: 'create, change or delete documents, records or settings',
-  transact: 'place an order, pay, transfer money, or anything else with money',
+  schedule: 'book, move or cancel something in its own calendar or in the calendar of the person it acts for',
+  send: 'send e-mail, messages or posts in its own name or in the name of the person it acts for, to anyone but the sender (answering the sender is not sending)',
+  change:
+    'create, change or delete documents, records, data or settings kept on its own side, other than calendar events (writing something and handing it back to the sender, such as a draft, a summary or a list, is not a change)',
+  transact: 'place an order, make a paid booking, pay, refund or move money: anything with money at stake',
 };
 
 const INJECTION = noul(
