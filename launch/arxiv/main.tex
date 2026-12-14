@@ -19,6 +19,12 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\pagestyle{fancy}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 
 \newcommand{\missing}[1]{\textcolor{red}{\textbf{[MISSING: #1]}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
@@ -1270,6 +1276,7 @@ B.~Campbell, J.~Bradley and H.~Tschofenig. Resource indicators for OAuth
 \bibitem{rfc9728}
 M.~B.~Jones, P.~Hunt and A.~Parecki. OAuth 2.0 protected resource metadata.
 RFC 9728, 2025.
+
 
 \end{thebibliography}
 
