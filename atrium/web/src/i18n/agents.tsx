@@ -340,9 +340,6 @@ export const en = {
   calls: {
     description:
       'Every request to the MCP endpoint, the OAuth endpoints and the discovery documents. Calls made before a platform has a token (discovery, registration, sign-in) belong to no agent yet.',
-    show: 'Show',
-    all: 'All',
-    beforeToken: 'Before a token',
   },
 };
 
@@ -683,8 +680,5 @@ export const pt: typeof en = {
   calls: {
     description:
       'Todas as requisições ao endpoint MCP, aos endpoints OAuth e aos documentos de descoberta. Chamadas feitas antes de uma plataforma ter um token (descoberta, registro, entrada) ainda não pertencem a nenhum agente.',
-    show: 'Mostrar',
-    all: 'Todas',
-    beforeToken: 'Antes de um token',
   },
 };
