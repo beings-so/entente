@@ -528,12 +528,21 @@ create table if not exists a2a_tasks (
 create index if not exists a2a_tasks_due on a2a_tasks(next_poll_at) where next_poll_at is not null;
 
 -- Tasks an agent started over A2A on one of Atrium's hosted agents (inbound):
--- the A2A context id Atrium answers with, and the version the caller speaks.
+-- the A2A context id Atrium answers with, the version the caller speaks, and
+-- where to push changes, if it asked. The caller's push token is sealed.
+-- "pushed_at" is the task's updated_at that the caller last heard about.
 create table if not exists a2a_inbound (
   task_id text primary key references tasks(id) on delete cascade,
   caller text not null,
   version text not null check (version in ('1.0', '0.3')),
   context_id text not null,
+  push_url text,
+  push_secret_enc text,
+  pushed_at timestamptz,
+  push_tries integer not null default 0,
+  next_push_at timestamptz,
+  last_push_status integer,
+  last_push_error text,
   created_at timestamptz not null default now()
 );
 

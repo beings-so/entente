@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { createServer, type IncomingHttpHeaders } from 'node:http';
 import { createRequire } from 'node:module';
+import type { AddressInfo } from 'node:net';
 import { Ajv } from 'ajv';
 import addFormats from 'ajv-formats';
 import type { Client } from '@modelcontextprotocol/client';
@@ -22,6 +24,21 @@ const until = async <T>(check: () => T | undefined | false | Promise<T | undefin
     await new Promise((r) => setTimeout(r, 25));
   }
 };
+
+/** A caller's push URL: records what Atrium posts to it. */
+async function pushReceiver() {
+  const got: { headers: IncomingHttpHeaders; body: any }[] = [];
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      got.push({ headers: req.headers, body: JSON.parse(body) });
+      res.writeHead(200).end('{}');
+    });
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/push`, got, close: () => new Promise((r) => server.close(r)) };
+}
 
 describe('A2A for hosted agents', () => {
   let atrium: Awaited<ReturnType<typeof startAtrium>>;
@@ -73,7 +90,7 @@ describe('A2A for hosted agents', () => {
   const deskInbox = (taskId: string) => deskFinds((i) => i.task_id === taskId && i.type === 'task');
 
   beforeAll(async () => {
-    atrium = await startAtrium({}, { a2a: { intervalMs: 40, retryMs: [60], pollMs: [40, 60] } });
+    atrium = await startAtrium({}, { a2aInbound: { intervalMs: 40, retryMs: [50, 50] }, a2a: { intervalMs: 40, retryMs: [60], pollMs: [40, 60] } });
     dana = await signInAs(atrium.base, 'Dana', 'dana@example.test');
     bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
     desk = await createAgent(dana, 'Dana Desk', 'duet');
@@ -105,7 +122,7 @@ describe('A2A for hosted agents', () => {
       supportedInterfaces: [{ url: endpoint(), protocolBinding: 'JSONRPC', protocolVersion: '1.0' }],
       url: endpoint(),
       protocolVersion: '0.3.0',
-      capabilities: { pushNotifications: false, streaming: false, extensions: [{ uri: ENTENTE, required: true, params: { party: desk.agent.party } }] },
+      capabilities: { pushNotifications: true, streaming: false, extensions: [{ uri: ENTENTE, required: true, params: { party: desk.agent.party } }] },
     });
   });
 
@@ -193,6 +210,33 @@ describe('A2A for hosted agents', () => {
     expect(more.body.result.task.id).toBe(task.id);
     expect(await deskFinds((i) => i.task_id === task.id && i.content?.text === 'The March one.')).toBeTruthy();
     expect((await send('Not mine.', { message: { taskId: 'tsk_0000000000000000' } })).body.error.code).toBe(-32001);
+  });
+
+  it('pushes changes to the caller’s URL, with its token', async () => {
+    const hook = await pushReceiver();
+    const task = (await send('Ping me when done.', { configuration: { taskPushNotificationConfig: { url: hook.url, token: 'caller-secret-1' } } })).body.result.task;
+    await deskInbox(task.id);
+    await tool(deskMcp, 'reply', { task_id: task.id, text: 'Done.' });
+    const done = await until(() => hook.got.find((g) => g.body.task?.status?.state === 'TASK_STATE_COMPLETED'));
+    expect(done.headers['x-a2a-notification-token']).toBe('caller-secret-1');
+    expect(done.headers.authorization).toBe('Bearer caller-secret-1');
+    expect(done.body.task).toMatchObject({ id: task.id, status: { message: { parts: [{ text: 'Done.' }] } } });
+    // The working step before it was pushed too, and nothing is pushed twice.
+    await new Promise((r) => setTimeout(r, 200));
+    const states = hook.got.map((g) => g.body.task.status.state);
+    expect(states).toEqual([...new Set(states)]);
+    await hook.close();
+  });
+
+  it('sets a push config on a task already running', async () => {
+    const hook = await pushReceiver();
+    const task = (await send('Slow one.')).body.result.task;
+    const set = await rpc('CreateTaskPushNotificationConfig', { taskId: task.id, pushNotificationConfig: { url: hook.url, token: 't-2' } });
+    expect(set.body.result).toEqual({ taskId: task.id, pushNotificationConfig: { id: 'atrium', url: hook.url } });
+    await until(() => hook.got.length > 0);
+    expect(hook.got[0]!.body.task.status.state).toBe('TASK_STATE_SUBMITTED');
+    expect((await rpc('CreateTaskPushNotificationConfig', { taskId: task.id, pushNotificationConfig: { url: 'ftp://x' } })).body.error.code).toBe(-32602);
+    await hook.close();
   });
 
   it('speaks A2A 0.3 at the same endpoint', async () => {

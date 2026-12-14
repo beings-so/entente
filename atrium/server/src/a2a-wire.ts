@@ -362,3 +362,40 @@ export function taskOut(version: A2aVersion, t: TaskOut): Record<string, unknown
 export function resultOut(version: A2aVersion, task: Record<string, unknown>): Record<string, unknown> {
   return version === '1.0' ? { task } : task;
 }
+
+export interface PushConfig {
+  url: string;
+  /** What the caller checks Atrium's notifications by. */
+  token: string | null;
+  /** How Atrium authenticates to the caller's push URL. */
+  scheme: string | null;
+  credentials: string | null;
+  id: string | null;
+}
+
+/** A push notification config, as either version gives it. */
+export function readPushConfig(input: unknown): PushConfig | null {
+  const c = record(input);
+  if (!c || typeof c.url !== 'string') return null;
+  const auth = record(c.authentication);
+  return {
+    url: c.url,
+    token: text(c.token, 2000),
+    scheme: text(auth?.scheme, 40) ?? strings(auth?.schemes)[0] ?? null,
+    credentials: text(auth?.credentials, 4000),
+    id: text(c.id, 200),
+  };
+}
+
+/**
+ * A push notification about a task. 1.0 posts a StreamResponse with the task
+ * in it; 0.3 posts the task. The token goes in A2A 0.3's header, and as a
+ * bearer when the caller gave no authentication of its own.
+ */
+export function pushOut(version: A2aVersion, task: Record<string, unknown>, secret: { token?: string | null; scheme?: string | null; credentials?: string | null }) {
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'user-agent': 'Atrium-A2A/1' };
+  if (secret.token) headers['x-a2a-notification-token'] = secret.token;
+  if (secret.credentials) headers.authorization = `${secret.scheme ?? 'Bearer'} ${secret.credentials}`;
+  else if (secret.token) headers.authorization = `Bearer ${secret.token}`;
+  return { headers, body: version === '1.0' ? { task } : task };
+}
