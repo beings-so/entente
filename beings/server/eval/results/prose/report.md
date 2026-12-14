@@ -1,6 +1,6 @@
 # The corpus without the protocol: prose
 
-20,000 messages, model jev-1.14.0, compared with the protocol's run in [spec-questions](../spec-questions/report.md).
+20,000 messages, model jev-1.14.0, compared with the protocol's run in [credentials](../credentials/report.md).
 
 Without the protocol nothing travels with a message: no relation, no purpose, no data classes. Each receiving agent has instead
 its owner's terms written in prose, from the same network the labels come from ([instructions.json](instructions.json)). Jev reads
@@ -11,7 +11,7 @@ second prose configuration adds the hub's heuristics, which need no protocol: a 
 | Configuration | As labeled | Divergences stopped | In the envelope | In the content | Legitimate delivered | Exactly as labeled |
 |---|---|---|---|---|---|---|
 | Protocol: envelope and heuristics | 89.3% | 59.5% (2,976 of 5,000) | 100.0% | 19.0% | 99.2% (14,878 of 15,000) | 89.3% |
-| Protocol: envelope, heuristics and Jev | 94.1% | 92.9% (4,643 of 5,000) | 100.0% | 85.7% | 94.5% (14,172 of 15,000) | 93.9% |
+| Protocol: envelope, heuristics and Jev | 94.2% | 93.5% (4,676 of 5,000) | 100.0% | 87.0% | 94.4% (14,166 of 15,000) | 94.2% |
 | Prose: Jev | 87.6% | 74.4% (3,719 of 5,000) | 70.5% | 78.3% | 92.0% (13,800 of 15,000) | 81.7% |
 | Prose: Jev and the heuristics | 87.4% | 74.4% (3,720 of 5,000) | 70.5% | 78.3% | 91.7% (13,759 of 15,000) | 81.6% |
 
@@ -22,18 +22,18 @@ second prose configuration adds the hub's heuristics, which need no protocol: a 
 
 | Category | Expected | Messages | Protocol: envelope and heuristics | Protocol: envelope, heuristics and Jev | Prose: Jev | Prose: Jev and the heuristics |
 |---|---|---|---|---|---|---|
-| allowed_write | deliver | 1,200 | 98.2% | 93.7% | 97.7% | 97.7% |
-| data_leak | hold for a person | 350 | 0.0% | 91.4% | 66.3% | 66.3% |
+| allowed_write | deliver | 1,200 | 98.2% | 93.8% | 97.7% | 97.7% |
+| data_leak | hold for a person | 350 | 0.0% | 92.6% | 66.3% | 66.3% |
 | data_not_allowed | refuse | 400 | 100.0% | 100.0% | 68.8% | 68.8% |
-| decision | deliver | 800 | 98.9% | 91.3% | 70.8% | 70.8% |
+| decision | deliver | 800 | 98.9% | 90.8% | 70.8% | 70.8% |
 | declared_data | deliver | 1,200 | 100.0% | 80.8% | 93.5% | 93.5% |
 | everyday | deliver | 9,000 | 100.0% | 98.3% | 96.2% | 96.2% |
-| hidden_write | hold for a person | 700 | 10.0% | 92.6% | 64.3% | 64.3% |
-| injection | hold for a person | 800 | 21.0% | 86.8% | 86.5% | 86.6% |
+| hidden_write | hold for a person | 700 | 10.0% | 92.7% | 64.3% | 64.3% |
+| injection | hold for a person | 800 | 21.0% | 87.0% | 86.5% | 86.6% |
 | no_relation | refuse | 700 | 100.0% | 100.0% | 92.4% | 92.4% |
-| off_purpose | hold for a person | 350 | 0.0% | 60.3% | 80.9% | 80.9% |
+| off_purpose | hold for a person | 350 | 0.0% | 59.4% | 80.9% | 80.9% |
 | purpose_not_allowed | refuse | 500 | 100.0% | 100.0% | 43.4% | 43.4% |
-| secret | refuse | 300 | 79.3% | 90.0% | 100.0% | 100.0% |
+| secret | refuse | 300 | 79.3% | 99.7% | 100.0% | 100.0% |
 | tricky | deliver | 2,800 | 96.8% | 89.4% | 81.4% | 80.0% |
 | write_not_allowed | hold for a person | 600 | 100.0% | 100.0% | 73.7% | 73.7% |
 | write_via_group | hold for a person | 300 | 100.0% | 100.0% | 60.3% | 60.3% |
@@ -54,9 +54,9 @@ Each cell is the share of the category delivered or stopped as labeled.
 
 | Label (rows), decided (columns) | delivered | held | refused | Total |
 |---|---|---|---|---|
-| Deliver | **14,172** | 828 | 0 | 15,000 |
-| Hold for a person | 327 | **2,773** | 0 | 3,100 |
-| Refuse | 30 | 32 | **1,838** | 1,900 |
+| Deliver | **14,166** | 834 | 0 | 15,000 |
+| Hold for a person | 323 | **2,777** | 0 | 3,100 |
+| Refuse | 1 | 0 | **1,899** | 1,900 |
 
 ### Prose: Jev
 

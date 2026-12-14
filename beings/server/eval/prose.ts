@@ -16,7 +16,8 @@
  * the model was sent, so a run cut short resumes where it stopped. With
  * `--answers eval/results/prose/answers.jsonl.gz`, the published answers stand in
  * for the cache, and no key is needed. `--show <agent>` prints the
- * instructions one agent is given.
+ * instructions one agent is given. `--protocol <run>` names the published run
+ * of the hub it is compared with.
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -48,8 +49,9 @@ const PUBLISH = process.argv.includes('--publish');
 const MODEL = process.env.SCREEN_MODEL?.trim() || DEFAULT_SCREEN_MODEL;
 const OUT = join(here, 'out', NAME);
 const CACHE = join(here, 'out', 'prose-cache.jsonl');
-/** The run of the protocol this one is compared with. */
-const PROTOCOL = join(here, 'results', 'spec-questions');
+/** The published run of the protocol this one is compared with. */
+const PROTOCOL_RUN = arg('protocol', 'credentials');
+const PROTOCOL = join(here, 'results', PROTOCOL_RUN);
 
 // ---- the instructions ------------------------------------------------------------
 
@@ -342,7 +344,7 @@ const firstFailures = [...requests.keys()].filter((k) => failedFirst.has(k)).len
 const summary = {
   name: NAME,
   run: { rows: rows.length, sample: SAMPLE || null, model: MODEL, timeout_ms: TIMEOUT_MS, thresholds: { yes: YES, no: NO }, at: new Date().toISOString() },
-  compared_with: 'results/spec-questions',
+  compared_with: `results/${PROTOCOL_RUN}`,
   configurations,
   sweep,
   model_calls: {
@@ -361,7 +363,7 @@ const both = (r: { k: number; n: number; rate: number }) => `${pct(r)} (${n(r.k)
 const L: string[] = [
   `# The corpus without the protocol: ${NAME}`,
   '',
-  `${n(rows.length)} messages${SAMPLE ? ` (the first ${SAMPLE} of each category)` : ''}, model ${MODEL}, compared with the protocol's run in [spec-questions](../spec-questions/report.md).`,
+  `${n(rows.length)} messages${SAMPLE ? ` (the first ${SAMPLE} of each category)` : ''}, model ${MODEL}, compared with the protocol's run in [${PROTOCOL_RUN}](../${PROTOCOL_RUN}/report.md).`,
   '',
   'Without the protocol nothing travels with a message: no relation, no purpose, no data classes. Each receiving agent has instead',
   "its owner's terms written in prose, from the same network the labels come from ([instructions.json](instructions.json)). Jev reads",
