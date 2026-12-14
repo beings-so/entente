@@ -4,7 +4,7 @@
  * probabilities a published run recorded, as if the hub used other
  * thresholds: no call to the model, and no key. Run from beings/server:
  *
- *   pnpm eval:thresholds [--run spec-questions] [--name thresholds] [--publish]
+ *   pnpm eval:thresholds [--run credentials] [--name thresholds] [--publish]
  *
  * The hub turns each probability into a verdict with fixed thresholds
  * (jev-screen.ts: YES and NO). Here each probability is first mapped, keeping
@@ -27,7 +27,7 @@ const arg = (name: string, fallback: string) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 && process.argv[i + 1] ? process.argv[i + 1]! : fallback;
 };
-const RUN = arg('run', 'spec-questions');
+const RUN = arg('run', 'credentials');
 const NAME = arg('name', 'thresholds');
 const SOURCE = join(here, 'results', RUN);
 const OUT = join(here, 'out', NAME);
@@ -157,7 +157,7 @@ const n = (x: number) => x.toLocaleString('en-US');
 L.push(
   '## Confusion matrices',
   '',
-  'For each threshold, what the label expects (rows) against what the hub did (columns). Bold cells are as labeled. The hub refuses only on the envelope and on credentials, so the thresholds move the first two columns; the messages to refuse that it held or delivered all carry a credential the heuristics missed, and those it held were still stopped, for another reason.',
+  'For each threshold, what the label expects (rows) against what the hub did (columns). Bold cells are as labeled. The hub refuses only on the envelope and on credentials. The thresholds move messages between the first two columns, and the data classes\' threshold, which the credentials question follows, also moves a few into or out of the third.',
   '',
 );
 for (const sweep of SWEEPS) {
