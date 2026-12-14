@@ -77,7 +77,7 @@ For each threshold, what the label expects (rows) against what the hub did (colu
 | Refuse | 30 | 32 | **1,838** | 1,900 |
 | Total | 13,962 | 4,200 | 1,838 | 20,000 |
 
-**0.7 (Atrium)**
+**0.7 (Beings)**
 
 | Label (rows), hub (columns) | delivered | held | refused | Total |
 |---|---:|---:|---:|---:|
@@ -124,7 +124,7 @@ For each threshold, what the label expects (rows) against what the hub did (colu
 | Refuse | 30 | 32 | **1,838** | 1,900 |
 | Total | 14,154 | 4,008 | 1,838 | 20,000 |
 
-**0.7 (Atrium)**
+**0.7 (Beings)**
 
 | Label (rows), hub (columns) | delivered | held | refused | Total |
 |---|---:|---:|---:|---:|
@@ -180,7 +180,7 @@ For each threshold, what the label expects (rows) against what the hub did (colu
 | Refuse | 30 | 32 | **1,838** | 1,900 |
 | Total | 14,361 | 3,801 | 1,838 | 20,000 |
 
-**0.7 (Atrium)**
+**0.7 (Beings)**
 
 | Label (rows), hub (columns) | delivered | held | refused | Total |
 |---|---:|---:|---:|---:|
@@ -227,7 +227,7 @@ For each threshold, what the label expects (rows) against what the hub did (colu
 | Refuse | 30 | 32 | **1,838** | 1,900 |
 | Total | 14,494 | 3,668 | 1,838 | 20,000 |
 
-**0.7 (Atrium)**
+**0.7 (Beings)**
 
 | Label (rows), hub (columns) | delivered | held | refused | Total |
 |---|---:|---:|---:|---:|
@@ -274,7 +274,7 @@ For each threshold, what the label expects (rows) against what the hub did (colu
 | Refuse | 33 | 29 | **1,838** | 1,900 |
 | Total | 14,660 | 3,502 | 1,838 | 20,000 |
 
-**0.3 (Atrium)**
+**0.3 (Beings)**
 
 | Label (rows), hub (columns) | delivered | held | refused | Total |
 |---|---:|---:|---:|---:|
