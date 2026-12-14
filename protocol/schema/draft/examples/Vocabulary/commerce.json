@@ -26,5 +26,23 @@
       "writes": false,
       "description": "Where an order is."
     }
+  ],
+  "profiles": [
+    {
+      "name": "commerce.example/supplier-quotes",
+      "kind": "consults",
+      "description": "A buyer asks a supplier for quotes and where its orders are.",
+      "terms": {
+        "may_ask": [
+          "ask",
+          "commerce.example/quote",
+          "commerce.example/order_status"
+        ],
+        "data_in": [
+          "text",
+          "financial"
+        ]
+      }
+    }
   ]
 }

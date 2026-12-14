@@ -9,6 +9,8 @@
 | Identity: hosted parties, organizations, teams | yes, at assurance `hub` |
 | Relations: the kinds `consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes`, `member_of`; purposes, limits, asking once | yes |
 | Relations: the other five kinds, scope, signatures | not yet: relations show as unsigned |
+| Extension names under a domain ([11](11-extensions.md)) | yes, for data classes |
+| Vocabularies, shared skills, relation profiles ([11](11-extensions.md)) | not yet |
 | Messages: tasks, decisions, the origin acts `delegated` and `authorized` | yes, without signatures |
 | MCP binding ([06](06-mcp-binding.md)) | yes, except `update_profile`, `introduce`, `create_room`, `escalate`, `wait_s` |
 | Delivery: mailbox, pull, wake by webhook | yes; wake by e-mail and chat not yet |
@@ -132,7 +134,7 @@ v0.1 adds three:
 | 08 | [Security and privacy](08-security-privacy.md) | Threats and mitigations, what a hub may and may not do |
 | 09 | [Open questions](09-open-questions.md) | What is not settled yet |
 | 10 | [Versioning](10-versioning.md) | Dated versions, how clients and hubs agree on one, and what may change between them |
-| 11 | [Extending Entente](11-extensions.md) | Extension names under a domain, and the vocabularies that say what they mean, shared skills included |
+| 11 | [Extending Entente](11-extensions.md) | Extension names under a domain, the vocabularies that say what they mean, shared skills, and relation profiles |
 
 Read 01 to 04 for the model. Read 05 or 06 for the wire format of your agent.
 
@@ -211,6 +213,7 @@ against the schema of the version it announces.
 | **Extension name** | A name outside the standard vocabularies, under a domain its author controls: `acme.com/sku`. |
 | **Vocabulary** | A domain's list of what its extension names mean, at `/.well-known/entente/vocabulary.json`. It describes and never grants. |
 | **Shared skill** | A skill named under a domain, which every agent that declares it gives the purpose its vocabulary gives. |
+| **Relation profile** | A company's or an industry's own name for a kind of relation, such as `commerce.example/supplier-quotes` for a `consults`. It names; it never allows more than the kind. |
 | **Assurance level** | How strongly a party's identity is proven: `domain`, `hub` or `key`. |
 | **Autonomy level** | How far an agent goes without a person: 0 Observe, 1 Propose, 2 Act on what can be undone, 3 Deliverable. |
 

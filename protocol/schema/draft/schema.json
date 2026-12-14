@@ -531,6 +531,10 @@
         "kind": {
           "$ref": "#/definitions/RelationKind"
         },
+        "profile": {
+          "$ref": "#/definitions/ExtensionName",
+          "description": "The company's or the industry's own name for this kind of relation (spec 11, 11.3). It never allows more than `kind`."
+        },
         "from": {
           "$ref": "#/definitions/PartyId"
         },
@@ -715,6 +719,32 @@
       ],
       "description": "A shared skill a vocabulary defines (spec 11, 11.2)."
     },
+    "VocabularyProfile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/ExtensionName"
+        },
+        "kind": {
+          "$ref": "#/definitions/RelationKind",
+          "description": "The kind it is built on. Every relation with this profile has this kind."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "terms": {
+          "$ref": "#/definitions/Terms",
+          "description": "The terms a relation of this profile usually has. A starting point; the relation's own terms hold."
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "description"
+      ],
+      "description": "A relation profile a vocabulary defines (spec 11, 11.3)."
+    },
     "Vocabulary": {
       "type": "object",
       "properties": {
@@ -743,12 +773,17 @@
           "items": {
             "$ref": "#/definitions/VocabularySkill"
           }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularyProfile"
+          }
         }
       },
       "required": [
         "namespace"
-      ],
-      "description": "What a domain's extension names mean, served at `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2). It describes; it never grants."
+      ]
     },
     "OriginAct": {
       "type": "string",
@@ -1194,6 +1229,17 @@
         },
         "kind": {
           "$ref": "#/definitions/RelationKind"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExtensionName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The relation's profile, when it has one (spec 11, 11.3)."
         },
         "state": {
           "$ref": "#/definitions/RelationState"
@@ -1903,6 +1949,17 @@
         "kind": {
           "$ref": "#/definitions/RelationKind"
         },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExtensionName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The proposed relation's profile, when it has one (spec 11, 11.3)."
+        },
         "from": {
           "anyOf": [
             {
@@ -2352,6 +2409,10 @@
         },
         "kind": {
           "$ref": "#/definitions/ProposableKind"
+        },
+        "profile": {
+          "$ref": "#/definitions/ExtensionName",
+          "description": "A relation profile whose kind is `kind` (spec 11, 11.3)."
         },
         "may_ask": {
           "type": "array",

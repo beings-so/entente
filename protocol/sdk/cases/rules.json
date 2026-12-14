@@ -1206,6 +1206,102 @@
       "ok": false
     }
   ],
+  "profileProblem": [
+    {
+      "description": "no profile",
+      "kind": "talks_to",
+      "profile": null,
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "a profile of its kind",
+      "kind": "consults",
+      "profile": "commerce.example/supplier-quotes",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "a profile without its vocabulary at hand",
+      "kind": "talks_to",
+      "profile": "commerce.example/supplier-quotes",
+      "vocabulary": null,
+      "ok": true
+    },
+    {
+      "description": "a profile of another kind",
+      "kind": "talks_to",
+      "profile": "commerce.example/supplier-quotes",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a profile its vocabulary does not define",
+      "kind": "consults",
+      "profile": "commerce.example/buyer",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a profile that is not an extension name",
+      "kind": "consults",
+      "profile": "Supplier",
+      "vocabulary": null,
+      "ok": false
+    },
+    {
+      "description": "a vocabulary of another domain",
+      "kind": "consults",
+      "profile": "retail.example/supplier-quotes",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": false
+    }
+  ],
   "errors": [
     {
       "name": "RelationRequired",

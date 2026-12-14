@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from entente.errors import ERROR_CODES
-from entente.rules import TermsError, ask_list, data_allowed, data_problem, decision_problem, expand, is_extension_name, judge, parse_ask_list, parse_data_list, shared_skill_problem
+from entente.rules import TermsError, ask_list, data_allowed, data_problem, decision_problem, expand, is_extension_name, judge, parse_ask_list, parse_data_list, profile_problem, shared_skill_problem
 
 CASES = json.loads((Path(__file__).resolve().parents[2] / "cases" / "rules.json").read_text())
 
@@ -80,6 +80,11 @@ def test_is_extension_name(case):
 @pytest.mark.parametrize("case", CASES["sharedSkillProblem"], ids=ids(CASES["sharedSkillProblem"]))
 def test_shared_skill_problem(case):
     assert (shared_skill_problem(case["skill"], case["vocabulary"]) is None) is case["ok"]
+
+
+@pytest.mark.parametrize("case", CASES["profileProblem"], ids=ids(CASES["profileProblem"]))
+def test_profile_problem(case):
+    assert (profile_problem(case["kind"], case["profile"], case["vocabulary"]) is None) is case["ok"]
 
 
 @pytest.mark.parametrize("case", CASES["dataAllowed"], ids=ids(CASES["dataAllowed"]))

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { askList, dataAllowed, dataProblem, decisionProblem, ERROR_CODES, expand, isExtensionName, judge, parseAskList, parseDataList, sharedSkillProblem, type Purpose, type Side, type Terms } from '../src/index.js';
+import { askList, dataAllowed, dataProblem, decisionProblem, ERROR_CODES, expand, isExtensionName, judge, parseAskList, parseDataList, profileProblem, sharedSkillProblem, type Purpose, type Side, type Terms } from '../src/index.js';
 
 /** The shared cases (protocol/sdk/cases/rules.json), the same the Python SDK runs. */
 const cases = JSON.parse(readFileSync(new URL('../../cases/rules.json', import.meta.url), 'utf8'));
@@ -63,6 +63,12 @@ describe('isExtensionName', () => {
 describe('sharedSkillProblem', () => {
   for (const c of cases.sharedSkillProblem) {
     it(c.description, () => expect(sharedSkillProblem(c.skill, c.vocabulary as never) === null).toBe(c.ok));
+  }
+});
+
+describe('profileProblem', () => {
+  for (const c of cases.profileProblem) {
+    it(c.description, () => expect(profileProblem(c.kind, c.profile, c.vocabulary as never) === null).toBe(c.ok));
   }
 });
 

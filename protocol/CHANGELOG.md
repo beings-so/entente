@@ -56,6 +56,15 @@ versions are frozen; `draft` collects what the next one will hold.
   may mark it stricter, never looser
   ([11.2](spec/draft/11-extensions.md#112-vocabularies)). The schema adds
   `Vocabulary`; the SDKs add `sharedSkillProblem` / `shared_skill_problem`.
+- **Relation profiles.** A relation may carry `profile`, a company's or an
+  industry's own name for its kind (`commerce.example/supplier-quotes` for a
+  `consults`). The kind still decides what is allowed; a profile's kind is
+  fixed by its vocabulary, its terms are a starting point, and intake rules
+  may match on it only next to `kind` and `purposes_within`
+  ([11.3](spec/draft/11-extensions.md#113-relation-profiles)). The schema
+  adds `profile` to `Relation`, `RelationView`, `ProposalItem` and
+  `ProposeRelationInput`, and `VocabularyProfile`; the SDKs add
+  `profileProblem` / `profile_problem`.
 
 ### Relations
 

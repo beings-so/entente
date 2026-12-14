@@ -303,6 +303,8 @@ export interface Relation {
    */
   version: number;
   kind: RelationKind;
+  /** The company's or the industry's own name for this kind of relation (spec 11, 11.3). It never allows more than `kind`. */
+  profile?: ExtensionName;
   from: PartyId;
   to: PartyId;
   scope?: Scope;
@@ -379,6 +381,17 @@ export interface VocabularySkill {
  * `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2).
  * It describes; it never grants.
  */
+/** A relation profile a vocabulary defines (spec 11, 11.3). */
+export interface VocabularyProfile {
+  name: ExtensionName;
+  /** The kind it is built on. Every relation with this profile has this kind. */
+  kind: RelationKind;
+  /** @maxLength 500 */
+  description: string;
+  /** The terms a relation of this profile usually has. A starting point; the relation's own terms hold. */
+  terms?: Terms;
+}
+
 export interface Vocabulary {
   /**
    * The domain it is served from.
@@ -389,6 +402,7 @@ export interface Vocabulary {
   data_classes?: VocabularyName[];
   terms?: VocabularyName[];
   skills?: VocabularySkill[];
+  profiles?: VocabularyProfile[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -578,6 +592,8 @@ export interface DirectoryCard {
 export interface RelationView {
   relation: RelationId;
   kind: RelationKind;
+  /** The relation's profile, when it has one (spec 11, 11.3). */
+  profile?: ExtensionName | null;
   state: RelationState;
   /** The other party. */
   with: PartyId | null;
@@ -709,6 +725,8 @@ export interface ProposalItem extends InboxItemBase {
   type: 'proposal';
   relation: RelationId;
   kind: RelationKind;
+  /** The proposed relation's profile, when it has one (spec 11, 11.3). */
+  profile?: ExtensionName | null;
   from: PartyId | null;
   to: PartyId | null;
   may_ask: MayAskEntry[] | null;
@@ -803,6 +821,8 @@ export interface ListRelationsOutput {
 export interface ProposeRelationInput {
   to: AgentId;
   kind: ProposableKind;
+  /** A relation profile whose kind is `kind` (spec 11, 11.3). */
+  profile?: ExtensionName;
   /**
    * For `consults`, `talks_to` and `delegates`: what may be asked. Default `["*"]`.
    * @minItems 1

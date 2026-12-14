@@ -204,6 +204,11 @@ those once, instead of every time.
       "set": { "valid_for": "P90D", "rate": { "per_day": 20 } }
     },
     {
+      "if": { "kind": ["consults"], "profile": ["commerce.example/supplier-quotes"], "purposes_within": ["ask", "commerce.example/quote"], "min_assurance": "domain" },
+      "then": "accept",
+      "set": { "valid_for": "P90D" }
+    },
+    {
       "if": { "kind": ["informs"] },
       "then": "accept",
       "set": { "valid_for": "P180D" }
@@ -218,6 +223,10 @@ those once, instead of every time.
 ```
 
 - `then` is `accept`, `reject` or `owner` (ask the owner).
+- `profile` matches a proposal's relation profile
+  ([11.3](11-extensions.md#113-relation-profiles)). It is one more
+  condition: a rule that names `profile` and accepts MUST also name `kind`
+  and `purposes_within`, so a name never stands in for the terms.
 - `set` can only **narrow** what was proposed: a shorter validity, a lower
   rate. If the proposal asked for more than the rule allows, the policy
   counter-proposes with the narrower terms.

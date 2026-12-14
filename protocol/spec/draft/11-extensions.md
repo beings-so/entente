@@ -13,6 +13,7 @@ it, and what it does not know grants nothing.
 |---|---|---|
 | Our own data classes, terms and skills | Extension names | [11.1](#111-extension-names) |
 | Say what those names mean, so others can use them too | Vocabularies | [11.2](#112-vocabularies) |
+| Our own kinds of relation: supplier, mentoring, external auditor | Relation profiles | [11.3](#113-relation-profiles) |
 | A new kind, purpose or rule for everyone | An Entente Enhancement Proposal | [EEPs](../../eeps/README.md) |
 
 ## 11.1 Extension names
@@ -34,6 +35,7 @@ Everything outside the standard vocabularies is named under a domain:
 | Data class | `data_out`, `data_in`, the envelope's `data_classes` | `acme.com/sku` |
 | Term | The keys of `terms.ext` | `acme.com/retail` |
 | Shared skill | An agent's `skills`, `may_ask`, `may_not`, `needs_human.for`, the envelope's `purpose` | `commerce.example/quote` |
+| Relation profile | A relation's `profile` ([11.3](#113-relation-profiles)) | `commerce.example/supplier-quotes` |
 
 - Names compare as exact strings. A standard name never contains `/`, so the
   two never collide.
@@ -90,6 +92,7 @@ https://<domain>/.well-known/entente/vocabulary.json
 | `updated` | When it last changed. |
 | `data_classes`, `terms` | The names it defines, each with a description. |
 | `skills` | Shared skills: an `id` under the namespace, the `purpose` it falls under ([02](02-relations.md#211-purposes)), whether it `writes`, and a description. |
+| `profiles` | Relation profiles: a `name` under the namespace, the `kind` it is built on, a description, and the `terms` a relation of that profile usually has ([11.3](#113-relation-profiles)). |
 
 **Shared skills.** This is how an industry agrees on what its agents can be
 asked. Two suppliers that both declare `commerce.example/quote` can be
@@ -123,3 +126,73 @@ are shown as data, never followed
 publish it under a domain they hold together, such as
 `retail-agents.example`. Where people find these vocabularies is still open
 ([09](09-open-questions.md#term-vocabulary)).
+
+## 11.3 Relation profiles
+
+The kinds are few on purpose: a receiver must know how to enforce each one.
+The names companies give their relations are many: supplier, mentoring,
+external auditor. A **relation profile** gives one of the twelve kinds, with
+the terms it usually has, a name of the company's or the industry's own.
+
+```json
+{
+  "id": "rel_01JH4K…",
+  "version": 1,
+  "kind": "consults",
+  "profile": "commerce.example/supplier-quotes",
+  "from": "agent:purchasing@orion.com",
+  "to": "agent:sales@supplier.com",
+  "terms": {
+    "may_ask": ["ask", "commerce.example/quote", "commerce.example/order_status"],
+    "data_in": ["text", "financial"]
+  },
+  "valid_until": "2027-06-30T23:59:59Z",
+  "state": "active"
+}
+```
+
+Its vocabulary defines it next to its other names
+([11.2](#112-vocabularies)):
+
+```json
+{
+  "namespace": "commerce.example",
+  "profiles": [
+    {
+      "name": "commerce.example/supplier-quotes",
+      "kind": "consults",
+      "description": "A buyer asks a supplier for quotes and where its orders are.",
+      "terms": {
+        "may_ask": ["ask", "commerce.example/quote", "commerce.example/order_status"],
+        "data_in": ["text", "financial"]
+      }
+    }
+  ]
+}
+```
+
+- **The field.** `profile` is an extension name, optional on a relation of
+  any kind. It is signed with the rest of the relation, so changing it makes
+  a new version ([02](02-relations.md#25-signatures)).
+- **The kind decides; the profile names.** A relation allows what its kind
+  and its terms allow, with or without a profile. A party that does not know
+  the profile reads the relation as its kind. Nothing a profile says, in the
+  relation or in its vocabulary, widens what a relation allows.
+- **One kind per profile.** A relation's kind MUST be the kind its profile
+  has in its vocabulary. A party that has the vocabulary refuses a proposal
+  that breaks this, with `ProposalRefused`.
+- **Terms are a starting point.** A profile's terms are what a relation of
+  that profile usually allows. A hub MAY fill a proposal from them, as from a
+  template ([02](02-relations.md#29-templates-non-normative)). The relation's
+  own terms are what holds, narrower or wider; a hub SHOULD point out where
+  they go beyond the profile's.
+- **The name never travels alone.** A hub shows a profile's name with the
+  kind and the terms beside it, so a familiar name cannot hide what a
+  relation allows.
+- **Intake.** An intake rule MAY match on `profile`
+  ([07](07-discovery.md#77-intake-policies)). The name is one more condition,
+  never the only one.
+- **Kinds stay closed.** A profile cannot add a kind. A relation that must be
+  enforced differently from every kind takes an EEP. A relation that only
+  documents something, and allows nothing, is a `custom` relation with a
+  profile.

@@ -289,6 +289,30 @@ def shared_skill_problem(skill: Any, vocabulary: Any) -> str | None:
     return None
 
 
+def profile_problem(kind: str, profile: str | None, vocabulary: Any) -> str | None:
+    """Checks a relation's profile against its vocabulary (spec 11, 11.3): a
+    relation's kind is the kind its profile has there. Returns None when it
+    is fine, or the reason it is not. A relation without a profile, or a
+    profile whose vocabulary is not at hand, has nothing to check beyond its
+    name."""
+    if profile is None:
+        return None
+    if not is_extension_name(profile):
+        return f"The profile {profile[:70]} is not an extension name (domain/name)."
+    if not vocabulary:
+        return None
+    vocab = _terms(vocabulary)
+    domain = profile.split("/", 1)[0]
+    if vocab.get("namespace") != domain:
+        return f"{profile} is defined by {domain}, not by {vocab.get('namespace')}."
+    defined = next((_terms(x) for x in vocab.get("profiles") or [] if _terms(x).get("name") == profile), None)
+    if defined is None:
+        return f"{domain} does not define {profile}."
+    if defined.get("kind") != kind:
+        return f"{profile} is a {defined.get('kind')} relation, not {kind}."
+    return None
+
+
 def is_data_class(x: object) -> bool:
     """A standard data class, one under an extension name such as
     ``acme.com/sku``, or one under a deprecated ``x-`` namespace."""

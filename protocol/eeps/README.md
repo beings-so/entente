@@ -22,5 +22,6 @@ or a changed rule. Fixes that change no rule do not need one.
 | [0001](0001-organization-directory.md) | Organization directory: a profile and a visibility for organizations, and `find_orgs` and `get_org` | draft |
 | [0002](0002-extension-names.md) | Extension names under a domain, for data classes, terms and shared skills; `x-` names deprecated | draft |
 | [0003](0003-vocabularies.md) | Vocabularies: what a domain's names mean, and shared skills that every agent gives the same purpose | draft |
+| [0004](0004-relation-profiles.md) | Relation profiles: a company's own name for a kind of relation, which never allows more than the kind | draft |
 
 The changes made before this process are in the [CHANGELOG](../CHANGELOG.md).

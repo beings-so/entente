@@ -245,6 +245,24 @@ export function sharedSkillProblem(skill: { id: string; purpose: string; writes?
 }
 
 /**
+ * Checks a relation's profile against its vocabulary (spec 11, 11.3): a
+ * relation's kind is the kind its profile has there. Returns null when it is
+ * fine, or the reason it is not. A relation without a profile, or a profile
+ * whose vocabulary is not at hand, has nothing to check beyond its name.
+ */
+export function profileProblem(kind: string, profile: string | null | undefined, vocabulary: Vocabulary | null | undefined): string | null {
+  if (profile == null) return null;
+  if (!isExtensionName(profile)) return `The profile ${String(profile).slice(0, 70)} is not an extension name (domain/name).`;
+  if (!vocabulary) return null;
+  const domain = profile.slice(0, profile.indexOf('/'));
+  if (vocabulary.namespace !== domain) return `${profile} is defined by ${domain}, not by ${vocabulary.namespace}.`;
+  const defined = vocabulary.profiles?.find((x) => x.name === profile);
+  if (!defined) return `${domain} does not define ${profile}.`;
+  if (defined.kind !== kind) return `${profile} is a ${defined.kind} relation, not ${kind}.`;
+  return null;
+}
+
+/**
  * A standard data class, one under an extension name such as `acme.com/sku`,
  * or one under a deprecated `x-` namespace. Not a type guard: a class outside
  * the standard list is any string to the type system.

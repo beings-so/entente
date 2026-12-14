@@ -95,6 +95,20 @@ A data class outside the standard list, under an extension name (`acme.com/sku`)
 """
 
 
+ExtensionName = TypeAliasType(
+    "ExtensionName",
+    Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ],
+)
+"""
+A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+"""
+
+
 class Amount(BaseModel):
     """
     An amount of money, for `needs_human.above` and the envelope's `amount`.
@@ -1224,32 +1238,6 @@ class VocabularySkill(BaseModel):
     description: Annotated[str, Field(max_length=500)]
 
 
-class Vocabulary(BaseModel):
-    """
-    What a domain's extension names mean, served at `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2). It describes; it never grants.
-    """
-
-    model_config = ConfigDict(
-        extra='allow',
-    )
-    namespace: Annotated[
-        str,
-        Field(
-            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
-        ),
-    ]
-    """
-    The domain it is served from.
-    """
-    updated: AwareDatetime | None = None
-    """
-    An RFC 3339 time.
-    """
-    data_classes: list[VocabularyName] | None = None
-    terms: list[VocabularyName] | None = None
-    skills: list[VocabularySkill] | None = None
-
-
 class Envelope(BaseModel):
     """
     The envelope: metadata that travels with every Entente message (spec 04, 4.1).
@@ -1458,6 +1446,10 @@ class RelationView(BaseModel):
     - `transacts`: both may exchange offers and commitments.
     - `member_of`: `from` is a member of a room, an organization or a team.
     - `custom`: documentation only; grants nothing.
+    """
+    profile: ExtensionName | None = None
+    """
+    The relation's profile, when it has one (spec 11, 11.3).
     """
     state: Literal[
         'proposed', 'active', 'suspended', 'rejected', 'withdrawn', 'revoked', 'expired'
@@ -1844,6 +1836,15 @@ class ProposeRelationInput(BaseModel):
     ]
     """
     The kinds an agent proposes through the MCP binding's `propose_relation`.
+    """
+    profile: Annotated[
+        str | None,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ] = None
+    """
+    A relation profile whose kind is `kind` (spec 11, 11.3).
     """
     may_ask: Annotated[
         list[
@@ -2278,6 +2279,10 @@ class ProposalItem(BaseModel):
     - `member_of`: `from` is a member of a room, an organization or a team.
     - `custom`: documentation only; grants nothing.
     """
+    profile: ExtensionName | None = None
+    """
+    The proposed relation's profile, when it has one (spec 11, 11.3).
+    """
     from_: Annotated[PartyId | None, Field(alias='from')]
     to: PartyId | None
     may_ask: (
@@ -2559,6 +2564,15 @@ class Relation(BaseModel):
     - `member_of`: `from` is a member of a room, an organization or a team.
     - `custom`: documentation only; grants nothing.
     """
+    profile: Annotated[
+        str | None,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ] = None
+    """
+    The company's or the industry's own name for this kind of relation (spec 11, 11.3). It never allows more than `kind`.
+    """
     from_: Annotated[
         str, Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$')
     ]
@@ -2599,3 +2613,67 @@ class Relation(BaseModel):
     The digest of the previous version. Absent in version 1.
     """
     signatures: list[Signature] | None = None
+
+
+class VocabularyProfile(BaseModel):
+    """
+    A relation profile a vocabulary defines (spec 11, 11.3).
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    name: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ]
+    """
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+    """
+    kind: Literal[
+        'consults',
+        'talks_to',
+        'delegates',
+        'represents',
+        'authorizes',
+        'informs',
+        'audits',
+        'reviews',
+        'hands_off',
+        'transacts',
+        'member_of',
+        'custom',
+    ]
+    """
+    The kind it is built on. Every relation with this profile has this kind.
+    """
+    description: Annotated[str, Field(max_length=500)]
+    terms: Terms | None = None
+    """
+    The terms a relation of this profile usually has. A starting point; the relation's own terms hold.
+    """
+
+
+class Vocabulary(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    namespace: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
+        ),
+    ]
+    """
+    The domain it is served from.
+    """
+    updated: AwareDatetime | None = None
+    """
+    An RFC 3339 time.
+    """
+    data_classes: list[VocabularyName] | None = None
+    terms: list[VocabularyName] | None = None
+    skills: list[VocabularySkill] | None = None
+    profiles: list[VocabularyProfile] | None = None

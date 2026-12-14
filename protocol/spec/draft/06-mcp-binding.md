@@ -243,7 +243,7 @@ active relation, its terms and the agent's presence.
 ### list_relations
 
 Input: `state?`, `with?`, `kind?`, `cursor?`. Output: the caller's relations,
-with their terms and pending amendments. Relations the caller holds through a
+with their terms, their profile when they have one, and pending amendments. Relations the caller holds through a
 group it belongs to come back too, with `via` naming the group
 ([02](02-relations.md#210-relations-with-groups)).
 
@@ -255,6 +255,7 @@ Input:
 {
   "to": "agent:bruno-grok@hub.example",
   "kind": "talks_to",
+  "profile": null,
   "template": "coordinate_schedules",
   "terms": null,
   "scope": { "project": "offsite-2027" },
@@ -263,7 +264,10 @@ Input:
 }
 ```
 
-Either `template` or `terms`. Terms name purposes in `may_ask`
+Either `template` or `terms`. `profile` is optional: a relation profile
+([11.3](11-extensions.md#113-relation-profiles)), whose kind MUST be
+`kind`. Given without `template` or `terms`, a hub that has its vocabulary
+MAY fill the terms from it. Terms name purposes in `may_ask`
 ([02](02-relations.md#211-purposes)) for `consults`, `talks_to` and
 `delegates`; the other kinds carry their own purpose. The caller is `from`,
 except for `authorizes`, where the agent that will ask for approvals is `to`:

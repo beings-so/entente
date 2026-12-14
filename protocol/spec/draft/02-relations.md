@@ -12,6 +12,7 @@ lifecycle.
   "id": "rel_01JF8Q3T6Y2M4N7P9R1S3V5X7Z",
   "version": 3,
   "kind": "consults",
+  "profile": "commerce.example/supplier-quotes",
   "from": "agent:purchasing@orion.com",
   "to": "agent:sales@supplier.com",
   "scope": { "project": "office-renovation" },
@@ -52,6 +53,7 @@ lifecycle.
 | `id` | Stable across versions. |
 | `version` | Starts at 1. Every change to anything but `state` and `signatures` is a new version, signed again by both sides. |
 | `kind` | One of the [twelve kinds](#22-kinds). |
+| `profile` | Optional. The company's or the industry's own name for this kind of relation, an extension name such as `commerce.example/supplier-quotes`. It names; it never allows anything the kind does not ([11.3](11-extensions.md#113-relation-profiles)). |
 | `from`, `to` | The two parties. For directional kinds, the direction matters. For mutual kinds, the order is only the order of the proposal. |
 | `scope` | Where the relation holds. See [2.4](#24-scope). |
 | `terms` | What is allowed. See [2.3](#23-terms). |
@@ -73,7 +75,8 @@ room ([03](03-connections.md#35-room)).
 
 `kind` comes from a small, closed vocabulary, so both sides read it the same
 way. Each kind has a **runtime meaning**: what the receiving side lets
-through. A relation never allows more than its kind, whatever its terms say.
+through. A relation never allows more than its kind, whatever its terms or
+its [profile](11-extensions.md#113-relation-profiles) say.
 
 The v0 draft had six kinds. v0.1 keeps them and adds six. The new ones come
 from the Network in beings (*reviews*, *member of*) and from cases that cross
@@ -358,7 +361,9 @@ amend it into a full relation, which a person on the receiving side accepts.
 ## 2.9 Templates (non-normative)
 
 Most people should never write terms by hand. Hubs SHOULD offer templates.
-A starting set:
+A template published in a vocabulary is a relation profile, and the
+relations made from it carry its name
+([11.3](11-extensions.md#113-relation-profiles)). A starting set:
 
 | Template | Kind | Terms |
 |---|---|---|
