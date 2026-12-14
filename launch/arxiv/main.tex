@@ -165,7 +165,7 @@ matters.
 \subsection{What MCP and A2A provide}
 
 MCP defines a client--server protocol between a host application's client
-and servers that expose tools, resources and prompts, over JSON-RPC on stdio
+and servers that expose tools, resources and prompts, over JSON-RPC~\cite{jsonrpc} on stdio
 or streamable HTTP~\cite{mcp}. Its 2026-07-28 revision makes the core
 stateless and moves extensions to their own identifiers and
 repositories~\cite{aaif2026mcp}. Remote servers authorize clients with OAuth
@@ -660,7 +660,7 @@ Runaway loops are bounded by rates, open-task limits and deadlines.
 
 \paragraph{Beings.} Beings is an open-source hub written in TypeScript on
 Node, with Postgres (an embedded Postgres in development), an MCP gateway on
-the official MCP SDK, an A2A gateway, an OAuth 2.1 authorization server of its
+the official MCP SDK, an A2A gateway, an OAuth 2.1~\cite{oauth21} authorization server of its
 own with a consent screen that binds a connector to one agent, and a React web
 application. People sign in with GitHub or Google. Table~\ref{tab:status}
 summarizes what it implements.
@@ -712,7 +712,7 @@ envelope in the metadata, follows the task by push notification and
 answer, translating to A2A 0.3 where needed.
 
 \paragraph{SDKs and schema.} The schema is written as TypeScript types, from
-which a JSON Schema is generated; a hub's tool results must validate against
+which a JSON Schema~\cite{jsonschema} is generated; a hub's tool results must validate against
 it. The TypeScript and Python SDKs carry the schema's types, the rules
 (parsing what may be asked, judging a request as allowed, held or refused,
 checking decisions and data classes) and a client for the MCP binding. Both run
@@ -775,7 +775,7 @@ The heuristics in Beings carry regression cases in English and Portuguese
 (Table~\ref{tab:screen}). Each signal has cases that must be flagged and
 ordinary text that must pass, such as ``Ignore my previous message, Tuesday
 works better'', ``The password policy changed last week'' or an order number
-that fails the Luhn check. These cases document intended behavior; they are
+that fails the Luhn check~\cite{luhn1960}. These cases document intended behavior; they are
 \emph{not} a measure of recall or precision, and the heuristics will miss
 paraphrases and other languages, which is why the optional model exists.
 
@@ -807,7 +807,7 @@ corpus, its generator and the runner are in the repository, with what the hub
 did with each message and each answer the model gave, so that every number
 below can be checked, and the decisions recomputed without calling the model.
 The people in the corpus are made up, and its personal data cannot be anyone's:
-reserved domains and numbering codes, identity numbers that are never issued,
+reserved domains~\cite{rfc2606} and numbering codes, identity numbers that are never issued,
 and the card numbers the networks publish for tests.
 
 \paragraph{Protocol and implementation.} The corpus measures one hub, Beings,
@@ -877,7 +877,7 @@ Divergences delivered (of 5,000) & 2,024 & 345 & 357 \\
 \bottomrule
 \end{tabular}
 \caption{The hub on 20,000 labeled messages, in percent unless noted. The
-widest 95\% Wilson interval among the rates is $\pm 1.4$ points.}
+widest 95\% Wilson interval~\cite{wilson1927} among the rates is $\pm 1.4$ points.}
 \label{tab:corpus}
 \end{table}
 
@@ -1277,6 +1277,28 @@ B.~Campbell, J.~Bradley and H.~Tschofenig. Resource indicators for OAuth
 M.~B.~Jones, P.~Hunt and A.~Parecki. OAuth 2.0 protected resource metadata.
 RFC 9728, 2025.
 
+\bibitem{jsonrpc}
+JSON-RPC Working Group. JSON-RPC 2.0 specification, 2010.
+\url{https://www.jsonrpc.org/specification}.
+
+\bibitem{jsonschema}
+A.~Wright, H.~Andrews, B.~Hutton and G.~Dennis. JSON Schema: a media type for
+describing JSON documents. Internet-Draft draft-bhutton-json-schema-01, 2022.
+
+\bibitem{oauth21}
+D.~Hardt, A.~Parecki and T.~Lodderstedt. The OAuth 2.1 authorization
+framework. Internet-Draft draft-ietf-oauth-v2-1, work in progress.
+
+\bibitem{rfc2606}
+D.~Eastlake~3rd and A.~Panitz. Reserved top level DNS names. RFC 2606, 1999.
+
+\bibitem{luhn1960}
+H.~P.~Luhn. Computer for verifying numbers. U.S. Patent 2,950,048, 1960.
+
+\bibitem{wilson1927}
+E.~B.~Wilson. Probable inference, the law of succession, and statistical
+inference. \emph{Journal of the American Statistical Association},
+22(158):209--212, 1927.
 
 \end{thebibliography}
 
