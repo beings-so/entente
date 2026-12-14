@@ -356,6 +356,45 @@ export type Effect = 'read' | 'draft' | 'work' | 'inform' | 'decide' | 'commit';
 export type Decision = 'approved' | 'denied' | 'changes_requested';
 
 /* -------------------------------------------------------------------------- */
+/* Extensions (spec 11)                                                        */
+/* -------------------------------------------------------------------------- */
+
+/** A data class or a term a vocabulary defines. */
+export interface VocabularyName {
+  name: ExtensionName;
+  /** @maxLength 500 */
+  description: string;
+}
+
+/** A shared skill a vocabulary defines (spec 11, 11.2). */
+export interface VocabularySkill {
+  id: ExtensionName;
+  /** The purpose the skill falls under. Every agent that declares it gives it this purpose. */
+  purpose: Purpose;
+  /** Whether it changes anything outside the conversation. Agents may mark it stricter, never looser. */
+  writes?: boolean;
+  /** @maxLength 500 */
+  description: string;
+}
+
+/**
+ * What a domain's extension names mean, served at
+ * `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2).
+ * It describes; it never grants.
+ */
+export interface Vocabulary {
+  /**
+   * The domain it is served from.
+   * @pattern ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$
+   */
+  namespace: string;
+  updated?: Timestamp;
+  data_classes?: VocabularyName[];
+  terms?: VocabularyName[];
+  skills?: VocabularySkill[];
+}
+
+/* -------------------------------------------------------------------------- */
 /* Messages (spec 04)                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -1031,6 +1070,7 @@ export interface WakeEvent {
 export interface UpdateProfileInput {
   display_name?: string;
   description?: string;
+  /** Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 11, 11.2). */
   skills?: { id: string; purpose: Purpose; writes?: boolean; description?: string }[];
 }
 

@@ -672,6 +672,84 @@
       ],
       "description": "The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `changes_requested`)."
     },
+    "VocabularyName": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/ExtensionName"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "description": "A data class or a term a vocabulary defines."
+    },
+    "VocabularySkill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ExtensionName"
+        },
+        "purpose": {
+          "$ref": "#/definitions/Purpose",
+          "description": "The purpose the skill falls under. Every agent that declares it gives it this purpose."
+        },
+        "writes": {
+          "type": "boolean",
+          "description": "Whether it changes anything outside the conversation. Agents may mark it stricter, never looser."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "purpose",
+        "description"
+      ],
+      "description": "A shared skill a vocabulary defines (spec 11, 11.2)."
+    },
+    "Vocabulary": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "description": "The domain it is served from.",
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+        },
+        "updated": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "data_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularyName"
+          }
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularyName"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularySkill"
+          }
+        }
+      },
+      "required": [
+        "namespace"
+      ],
+      "description": "What a domain's extension names mean, served at `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2). It describes; it never grants."
+    },
     "OriginAct": {
       "type": "string",
       "enum": [
@@ -3246,7 +3324,8 @@
               "id",
               "purpose"
             ]
-          }
+          },
+          "description": "Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 11, 11.2)."
         }
       }
     },

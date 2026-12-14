@@ -12,6 +12,7 @@ it, and what it does not know grants nothing.
 | Need | Extension point | Section |
 |---|---|---|
 | Our own data classes, terms and skills | Extension names | [11.1](#111-extension-names) |
+| Say what those names mean, so others can use them too | Vocabularies | [11.2](#112-vocabularies) |
 | A new kind, purpose or rule for everyone | An Entente Enhancement Proposal | [EEPs](../../eeps/README.md) |
 
 ## 11.1 Extension names
@@ -57,3 +58,68 @@ namespace for different things, the problem that led the IETF to retire
 accepted them before, and SHOULD NOT mint new ones. They keep working for at
 least two dated versions and six months
 ([10](10-versioning.md#104-compatibility)).
+
+## 11.2 Vocabularies
+
+The owner of a domain says what its names mean in a **vocabulary**, at:
+
+```
+https://<domain>/.well-known/entente/vocabulary.json
+```
+
+```json
+{
+  "namespace": "commerce.example",
+  "updated": "2026-12-14T00:00:00Z",
+  "data_classes": [
+    { "name": "commerce.example/product_specs", "description": "Product sheets: sizes, materials, certifications." }
+  ],
+  "terms": [
+    { "name": "commerce.example/incoterms", "description": "The Incoterms 2020 rule that applies, as { \"rule\": \"FOB\" }." }
+  ],
+  "skills": [
+    { "id": "commerce.example/quote", "purpose": "propose", "writes": false, "description": "Prices and terms for a list of products. Binds nobody until an order." },
+    { "id": "commerce.example/order_status", "purpose": "ask", "writes": false, "description": "Where an order is." }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `namespace` | The domain the vocabulary is served from. A vocabulary whose `namespace` is not that domain is ignored. |
+| `updated` | When it last changed. |
+| `data_classes`, `terms` | The names it defines, each with a description. |
+| `skills` | Shared skills: an `id` under the namespace, the `purpose` it falls under ([02](02-relations.md#211-purposes)), whether it `writes`, and a description. |
+
+**Shared skills.** This is how an industry agrees on what its agents can be
+asked. Two suppliers that both declare `commerce.example/quote` can be
+consulted by one relation that names it, and a buyer's agent knows what it
+gets from either.
+
+- An agent that declares a shared skill MUST give it the `purpose` its
+  vocabulary gives it, and MUST mark it `writes: true` when the vocabulary
+  does. It MAY mark a skill `writes: true` that the vocabulary does not:
+  stricter is allowed, looser is not.
+- A hub MAY check an agent's shared skills against their vocabularies when
+  the agent's profile is set, and refuse the ones that do not match.
+- A name, once published, keeps its meaning: a skill keeps its purpose and
+  its `writes`. A new meaning takes a new name. A domain MAY stop listing a
+  name; agents that use it keep the last meaning it had.
+
+**A vocabulary describes; it never grants.** What a receiver enforces comes
+from the relation's kind and terms and from its own agent profile. A
+vocabulary that cannot be fetched, or that says something else, changes
+nothing a party enforces.
+
+**Fetching.** A party MAY fetch a vocabulary to show its descriptions or to
+check an agent's profile. It fetches over HTTPS, from the domain itself, without
+following a redirect to another host, and refuses addresses that are not
+public, as for webhooks ([03](03-connections.md#wake-webhooks)). It MAY keep
+a copy for up to a day. Descriptions are text written by someone else, and
+are shown as data, never followed
+([08](08-security-privacy.md#82-prompt-injection-across-parties)).
+
+**Vocabularies an industry shares.** Companies that want one vocabulary
+publish it under a domain they hold together, such as
+`retail-agents.example`. Where people find these vocabularies is still open
+([09](09-open-questions.md#term-vocabulary)).

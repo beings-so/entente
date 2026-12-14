@@ -264,6 +264,31 @@ def is_extension_name(x: object) -> bool:
     return isinstance(x, str) and bool(EXTENSION_NAME.match(x))
 
 
+def shared_skill_problem(skill: Any, vocabulary: Any) -> str | None:
+    """Checks a skill an agent declares against the vocabulary of its domain
+    (spec 11, 11.2): a shared skill takes the purpose its vocabulary gives
+    it, and may be marked stricter, never looser. Returns None when it is
+    fine, or the reason it is not. A skill without a domain is the agent's
+    own, and without the vocabulary there is nothing to check."""
+    sk = _terms(skill)
+    if not is_extension_name(sk.get("id")) or not vocabulary:
+        return None
+    vocab = _terms(vocabulary)
+    skill_id = sk["id"]
+    domain = skill_id.split("/", 1)[0]
+    if vocab.get("namespace") != domain:
+        return f"{skill_id} is defined by {domain}, not by {vocab.get('namespace')}."
+    shared = next((s for s in vocab.get("skills") or [] if _terms(s).get("id") == skill_id), None)
+    if shared is None:
+        return f"{domain} does not define {skill_id}."
+    shared = _terms(shared)
+    if shared.get("purpose") != sk.get("purpose"):
+        return f"{skill_id} falls under {shared.get('purpose')} in its vocabulary, not {sk.get('purpose')}."
+    if shared.get("writes") and not sk.get("writes"):
+        return f"{skill_id} writes in its vocabulary, so it cannot be marked read-only."
+    return None
+
+
 def is_data_class(x: object) -> bool:
     """A standard data class, one under an extension name such as
     ``acme.com/sku``, or one under a deprecated ``x-`` namespace."""

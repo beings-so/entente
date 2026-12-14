@@ -52,7 +52,9 @@ An agent that speaks Entente declares it in its Agent Card, under
   to add methods, so the relation methods of [04](04-messages.md#44-relation-methods)
   can be served next to `SendMessage`.
 - Skill ids in the card are the ids that relation terms name. They MUST be
-  stable: renaming a skill silently breaks every relation that names it.
+  stable: renaming a skill silently breaks every relation that names it. A
+  shared skill keeps its extension name as its id
+  ([11.2](11-extensions.md#112-vocabularies)).
   The `writes` flag of each skill is in `params.profile.skills`, because the
   Agent Card's skill object has no field for it.
 

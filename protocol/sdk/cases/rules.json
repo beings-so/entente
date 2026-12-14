@@ -1015,6 +1015,197 @@
       "expect": false
     }
   ],
+  "sharedSkillProblem": [
+    {
+      "description": "a shared skill that matches its vocabulary",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "propose",
+        "writes": false
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "a stricter writes is allowed",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "propose",
+        "writes": true
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "the agent's own skill is not checked",
+      "skill": {
+        "id": "quote",
+        "purpose": "change"
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "nothing to check without the vocabulary",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "ask"
+      },
+      "vocabulary": null,
+      "ok": true
+    },
+    {
+      "description": "another purpose than its vocabulary's",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "ask",
+        "writes": false
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "read-only where the vocabulary writes",
+      "skill": {
+        "id": "commerce.example/place_order",
+        "purpose": "transact",
+        "writes": false
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a skill its vocabulary does not define",
+      "skill": {
+        "id": "commerce.example/refund",
+        "purpose": "transact",
+        "writes": true
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a vocabulary of another domain",
+      "skill": {
+        "id": "retail.example/quote",
+        "purpose": "propose"
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    }
+  ],
   "errors": [
     {
       "name": "RelationRequired",

@@ -1,0 +1,10 @@
+{
+  "namespace": "commerce.example",
+  "skills": [
+    {
+      "id": "quote",
+      "purpose": "propose",
+      "description": "A local skill id cannot be shared."
+    }
+  ]
+}

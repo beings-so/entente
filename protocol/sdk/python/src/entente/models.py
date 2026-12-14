@@ -95,20 +95,6 @@ A data class outside the standard list, under an extension name (`acme.com/sku`)
 """
 
 
-ExtensionName = TypeAliasType(
-    "ExtensionName",
-    Annotated[
-        str,
-        Field(
-            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
-        ),
-    ],
-)
-"""
-A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
-"""
-
-
 class Amount(BaseModel):
     """
     An amount of money, for `needs_human.above` and the envelope's `amount`.
@@ -313,6 +299,26 @@ Decision = TypeAliasType("Decision", Literal['approved', 'denied', 'changes_requ
 """
 The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `changes_requested`).
 """
+
+
+class VocabularyName(BaseModel):
+    """
+    A data class or a term a vocabulary defines.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    name: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ]
+    """
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+    """
+    description: Annotated[str, Field(max_length=500)]
 
 
 class OriginHop(BaseModel):
@@ -1184,6 +1190,64 @@ ToolName = TypeAliasType(
         'remove_webhook',
     ],
 )
+
+
+class VocabularySkill(BaseModel):
+    """
+    A shared skill a vocabulary defines (spec 11, 11.2).
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    id: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ]
+    """
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 11, 11.1).
+    """
+    purpose: (
+        Literal['ask', 'availability', 'propose', 'work', 'notify']
+        | Literal['authorize', 'review']
+        | Literal['schedule', 'send', 'change', 'transact']
+    )
+    """
+    The purpose the skill falls under. Every agent that declares it gives it this purpose.
+    """
+    writes: bool | None = None
+    """
+    Whether it changes anything outside the conversation. Agents may mark it stricter, never looser.
+    """
+    description: Annotated[str, Field(max_length=500)]
+
+
+class Vocabulary(BaseModel):
+    """
+    What a domain's extension names mean, served at `https://<domain>/.well-known/entente/vocabulary.json` (spec 11, 11.2). It describes; it never grants.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    namespace: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
+        ),
+    ]
+    """
+    The domain it is served from.
+    """
+    updated: AwareDatetime | None = None
+    """
+    An RFC 3339 time.
+    """
+    data_classes: list[VocabularyName] | None = None
+    terms: list[VocabularyName] | None = None
+    skills: list[VocabularySkill] | None = None
 
 
 class Envelope(BaseModel):
@@ -2102,6 +2166,9 @@ class UpdateProfileInput(BaseModel):
     display_name: str | None = None
     description: str | None = None
     skills: list[Skill] | None = None
+    """
+    Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 11, 11.2).
+    """
 
 
 class Whoami(BaseModel):

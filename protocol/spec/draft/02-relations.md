@@ -496,8 +496,9 @@ five are **everyday** purposes.
 - **One purpose per request.** The envelope's `purpose`
   ([04](04-messages.md#41-the-envelope)) is one of the eleven, or a skill id from
   the receiver's profile. A skill names the purpose it falls under
-  (`"purpose": "change"`). A skill the receiver does not know counts as a
-  write.
+  (`"purpose": "change"`); a shared skill, the purpose its vocabulary gives
+  it ([11.2](11-extensions.md#112-vocabularies)). A skill the receiver does
+  not know counts as a write.
 - **Relations list them.** `may_ask` names purposes and skills, or `"*"` for
   every everyday purpose. Writes are always named one by one. Decisions are
   never named in `may_ask`: the kind allows them.

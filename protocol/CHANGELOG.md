@@ -50,6 +50,12 @@ versions are frozen; `draft` collects what the next one will hold.
   ([11.1](spec/draft/11-extensions.md#111-extension-names)). `x-` names are
   deprecated: still accepted, no longer minted. The schema adds
   `ExtensionName`; the SDKs add `isExtensionName` / `is_extension_name`.
+- **Vocabularies and shared skills.** A domain publishes what its names mean
+  at `/.well-known/entente/vocabulary.json`. A skill named under a domain is
+  shared: every agent that declares it gives it its vocabulary's purpose, and
+  may mark it stricter, never looser
+  ([11.2](spec/draft/11-extensions.md#112-vocabularies)). The schema adds
+  `Vocabulary`; the SDKs add `sharedSkillProblem` / `shared_skill_problem`.
 
 ### Relations
 

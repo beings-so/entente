@@ -10,7 +10,7 @@
  * Python SDK runs. A hub uses them to enforce relations; an agent uses them
  * to know, before it asks, what will happen.
  */
-import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, WritePurpose } from './schema.js';
+import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, Vocabulary, WritePurpose } from './schema.js';
 
 /** Every purpose, in the specification's order. */
 export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const satisfies readonly Purpose[];
@@ -225,6 +225,24 @@ const LEGACY_NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
 
 /** Whether a string is an extension name, `acme.com/sku`. */
 export const isExtensionName = (x: unknown): x is string => typeof x === 'string' && EXTENSION_NAME.test(x);
+
+/**
+ * Checks a skill an agent declares against the vocabulary of its domain
+ * (spec 11, 11.2): a shared skill takes the purpose its vocabulary gives it,
+ * and may be marked stricter, never looser. Returns null when it is fine, or
+ * the reason it is not. A skill without a domain is the agent's own, and
+ * without the vocabulary there is nothing to check.
+ */
+export function sharedSkillProblem(skill: { id: string; purpose: string; writes?: boolean }, vocabulary: Vocabulary | null | undefined): string | null {
+  if (!isExtensionName(skill.id) || !vocabulary) return null;
+  const domain = skill.id.slice(0, skill.id.indexOf('/'));
+  if (vocabulary.namespace !== domain) return `${skill.id} is defined by ${domain}, not by ${vocabulary.namespace}.`;
+  const shared = vocabulary.skills?.find((s) => s.id === skill.id);
+  if (!shared) return `${domain} does not define ${skill.id}.`;
+  if (shared.purpose !== skill.purpose) return `${skill.id} falls under ${shared.purpose} in its vocabulary, not ${skill.purpose}.`;
+  if (shared.writes && !skill.writes) return `${skill.id} writes in its vocabulary, so it cannot be marked read-only.`;
+  return null;
+}
 
 /**
  * A standard data class, one under an extension name such as `acme.com/sku`,

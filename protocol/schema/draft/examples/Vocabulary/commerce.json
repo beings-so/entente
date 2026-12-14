@@ -1,0 +1,30 @@
+{
+  "namespace": "commerce.example",
+  "updated": "2026-12-14T00:00:00Z",
+  "data_classes": [
+    {
+      "name": "commerce.example/product_specs",
+      "description": "Product sheets: sizes, materials, certifications."
+    }
+  ],
+  "terms": [
+    {
+      "name": "commerce.example/incoterms",
+      "description": "The Incoterms 2020 rule that applies, as { \"rule\": \"FOB\" }."
+    }
+  ],
+  "skills": [
+    {
+      "id": "commerce.example/quote",
+      "purpose": "propose",
+      "writes": false,
+      "description": "Prices and terms for a list of products. Binds nobody until an order."
+    },
+    {
+      "id": "commerce.example/order_status",
+      "purpose": "ask",
+      "writes": false,
+      "description": "Where an order is."
+    }
+  ]
+}
