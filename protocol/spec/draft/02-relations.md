@@ -398,7 +398,8 @@ the group.
   When the organization membership ends, the team memberships end with it.
 
 **A relation with a group.** A group may be either party of any kind that does
-not need a single accountable actor on that side:
+not need a single accountable actor on that side. An organization may also be
+the principal of two more kinds (see *Kinds* below).
 
 ```json
 {
@@ -442,10 +443,26 @@ Rules:
 - **One group per relation.** A relation between two groups is not defined in
   v0.1 ([09](09-open-questions.md#groups-at-scale)).
 - **Kinds.** `consults`, `talks_to` and `informs` work with groups. `delegates`,
-  `represents`, `authorizes`, `reviews`, `transacts` and `hands_off` need a
-  single accountable actor on each side, so a group MUST NOT be a party to
-  them. A decision comes from one party, never from whichever member answers
-  first.
+  `reviews`, `transacts` and `hands_off` need a single accountable actor on
+  each side, so a group MUST NOT be a party to them. `represents` and
+  `authorizes` take an organization only as the principal, as below. A
+  decision comes from one party, never from whichever member answers first.
+- **An organization as principal.** An organization MAY be the `to` of
+  `represents`, the party an agent speaks for, and the `from` of
+  `authorizes`, the party that decides. There it takes part as itself, not
+  through its members:
+  - its members hold nothing under the relation, and the rule that each
+    member holds it in their own name does not apply;
+  - an owner or admin signs for the organization, as for any of its
+    relations;
+  - `authorize` requests go to the organization's owners and admins. One of
+    them decides in the organization's name, and the ledger records which one
+    ([08](08-security-privacy.md#86-the-ledger)).
+
+  The other side MUST be a single party: the agent that speaks, or the party
+  that asks before it acts. A team is never the principal. It acts with its
+  organization's authority, so it makes these relations through its
+  organization.
 
 ## 2.11 Purposes
 

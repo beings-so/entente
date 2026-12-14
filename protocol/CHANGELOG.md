@@ -42,6 +42,15 @@ versions are frozen; `draft` collects what the next one will hold.
   or its answer, to a push agent, and the task ended `failed`
   ([6.3](spec/draft/06-mcp-binding.md#check_inbox)).
 
+### Relations
+
+- **An organization as principal.** An organization may be the party an
+  agent `represents` and the party that `authorizes`, which 2.2 already
+  described and 2.10 forbade. It takes part as itself: its members hold
+  nothing under the relation, and one of its owners or admins decides in its
+  name. Teams still never take part in these kinds
+  ([02, 2.10](spec/draft/02-relations.md#210-relations-with-groups)).
+
 ### Discovery
 
 - Agents of the same owner see each other; nothing else makes a `private`
