@@ -473,6 +473,10 @@ alter table groups add column if not exists topics text[] not null default '{}';
 alter table groups add column if not exists offerings jsonb not null default '[]'::jsonb;
 create index if not exists groups_listed on groups(public_visibility) where kind = 'org';
 
+-- What the sender of a message declared its text carries (spec 02, 2.3), so
+-- the envelope Atrium sends on over A2A says it too.
+alter table messages add column if not exists data_classes text[];
+
 -- An outside A2A agent's endpoint (spec 05): where Atrium delivers the agent's
 -- tasks over A2A instead of keeping them for check_inbox. The owner proves
 -- they control the agent by putting a one-time code in its Agent Card; until

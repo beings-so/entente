@@ -86,6 +86,8 @@ export interface Message {
   next_hold: Stage | null;
   approved_by: string | null;
   approved_at: Date | null;
+  /** What the sender declared the text carries (spec 02, 2.3); null before this was kept. */
+  data_classes: string[] | null;
   created_at: Date;
 }
 
@@ -181,6 +183,11 @@ interface Judged {
 
 const unique = <T>(list: T[]) => [...new Set(list)];
 
+/** Why a push agent's task ended without its answer: not delivered, answer refused, or lost by the agent. */
+export const UNDELIVERED_CODES = ['undelivered', 'answer_refused', 'lost'] as const;
+export type UndeliveredCode = (typeof UNDELIVERED_CODES)[number];
+const isUndelivered = (code: string | null): code is UndeliveredCode => !!code && (UNDELIVERED_CODES as readonly string[]).includes(code);
+
 /** What the ledger keeps of a model's verdict: its view and the numbers, never the text. */
 const noteOf = (v: ModelVerdict | null): Record<string, unknown> | null =>
   v
@@ -202,6 +209,8 @@ const declaredData = (given: string[] | null | undefined): string[] => (given?.l
 export class Messages {
   /** Told when a task or an answer lands in an agent's mailbox (to wake the agent). */
   onDeliver?: (agentId: string) => void;
+  /** Told when a sender cancels a task (to cancel it where it was delivered). */
+  onCancel?: (taskId: string) => void;
 
   constructor(
     private readonly db: Db,
@@ -351,7 +360,7 @@ export class Messages {
     // A person writing to their own agent.
     if (target.owner && target.owner === input.from) {
       const purpose = input.purpose ?? found?.purpose ?? 'ask';
-      const { task, message } = await this.store({ found, from: input.from, target, text, purpose, relation: null, via: null, expect: input.expect, held: null, origin });
+      const { task, message } = await this.store({ found, from: input.from, target, text, purpose, relation: null, via: null, expect: input.expect, held: null, origin, data: declaredData(input.dataClasses) });
       await this.checks.record({
         direction: 'request',
         task_id: task.id,
@@ -502,6 +511,7 @@ export class Messages {
       expect: input.expect,
       held,
       origin,
+      data,
     });
     await this.checks.record({
       direction: 'request',
@@ -536,6 +546,7 @@ export class Messages {
     expect?: string | null;
     held: Held | null;
     origin?: OriginHop[];
+    data?: string[];
   }) {
     // An update asks for nothing: it is complete once delivered (spec 02, 2.11).
     const state: TaskState = input.held ? 'input_required' : input.purpose === 'notify' ? 'completed' : 'submitted';
@@ -557,6 +568,7 @@ export class Messages {
       purpose: input.purpose,
       holdFor: input.held?.decided_by ?? null,
       nextHold: input.held?.next ?? null,
+      data: input.data,
     });
     if (!input.held) await this.deliver(task.to_party, 'task', message.id);
     return { task, message };
@@ -653,6 +665,7 @@ export class Messages {
       holdFor: held?.decided_by ?? null,
       nextHold: held?.next ?? null,
       decision,
+      data: declaredData(input.dataClasses),
     });
     if (!held) await this.db.query('update tasks set state = $2, decision = $3, awaiting = null, updated_at = now() where id = $1', [task.id, state, decision]);
     // Answering a task acknowledges its items in this agent's mailbox.
@@ -741,7 +754,43 @@ export class Messages {
     await this.db.query("update tasks set state = 'canceled', awaiting = null, updated_at = now() where id = $1", [taskId]);
     const held = await this.db.query<{ id: string }>("update messages set status = 'blocked' where task_id = $1 and status = 'held' returning id", [taskId]);
     for (const m of held) await this.checks.resolve(m.id, 'declined', sender);
+    this.onCancel?.(taskId);
     return { ...task, state: 'canceled' as const };
+  }
+
+  // ---- push agents ------------------------------------------------------------
+
+  /** A push agent took the task: it moves from submitted to working, as check_inbox does for a pull agent. */
+  async picked(taskId: string) {
+    await this.db.query("update tasks set state = 'working', updated_at = now() where id = $1 and state = 'submitted'", [taskId]);
+  }
+
+  /**
+   * The hub could not deliver a request to a push agent, the agent's answer
+   * did not pass the checks, or the agent lost the task (spec 03, 3.4). The
+   * task ends failed, the ledger keeps why, and the sender gets a check item.
+   */
+  async undelivered(taskId: string, code: UndeliveredCode, reason: string) {
+    const task = await this.getTask(taskId);
+    if (!task || task.state === 'canceled') return;
+    const [last] = await this.db.query<Message>('select * from messages where task_id = $1 and from_party = $2 order by seq desc limit 1', [taskId, task.from_party]);
+    if (!last) return;
+    await this.db.query("update tasks set state = 'failed', awaiting = null, updated_at = now() where id = $1", [taskId]);
+    const answer = code === 'answer_refused';
+    await this.checks.record({
+      direction: answer ? 'answer' : 'request',
+      task_id: taskId,
+      message_id: last.id,
+      from_party: answer ? task.to_party : task.from_party,
+      to_party: answer ? task.from_party : task.to_party,
+      purpose: task.purpose,
+      relation_id: task.relation_id,
+      via: task.via,
+      decision: 'deny',
+      code,
+      reason,
+    });
+    await this.deliver(task.from_party, 'check', last.id);
   }
 
   // ---- held messages (spec 02, 2.12) -----------------------------------------
@@ -902,10 +951,10 @@ export class Messages {
     from: string,
     text: string,
     state: string | null,
-    opts: { status?: MessageStatus; purpose?: string | null; holdFor?: string | null; nextHold?: Stage | null; decision?: Decision | null } = {},
+    opts: { status?: MessageStatus; purpose?: string | null; holdFor?: string | null; nextHold?: Stage | null; decision?: Decision | null; data?: string[] } = {},
   ): Promise<Message> {
     const [row] = await this.db.query<Message>(
-      'insert into messages (id, task_id, from_party, text, state, status, purpose, hold_for, next_hold, decision) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning *',
+      'insert into messages (id, task_id, from_party, text, state, status, purpose, hold_for, next_hold, decision, data_classes) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning *',
       [
         newId('msg'),
         taskId,
@@ -917,6 +966,7 @@ export class Messages {
         opts.holdFor ?? null,
         opts.nextHold ? JSON.stringify(opts.nextHold) : null,
         opts.decision ?? null,
+        opts.data ?? null,
       ],
     );
     return row!;
@@ -997,6 +1047,25 @@ export class Messages {
       const approved = m.approved_by ? { by: info.get(m.approved_by)?.id ?? null, at: m.approved_at } : null;
       if (row.type === 'check') {
         const check = (await this.checks.forMessages([m.id])).get(m.id);
+        if (check && isUndelivered(check.code)) {
+          const to = info.get(m.to_party)?.id ?? null;
+          const who = to ?? 'The agent';
+          return {
+            ...base,
+            task_id: m.task_id,
+            to,
+            decision: 'undelivered' as const,
+            purpose: m.purpose ?? m.t_purpose,
+            held_for: [],
+            approved,
+            note:
+              check.code === 'answer_refused'
+                ? `${who} answered, but Atrium did not deliver the answer: ${check.reason} The task ended failed.`
+                : check.code === 'lost'
+                  ? `${who} did not finish this task: ${check.reason} The task ended failed.`
+                  : `Atrium could not deliver this request to ${who}: ${check.reason} The task ended failed.`,
+          };
+        }
         const answer = m.from_party !== m.t_from;
         const who = check?.resolved_by && check.resolved_by === info.get(m.from_party)?.owner ? 'Your owner' : "The other side's person";
         return {
