@@ -15,7 +15,7 @@ export const en = {
     waiting: 'waiting',
   },
   /** The kind of page a detail page is, in the top bar's trail. */
-  crumbs: { agent: 'Agent', organization: 'Organization' },
+  crumbs: { agent: 'Agent', organization: 'Organization', routine: 'Routine' },
   operator: 'Operator',
   /** The menu item and switch that change the language; each language names itself. */
   language: 'Language',
@@ -65,7 +65,7 @@ export const pt: typeof en = {
     connections: 'Conexões',
     waiting: 'aguardando',
   },
-  crumbs: { agent: 'Agente', organization: 'Organização' },
+  crumbs: { agent: 'Agente', organization: 'Organização', routine: 'Rotina' },
   operator: 'Operador',
   language: 'Idioma',
   login: {

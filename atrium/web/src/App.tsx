@@ -21,6 +21,7 @@ import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
 import { NetworkPage } from '@/pages/NetworkPage';
+import { RoutinePage } from '@/pages/RoutinePage';
 import { RoutinesPage } from '@/pages/RoutinesPage';
 
 export function App() {
@@ -54,6 +55,7 @@ const OPERATOR: Item[] = [{ id: 'calls', href: '/calls', label: 'allCalls', icon
 function crumbsFor(path: string, item: Item | undefined, t: Messages['shell']): Crumb[] {
   if (/^\/agents\/[^/]+$/.test(path)) return [{ label: t.nav.myAgents, href: '/' }, { label: t.crumbs.agent }];
   if (/^\/groups\/[^/]+$/.test(path)) return [{ label: t.nav.directory, href: '/directory' }, { label: t.crumbs.organization }];
+  if (/^\/routines\/[^/]+$/.test(path)) return [{ label: t.nav.routines, href: '/routines' }, { label: t.crumbs.routine }];
   return [{ label: t.nav[item?.label ?? 'myAgents'] }];
 }
 
@@ -87,8 +89,11 @@ function Shell({ path, search }: { path: string; search: string }) {
 
   const agent = /^\/agents\/([^/]+)$/.exec(path);
   const group = /^\/groups\/([^/]+)$/.exec(path);
+  const routine = /^\/routines\/([^/]+)$/.exec(path);
   const page = agent ? (
     <AgentPage key={agent[1]} id={agent[1]!} />
+  ) : routine ? (
+    <RoutinePage key={routine[1]} id={routine[1]!} />
   ) : group ? (
     <GroupPage key={group[1]} id={group[1]!} />
   ) : /^\/conversations(\/|$)/.test(path) ? (

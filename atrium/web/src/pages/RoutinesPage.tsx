@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ExternalLink, Play, Plus, Workflow, X } from 'lucide-react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { Play, Plus, Workflow } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Button } from '@/components/arc/button/button';
@@ -7,46 +7,33 @@ import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Input } from '@/components/arc/input/input';
 import { PasswordField } from '@/components/arc/password-field/password-field';
-import { Select } from '@/components/arc/select/select';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
+import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
 import { Textarea } from '@/components/arc/textarea/textarea';
-import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Routine, type SharedRoutine } from '@/lib/api';
+import { api, errorText, type Routine, type SharedRoutine } from '@/lib/api';
 import { useT } from '@/lib/i18n';
-import { useSession } from '@/lib/me';
+import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
+import { RoutineStatus } from './RoutinePage';
 import { IconButton, PageHeader, Section } from './shared';
 
-/** Daily limits offered for each party that may start a routine; "none" comes first. */
-const LIMIT_VALUES = [1, 2, 3, 5, 10, 20];
-
-interface Targets {
-  people: PartyInfo[];
-  groups: Group[];
-  agents: PartyInfo[];
-}
+type Row = Routine & Record<string, unknown>;
 
 /**
  * Cloud routines: Claude Code routines with an API trigger, connected by their
- * owner, who picks who may start each one: their agents, other agents, people,
- * and organizations and teams (each member may). Agents see them through
- * list_routines and start them with run_routine; people start them here.
+ * owner, who picks who may start each one on the routine's page: their agents,
+ * other agents, people, and organizations and teams (each member may). Agents
+ * see them through list_routines and start them with run_routine; people start
+ * them here.
  */
 export function RoutinesPage() {
   const t = useT();
   const w = t.routines.page;
-  const { me } = useSession();
+  const now = useNow();
   const [routines, setRoutines] = useState<Routine[] | null>(null);
   const [secrets, setSecrets] = useState(true);
   const [shared, setShared] = useState<SharedRoutine[]>([]);
-  const [agents, setAgents] = useState<AgentSummary[]>([]);
-  const [targets, setTargets] = useState<Targets | null>(null);
   const [adding, setAdding] = useState(false);
-
-  useEffect(() => {
-    api<Targets>('/api/share-targets')
-      .then(setTargets)
-      .catch(() => {});
-  }, []);
 
   const load = useCallback(() => {
     api<{ routines: Routine[]; shared: SharedRoutine[]; secrets: boolean }>('/api/routines')
@@ -56,11 +43,38 @@ export function RoutinesPage() {
         setSecrets(r.secrets);
       })
       .catch(() => {});
-    api<{ agents: AgentSummary[] }>('/api/agents')
-      .then((r) => setAgents(r.agents.filter((a) => a.owner_id === me.user.id && !a.revoked_at)))
-      .catch(() => {});
-  }, [me.user.id]);
+  }, []);
   usePolling(load, 20000, []);
+
+  const columns: DataColumn<Row>[] = [
+    {
+      key: 'name',
+      label: w.columns.routine,
+      sortable: true,
+      render: (_v, r) => (
+        <div className="min-w-0">
+          <Link href={`/routines/${r.id}`} className="link font-medium">
+            {r.name}
+          </Link>
+          <div className="muted mono truncate">{r.trigger_id}</div>
+        </div>
+      ),
+    },
+    { key: 'enabled', label: w.columns.status, width: 120, render: (_v, r) => <RoutineStatus enabled={r.enabled} /> },
+    {
+      key: 'last_fired_at',
+      label: w.columns.lastStart,
+      sortable: true,
+      width: 180,
+      render: (_v, r) =>
+        r.last_fired_at ? (
+          <span style={r.last_error ? { color: 'var(--danger)' } : undefined}>{ago(r.last_fired_at, now)}</span>
+        ) : (
+          <span className="muted">{t.common.time.never}</span>
+        ),
+    },
+    { key: 'access', label: w.columns.mayStart, numeric: true, width: 130, render: (_v, r) => r.access.length },
+  ];
 
   return (
     <div className="space-y-8">
@@ -82,7 +96,7 @@ export function RoutinesPage() {
       {!routines ? (
         <Skeleton lines={3} label={w.loading} />
       ) : routines.length ? (
-        routines.map((r) => <RoutineCard key={r.id} routine={r} agents={agents} targets={targets} me={`person:${me.user.id}`} onChange={load} />)
+        <SortableDataTable<Row> rows={routines as Row[]} columns={columns} rowKey="id" caption={w.title} itemName={w.itemName} />
       ) : (
         <EmptyState
           icon={<Workflow size={24} strokeWidth={1.5} />}
@@ -135,7 +149,9 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="m-0 font-medium">
-            {r.name}
+            <Link href={`/routines/${r.id}`} className="link">
+              {r.name}
+            </Link>
             {!r.enabled && (
               <Badge size="sm" tone="warning" className="ml-2">
                 {t.routines.paused}
@@ -168,16 +184,16 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
   );
 }
 
-/** Connects a routine in a dialog, wherever the person is. */
+/** Connects a routine in a dialog, wherever the person is, then opens the routine's page. */
 export function NewRoutineDialog({ onClose, onDone }: { onClose: () => void; onDone?: () => void }) {
   const t = useT();
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent title={t.routines.page.connect} description={t.routines.addRoutine.description}>
         <RoutineForm
-          onDone={() => {
+          onDone={(routine) => {
             onDone?.();
-            onClose();
+            navigate(`/routines/${routine.id}`);
           }}
           onCancel={onClose}
         />
@@ -187,7 +203,7 @@ export function NewRoutineDialog({ onClose, onDone }: { onClose: () => void; onD
 }
 
 /** A routine's name, what it does, its API trigger and its token. */
-function RoutineForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+function RoutineForm({ onDone, onCancel }: { onDone: (routine: Routine) => void; onCancel: () => void }) {
   const t = useT();
   const w = t.routines.addRoutine;
   const [name, setName] = useState('');
@@ -202,8 +218,8 @@ function RoutineForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
     setBusy(true);
     setError(null);
     try {
-      await api('/api/routines', { body: { name, description, url, token } });
-      onDone();
+      const { routine } = await api<{ routine: Routine }>('/api/routines', { body: { name, description, url, token } });
+      onDone(routine);
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
@@ -243,310 +259,5 @@ function RoutineForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
         </Button>
       </div>
     </form>
-  );
-}
-
-function RoutineCard({
-  routine: r,
-  agents,
-  targets,
-  me,
-  onChange,
-}: {
-  routine: Routine;
-  agents: AgentSummary[];
-  targets: Targets | null;
-  me: string;
-  onChange: () => void;
-}) {
-  const t = useT();
-  const w = t.routines.card;
-  const now = useNow();
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
-  const [running, setRunning] = useState(false);
-  const [text, setText] = useState('');
-  const [newToken, setNewToken] = useState<string | null>(null);
-  const [pick, setPick] = useState('');
-
-  async function act(fn: () => Promise<string | null>) {
-    setBusy(true);
-    setNotice(null);
-    try {
-      const message = await fn();
-      if (message) setNotice({ tone: 'success', text: message });
-      onChange();
-    } catch (err) {
-      setNotice({ tone: 'danger', text: errorText(err) });
-      onChange();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const granted = new Map(r.access.map((g) => [g.party.key, g] as const));
-  const ownKeys = new Set(agents.map((a) => a.key));
-  const others = r.access.filter((g) => !ownKeys.has(g.party.key));
-  const share = (party: string, perDay: number | null = null) =>
-    act(async () => {
-      await api(`/api/routines/${r.id}/access`, { method: 'PUT', body: { party, per_day: perDay } });
-      return null;
-    });
-  const unshare = (party: string) =>
-    act(async () => {
-      await api(`/api/routines/${r.id}/access`, { method: 'DELETE', body: { party } });
-      return null;
-    });
-  const toggle = (a: AgentSummary) => (granted.has(a.key) ? unshare(a.key) : share(a.key));
-  const setLimit = (party: string, value: string) => share(party, value === '' ? null : Number(value));
-  const pickOptions = useMemo(() => {
-    if (!targets) return [];
-    const free = (key: string) => !granted.has(key) && !ownKeys.has(key) && key !== me;
-    return [
-      ...targets.groups.filter((g) => free(g.key)).map((g) => ({ value: g.key, label: w.pickGroup(g.name, g.kind) })),
-      ...targets.people.filter((p) => free(p.key)).map((p) => ({ value: p.key, label: w.pickPerson(p.name) })),
-      ...targets.agents.filter((a) => free(a.key)).map((a) => ({ value: a.key, label: w.pickAgent(a.name) })),
-    ];
-  }, [targets, granted, ownKeys, me, w]);
-  const limits = [{ value: 'none', label: w.noDailyLimit }, ...LIMIT_VALUES.map((n) => ({ value: String(n), label: w.perDay(n) }))];
-  const limitFor = (party: string, g: { per_day: number | null; used_today: number }) => (
-    <div className="flex items-end gap-3">
-      <div style={{ width: 170 }}>
-        <Select
-          label={w.dailyLimit}
-          options={limits}
-          value={g.per_day ? String(g.per_day) : 'none'}
-          disabled={busy}
-          onValueChange={(v) => void setLimit(party, v === 'none' ? '' : v)}
-        />
-      </div>
-      <span className="muted pb-2 text-xs">{w.usedToday(g.used_today)}</span>
-    </div>
-  );
-
-  return (
-    <Section
-      title={r.name}
-      description={r.description ?? undefined}
-      action={
-        r.enabled ? (
-          <Badge size="sm" tone="success" dot>
-            {w.on}
-          </Badge>
-        ) : (
-          <Badge size="sm" tone="warning">
-            {t.routines.paused}
-          </Badge>
-        )
-      }
-    >
-      {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
-      <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-        <dt className="muted">{w.trigger}</dt>
-        <dd className="mono break-all">{r.trigger_id}</dd>
-        <dt className="muted">{w.token}</dt>
-        <dd>{r.token_hint ? w.tokenEnding(r.token_hint) : w.tokenSaved}</dd>
-        <dt className="muted">{w.lastStart}</dt>
-        <dd>
-          {r.last_fired_at ? (
-            r.last_error ? (
-              <span style={{ color: 'var(--danger)' }}>
-                {ago(r.last_fired_at, now)}: {r.last_error}
-              </span>
-            ) : (
-              <span>
-                {ago(r.last_fired_at, now)}
-                {r.last_session_url && (
-                  <>
-                    {' · '}
-                    <a className="link inline-flex items-center gap-1" href={r.last_session_url} target="_blank" rel="noreferrer">
-                      {w.openSession} <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-                  </>
-                )}
-              </span>
-            )
-          ) : (
-            t.common.time.never
-          )}
-        </dd>
-      </dl>
-
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold">{w.yourAgents}</h3>
-        {agents.length ? (
-          <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-            {agents.map((a) => {
-              const g = granted.get(a.key);
-              return (
-                <li key={a.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                    <input type="checkbox" checked={!!g} disabled={busy} onChange={() => void toggle(a)} />
-                    <span className="truncate font-medium">{a.name}</span>
-                  </label>
-                  {g && limitFor(a.key, g)}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="muted text-sm">{w.noAgents}</p>
-        )}
-        <p className="muted text-xs">{w.agentsNote}</p>
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold">{w.sharedWith}</h3>
-        {others.length > 0 && (
-          <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-            {others.map((g) => (
-              <li key={g.party.key} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-                <div className="min-w-0 flex-1">
-                  <span className="truncate font-medium">{g.party.name}</span>
-                  <span className="muted ml-2 text-xs">
-                    {t.common.kinds[g.party.kind]}
-                    {g.party.kind === 'org' || g.party.kind === 'team' ? ` · ${w.eachMember}` : ''}
-                  </span>
-                </div>
-                {limitFor(g.party.key, g)}
-                <IconButton label={t.common.actions.remove} icon={X} danger disabled={busy} onClick={() => void unshare(g.party.key)} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1" style={{ maxWidth: 420 }}>
-            <Select
-              label={w.pickLabel}
-              options={pickOptions}
-              value={pick}
-              onValueChange={setPick}
-              placeholder={pickOptions.length ? w.pickPlaceholder : w.nobodyElse}
-              disabled={busy || !pickOptions.length}
-            />
-          </div>
-          <Button
-            variant="secondary"
-            disabled={busy || !pick}
-            onClick={() => {
-              const party = pick;
-              setPick('');
-              void share(party);
-            }}
-          >
-            {w.share}
-          </Button>
-        </div>
-        <p className="muted text-xs">{w.shareNote}</p>
-      </div>
-
-      {r.runs.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold">{w.latestStarts}</h3>
-          <ul className="space-y-1 text-sm">
-            {r.runs.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-center gap-2">
-                <Badge size="sm" tone={x.status === 'started' ? 'success' : 'danger'}>
-                  {w.runStatus[x.status]}
-                </Badge>
-                <span>
-                  {x.by?.name ?? '—'}
-                  {x.via && <span className="muted"> · {t.routines.through(x.via.name)}</span>}
-                </span>
-                {x.session_url && (
-                  <a className="link inline-flex items-center gap-1" href={x.session_url} target="_blank" rel="noreferrer">
-                    {w.session} <ExternalLink size={12} aria-hidden="true" />
-                  </a>
-                )}
-                {x.error && <span className="muted min-w-0 flex-1 truncate">{x.error}</span>}
-                <span className="muted ml-auto text-xs">{ago(x.created_at, now)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {running && (
-        <div className="space-y-3">
-          <Textarea label={t.routines.textLabel} value={text} onChange={(e) => setText(e.target.value)} rows={3} />
-          <div className="flex gap-2">
-            <Button
-              loading={busy}
-              onClick={() =>
-                act(async () => {
-                  await api(`/api/routines/${r.id}/run`, { body: { text } });
-                  setRunning(false);
-                  setText('');
-                  return w.startedOpen;
-                })
-              }
-            >
-              {t.routines.start}
-            </Button>
-            <Button variant="ghost" onClick={() => setRunning(false)} disabled={busy}>
-              {t.common.actions.cancel}
-            </Button>
-          </div>
-        </div>
-      )}
-      {newToken !== null && (
-        <div className="space-y-3">
-          <PasswordField label={w.newToken} value={newToken} onChange={(e) => setNewToken(e.target.value)} autoComplete="off" description={w.newTokenHint} />
-          <div className="flex gap-2">
-            <Button
-              loading={busy}
-              disabled={!newToken.trim()}
-              onClick={() =>
-                act(async () => {
-                  await api(`/api/routines/${r.id}`, { method: 'PATCH', body: { token: newToken } });
-                  setNewToken(null);
-                  return w.tokenReplaced;
-                })
-              }
-            >
-              {w.saveToken}
-            </Button>
-            <Button variant="ghost" onClick={() => setNewToken(null)} disabled={busy}>
-              {t.common.actions.cancel}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {!running && newToken === null && (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setRunning(true)} disabled={busy || !r.enabled}>
-            {w.startNow}
-          </Button>
-          <Button variant="secondary" onClick={() => setNewToken('')} disabled={busy}>
-            {w.replaceToken}
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() =>
-              act(async () => {
-                await api(`/api/routines/${r.id}`, { method: 'PATCH', body: { enabled: !r.enabled } });
-                return r.enabled ? w.pausedNotice : w.resumed;
-              })
-            }
-          >
-            {r.enabled ? w.pause : w.resume}
-          </Button>
-          <Button
-            variant="danger"
-            disabled={busy}
-            onClick={() =>
-              act(async () => {
-                await api(`/api/routines/${r.id}`, { method: 'DELETE' });
-                return null;
-              })
-            }
-          >
-            {t.common.actions.remove}
-          </Button>
-        </div>
-      )}
-    </Section>
   );
 }
