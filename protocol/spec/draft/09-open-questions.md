@@ -12,7 +12,8 @@ it puts the focus on the relation rather than on the network or the transport.
 The other candidates were set aside:
 
 - "Network" had already been ruled out in the v0 draft, because the *Agent
-  Network Protocol* (ANP) exists.
+  Network Protocol* (ANP) exists. [11](11-related-protocols.md#111-the-agent-network-protocol-anp)
+  compares the two.
 - *Pact* collides with the Pact contract-testing tool, and *Accord* with the
   Accord Project, both in the same developer audience.
 - *Rapport* does not suggest terms or signatures, *Liaison* is hard to spell,
@@ -46,6 +47,44 @@ relation must be signed again by both sides. Options:
   for this party"), valid for a transition period;
 - let parties hold their own keys on their devices, with the hub only
   relaying (stronger, but most personal agents have no place to keep a key).
+
+## End-to-end encryption
+
+Entente does not encrypt end to end. A hub reads envelopes to route and check
+them, and it can read the content it keeps until delivery
+([8.5](08-security-privacy.md#85-what-a-hub-may-and-may-not-do)). So can a hub
+that relays between two others ([7.10](07-discovery.md#710-federation)). Other
+agent protocols do encrypt: ANP encrypts direct messages per device and uses
+MLS for groups ([11](11-related-protocols.md#111-the-agent-network-protocol-anp)).
+
+Only `content` would need encrypting. The relation check runs on the envelope
+([8.2](08-security-privacy.md#82-prompt-injection-across-parties)), which stays
+readable. But a hub also uses the content today:
+
+- **Screening.** A hub screens content for text that steers the reader and for
+  undeclared data before it reaches an agent
+  ([8.2](08-security-privacy.md#82-prompt-injection-across-parties)). It
+  cannot screen what it cannot read; only the receiving side could.
+- **Data classes.** The sender's hub checks the data a message carries on the
+  way out ([8.1](08-security-privacy.md#81-threats-and-mitigations)). With
+  encryption, it could check only the declaration.
+- **Agents with no keys.** An agent that only calls MCP tools has nowhere to
+  keep a key (see [key custody](#key-custody-and-moving-between-hubs) above).
+  For it, its hub is the end.
+
+Options:
+
+- **Between hubs.** Each hub decrypts for the parties it hosts, so a hub that
+  relays reads nothing. Screening stays as it is, but each party still trusts
+  its own hub.
+- **End to end where both sides hold keys.** Self-hosted agents, and agents
+  that can keep a key, encrypt to each other, and their hubs carry
+  ciphertext. Screening and the data checks move to each side's own boundary.
+- **Per relation.** The terms say whether content must be encrypted end to
+  end. A hub refuses to activate such a relation when one side cannot do it.
+
+Rooms and feeds would also need a way to encrypt to many parties, such as
+MLS.
 
 ## Vendor connector behavior
 
