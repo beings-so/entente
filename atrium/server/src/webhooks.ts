@@ -1,12 +1,13 @@
-import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
-import http from 'node:http';
-import https from 'node:https';
-import { BlockList, isIP } from 'node:net';
 import type { Db } from './db.js';
 import { RelationError } from './errors.js';
 import type { Parties } from './parties.js';
 import { agentKey } from './parties.js';
-import { newId, secretHint, type Sealer } from './secrets.js';
+import { newId, type Sealer } from './secrets.js';
+import { checkPublicUrl, request, Unreachable } from './net.js';
+import { credentialHeaders, readCredentials, type AuthType } from './credentials.js';
+
+export { AUTH_TYPES, type AuthType } from './credentials.js';
+export { isPublicAddress } from './net.js';
 
 /**
  * An agent's wake webhook (spec 01, `delivery.wake`: `webhook`). Some agents
@@ -19,9 +20,6 @@ import { newId, secretHint, type Sealer } from './secrets.js';
  * checks of `check_inbox`. Agents without a webhook keep reading on their own
  * schedule.
  */
-
-export const AUTH_TYPES = ['none', 'bearer', 'header'] as const;
-export type AuthType = (typeof AUTH_TYPES)[number];
 
 export interface WebhookView {
   url: string;
@@ -65,82 +63,13 @@ export interface WebhookOptions {
   timeoutMs?: number;
 }
 
-const HEADER_NAME = /^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$/;
-/** Headers the hub sets itself; a custom header may not replace them. */
-const RESERVED_HEADERS = new Set(['host', 'content-type', 'content-length', 'user-agent', 'connection', 'transfer-encoding']);
-
-// ---- addresses ----------------------------------------------------------------
-
-const blocked = new BlockList();
-for (const [net, prefix] of [
-  ['0.0.0.0', 8],
-  ['10.0.0.0', 8],
-  ['100.64.0.0', 10],
-  ['127.0.0.0', 8],
-  ['169.254.0.0', 16],
-  ['172.16.0.0', 12],
-  ['192.0.0.0', 24],
-  ['192.168.0.0', 16],
-  ['198.18.0.0', 15],
-  ['224.0.0.0', 3],
-] as const) {
-  blocked.addSubnet(net, prefix, 'ipv4');
-}
-for (const [net, prefix] of [
-  ['::', 128],
-  ['::1', 128],
-  ['fc00::', 7],
-  ['fe80::', 10],
-  ['ff00::', 8],
-  ['64:ff9b::', 96],
-] as const) {
-  blocked.addSubnet(net, prefix, 'ipv6');
-}
-
-/** Whether an address belongs to the public internet. Private, loopback, link-local and the like do not. */
-export function isPublicAddress(address: string): boolean {
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
-  if (mapped) return isPublicAddress(mapped[1]!);
-  const family = isIP(address);
-  if (!family) return false;
-  return !blocked.check(address, family === 4 ? 'ipv4' : 'ipv6');
-}
-
 /** Checks a webhook URL as the owner typed it. Throws `invalid_url` with the reason. */
 export function checkUrl(input: unknown, allowPrivate: boolean): URL {
-  if (typeof input !== 'string' || !input.trim() || input.length > 2000) throw new RelationError('invalid_url', 'Paste the webhook URL.');
-  let url: URL;
-  try {
-    url = new URL(input.trim());
-  } catch {
-    throw new RelationError('invalid_url', 'That is not a URL.');
-  }
-  if (url.protocol !== 'https:' && !(allowPrivate && url.protocol === 'http:')) throw new RelationError('invalid_url', 'The webhook must use https.');
-  if (url.username || url.password) throw new RelationError('invalid_url', 'Put credentials in the key, not in the URL.');
-  if (url.hash) url.hash = '';
-  const host = url.hostname.replace(/^\[|\]$/g, '');
-  if (!allowPrivate && (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || (isIP(host) && !isPublicAddress(host)))) {
-    throw new RelationError('invalid_url', 'The webhook must be on the public internet.');
-  }
-  return url;
-}
-
-/** A DNS lookup that refuses names resolving to private addresses, so the check holds at connect time. */
-function guardedLookup(allowPrivate: boolean) {
-  return (hostname: string, options: object, callback: (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void) => {
-    dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
-      if (err) return callback(err, '');
-      const list = addresses as LookupAddress[];
-      const bad = !allowPrivate && list.some((a) => !isPublicAddress(a.address));
-      if (bad || !list.length) {
-        const e: NodeJS.ErrnoException = new Error(`${hostname} does not resolve to a public address`);
-        e.code = 'EADDRNOTPUBLIC';
-        return callback(e, '');
-      }
-      if ((options as { all?: boolean }).all) return callback(null, list);
-      callback(null, list[0]!.address, list[0]!.family);
-    });
-  };
+  return checkPublicUrl(input, allowPrivate, {
+    missing: 'Paste the webhook URL.',
+    https: 'The webhook must use https.',
+    public: 'The webhook must be on the public internet.',
+  });
 }
 
 // ---- the webhooks -------------------------------------------------------------------
@@ -196,43 +125,15 @@ export class Webhooks {
    */
   async save(agentId: string, input: Record<string, unknown>, by: 'owner' | 'agent' = 'owner'): Promise<WebhookView> {
     const url = checkUrl(input.url, this.options.allowPrivate);
-    const authType = (input.auth_type ?? 'bearer') as AuthType;
-    if (!AUTH_TYPES.includes(authType)) throw new RelationError('invalid_auth', `Authentication is one of ${AUTH_TYPES.join(', ')}.`);
-    let headerName: string | null = null;
-    if (authType === 'header') {
-      if (typeof input.header_name !== 'string' || !HEADER_NAME.test(input.header_name.trim())) throw new RelationError('invalid_auth', 'Give the header a name, such as X-Api-Key.');
-      headerName = input.header_name.trim();
-      if (RESERVED_HEADERS.has(headerName.toLowerCase())) throw new RelationError('invalid_auth', `Atrium sets ${headerName} itself; pick another header.`);
-    }
     const enabled = input.enabled === undefined ? true : input.enabled === true;
-    const existing = await this.row(agentId);
-
-    let secretEnc: string | null = null;
-    let hint: string | null = null;
-    if (authType !== 'none') {
-      const secret = typeof input.secret === 'string' ? input.secret.trim() : '';
-      if (secret) {
-        if (secret.length > 4000 || /[\r\n]/.test(secret)) throw new RelationError('invalid_auth', 'That key does not look right.');
-        if (!this.sealer) throw new RelationError('secrets_unavailable', 'This Atrium cannot store keys yet: its operator must set SECRETS_KEY.', 503);
-        // Grok shows the whole "Authorization: Bearer …" line too; take the key from it.
-        const bare = authType === 'bearer' ? secret.replace(/^(authorization:\s*)?bearer\s+/i, '') : secret;
-        secretEnc = this.sealer.seal(bare);
-        hint = secretHint(bare);
-      } else if (existing?.secret_enc && existing.auth_type === authType) {
-        secretEnc = existing.secret_enc;
-        hint = existing.secret_hint;
-      } else {
-        throw new RelationError('invalid_auth', 'Paste the key the agent gave you.');
-      }
-    }
-
+    const auth = readCredentials(input, await this.row(agentId), this.sealer);
     const [row] = await this.db.query<Row>(
       `insert into agent_webhooks (agent_id, url, auth_type, header_name, secret_enc, secret_hint, enabled, set_by)
        values ($1, $2, $3, $4, $5, $6, $7, $8)
        on conflict (agent_id) do update set url = excluded.url, auth_type = excluded.auth_type, header_name = excluded.header_name,
          secret_enc = excluded.secret_enc, secret_hint = excluded.secret_hint, enabled = excluded.enabled, set_by = excluded.set_by, updated_at = now()
        returning *`,
-      [agentId, url.href, authType, headerName, secretEnc, hint, enabled, by],
+      [agentId, url.href, auth.auth_type, auth.header_name, auth.secret_enc, auth.secret_hint, enabled, by],
     );
     return this.view(row!);
   }
@@ -340,47 +241,37 @@ export class Webhooks {
 
   private async call(row: Row, event: 'inbox' | 'test'): Promise<CallResult> {
     const body = JSON.stringify(await this.payload(row.agent_id, event));
+    let auth: Record<string, string>;
+    try {
+      auth = credentialHeaders(row, this.sealer);
+    } catch (err) {
+      return this.record(row.agent_id, { ok: false, status: null, error: (err as Error).message });
+    }
     const headers: Record<string, string> = {
       'content-type': 'application/json',
       'user-agent': 'Atrium-Webhook/1',
       'x-atrium-event': event,
       'x-atrium-delivery': newId('whd'),
+      ...auth,
     };
-    if (row.auth_type !== 'none' && row.secret_enc) {
-      if (!this.sealer) return this.record(row.agent_id, { ok: false, status: null, error: 'The key cannot be read: SECRETS_KEY is not set.' });
-      let secret: string;
-      try {
-        secret = this.sealer.open(row.secret_enc);
-      } catch {
-        return this.record(row.agent_id, { ok: false, status: null, error: 'The saved key cannot be read; paste it again.' });
-      }
-      if (row.auth_type === 'bearer') headers.authorization = `Bearer ${secret}`;
-      else if (row.header_name) headers[row.header_name.toLowerCase()] = secret;
-    }
-    const result = await this.post(new URL(row.url), headers, body);
-    return this.record(row.agent_id, result);
+    return this.record(row.agent_id, await this.post(new URL(row.url), headers, body));
   }
 
-  private post(url: URL, headers: Record<string, string>, body: string): Promise<CallResult> {
-    return new Promise((resolve) => {
-      const lib = url.protocol === 'https:' ? https : http;
-      const req = lib.request(
-        url,
-        { method: 'POST', headers: { ...headers, 'content-length': String(Buffer.byteLength(body)) }, lookup: guardedLookup(this.options.allowPrivate) as never, timeout: this.timeoutMs },
-        (res) => {
-          // Redirects are not followed: the owner registered this URL, not another.
-          res.resume();
-          const status = res.statusCode ?? 0;
-          resolve({ ok: status >= 200 && status < 300, status, error: status >= 200 && status < 300 ? null : `The webhook answered ${status}.` });
-        },
-      );
-      req.on('timeout', () => req.destroy(new Error('timed out')));
-      req.on('error', (err: NodeJS.ErrnoException) => {
-        const reason = err.code === 'EADDRNOTPUBLIC' ? 'The address is not on the public internet.' : err.message === 'timed out' ? 'The webhook did not answer in time.' : `Could not reach the webhook (${err.code ?? err.message}).`;
-        resolve({ ok: false, status: null, error: reason });
-      });
-      req.end(body);
-    });
+  private async post(url: URL, headers: Record<string, string>, body: string): Promise<CallResult> {
+    try {
+      const { status } = await request(url, { method: 'POST', headers, body, allowPrivate: this.options.allowPrivate, timeoutMs: this.timeoutMs, maxBytes: 64_000 });
+      const ok = status >= 200 && status < 300;
+      return { ok, status, error: ok ? null : `The webhook answered ${status}.` };
+    } catch (err) {
+      const why = err instanceof Unreachable ? err : new Unreachable('connection', (err as Error).message);
+      const reason =
+        why.kind === 'not_public'
+          ? 'The address is not on the public internet.'
+          : why.kind === 'timeout'
+            ? 'The webhook did not answer in time.'
+            : `Could not reach the webhook (${why.detail}).`;
+      return { ok: false, status: null, error: reason };
+    }
   }
 
   private async record(agentId: string, result: CallResult): Promise<CallResult> {
