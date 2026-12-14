@@ -121,6 +121,8 @@ export function AgentsPage() {
       key: 'name',
       label: tp.columns.name,
       sortable: true,
+      // A long handle truncates, as in the Directory: without a width the other columns squeeze the name to nothing.
+      width: 240,
       render: (_v, r) => {
         const Icon = KIND_ICONS[r.kind];
         return (
