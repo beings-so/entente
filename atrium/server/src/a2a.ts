@@ -5,6 +5,7 @@ import { checkPublicUrl, request, Unreachable } from './net.js';
 import { credentialHeaders, readCredentials, type AuthType } from './credentials.js';
 import type { Parties } from './parties.js';
 import type { Relations } from './relations.js';
+import { A2aRelations } from './a2a-relations.js';
 import type { Message, Messages, ReplyState } from './messages.js';
 import { envelopeOf } from './envelope.js';
 import {
@@ -44,6 +45,13 @@ import {
  * them, and by GetTask on a widening schedule. When the agent's task needs
  * input, finishes, fails or is rejected, its words become the answer, through
  * the same checks as any agent's `reply`.
+ *
+ * Relations: an agent whose card declares the Entente extension hears of its
+ * relations as they move. Each proposal and relation event in its mailbox is
+ * sent as a NotifyRelationEvent call (spec 04, 4.4) to the relations
+ * endpoint its card names, or to its JSON-RPC endpoint, and is tried again
+ * like a task. For any other agent they stay with its owner, who decides in
+ * Needs you.
  */
 
 export interface EndpointView {
@@ -53,7 +61,8 @@ export interface EndpointView {
   protocol_version: A2aVersion;
   /** The card says the agent sends push notifications. */
   push: boolean;
-  card: { name: string; description: string | null; skills: Skill[]; entente: boolean };
+  /** `relations_endpoint`: where the card's Entente extension takes relation methods, when it names a place of its own. */
+  card: { name: string; description: string | null; skills: Skill[]; entente: boolean; relations_endpoint: string | null };
   auth_type: AuthType;
   header_name: string | null;
   secret_hint: string | null;
@@ -108,6 +117,17 @@ interface Link {
   sent_at: Date | null;
 }
 
+/** A mailbox item waiting for an agent with an endpoint. */
+interface Item {
+  item_id: string;
+  agent_id: string;
+  type: 'task' | 'proposal' | 'relation_event';
+  /** The message of a task; the relation of a proposal; the event's seq of a relation event. */
+  ref: string;
+  /** The task of a task item. */
+  task_id: string | null;
+}
+
 /** The outcome of one call: the result, or why there is none and whether trying again may help. */
 type CallOutcome = { ok: true; result: unknown } | { ok: false; retry: boolean; error: string; rpcCode?: number };
 
@@ -140,6 +160,15 @@ export function checkAgentUrl(input: unknown, allowPrivate: boolean): URL {
   });
 }
 
+/** Checks the relations endpoint a card names, under the rules of its A2A endpoint. */
+function checkRelationsUrl(input: unknown, allowPrivate: boolean): URL {
+  return checkPublicUrl(input, allowPrivate, {
+    missing: "The card's relations_endpoint is not a URL.",
+    https: "The card's relations_endpoint must use https.",
+    public: "The card's relations_endpoint must be on the public internet.",
+  });
+}
+
 export class A2aAgents {
   private readonly sealer?: Sealer;
   /** This hub's host, which a claim names: `<host>:<code>`. */
@@ -149,6 +178,8 @@ export class A2aAgents {
   private readonly pollMs: number[];
   private readonly deadlineMs: number;
   private readonly timer: NodeJS.Timeout;
+  /** How relations read in Entente's words, for NotifyRelationEvent. */
+  private readonly words: A2aRelations;
   /** Sends that failed for a reason that may pass: tries so far, and when to try again. */
   private readonly backoff = new Map<string, { tries: number; at: number }>();
   private running = false;
@@ -170,6 +201,7 @@ export class A2aAgents {
     this.deadlineMs = options.deadlineMs ?? 72 * 3600_000;
     this.timer = setInterval(() => this.kick(), options.intervalMs ?? 5_000);
     this.timer.unref?.();
+    this.words = new A2aRelations(parties, relations);
   }
 
   // ---- the endpoint ----------------------------------------------------------------
@@ -228,6 +260,7 @@ export class A2aAgents {
     const card = readCard(json);
     if (typeof card === 'string') throw new RelationError('invalid_card', card, 422);
     checkAgentUrl(card.url, this.options.allowPrivate);
+    if (card.relations) card.relations = checkRelationsUrl(card.relations, this.options.allowPrivate).href;
     return card;
   }
 
@@ -363,41 +396,61 @@ export class A2aAgents {
     }
   }
 
-  /** Tasks waiting in verified agents' mailboxes, oldest first; each agent's in order, agents side by side. */
+  /**
+   * What waits in verified agents' mailboxes, oldest first; each agent's in
+   * order, agents side by side. Tasks, and for an agent that speaks Entente,
+   * its proposals and relation events.
+   */
   private async sendDue(): Promise<void> {
-    // Proposals and relation events are for the agent's owner, who decides them in Needs you; A2A carries only tasks.
+    // Anything else is for the agent's owner, who decides proposals in Needs you.
     await this.db.query(
-      `update mailbox set delivered_at = now() where type <> 'task' and delivered_at is null
-         and agent_id in (select agent_id from agent_endpoints where verified_at is not null and enabled)`,
+      `update mailbox b set delivered_at = now() from agent_endpoints e
+        where e.agent_id = b.agent_id and e.verified_at is not null and e.enabled and b.delivered_at is null and b.type <> 'task'
+          and not (b.type in ('proposal', 'relation_event') and coalesce((e.card->>'entente')::boolean, false))`,
     );
-    const rows = await this.db.query<{ item_id: string; agent_id: string; message_id: string; task_id: string }>(
-      `select b.id as item_id, b.agent_id, b.ref as message_id, m.task_id
+    const rows = await this.db.query<Item>(
+      `select b.id as item_id, b.agent_id, b.type, b.ref, m.task_id
          from mailbox b
          join agent_endpoints e on e.agent_id = b.agent_id and e.verified_at is not null and e.enabled
-         join messages m on m.id = b.ref
-        where b.type = 'task' and b.delivered_at is null
+         left join messages m on b.type = 'task' and m.id = b.ref
+        where b.delivered_at is null
+          and (m.id is not null or (b.type in ('proposal', 'relation_event') and coalesce((e.card->>'entente')::boolean, false)))
         order by b.seq limit 100`,
     );
-    const byAgent = new Map<string, typeof rows>();
+    const queues = await this.queuesOf(rows);
+    const byAgent = new Map<string, Item[]>();
     for (const r of rows) byAgent.set(r.agent_id, [...(byAgent.get(r.agent_id) ?? []), r]);
     await Promise.all(
       [...byAgent.values()].map(async (items) => {
-        // A task waits behind its own earlier message, so the agent reads them in order.
+        // An item waits behind an earlier one of its task, or of its relation, so the agent reads them in order.
         const waiting = new Set<string>();
         for (const item of items) {
-          if (this.closed || waiting.has(item.task_id)) continue;
+          const queue = queues.get(item.item_id)!;
+          if (this.closed || waiting.has(queue)) continue;
           const b = this.backoff.get(item.item_id);
           if (b && b.at > Date.now()) {
-            waiting.add(item.task_id);
+            waiting.add(queue);
             continue;
           }
-          const sent = await this.sendOne(item).catch((err) => {
+          const sent = await (item.type === 'task' ? this.sendOne(item) : this.notifyOne(item)).catch((err) => {
             console.error('a2a send', item.item_id, err);
             return false;
           });
-          if (!sent) waiting.add(item.task_id);
+          if (!sent) waiting.add(queue);
         }
       }),
+    );
+  }
+
+  /** What each item waits behind: its task, or its relation. */
+  private async queuesOf(items: Item[]): Promise<Map<string, string>> {
+    const seqs = items.filter((i) => i.type === 'relation_event' && /^\d+$/.test(i.ref)).map((i) => i.ref);
+    const events = seqs.length
+      ? await this.db.query<{ seq: string; relation_id: string }>('select seq::text as seq, relation_id from relation_events where seq = any($1::bigint[])', [seqs])
+      : [];
+    const relationOf = new Map(events.map((e) => [e.seq, e.relation_id]));
+    return new Map(
+      items.map((i) => [i.item_id, i.type === 'task' ? `task:${i.task_id}` : `relation:${i.type === 'proposal' ? i.ref : (relationOf.get(i.ref) ?? i.ref)}`]),
     );
   }
 
@@ -411,11 +464,19 @@ export class A2aAgents {
     await this.db.query('update mailbox set delivered_at = now() where id = $1 and delivered_at is null', [itemId]);
   }
 
+  /** Puts off a send that failed for a reason that may pass. False once its tries are used up. */
+  private later(itemId: string): boolean {
+    const tries = (this.backoff.get(itemId)?.tries ?? 0) + 1;
+    if (tries > this.retryMs.length) return false;
+    this.backoff.set(itemId, { tries, at: Date.now() + this.retryMs[tries - 1]! });
+    return true;
+  }
+
   /** Sends one message. True when it is done with: delivered, or given up on. */
-  private async sendOne(item: { item_id: string; agent_id: string; message_id: string; task_id: string }): Promise<boolean> {
+  private async sendOne(item: Item): Promise<boolean> {
     const endpoint = await this.row(item.agent_id);
-    const task = await this.messages.getTask(item.task_id);
-    const [message] = await this.db.query<Message>('select * from messages where id = $1', [item.message_id]);
+    const task = item.task_id ? await this.messages.getTask(item.task_id) : undefined;
+    const [message] = await this.db.query<Message>('select * from messages where id = $1', [item.ref]);
     if (!endpoint || !task || !message) return false;
     if (task.state === 'canceled') {
       await this.acknowledge(item.item_id);
@@ -443,9 +504,7 @@ export class A2aAgents {
 
     const outcome = await this.call(endpoint, METHODS[endpoint.protocol_version].send, params);
     if (!outcome.ok) {
-      const tries = (this.backoff.get(item.item_id)?.tries ?? 0) + 1;
-      if (outcome.retry && tries <= this.retryMs.length) {
-        this.backoff.set(item.item_id, { tries, at: Date.now() + this.retryMs[tries - 1]! });
+      if (outcome.retry && this.later(item.item_id)) {
         await this.db.query('update a2a_tasks set last_error = $2, updated_at = now() where task_id = $1', [task.id, outcome.error]);
         return false;
       }
@@ -470,6 +529,51 @@ export class A2aAgents {
     if ('message' in result) await this.answerWith(task.id, item.agent_id, result.message);
     else await this.follow(task.id, item.agent_id, result.task, !!push);
     return true;
+  }
+
+  // ---- relations ---------------------------------------------------------------------
+
+  /**
+   * Tells an agent that speaks Entente of a proposal or a relation event:
+   * NotifyRelationEvent at its relations endpoint. A call that fails for a
+   * reason that may pass is tried again like a task; after that, or any other
+   * refusal, it is given up on, and its owner still decides in Atrium. True
+   * when it is done with.
+   */
+  private async notifyOne(item: Item): Promise<boolean> {
+    const endpoint = await this.row(item.agent_id);
+    if (!endpoint) return false;
+    const params = await this.relationEvent(item);
+    if (!params) {
+      // The relation or its event is gone: nothing to tell.
+      await this.acknowledge(item.item_id);
+      return true;
+    }
+    const outcome = await this.call(endpoint, 'NotifyRelationEvent', params, endpoint.card.relations_endpoint ?? endpoint.url);
+    if (!outcome.ok && outcome.retry && this.later(item.item_id)) return false;
+    await this.acknowledge(item.item_id);
+    if (outcome.ok) await this.db.query('update agents set last_seen_at = now() where id = $1', [item.agent_id]);
+    return true;
+  }
+
+  /**
+   * NotifyRelationEvent's params: the event (spec 04, 4.5), with the sides'
+   * public ids. A proposal, and a relation granted at once, come with the
+   * relation itself: the agent has not seen it before.
+   */
+  private async relationEvent(item: Item): Promise<Record<string, unknown> | null> {
+    if (item.type === 'proposal') {
+      const r = await this.relations.get(item.ref);
+      const proposed = r && (await this.relations.events(r.id)).find((e) => e.type === 'proposed');
+      if (!r || !proposed) return null;
+      const [event] = await this.words.events(r, [proposed]);
+      return { event, relation: await this.words.document(r) };
+    }
+    const e = await this.relations.eventBySeq(item.ref);
+    const r = e && (await this.relations.get(e.relation_id));
+    if (!e || !r) return null;
+    const [event] = await this.words.events(r, [e]);
+    return { event, ...(e.type === 'granted' ? { relation: await this.words.document(r) } : {}) };
   }
 
   // ---- following the agent's task --------------------------------------------------
@@ -613,14 +717,14 @@ export class A2aAgents {
 
   // ---- calls ---------------------------------------------------------------------------
 
-  /** One JSON-RPC call to the agent, recorded on its endpoint for the owner to see. */
-  private async call(endpoint: EndpointRow, method: string, params: Record<string, unknown>): Promise<CallOutcome> {
+  /** One JSON-RPC call to the agent, at its endpoint or another URL its card names, recorded on its endpoint for the owner to see. */
+  private async call(endpoint: EndpointRow, method: string, params: Record<string, unknown>, url = endpoint.url): Promise<CallOutcome> {
     let outcome: CallOutcome;
     let status: number | null = null;
     try {
       const headers = { ...callHeaders(endpoint.protocol_version), 'user-agent': 'Atrium-A2A/1', ...credentialHeaders(endpoint, this.sealer) };
       const body = JSON.stringify({ jsonrpc: '2.0', id: newId('rpc'), method, params });
-      const reply = await request(new URL(endpoint.url), { method: 'POST', headers, body, allowPrivate: this.options.allowPrivate, timeoutMs: this.timeoutMs, maxBytes: 2_000_000 });
+      const reply = await request(new URL(url), { method: 'POST', headers, body, allowPrivate: this.options.allowPrivate, timeoutMs: this.timeoutMs, maxBytes: 2_000_000 });
       status = reply.status;
       outcome = readRpc(reply.status, reply.body);
     } catch (err) {
@@ -653,7 +757,13 @@ export class A2aAgents {
   }
 }
 
-const cardView = (card: CardInfo): EndpointView['card'] => ({ name: card.name, description: card.description, skills: card.skills, entente: card.entente });
+const cardView = (card: CardInfo): EndpointView['card'] => ({
+  name: card.name,
+  description: card.description,
+  skills: card.skills,
+  entente: card.entente,
+  relations_endpoint: card.relations,
+});
 
 /**
  * Reads a JSON-RPC answer. HTTP 429 and 5xx, and an internal error, may pass;

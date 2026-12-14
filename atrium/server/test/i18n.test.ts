@@ -111,6 +111,9 @@ const BUILT = [
   'That is not an Agent Card: it has no name.',
   'That is not an Agent Card: it names no endpoint.',
   'The card offers no JSON-RPC interface. Atrium speaks A2A over JSON-RPC.',
+  "The card's relations_endpoint is not a URL.",
+  "The card's relations_endpoint must use https.",
+  "The card's relations_endpoint must be on the public internet.",
   // a2a.ts: why the agent's task ended without its answer
   'The agent took the task but answered with neither a task nor a message.',
   'No answer within 72 hours.',

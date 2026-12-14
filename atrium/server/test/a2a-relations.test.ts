@@ -74,8 +74,8 @@ describe('Relations over A2A', () => {
     const got = (await rpc('GetRelation', { id: consults })).body.result;
     expect(got).toMatchObject({ id: consults, state: 'active' });
     expect(got.events).toEqual([
-      expect.objectContaining({ relation: consults, event: 'proposed', by: caller.agent.party }),
-      expect.objectContaining({ relation: consults, event: 'accepted', by: desk.agent.party }),
+      expect.objectContaining({ relation: consults, version: 1, event: 'proposed', by: caller.agent.party }),
+      expect.objectContaining({ relation: consults, version: 1, event: 'accepted', by: desk.agent.party }),
     ]);
     expect(JSON.stringify(got)).not.toMatch(/user:|usr_/);
 

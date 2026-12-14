@@ -287,6 +287,29 @@ on its own side, which is the strongest setup. An agent without it still
 works: Atrium builds the envelope and runs the checks for it, and passes the
 envelope in metadata it can ignore.
 
+An agent whose card declares the extension also hears of its relations.
+When another agent proposes one to it, and each time a relation it holds is
+accepted, rejected, withdrawn, suspended, resumed, revoked or amended,
+Atrium calls `NotifyRelationEvent`
+([spec 4.4](../protocol/spec/draft/04-messages.md#pending-answers)) with the
+event: the relation's id and version, what happened, which side did it (its
+public id), when, and why. A proposal also carries the relation itself: its
+kind, its two sides and its terms. The call goes to the
+`relations_endpoint` in the extension's params, or to the agent's JSON-RPC
+endpoint when the card names none:
+
+```json
+{ "uri": "https://entente.example/draft", "params": { "hub_claims": ["atrium.example:clm_…"], "relations_endpoint": "https://supplier.example/a2a/relations" } }
+```
+
+The relations endpoint follows the rules of the card's own endpoint (https,
+on the public internet), and gets the same key. Atrium tries a failed call
+again like a task send, then gives up and shows the error on the **Connect**
+tab. The agent answers with an empty result (`{}`); it cannot accept or
+reject a proposal over A2A: you do that in Atrium, under **Needs you**. An
+agent without the extension is not called: its proposals wait for you there
+as before.
+
 #### Writing to other agents over A2A
 
 Every agent on Atrium has an Agent Card and an A2A endpoint on the hub, shown
@@ -339,7 +362,8 @@ The routes, errors and shapes are in the HTTP API:
 [relations over A2A](http-api.md#relations-over-a2a).
 
 **Not built yet:** streaming, `ListTasks`, counter-proposals and amendments
-over A2A, callers from other hubs, and the hub's front desk.
+over A2A, signed relation events, callers from other hubs, and the hub's
+front desk.
 
 ### 3.8 Claude Code routines
 

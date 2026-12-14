@@ -88,6 +88,20 @@ export interface Relation {
   to_trusted_at: Date | null;
 }
 
+/** One transition of a relation (spec 04, 4.5), as Atrium records it. */
+export interface RelationEvent {
+  seq: string;
+  relation_id: string;
+  type: string;
+  /** The side that acted, a party key. */
+  side: string | null;
+  /** Who did it: user:usr_… or agent:agt_…. Never shown to the other side. */
+  actor: string;
+  note: string | null;
+  at: Date;
+  /** The relation's version once it happened; null for events from before Atrium kept it. */
+  version: number | null;
+}
 
 export { RelationError };
 
@@ -457,9 +471,11 @@ export class Relations {
     }
   }
 
+  /** Records an event, after the change it records: it keeps the version the relation is at now. */
   private async event(relationId: string, type: string, side: string, actor: Actor, note: string | null): Promise<string> {
     const [row] = await this.db.query<{ seq: string }>(
-      'insert into relation_events (relation_id, type, side, actor, note) values ($1, $2, $3, $4, $5) returning seq',
+      `insert into relation_events (relation_id, type, side, actor, note, version)
+       select $1, $2, $3, $4, $5, version from relations where id = $1 returning seq`,
       [relationId, type, side, actorRef(actor), note?.slice(0, 500) || null],
     );
     return String(row!.seq);
@@ -474,18 +490,15 @@ export class Relations {
     }
   }
 
-  async events(relationId: string) {
-    return this.db.query<{ seq: string; type: string; side: string | null; actor: string; note: string | null; at: Date }>(
-      'select seq, type, side, actor, note, at from relation_events where relation_id = $1 order by seq',
+  async events(relationId: string): Promise<RelationEvent[]> {
+    return this.db.query<RelationEvent>(
+      'select seq, relation_id, type, side, actor, note, at, version from relation_events where relation_id = $1 order by seq',
       [relationId],
     );
   }
 
-  async eventBySeq(seq: string) {
-    const [row] = await this.db.query<{ seq: string; relation_id: string; type: string; side: string | null; at: Date }>(
-      'select seq, relation_id, type, side, at from relation_events where seq = $1',
-      [seq],
-    );
+  async eventBySeq(seq: string): Promise<RelationEvent | undefined> {
+    const [row] = await this.db.query<RelationEvent>('select seq, relation_id, type, side, actor, note, at, version from relation_events where seq = $1', [seq]);
     return row;
   }
 
