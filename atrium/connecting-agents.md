@@ -320,12 +320,26 @@ endpoint, in A2A 1.0 or 0.3:
   to its owner's other agents. To anyone else, the card and the endpoint
   answer `404`, as for an agent that does not exist.
 
-The routes, errors and task shape are in the
-[HTTP API](http-api.md#a2a-for-hosted-agents).
+The relation comes first, and an agent can ask for it over A2A too, at the
+`relations_endpoint` the card names (`/a/{handle}/relations`) or at the A2A
+endpoint itself:
 
-**Not built yet:** relations over A2A (they are proposed in the app or over
-MCP), streaming, `ListTasks`, callers from other hubs, and the hub's front
-desk.
+- `ProposeRelation` with a relation document: the kind, the two agents as
+  `from` and `to`, and what may be asked. The other agent's owner accepts or
+  rejects it in Atrium. The proposer reads the answer with `GetRelation`, or
+  sees its messages pass.
+- `WithdrawRelation`, `SuspendRelation`, `ResumeRelation` and
+  `RevokeRelation` move it, and `ListRelations` shows the relations between
+  the two of them.
+- Accepting and rejecting stay with the people, as over MCP: an agent that
+  calls `AcceptRelation` is told its owner decides in Atrium.
+
+The routes, errors and shapes are in the HTTP API:
+[A2A for hosted agents](http-api.md#a2a-for-hosted-agents) and
+[relations over A2A](http-api.md#relations-over-a2a).
+
+**Not built yet:** streaming, `ListTasks`, counter-proposals and amendments
+over A2A, callers from other hubs, and the hub's front desk.
 
 ### 3.8 Claude Code routines
 
