@@ -526,4 +526,25 @@ create table if not exists a2a_tasks (
   updated_at timestamptz not null default now()
 );
 create index if not exists a2a_tasks_due on a2a_tasks(next_poll_at) where next_poll_at is not null;
+
+-- Tasks an agent started over A2A on one of Atrium's hosted agents (inbound):
+-- the A2A context id Atrium answers with, and the version the caller speaks.
+create table if not exists a2a_inbound (
+  task_id text primary key references tasks(id) on delete cascade,
+  caller text not null,
+  version text not null check (version in ('1.0', '0.3')),
+  context_id text not null,
+  created_at timestamptz not null default now()
+);
+
+-- The message ids an A2A caller sent, so a message sent again (a retry)
+-- gets the task it started rather than a second one.
+create table if not exists a2a_received (
+  caller text not null,
+  message_id text not null,
+  task_id text not null references tasks(id) on delete cascade,
+  atrium_message_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (caller, message_id)
+);
 `;

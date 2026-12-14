@@ -16,6 +16,7 @@ import type { Network } from './network.js';
 import type { Webhooks } from './webhooks.js';
 import type { Routines } from './routines.js';
 import type { A2aAgents } from './a2a.js';
+import type { A2aInbound } from './a2a-inbound.js';
 import { say } from './i18n.js';
 
 /**
@@ -36,6 +37,7 @@ export interface Hub {
   webhooks: Webhooks;
   routines: Routines;
   a2a: A2aAgents;
+  a2aInbound: A2aInbound;
   auth: Auth;
   demo: Demo;
 }
