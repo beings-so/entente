@@ -1,7 +1,7 @@
 {
   "name": "spec-questions",
   "run": {
-    "data": "/Users/democh/Documents/GitHub/a2a/.claude/worktrees/elastic-tu-11af7e/atrium/server/eval/out/dataset.jsonl",
+    "data": "out/dataset.jsonl",
     "rows": 20000,
     "sample": null,
     "model": "jev-1.14.0",

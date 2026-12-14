@@ -251,12 +251,14 @@ console.log(L.slice(0, 20).join('\n'));
 if (process.argv.includes('--publish')) {
   const dest = join(here, 'results', NAME);
   mkdirSync(dest, { recursive: true });
-  for (const f of ['summary.json', 'report.md']) copyFileSync(join(OUT, f), join(dest, f));
+  // The dataset's path, relative to this folder: an absolute one names the machine.
+  const data = relative(here, run.data);
+  writeFileSync(join(dest, 'summary.json'), JSON.stringify({ ...summary, run: { ...summary.run, data } }, null, 2) + '\n');
+  copyFileSync(join(OUT, 'report.md'), join(dest, 'report.md'));
   // gzip writes no time or name in its header, so the same input gives the same bytes.
   const gz = (from: string, to: string) => writeFileSync(to, gzipSync(readFileSync(from), { level: 9 }));
   for (const f of ['heuristics.jsonl', 'jev.jsonl']) if (existsSync(join(OUT, f))) gz(join(OUT, f), join(dest, `${f}.gz`));
-  // The dataset's path, relative to this folder: an absolute one names the machine.
-  writeFileSync(join(dest, 'run.json'), JSON.stringify({ ...run, data: relative(here, run.data) }, null, 2) + '\n');
+  writeFileSync(join(dest, 'run.json'), JSON.stringify({ ...run, data }, null, 2) + '\n');
   gz(run.data, join(here, 'results', 'dataset.jsonl.gz'));
   if (run.model && existsSync(cacheFile)) {
     const keys = new Set<string>(JSON.parse(readFileSync(join(OUT, 'asked-keys.json'), 'utf8')));
