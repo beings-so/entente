@@ -113,7 +113,6 @@ export const en = {
     hintOther: 'Drag the dot on one of your cards to this one to propose a relation with it.',
     openRoutines: 'Open Routines',
     open: (kind: string): string => `Open ${kind.toLowerCase()}`,
-    write: 'Write to it',
   },
   edgePanel: {
     yourRoutine: 'Your routine',
@@ -236,7 +235,6 @@ export const pt: typeof en = {
     hintOther: 'Arraste o ponto de um dos seus cartões até este para propor uma relação com ele.',
     openRoutines: 'Abrir Rotinas',
     open: (kind: string): string => `Abrir ${kind.toLowerCase()}`,
-    write: 'Escrever para ele',
   },
   edgePanel: {
     yourRoutine: 'Sua rotina',

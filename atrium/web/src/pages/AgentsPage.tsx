@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { Plus, UserPlus } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
 import { Alert } from '@/components/arc/alert/alert';
+import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
 import { api, errorText, PLATFORMS, platformLabel, type AgentSummary, type Created, type Platform } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
-import { Link, navigate, useLocation } from '@/lib/router';
+import { Link, navigate } from '@/lib/router';
 import { useNow, usePolling } from '@/lib/time';
-import { PageTitle, PlatformBadge, Secret, Section, SeenBadge } from './shared';
+import { IconButton, PageHeader, PlatformBadge, Secret, Section, SeenBadge } from './shared';
 
 type Row = AgentSummary & Record<string, unknown>;
 
@@ -20,14 +22,8 @@ export function AgentsPage() {
   const tp = t.agentsPage;
   const { me } = useSession();
   const [data, setData] = useState<{ agents: AgentSummary[]; unowned: AgentSummary[] } | null>(null);
-  const [created, setCreated] = useState<Created | null>(null);
+  const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // /?new=agent, from the directory's create menu: the form takes the focus, and the address drops the ask.
-  const { search } = useLocation();
-  const asked = new URLSearchParams(search).get('new') === 'agent';
-  useEffect(() => {
-    if (asked) navigate('/', true);
-  }, [asked]);
   const now = useNow();
 
   const load = useCallback(() => {
@@ -65,11 +61,11 @@ export function AgentsPage() {
     {
       key: 'id',
       label: '',
-      width: 110,
+      width: 56,
       render: (_v, a) => (
-        <Button
-          size="sm"
-          variant="secondary"
+        <IconButton
+          label={tp.adopt}
+          icon={UserPlus}
           onClick={async () => {
             setError(null);
             try {
@@ -79,31 +75,20 @@ export function AgentsPage() {
               setError(errorText(err));
             }
           }}
-        >
-          {tp.adopt}
-        </Button>
+        />
       ),
     },
   ];
 
   return (
     <div className="space-y-8">
-      <PageTitle title={tp.title}>{tp.intro}</PageTitle>
-
-      <NewAgent
-        focus={asked}
-        onCreated={(c) => {
-          setCreated(c);
-          load();
-        }}
-      />
-
-      {created && <CreatedPanel created={created} onClose={() => setCreated(null)} />}
+      <PageHeader title={tp.title} intro={tp.intro} tools={<NewAgentButton onClick={() => setCreating(true)} />} />
+      {creating && <NewAgentDialog onClose={() => setCreating(false)} onCreated={load} />}
 
       {data === null ? (
         <Skeleton lines={4} label={tp.loading} />
       ) : data.agents.length === 0 ? (
-        <EmptyState title={tp.emptyTitle} description={tp.emptyDescription(me.mcp_url)} />
+        <EmptyState title={tp.emptyTitle} description={tp.emptyDescription(me.mcp_url)} action={<NewAgentButton onClick={() => setCreating(true)} />} />
       ) : (
         <SortableDataTable<Row>
           rows={data.agents as Row[]}
@@ -125,75 +110,90 @@ export function AgentsPage() {
   );
 }
 
-function NewAgent({ onCreated, focus }: { onCreated: (c: Created) => void; focus?: boolean }) {
-  const nameRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (focus) nameRef.current?.focus();
-  }, [focus]);
+function NewAgentButton({ onClick }: { onClick: () => void }) {
   const t = useT().agents.newAgent;
+  return (
+    <Button size="sm" onClick={onClick}>
+      <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {t.title}
+    </Button>
+  );
+}
+
+/** An A2A agent opens on its Connect tab, where its card and key go. */
+const agentHref = (created: Created) => `/agents/${created.agent.id}${created.agent.platform === 'a2a' ? '?tab=connect' : ''}`;
+
+/** What a new agent needs to connect, shown once: the MCP server URL and its connection token. */
+function CreatedAgent({ created }: { created: Created }) {
+  const t = useT().agents;
+  return (
+    <>
+      {created.agent.platform === 'a2a' && <Alert tone="info" title={t.created.a2aNext} />}
+      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={created.agent.platform === 'a2a' ? t.created.a2aMcpNote : t.created.mcpUrlNote} />
+      <Secret label={t.created.connectionToken} value={created.connection_token} note={t.created.tokenNote} />
+    </>
+  );
+}
+
+/**
+ * Makes an agent in a dialog, wherever the person is, and then shows its token there, once. While the token shows,
+ * a click outside does not close the dialog: only Done or Open does, so the token is not lost by accident.
+ */
+export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; onCreated?: () => void }) {
+  const tr = useT();
+  const t = tr.agents;
+  const w = t.newAgent;
   const platformOptions = PLATFORMS.map((p) => ({ value: p, label: platformLabel(p) }));
   const [name, setName] = useState('');
   const [platform, setPlatform] = useState<Platform>('duet');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [created, setCreated] = useState<Created | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      onCreated(await api<Created>('/api/agents', { body: { name, platform } }));
-      setName('');
+      setCreated(await api<Created>('/api/agents', { body: { name, platform } }));
+      onCreated?.();
     } catch (err) {
-      setError(errorText(err, t.failed));
+      setError(errorText(err, w.failed));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="panel grid gap-4 p-6 md:grid-cols-[1fr_220px_auto] md:items-end">
-      <Input ref={nameRef} label={t.name} placeholder={t.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
-      <Select label={t.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
-      <Button type="submit" loading={busy} disabled={!name.trim()}>
-        {t.create}
-      </Button>
-      {error && (
-        <div className="md:col-span-3">
-          <Alert tone="danger" title={error} />
-        </div>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      {created ? (
+        <DialogContent title={w.ready(created.agent.name)} description={t.created.tokenOnce} onPointerDownOutside={(e) => e.preventDefault()}>
+          <div className="space-y-4">
+            <CreatedAgent created={created} />
+            <div className="flex gap-2">
+              <Button onClick={() => navigate(agentHref(created))}>{t.created.open}</Button>
+              <Button variant="ghost" onClick={onClose}>
+                {t.created.done}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      ) : (
+        <DialogContent title={w.title} description={w.description}>
+          <form onSubmit={submit} className="space-y-4">
+            <Input label={w.name} placeholder={w.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
+            <Select label={w.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
+            {error && <Alert tone="danger" title={error} />}
+            <div className="flex gap-2">
+              <Button type="submit" loading={busy} disabled={!name.trim()}>
+                {w.create}
+              </Button>
+              <Button type="button" variant="ghost" onClick={onClose}>
+                {tr.common.actions.cancel}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
       )}
-    </form>
-  );
-}
-
-function CreatedPanel({ created, onClose }: { created: Created; onClose: () => void }) {
-  const t = useT().agents;
-  return (
-    <section className="panel space-y-5 p-6" aria-labelledby="created-title">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="created-title" className="text-xl font-semibold">
-            {t.created.ready(created.agent.name)}
-          </h2>
-          <p className="muted text-sm">{t.created.tokenOnce}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="secondary" onClick={() => navigate(`/agents/${created.agent.id}${created.agent.platform === 'a2a' ? '?tab=connect' : ''}`)}>
-            {t.created.open}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={onClose}>
-            {t.created.done}
-          </Button>
-        </div>
-      </div>
-      {created.agent.platform === 'a2a' && <Alert tone="info" title={t.created.a2aNext} />}
-      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={created.agent.platform === 'a2a' ? t.created.a2aMcpNote : t.created.mcpUrlNote} />
-      <Secret
-        label={t.created.connectionToken}
-        value={created.connection_token}
-        note={t.created.tokenNote}
-      />
-    </section>
+    </Dialog>
   );
 }

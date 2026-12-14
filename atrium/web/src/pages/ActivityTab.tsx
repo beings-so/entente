@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
+import { ChevronUp, Info } from 'lucide-react';
 import { Badge } from '@/components/arc/badge/badge';
-import { Button } from '@/components/arc/button/button';
 import { JsonViewer } from '@/components/arc/json-viewer/json-viewer';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
@@ -9,7 +9,7 @@ import { useT } from '@/lib/i18n';
 import { PURPOSES, purposeLabel } from '@/lib/purposes';
 import { clock, usePolling } from '@/lib/time';
 import { PurposeBadge } from './purpose-parts';
-import { Section } from './shared';
+import { IconButton, Section } from './shared';
 
 type CheckRow = ActivityCheck & Record<string, unknown>;
 type SummaryRow = { purpose: string; asked: number; asks: number; held: number; refused: number; always: number } & Record<string, unknown>;
@@ -141,11 +141,14 @@ export function ActivityTab({ agentId }: { agentId: string }) {
     {
       key: 'id',
       label: '',
-      width: 90,
+      width: 56,
       render: (_v, r) => (
-        <Button size="sm" variant="ghost" onClick={() => setSelected(selected?.id === r.id ? null : r)}>
-          {selected?.id === r.id ? t.common.actions.hide : t.common.actions.details}
-        </Button>
+        <IconButton
+          label={selected?.id === r.id ? t.common.actions.hide : t.common.actions.details}
+          icon={selected?.id === r.id ? ChevronUp : Info}
+          aria-expanded={selected?.id === r.id}
+          onClick={() => setSelected(selected?.id === r.id ? null : r)}
+        />
       ),
     },
   ];

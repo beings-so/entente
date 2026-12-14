@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Users } from 'lucide-react';
+import { Check, LogOut, Undo2, UserMinus, Users, X } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
@@ -13,7 +13,7 @@ import { useSession } from '@/lib/me';
 import { Link } from '@/lib/router';
 import { usePolling } from '@/lib/time';
 import { useTrail } from '@/lib/trail';
-import { PageTitle, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
+import { IconButton, PageTitle, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
 import { OrgProfileTab } from './OrgProfile';
 
 /** Roles in the order a role picker lists them. */
@@ -178,26 +178,23 @@ function MemberList({ members, admin, owner, self, run }: { members: Member[]; a
             ) : (
               m.role && <Badge size="sm">{t.common.roles[m.role]}</Badge>
             )}
-            <div className="flex gap-2">
+            <div className="flex gap-1">
               {m.state === 'proposed' && m.proposed_by === 'member' && admin && (
                 <>
-                  <Button size="sm" onClick={() => act('accept')}>
-                    {t.common.relationActions.accept}
-                  </Button>
-                  <Button size="sm" variant="danger" onClick={() => act('reject')}>
-                    {t.common.relationActions.reject}
-                  </Button>
+                  <IconButton label={t.common.relationActions.accept} icon={Check} onClick={() => act('accept')} />
+                  <IconButton label={t.common.relationActions.reject} icon={X} danger onClick={() => act('reject')} />
                 </>
               )}
               {m.state === 'proposed' && ((m.proposed_by === 'group' && admin) || (m.proposed_by === 'member' && mine)) && (
-                <Button size="sm" variant="secondary" onClick={() => act('withdraw')}>
-                  {t.common.relationActions.withdraw}
-                </Button>
+                <IconButton label={t.common.relationActions.withdraw} icon={Undo2} onClick={() => act('withdraw')} />
               )}
               {m.state === 'active' && (admin || mine) && (
-                <Button size="sm" variant={mine && m.party.key === self ? 'secondary' : 'danger'} onClick={() => act('revoke')}>
-                  {m.party.key === self ? w.leave : t.common.actions.remove}
-                </Button>
+                <IconButton
+                  label={m.party.key === self ? w.leave : t.common.actions.remove}
+                  icon={m.party.key === self ? LogOut : UserMinus}
+                  danger={!(mine && m.party.key === self)}
+                  onClick={() => act('revoke')}
+                />
               )}
             </div>
           </li>

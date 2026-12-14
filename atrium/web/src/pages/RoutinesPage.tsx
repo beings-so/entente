@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ExternalLink, Workflow } from 'lucide-react';
+import { ExternalLink, Play, Plus, Workflow, X } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Button } from '@/components/arc/button/button';
+import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Input } from '@/components/arc/input/input';
 import { PasswordField } from '@/components/arc/password-field/password-field';
@@ -12,9 +13,8 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Routine, type SharedRoutine } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
-import { navigate, useLocation } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
-import { PageTitle, Section } from './shared';
+import { IconButton, PageHeader, Section } from './shared';
 
 /** Daily limits offered for each party that may start a routine; "none" comes first. */
 const LIMIT_VALUES = [1, 2, 3, 5, 10, 20];
@@ -41,14 +41,6 @@ export function RoutinesPage() {
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [targets, setTargets] = useState<Targets | null>(null);
   const [adding, setAdding] = useState(false);
-  // /routines?new=routine, from the directory's create menu: the form opens, and the address drops the ask.
-  const { search } = useLocation();
-  const asked = new URLSearchParams(search).get('new') === 'routine';
-  useEffect(() => {
-    if (!asked) return;
-    setAdding(true);
-    navigate('/routines', true);
-  }, [asked]);
 
   useEffect(() => {
     api<Targets>('/api/share-targets')
@@ -72,35 +64,32 @@ export function RoutinesPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title={w.title}>{w.intro}</PageTitle>
-        {routines && routines.length > 0 && !adding && <Button onClick={() => setAdding(true)}>{w.connect}</Button>}
-      </div>
+      <PageHeader
+        title={w.title}
+        intro={w.intro}
+        tools={
+          routines?.length ? (
+            <Button size="sm" onClick={() => setAdding(true)}>
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {w.connect}
+            </Button>
+          ) : null
+        }
+      />
 
       {!secrets && <Alert tone="warning" title={w.noSecrets} />}
-      {adding && (
-        <AddRoutine
-          onDone={() => {
-            setAdding(false);
-            load();
-          }}
-          onCancel={() => setAdding(false)}
-        />
-      )}
+      {adding && <NewRoutineDialog onClose={() => setAdding(false)} onDone={load} />}
 
       {!routines ? (
         <Skeleton lines={3} label={w.loading} />
       ) : routines.length ? (
         routines.map((r) => <RoutineCard key={r.id} routine={r} agents={agents} targets={targets} me={`person:${me.user.id}`} onChange={load} />)
       ) : (
-        !adding && (
-          <EmptyState
-            icon={<Workflow size={24} strokeWidth={1.5} />}
-            title={w.emptyTitle}
-            description={w.emptyDescription}
-            action={<Button onClick={() => setAdding(true)}>{w.connect}</Button>}
-          />
-        )
+        <EmptyState
+          icon={<Workflow size={24} strokeWidth={1.5} />}
+          title={w.emptyTitle}
+          description={w.emptyDescription}
+          action={<Button onClick={() => setAdding(true)}>{w.connect}</Button>}
+        />
       )}
 
       {shared.length > 0 && (
@@ -159,11 +148,7 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
             {r.via ? ` · ${t.routines.through(r.via.name)}` : ''} · {w.usage(r.used_today, r.per_day)}
           </p>
         </div>
-        {!running && (
-          <Button size="sm" variant="secondary" disabled={!r.enabled || usedUp} onClick={() => setRunning(true)}>
-            {t.routines.start}
-          </Button>
-        )}
+        {!running && <IconButton label={t.routines.start} icon={Play} disabled={!r.enabled || usedUp} onClick={() => setRunning(true)} />}
       </div>
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       {running && (
@@ -183,7 +168,26 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
   );
 }
 
-function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+/** Connects a routine in a dialog, wherever the person is. */
+export function NewRoutineDialog({ onClose, onDone }: { onClose: () => void; onDone?: () => void }) {
+  const t = useT();
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent title={t.routines.page.connect} description={t.routines.addRoutine.description}>
+        <RoutineForm
+          onDone={() => {
+            onDone?.();
+            onClose();
+          }}
+          onCancel={onClose}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** A routine's name, what it does, its API trigger and its token. */
+function RoutineForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const t = useT();
   const w = t.routines.addRoutine;
   const [name, setName] = useState('');
@@ -207,40 +211,38 @@ function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
   }
 
   return (
-    <Section title={t.routines.page.connect} description={w.description}>
-      <form className="space-y-4" onSubmit={submit}>
-        {error && <Alert tone="danger" title={error} />}
-        <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} autoFocus />
-        <Textarea
-          label={w.whatItDoes}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          description={w.whatItDoesHint}
-          rows={3}
-        />
-        <Input
-          label={w.url}
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire"
-        />
-        <PasswordField
-          label={w.token}
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          autoComplete="off"
-          description={w.tokenHint}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" loading={busy} disabled={!name.trim() || !url.trim() || !token.trim()}>
-            {w.connect}
-          </Button>
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
-            {t.common.actions.cancel}
-          </Button>
-        </div>
-      </form>
-    </Section>
+    <form className="space-y-4" onSubmit={submit}>
+      {error && <Alert tone="danger" title={error} />}
+      <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} autoFocus />
+      <Textarea
+        label={w.whatItDoes}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        description={w.whatItDoesHint}
+        rows={3}
+      />
+      <Input
+        label={w.url}
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire"
+      />
+      <PasswordField
+        label={w.token}
+        value={token}
+        onChange={(e) => setToken(e.target.value)}
+        autoComplete="off"
+        description={w.tokenHint}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={busy} disabled={!name.trim() || !url.trim() || !token.trim()}>
+          {w.connect}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+          {t.common.actions.cancel}
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -407,9 +409,7 @@ function RoutineCard({
                   </span>
                 </div>
                 {limitFor(g.party.key, g)}
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => void unshare(g.party.key)}>
-                  {t.common.actions.remove}
-                </Button>
+                <IconButton label={t.common.actions.remove} icon={X} danger disabled={busy} onClick={() => void unshare(g.party.key)} />
               </li>
             ))}
           </ul>

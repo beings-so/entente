@@ -9,14 +9,14 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
-import { api, errorText, type AgentDetail, type Call, type Conversation, type Group, type PartyInfo, type ProposableKind, type Visibility } from '@/lib/api';
+import { api, errorText, type AgentDetail, type Call, type Group, type PartyInfo, type ProposableKind, type Visibility } from '@/lib/api';
 import { useT } from '@/lib/i18n';
-import { Link, navigate } from '@/lib/router';
+import { Link } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
 import { useTrail } from '@/lib/trail';
-import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge, TaskBadge } from './shared';
-import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
+import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge } from './shared';
+import { AskPresetField, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
 import { A2aSection } from './A2aSection';
 import { WebhookSection } from './WebhookSection';
@@ -29,7 +29,6 @@ export function AgentPage({ id }: { id: string }) {
   const { refresh } = useSession();
   const [detail, setDetail] = useState<AgentDetail | null>(null);
   const [calls, setCalls] = useState<Call[]>([]);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [missing, setMissing] = useState(false);
   const [revealed, setRevealed] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
@@ -42,9 +41,6 @@ export function AgentPage({ id }: { id: string }) {
       .catch(() => setMissing(true));
     api<{ calls: Call[] }>(`/api/calls?agent_id=${encodeURIComponent(id)}&limit=200`)
       .then((r) => setCalls(r.calls))
-      .catch(() => {});
-    api<{ conversations: Conversation[] }>(`/api/conversations?agent=${encodeURIComponent(id)}`)
-      .then((r) => setConversations(r.conversations))
       .catch(() => {});
   }, [id]);
   usePolling(load, 5000, [id]);
@@ -91,9 +87,6 @@ export function AgentPage({ id }: { id: string }) {
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => navigate(`/conversations?to=${encodeURIComponent(agent.key)}`)}>
-              {tp.writeToIt}
-            </Button>
             <Button variant="secondary" onClick={probe}>
               {tp.sendProbe}
             </Button>
@@ -237,26 +230,6 @@ export function AgentPage({ id }: { id: string }) {
           </Section>
           <WebhookSection agentId={id} webhook={detail.webhook} canEdit={canEdit} onChange={load} />
           {!a2aFirst && a2a}
-          <Section title={tp.conversations.title} description={tp.conversations.description}>
-            {conversations.length ? (
-              <ul className="space-y-2">
-                {conversations.slice(0, 12).map((c) => (
-                  <li key={c.id} className="flex flex-wrap items-center gap-2 text-sm">
-                    <Link href={`/conversations/${c.id}`} className="link">
-                      {c.direction === 'sent' ? tp.conversations.to(c.to?.name ?? '?') : tp.conversations.from(c.from?.name ?? '?')}
-                    </Link>
-                    <TaskBadge state={c.state} awaiting={c.awaiting} />
-                    {c.purpose && !c.expect && <PurposeBadge purpose={c.purpose} />}
-                    {c.expect && <span className="muted text-xs">{tp.conversations.probe(c.expect)}</span>}
-                    <span className="muted min-w-0 flex-1 truncate">{c.last_text}</span>
-                    <span className="muted text-xs">{ago(c.updated_at, now)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted text-sm">{tp.conversations.empty}</p>
-            )}
-          </Section>
         </TabsContent>
 
         <TabsContent value="calls" className="pt-6">

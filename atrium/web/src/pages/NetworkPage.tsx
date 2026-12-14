@@ -781,11 +781,6 @@ function NodePanel({
             {n.kind === 'routine' ? words.openRoutines : words.open(kind)}
           </Button>
         )}
-        {n.kind === 'agent' && !n.mine && (
-          <Button size="sm" variant="secondary" onClick={() => navigate(`/conversations?to=${encodeURIComponent(n.key)}`)}>
-            {words.write}
-          </Button>
-        )}
       </div>
     </aside>
   );

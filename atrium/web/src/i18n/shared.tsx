@@ -136,10 +136,6 @@ export const en = {
     askFirst: 'Ask me first',
     shared: 'Shared',
   },
-  purposeOptions: {
-    asksFirst: (owner: string | undefined): string => ` · asks ${owner ?? 'its owner'} first`,
-    notAllowed: ' · not allowed',
-  },
   askPreset: {
     title: 'What may be asked',
     note: (receiver: string): string =>
@@ -279,10 +275,6 @@ export const pt: typeof en = {
     fromWhom: (data: string, name: string): string => `${data} de ${name}`,
     askFirst: 'Perguntar antes',
     shared: 'Compartilhado',
-  },
-  purposeOptions: {
-    asksFirst: (owner: string | undefined): string => ` · pede antes a ${owner ?? 'seu dono'}`,
-    notAllowed: ' · não permitido',
   },
   askPreset: {
     title: 'O que pode ser pedido',

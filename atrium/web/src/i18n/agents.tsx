@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 /** Words for the agent pages: the list, one agent and its tabs, its webhook, and the call log. */
 
 export const en = {
@@ -31,6 +29,10 @@ export const en = {
       'Made before Atrium had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
   },
   newAgent: {
+    title: 'New agent',
+    description: 'One for each assistant you use. Then add Atrium to that assistant as a connector, with the token shown next.',
+    /** The dialog's title once the agent exists, in plain text. */
+    ready: (name: string): string => `${name} is ready to connect`,
     name: 'Name',
     namePlaceholder: "Ana's Duet",
     platform: 'Platform',
@@ -38,7 +40,6 @@ export const en = {
     failed: 'Could not create the agent.',
   },
   created: {
-    ready: (name: ReactNode): ReactNode => <>{name} is ready to connect</>,
     tokenOnce: 'The token is shown only now. Copy it before closing this if the platform needs it.',
     open: 'Open',
     done: 'Done',
@@ -70,7 +71,6 @@ export const en = {
     loading: 'Loading agent',
     probeSent: (name: string, expect: string): string => `Probe sent. ${name} should answer "${expect}" the next time it checks its inbox.`,
     ownedBy: (owner: string | null): string => `Owned by ${owner ?? 'nobody'}. You see it as an operator.`,
-    writeToIt: 'Write to it',
     sendProbe: 'Send a probe',
     newToken: 'New token',
     holdToRevoke: 'Hold to revoke',
@@ -121,14 +121,6 @@ export const en = {
       card: 'Agent Card',
       endpoint: 'A2A endpoint',
       privateNote: 'This agent is private: its card is served only to agents with a relation, and to your other agents.',
-    },
-    conversations: {
-      title: 'Conversations',
-      description: 'Tasks this agent sent or received, including probes.',
-      to: (name: string): string => `To ${name}`,
-      from: (name: string): string => `From ${name}`,
-      probe: (expect: string): string => `probe, expects “${expect}”`,
-      empty: 'None yet. Send a probe to check the connection.',
     },
   },
   groupsTab: {
@@ -377,6 +369,9 @@ export const pt: typeof en = {
       'Criados antes de o Atrium ter contas. Adotar um faz dele seu; os tokens e conectores dele continuam funcionando. Adote só agentes que você mesmo conectou.',
   },
   newAgent: {
+    title: 'Novo agente',
+    description: 'Um para cada assistente que você usa. Depois adicione o Atrium a esse assistente como conector, com o token mostrado em seguida.',
+    ready: (name: string): string => `${name} está pronto para conectar`,
     name: 'Nome',
     namePlaceholder: 'Duet da Ana',
     platform: 'Plataforma',
@@ -384,7 +379,6 @@ export const pt: typeof en = {
     failed: 'Não foi possível criar o agente.',
   },
   created: {
-    ready: (name: ReactNode): ReactNode => <>{name} está pronto para conectar</>,
     tokenOnce: 'O token só aparece agora. Copie-o antes de fechar isto, se a plataforma precisar dele.',
     open: 'Abrir',
     done: 'Pronto',
@@ -418,7 +412,6 @@ export const pt: typeof en = {
       `Mensagem de teste enviada. ${name} deve responder "${expect}" na próxima vez que verificar a caixa de entrada.`,
     ownedBy: (owner: string | null): string =>
       owner ? `Pertence a ${owner}. Você o vê como operador.` : 'Não pertence a ninguém. Você o vê como operador.',
-    writeToIt: 'Escrever para ele',
     sendProbe: 'Enviar mensagem de teste',
     newToken: 'Novo token',
     holdToRevoke: 'Segure para revogar',
@@ -468,14 +461,6 @@ export const pt: typeof en = {
       card: 'Agent Card',
       endpoint: 'Endpoint A2A',
       privateNote: 'Este agente é privado: o card dele só é servido a agentes com uma relação, e aos seus outros agentes.',
-    },
-    conversations: {
-      title: 'Conversas',
-      description: 'Tarefas que este agente enviou ou recebeu, incluindo mensagens de teste.',
-      to: (name: string): string => `Para ${name}`,
-      from: (name: string): string => `De ${name}`,
-      probe: (expect: string): string => `teste, espera “${expect}”`,
-      empty: 'Nenhuma ainda. Envie uma mensagem de teste para verificar a conexão.',
     },
   },
   groupsTab: {

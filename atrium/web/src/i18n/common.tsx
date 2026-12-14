@@ -41,16 +41,6 @@ export const en = {
     expired: 'expired',
   },
   relationActions: { accept: 'Accept', reject: 'Reject', withdraw: 'Withdraw', suspend: 'Suspend', resume: 'Resume', revoke: 'Revoke' },
-  taskStates: {
-    submitted: 'waiting for pickup',
-    working: 'read',
-    input_required: 'asks you something',
-    completed: 'answered',
-    rejected: 'refused',
-    failed: 'failed',
-    canceled: 'canceled',
-  },
-  waitingForOwner: 'waiting for its owner',
   purposes: {
     ask: { label: 'Ask', hint: 'Questions and information' },
     availability: { label: 'Availability', hint: 'Free and busy times' },
@@ -130,16 +120,6 @@ export const pt: typeof en = {
     expired: 'expirada',
   },
   relationActions: { accept: 'Aceitar', reject: 'Recusar', withdraw: 'Retirar', suspend: 'Suspender', resume: 'Retomar', revoke: 'Revogar' },
-  taskStates: {
-    submitted: 'ainda não lida',
-    working: 'lida',
-    input_required: 'pergunta algo a você',
-    completed: 'respondida',
-    rejected: 'recusada',
-    failed: 'falhou',
-    canceled: 'cancelada',
-  },
-  waitingForOwner: 'aguardando o dono',
   purposes: {
     ask: { label: 'Perguntar', hint: 'Perguntas e informações' },
     availability: { label: 'Disponibilidade', hint: 'Horários livres e ocupados' },

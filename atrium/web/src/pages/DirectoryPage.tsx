@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Bot, Building2, KeyRound, LayoutGrid, Plus, Tag, UserRound, Users, Workflow, type LucideIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Bot, Building2, Info, KeyRound, LayoutGrid, ListFilter, Tag, UserRound, Users, Workflow, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
-import { SearchField } from '@/components/arc/search-field/search-field';
 import { FilterToolbar, type FilterChip, type FilterField } from '@/components/arc/filter-toolbar/filter-toolbar';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
-import { SplitButton } from '@/components/arc/split-button/split-button';
+import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
@@ -30,7 +29,9 @@ import {
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
-import { PageTitle, PartyChip, PlatformBadge, StateBadge } from './shared';
+import { IconButton, PageHeader, PartyChip, PlatformBadge, StateBadge, ToolSearch } from './shared';
+import { NewAgentDialog } from './AgentsPage';
+import { NewRoutineDialog } from './RoutinesPage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
 import { DemoSection } from './DemoSection';
@@ -161,7 +162,19 @@ export function DirectoryPage() {
   // The person's own groups, for their role and their teams.
   const [groups, setGroups] = useState<Group[]>([]);
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<'org' | 'agent' | 'routine' | null>(null);
+  const [filtering, setFiltering] = useState(false);
+  // A choice in the create menu opens its dialog once the menu has closed and handed the focus back to its button: the dialog's
+  // first field then takes the focus, and closing the dialog returns it to the button.
+  const chosen = useRef<'org' | 'agent' | 'routine' | null>(null);
+  const create = (kind: 'org' | 'agent' | 'routine') => () => {
+    chosen.current = kind;
+  };
+  const openChosen = () => {
+    const kind = chosen.current;
+    chosen.current = null;
+    if (kind) window.setTimeout(() => setCreating(kind));
+  };
   const [details, setDetails] = useState<Entry | null>(null);
   const [routines, setRoutines] = useState<DirectoryRoutine[]>([]);
 
@@ -184,7 +197,7 @@ export function DirectoryPage() {
   }, []);
   useEffect(loadGroups, [loadGroups]);
   // Routines: the person's own, and those someone shared with them. The directory searches them here.
-  useEffect(() => {
+  const loadRoutines = useCallback(() => {
     api<{ routines: Routine[]; shared: SharedRoutine[] }>('/api/routines')
       .then((r) =>
         setRoutines([
@@ -194,6 +207,7 @@ export function DirectoryPage() {
       )
       .catch(() => {});
   }, []);
+  useEffect(loadRoutines, [loadRoutines]);
 
   // The person's role in an organization comes from their groups; the directory does not say it.
   const roles = new Map(groups.map((g) => [g.id, g.role]));
@@ -233,23 +247,33 @@ export function DirectoryPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageTitle title={t.title}>{t.intro}</PageTitle>
-        {/* A new organization starts here; an agent or a routine starts on its own page, with its form open. */}
-        <SplitButton
-          label={t.newOrg}
-          icon={<Plus size={16} strokeWidth={1.75} aria-hidden="true" />}
-          onClick={() => setCreating(true)}
-          actions={[
-            { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: () => navigate('/?new=agent') },
-            { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: () => navigate('/routines?new=routine') },
-          ]}
-        />
-      </div>
-      <div className="space-y-3">
-        <div className="max-w-md">
-          <SearchField label={t.search} placeholder={t.searchPlaceholder} value={q} onValueChange={(value) => setParams({ q: value })} />
-        </div>
+      <PageHeader
+        title={t.title}
+        intro={t.intro}
+        tools={
+          <>
+            {/* The filters sit under the header while open, and stay while any applies. */}
+            <IconButton
+              label={t.filter}
+              icon={ListFilter}
+              aria-pressed={filtering || chips.length > 0}
+              onClick={() => setFiltering((open) => !open)}
+            />
+            <ToolSearch label={t.search} placeholder={t.searchPlaceholder} title={t.searchHint} value={q} onValueChange={(value) => setParams({ q: value })} />
+            {/* A new organization, agent or routine is made here, in a dialog: the person stays in the directory. */}
+            <DropdownMenu
+              label={t.new}
+              onCloseAutoFocus={openChosen}
+              items={[
+                { label: t.newOrg, icon: <Building2 size={16} strokeWidth={1.75} />, onSelect: create('org') },
+                { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: create('agent') },
+                { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: create('routine') },
+              ]}
+            />
+          </>
+        }
+      />
+      {(filtering || chips.length > 0) && (
         <FilterToolbar
           filters={chips}
           onRemove={(id) => setParams({ [id]: null })}
@@ -263,7 +287,7 @@ export function DirectoryPage() {
             },
           }}
         />
-      </div>
+      )}
       {agents === null ? (
         <Skeleton lines={5} label={t.loading} />
       ) : shown.length === 0 ? (
@@ -300,7 +324,9 @@ export function DirectoryPage() {
           }}
         />
       )}
-      {creating && <NewOrgDialog onClose={() => setCreating(false)} />}
+      {creating === 'org' && <NewOrgDialog onClose={() => setCreating(null)} />}
+      {creating === 'agent' && <NewAgentDialog onClose={() => setCreating(null)} onCreated={load} />}
+      {creating === 'routine' && <NewRoutineDialog onClose={() => setCreating(null)} onDone={loadRoutines} />}
     </div>
   );
 }
@@ -458,19 +484,15 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
     columns.push({
       key: 'actions',
       label: '',
-      width: 240,
+      width: 180,
       render: (_v, row) => {
         const { entry } = row;
         if (pageOf(entry)) return null;
-        const details = (
-          <Button size="sm" variant="ghost" onClick={() => onDetails(entry)}>
-            {t.details}
-          </Button>
-        );
+        const details = <IconButton label={t.details} icon={Info} onClick={() => onDetails(entry)} />;
         if (entry.type !== 'agent') return <div className="flex justify-end">{details}</div>;
         return (
-          <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-            <AgentAction agent={entry.agent} onAsk={(mode) => onAsk(entry.agent, mode)} />
+          <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+            <AgentAction agent={entry.agent} onAsk={(mode) => onAsk(entry.agent, mode)} compact />
             {details}
           </div>
         );
@@ -479,14 +501,17 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
   return <SortableDataTable<Row> rows={rows} columns={columns} rowKey="key" caption={t.title} emptyMessage={t.noMatch} />;
 }
 
-/** What the person can do with someone else's agent now: write to it, ask for access, or wait for its owner. */
-function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
+/**
+ * Where the person stands with someone else's agent: their agents may write to it, its owner has yet to answer, or they can ask.
+ * Compact in a list, where asking is an icon; in words in the details.
+ */
+function AgentAction({ agent: a, onAsk, compact }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void; compact?: boolean }) {
   const t = useT().conversations.directory;
   if (a.can_message)
     return (
-      <Button size="sm" onClick={() => navigate(`/conversations?to=${encodeURIComponent(a.key)}`)}>
-        {t.message}
-      </Button>
+      <Badge size="sm" tone="success" dot>
+        {t.filters.access.canMessage}
+      </Badge>
     );
   if (a.relation?.state === 'proposed')
     return (
@@ -494,6 +519,7 @@ function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode:
         {t.filters.access.waiting}
       </Badge>
     );
+  if (compact) return <IconButton label={t.requestAccess} icon={KeyRound} onClick={() => onAsk('access')} />;
   return (
     <Button size="sm" variant="secondary" onClick={() => onAsk('access')}>
       {t.requestAccess}

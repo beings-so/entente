@@ -3,7 +3,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { api, type Call } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { usePolling } from '@/lib/time';
-import { CallsTable } from './shared';
+import { CallsTable, PageHeader } from './shared';
 
 export function CallsPage() {
   const t = useT().agents.calls;
@@ -19,18 +19,20 @@ export function CallsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-3xl font-semibold">{t.title}</h1>
-        <p className="muted max-w-2xl">{t.description}</p>
-      </div>
-      <SegmentedControl
-        label={t.show}
-        value={filter}
-        onValueChange={setFilter}
-        options={[
-          { value: 'all', label: t.all },
-          { value: 'unattributed', label: t.beforeToken },
-        ]}
+      <PageHeader
+        title={t.title}
+        intro={t.description}
+        tools={
+          <SegmentedControl
+            label={t.show}
+            value={filter}
+            onValueChange={setFilter}
+            options={[
+              { value: 'all', label: t.all },
+              { value: 'unattributed', label: t.beforeToken },
+            ]}
+          />
+        }
       />
       <CallsTable calls={calls} showAgent />
     </div>
