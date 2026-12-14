@@ -17,6 +17,7 @@ import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
+import { PageTools } from '@/lib/topbar';
 import { useTrail } from '@/lib/trail';
 import { IconButton, PageTitle, Section } from './shared';
 
@@ -91,7 +92,7 @@ export function RoutinePage({ id }: { id: string }) {
   return <OwnRoutine routine={data.routine} agents={agents} targets={targets} me={`person:${me.user.id}`} onChange={load} />;
 }
 
-/** The routine's name and its kind, state and trigger under it; the page's actions on the right. */
+/** The routine's name and its kind, state and trigger under it; the page's actions go to the top bar. */
 function RoutineHeader({ name, enabled, detail, description, actions }: { name: string; enabled: boolean; detail: string; description: string | null; actions: ReactNode }) {
   const w = useT().routines.routine;
   return (
@@ -107,7 +108,7 @@ function RoutineHeader({ name, enabled, detail, description, actions }: { name: 
         </div>
         {description && <p className="muted max-w-2xl text-sm">{description}</p>}
       </div>
-      <div className="flex flex-wrap gap-2">{actions}</div>
+      <PageTools>{actions}</PageTools>
     </div>
   );
 }

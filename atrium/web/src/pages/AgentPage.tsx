@@ -15,6 +15,7 @@ import { useT } from '@/lib/i18n';
 import { Link } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
+import { PageTools } from '@/lib/topbar';
 import { useTrail } from '@/lib/trail';
 import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge } from './shared';
 import { AskPresetField, presetAsks } from './purpose-parts';
@@ -90,7 +91,7 @@ export function AgentPage({ id }: { id: string }) {
           {!detail.mine && <p className="muted text-sm">{tp.ownedBy(detail.owner?.name ?? null)}</p>}
         </div>
         {canEdit && (
-          <div className="flex flex-wrap gap-2">
+          <PageTools>
             <Button variant="secondary" onClick={probe}>
               {tp.sendProbe}
             </Button>
@@ -112,7 +113,7 @@ export function AgentPage({ id }: { id: string }) {
                 changed();
               }}
             />
-          </div>
+          </PageTools>
         )}
       </div>
 

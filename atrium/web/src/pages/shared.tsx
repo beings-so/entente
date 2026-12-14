@@ -14,6 +14,7 @@ import { api, errorText, platformLabel, type Action, type Call, type PartyInfo, 
 import { formatDate, messages, useT } from '@/lib/i18n';
 import { ago, clock } from '@/lib/time';
 import { Link } from '@/lib/router';
+import { PageTools } from '@/lib/topbar';
 import { AsksDialog, AsksSummary, DataDialog } from './purpose-parts';
 
 /** A labelled value with a copy button, for URLs, tokens and codes. */
@@ -185,15 +186,15 @@ export function PageTitle({ title, children }: { title: ReactNode; children?: Re
 }
 
 /**
- * A page's title with its tools on the same line, on the right, in this order: filter, search, then create; what the page
- * says goes under both. On a narrow screen the tools wrap under the title and stay on the right.
+ * A page's title and what the page says under it. Its tools go to the top bar, on the trail's line; on a narrow
+ * screen they stay on the title's line, on the right.
  */
 export function PageHeader({ title, intro, tools }: { title: ReactNode; intro?: ReactNode; tools?: ReactNode }) {
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="text-3xl font-semibold">{title}</h1>
-        {tools && <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{tools}</div>}
+        {tools && <PageTools>{tools}</PageTools>}
       </div>
       {intro && <div className="muted max-w-2xl">{intro}</div>}
     </div>
