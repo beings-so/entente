@@ -1,4 +1,3 @@
-import { ENTENTE_VERSION } from '@entente/sdk';
 import type { Db } from './db.js';
 import { RelationError } from './errors.js';
 import { newId, newToken, safeEqual, sha256, type Sealer } from './secrets.js';
@@ -6,7 +5,8 @@ import { checkPublicUrl, request, Unreachable } from './net.js';
 import { credentialHeaders, readCredentials, type AuthType } from './credentials.js';
 import type { Parties } from './parties.js';
 import type { Relations } from './relations.js';
-import type { Message, Messages, ReplyState, Task } from './messages.js';
+import type { Message, Messages, ReplyState } from './messages.js';
+import { envelopeOf } from './envelope.js';
 import {
   METHODS,
   TERMINAL,
@@ -434,7 +434,7 @@ export class A2aAgents {
     const params = sendParams(endpoint.protocol_version, {
       messageId: message.id,
       text: message.text,
-      envelope: await this.envelope(task, message),
+      envelope: await envelopeOf(this.parties, this.relations, task, message),
       contextId: link!.context_id,
       taskId: continues ? link!.remote_task_id : null,
       referenceTaskId: over ? link!.remote_task_id : null,
@@ -470,38 +470,6 @@ export class A2aAgents {
     if ('message' in result) await this.answerWith(task.id, item.agent_id, result.message);
     else await this.follow(task.id, item.agent_id, result.task, !!push);
     return true;
-  }
-
-  /** The Entente envelope of a message (spec 04, 4.1; spec 05, 5.3). Atrium does not sign yet: every hop is asserted. */
-  private async envelope(task: Task, message: Message): Promise<Record<string, unknown>> {
-    const hops = task.origin ?? [];
-    const info = await this.parties.describe([message.from_party, task.to_party, ...(task.via ? [task.via] : []), ...hops.map((h) => h.party)]);
-    const id = (key: string) => info.get(key)?.id ?? key;
-    const relation = task.relation_id ? await this.relations.get(task.relation_id) : undefined;
-    const sentAt = new Date(message.created_at).toISOString();
-    return {
-      v: ENTENTE_VERSION,
-      msg: message.id,
-      ...(relation ? { relation: { id: relation.id, version: relation.version } } : {}),
-      from: id(message.from_party),
-      to: id(task.to_party),
-      mode: 'direct',
-      purpose: message.purpose ?? task.purpose ?? 'ask',
-      data_classes: message.data_classes?.length ? message.data_classes : ['text'],
-      sent_at: sentAt,
-      origin: [
-        ...hops.map((h) => ({ party: id(h.party), act: h.act, at: h.at, assurance: 'asserted' })),
-        {
-          party: id(message.from_party),
-          act: 'sent',
-          at: sentAt,
-          msg: message.id,
-          ...(relation ? { relation: relation.id } : {}),
-          ...(task.via ? { via: id(task.via) } : {}),
-          assurance: 'asserted',
-        },
-      ],
-    };
   }
 
   // ---- following the agent's task --------------------------------------------------
