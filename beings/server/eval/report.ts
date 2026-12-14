@@ -15,7 +15,7 @@ import { dirname, join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import type { Row } from './generate.js';
-import type { Result } from './hub.js';
+import { loadRows, type Result } from './hub.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (name: string, fallback: string) => {
@@ -31,7 +31,8 @@ const jsonl = <T>(file: string): T[] =>
     .map((l) => JSON.parse(l));
 
 const run = JSON.parse(readFileSync(join(OUT, 'run.json'), 'utf8'));
-const allRows = jsonl<Row>(run.data);
+// The dataset, plain or gzipped.
+const allRows = loadRows(run.data);
 const configs: { label: string; results: Result[] }[] = [{ label: 'Heuristics', results: jsonl<Result>(join(OUT, 'heuristics.jsonl')) }];
 if (existsSync(join(OUT, 'jev.jsonl'))) configs.push({ label: `Heuristics + ${run.model}`, results: jsonl<Result>(join(OUT, 'jev.jsonl')) });
 const byId = new Map(allRows.map((r) => [r.id, r]));
