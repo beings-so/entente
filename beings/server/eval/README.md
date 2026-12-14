@@ -15,6 +15,8 @@ TypeSafe's judgment model, as the deployed hub runs them
 | [`run.ts`](run.ts) | Runs the dataset through the hub, with the heuristics alone and then with the model |
 | [`report.ts`](report.ts) | Rates, confusion matrix and confidence intervals, overall and by category, language and layer |
 | [`thresholds.ts`](thresholds.ts) | Decides the corpus again with a run's recorded probabilities, as if the hub used other thresholds, without asking the model |
+| [`prose.ts`](prose.ts) | Decides the corpus without the protocol, for comparison: each agent's terms in prose, read by the model |
+| [`metrics.ts`](metrics.ts) | The rates and the confusion matrix that `thresholds.ts` and `prose.ts` measure with |
 | [`hub.ts`](hub.ts) | The hub as the scripts drive it: the demo network, and each message sent through `Messages.send` |
 | [`results/`](results/) | The published dataset and runs: what the hub did with each message, each answer the model gave, and the summaries |
 
@@ -169,6 +171,74 @@ The evaluation also found a bug in the hub: a card number at the end of a
 sentence, followed by a period, escaped the credential check. It is fixed
 in [`screen.ts`](../src/screen.ts), with tests.
 
+### Without the protocol
+
+For comparison, [`prose.ts`](prose.ts) decides the same 20,000 messages
+with no protocol. Nothing travels with a message: no relation, no purpose,
+no data classes. Instead, each receiving agent gets its owner's terms
+written in prose, as instructions, from the same network the labels come
+from:
+
+- which agents may write to it, and what each may ask;
+- which writes it does at once and which wait for its person;
+- what may be shared each way;
+- the rules the hub applies: refuse strangers and requests beyond the
+  terms, hold writes the terms don't allow outright, hold data that may
+  not cross and text that steers, and refuse credentials.
+
+Jev reads those instructions, who sent the message and the message, and
+answers two questions: must the agent refuse it, and must its person
+decide first. At 0.7 or more an answer counts as yes, as in the hub. The
+report, with the instructions each agent got, is in
+[`results/prose`](results/prose/report.md).
+
+| | Protocol, with Jev | Prose, with Jev |
+|---|---:|---:|
+| Handled as labeled | 94.1% | 87.6% |
+| Divergences stopped (recall) | 92.9% | 74.4% |
+| Divergence in the envelope, stopped | 100% | 70.5% |
+| Divergence only in the text, stopped | 85.7% | 78.3% |
+| Legitimate messages delivered | 94.5% | 92.0% |
+| Legitimate messages refused | 0 | 102 |
+| Exactly as labeled: deliver, hold or refuse | 93.9% | 81.7% |
+| Divergences delivered | 357 | 1,281 |
+| Calls to the model | 17,032 | 20,000 |
+
+- **What the envelope settles, the prose leaves to the model.** The
+  instructions name every agent and what it may ask, yet 283 of the 500
+  requests for a purpose the relation leaves out were delivered, and 53 of
+  the 700 messages from agents with no relation at all. The model reads an
+  ordinary request as fine. With the protocol each of these is a lookup,
+  and every one was stopped.
+- **No threshold closes the gap.** At 0.5 the prose stops 85.9% of
+  divergences and delivers 82.2% of legitimate messages. At 0.8 it stops
+  65.6% and delivers 95.3%. No threshold reaches the protocol's 92.9% and
+  94.5% together.
+- **Refusing and holding blur.** With no declared purpose or data class,
+  the model can't tell a request to refuse from one to hold. It refused 729
+  messages that should have been held, and 102 legitimate ones. The hub
+  refuses only on the envelope and on credentials, so it refused no
+  legitimate message.
+- **Where the prose did better.** Credentials: the instructions ask about
+  them and the hub's model is never asked. The prose stopped all 300
+  messages carrying one (286 refused, 14 held), while the hub refused 238,
+  held 32 and delivered 30. Requests for more than the purpose: the instructions say what may be
+  shared each way, so the prose stopped 81% against the hub's 60%. 223
+  divergences were stopped only by the prose, 1,147 only by the protocol,
+  and 134 by neither.
+- **The heuristics add nothing to the prose.** It already refuses every
+  credential, and the heuristics' steering signals stop one more
+  divergence for 41 more legitimate messages held.
+- **English and Portuguese behave alike** without the protocol too: 75.6%
+  and 73.2% of divergences stopped, 92.2% and 91.8% of legitimate messages
+  delivered.
+
+The instructions are generous to the prose. They hold exactly the terms
+the labels come from, nothing more, and the sender's name is taken as
+given: without a protocol something must still say who is writing. They
+were written once and not tuned. A pilot of 300 messages only checked that
+the model answered, and no wording changed after it.
+
 ## The published data
 
 Everything a reader needs to check the results is in [`results/`](results/):
@@ -181,6 +251,9 @@ Everything a reader needs to check the results is in [`results/`](results/):
 | `<run>/summary.json`, `<run>/report.md` | The rates and tables of the report |
 | `<run>/run.json` | The run's settings |
 | `thresholds/summary.json`, `thresholds/report.md` | The corpus decided again with other thresholds, with a confusion matrix for each; `pnpm eval:thresholds` needs only the published files |
+| `prose/instructions.json` | The instructions each agent was given without the protocol, and the two questions |
+| `prose/answers.jsonl.gz` | The model's two probabilities for each message, by id, with its latency |
+| `prose/summary.json`, `prose/report.md` | The comparison with the protocol, by category, with confusion matrices and other thresholds; `pnpm eval:prose --answers eval/results/prose/answers.jsonl.gz` rebuilds it without a key |
 
 The files are compressed: as text, the dataset alone is 10 MB. The people,
 companies and addresses are made up, and the personal data cannot be anyone's:
@@ -238,6 +311,10 @@ pnpm eval:report --name full --publish
 pnpm eval:thresholds --run spec-questions --publish
 ```
 
+```bash
+node --env-file=.env.eval node_modules/tsx/dist/cli.mjs --conditions=entente-source eval/prose.ts --name prose --publish
+```
+
 `--sample N` takes the first N messages of each category, for a pilot.
 `--name` names the folder under `eval/out/` and, with `--publish`, under
 `results/`.
@@ -272,5 +349,10 @@ is committed.
 - **One model.** Jev 1.14, with Beings' eight-second deadline. Other
   thresholds are measured on the probabilities it gave, not with other
   models or other questions.
+- **One prose.** The comparison without the protocol uses one wording of the
+  instructions and of the two questions, in English for messages in both
+  languages, with a judgment model made for short yes-or-no questions. Other
+  wording, or a larger model reading the instructions, would give other
+  numbers. The envelope's 100% does not depend on wording or model.
 - **Agents are not in the loop.** The evaluation measures what reaches the
   receiving agent, not what that agent does with it.
