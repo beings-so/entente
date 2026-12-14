@@ -23,6 +23,8 @@
 \newcommand{\missing}[1]{\textcolor{red}{\textbf{[MISSING: #1]}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+% Monospaced names do not hyphenate: let a line stretch rather than overflow.
+\setlength{\emergencystretch}{2em}
 
 \lstset{
   basicstyle=\ttfamily\footnotesize,
@@ -361,9 +363,10 @@ needed. The result is one of three decisions:
 
 \begin{itemize}[nosep]
   \item \code{allow}: run it;
-  \item \code{deny}, with an error from a reserved range of JSON-RPC codes
-    (for example \code{RelationRequired}, $-32060$; \code{ActionNotAllowed},
-    $-32063$; \code{DataClassNotAllowed}, $-32064$);
+  \item \begin{sloppypar}\code{deny}, with an error from a reserved range of
+    JSON-RPC codes (for example \code{RelationRequired}, $-32060$;
+    \code{ActionNotAllowed}, $-32063$; \code{DataClassNotAllowed},
+    $-32064$);\end{sloppypar}
   \item \code{confirm}, with the person who must decide: the task is held as
     \code{input_required} with \code{awaiting: owner}, and runs only after an
     \code{approved} hop is added.
@@ -402,6 +405,7 @@ other side gains nothing it did not have.
 
 \subsection{Data classes}
 
+\begin{sloppypar}
 A message declares the data classes it carries, from a short standard list
 (\code{text}, \code{contact}, \code{calendar.free_busy},
 \code{calendar.details}, \code{documents}, \code{financial},
@@ -412,6 +416,7 @@ allowed; a relation that lists it is invalid. A hub cannot read every meaning
 out of free text, so the declaration is a statement the sender answers for,
 backed by scans for obvious cases. Templates keep the classes narrow
 (\code{calendar.free_busy}, not \code{calendar.details}).
+\end{sloppypar}
 
 \subsection{The origin chain}
 \label{sec:origin}
