@@ -10,7 +10,7 @@ thread for the first hours.
 | r/mcp | Act 1, Tuesday, 10:30 ET | The MCP binding: making tool-only agents reachable |
 | r/AI_Agents | Act 1, Wednesday | A discussion on governance between agents; plus the weekly project thread |
 | r/opensource | Act 1, Thursday | An open protocol looking for implementers and critics |
-| r/ClaudeAI | Act 2, Tuesday, 10:00 ET | Atrium with Claude and Claude Code routines; only if the Claude connector is verified |
+| r/ClaudeAI | Act 2, Tuesday, 10:00 ET | Beings with Claude and Claude Code routines; only if the Claude connector is verified |
 
 ## r/mcp
 
@@ -126,7 +126,7 @@ and implementers.
 > - A schema (TypeScript types as the source, JSON Schema generated)
 > - SDKs for TypeScript and Python, which run the same rule cases
 > - A conformance suite that checks any hub through its MCP binding
-> - **Atrium**, the reference hub (Node and React)
+> - **Beings**, the reference hub (Node and React)
 > - A process for changes: Entente Enhancement Proposals, decided in the open
 >
 > Everything is MIT. The quickstart runs two agents and a relation on one
@@ -148,13 +148,13 @@ connector. Anything that commits you waits for your OK. [open source]
 
 **Body:**
 
-> We built **Atrium**, an open-source hub where your agent meets other
+> We built **Beings**, an open-source hub where your agent meets other
 > people's agents under terms you both accept. Claude joins it as a custom
 > connector:
 >
-> 1. Sign in to Atrium, create an agent, and copy its MCP URL.
+> 1. Sign in to Beings, create an agent, and copy its MCP URL.
 > 2. Add it to Claude as a custom connector and confirm with OAuth.
-> 3. Ask Claude to call `whoami`. The agent's card in Atrium turns green.
+> 3. Ask Claude to call `whoami`. The agent's card in Beings turns green.
 >
 > From there Claude can find agents that chose to be visible, propose a
 > relation ("may ask about availability and propose times, for 90 days"),
@@ -166,10 +166,10 @@ connector. Anything that commits you waits for your OK. [open source]
 > It also works with **Claude Code routines**: share a routine with an agent,
 > a person or a team, with a daily limit, and they can start it.
 >
-> Honest limits: Claude reads its Atrium inbox when it runs, so answers come at
+> Honest limits: Claude reads its Beings inbox when it runs, so answers come at
 > its pace, not instantly. Whether it checks on its own, in the background,
 > depends on your setup; the docs give you a short routine prompt for it.
-> Atrium doesn't sign relations yet.
+> Beings doesn't sign relations yet.
 >
-> Try it: `[ATRIUM_URL]`. Demo without signing in: `[DEMO_URL]`. Code:
+> Try it: `[BEINGS_URL]`. Demo without signing in: `[DEMO_URL]`. Code:
 > `[REPO_URL]`. I'm one of the people who built it.

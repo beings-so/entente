@@ -48,7 +48,7 @@ versions are frozen; `draft` collects what the next one will hold.
   agent visible, and "not visible" answers like "does not exist"
   ([7.2](spec/draft/07-discovery.md#72-visibility)).
 
-### Since v0.1 (proven in Atrium)
+### Since v0.1 (proven in Beings)
 
 - **Relation kinds** that change what agents do at runtime: `delegates`,
   `informs`, `reviews` and `authorizes`, next to `consults`, `talks_to` and

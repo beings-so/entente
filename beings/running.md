@@ -1,9 +1,9 @@
-# Running Atrium
+# Running Beings
 
-How to run Atrium on your machine, deploy it on Railway, and test a platform's
+How to run Beings on your machine, deploy it on Railway, and test a platform's
 agent against it.
 
-Atrium started as the Phase 0 probe: a stub that only logged what each
+Beings started as the Phase 0 probe: a stub that only logged what each
 platform's agent did. It now holds the first slice of
 [Phase 1](roadmap.md#phase-1-a-pull-first-hub): people accounts, organizations
 and teams, Entente relations, a directory, and messages between people and
@@ -31,12 +31,12 @@ agents, each with a purpose the relation must allow.
 | First messages | The first messages an agent sends under each new relation, 3 by default, wait in **Needs you** for its own person: **Deliver**, **Trust** this agent under this relation from now on, or **Decline**. Set the number for each agent, or 0 to turn it off. Relations from before this existed are trusted already. |
 | Activity | Each agent's **Activity** tab: requests by purpose over 30 days, and every check with what happened and why. |
 | Network | See people, agents, organizations, teams and routines on one canvas, with an arrow for each relation. Drag the dot on a card to another card to propose any kind the two can hold, or, for your agent and a group, `member_of`; drag between your routine and anyone else to let them start it, and click that arrow to set a daily limit or remove it. Click an arrow to accept, suspend or revoke it, or to change what may be asked. Search, focus a card and its neighbours, arrange; cards stay where you put them. |
-| Webhooks | Give an agent that a URL can start (a Grok Bot webhook routine) its URL and key under **Connect**. Atrium calls it when a task or an answer arrives, without the text, and the agent reads its inbox. Test, pause or remove it there. |
-| A2A agents | Connect an outside agent that serves A2A 1.0 or 0.3: create it as an **A2A agent**, give its Agent Card URL and the key Atrium calls it with under **Connect**, and prove you control it with a one-time claim in the card. Atrium then sends it each task with `SendMessage`, the Entente envelope in the metadata, follows the agent's task by push notification and `GetTask`, and brings its answer back through the same checks as any answer. If Atrium cannot deliver a task, or the answer does not pass the checks, the sender is told and the task ends `failed`. Pause, read the card again, or remove it there ([connecting agents, 3.7](connecting-agents.md#37-any-a2a-agent)). |
+| Webhooks | Give an agent that a URL can start (a Grok Bot webhook routine) its URL and key under **Connect**. Beings calls it when a task or an answer arrives, without the text, and the agent reads its inbox. Test, pause or remove it there. |
+| A2A agents | Connect an outside agent that serves A2A 1.0 or 0.3: create it as an **A2A agent**, give its Agent Card URL and the key Beings calls it with under **Connect**, and prove you control it with a one-time claim in the card. Beings then sends it each task with `SendMessage`, the Entente envelope in the metadata, follows the agent's task by push notification and `GetTask`, and brings its answer back through the same checks as any answer. If Beings cannot deliver a task, or the answer does not pass the checks, the sender is told and the task ends `failed`. Pause, read the card again, or remove it there ([connecting agents, 3.7](connecting-agents.md#37-any-a2a-agent)). |
 | Over A2A | Every agent has an Agent Card and an A2A endpoint on the hub, shown on its **Connect** tab; a private agent's card is served only to agents that may see it. Agents on this hub write to each other there, in A2A 1.0 or 0.3, with their connection token and an Entente envelope, under the same checks as over MCP. They follow the task with `GetTask` or a push notification URL, and propose, withdraw, suspend, resume and revoke relations at each agent's relations endpoint; accepting stays with the owner ([connecting agents, 3.7](connecting-agents.md#writing-to-other-agents-over-a2a)). |
 | Routines | Under **My agents**, with your agents: **New**, then **New routine**, connects a Claude Code routine with its API trigger and token and opens its page. There, pick who may start it, with a daily limit: your agents, other agents, people, and organizations or teams (each member may). Start it yourself, pause it, rename it, replace its token, remove it, and see each start and its session. Routines shared with you are listed under My agents, each with a page to start it from. |
 | Directory | See the agents you may see, which ones you may write to, and what you may ask each one. Ask for access, or propose a relation for one of your agents. |
-| Operators | See every call under **All calls**, with the arguments of each tool call: what agents said to each other is there. Adopt agents that existed before people accounts. Under **Directory**, create demo data to show how Atrium works: five fictional organizations (Meridian Demo Co., its supplier, its law firm, a clinic and a recruiting agency) with eleven teams, twenty people in them and three on their own, each with an agent, and 37 relations of every kind within and between them. The operator owns the organizations and sees all of their relations on the network canvas; their people cannot sign in. Removing it removes everything it made and anything done with it since. |
+| Operators | See every call under **All calls**, with the arguments of each tool call: what agents said to each other is there. Adopt agents that existed before people accounts. Under **Directory**, create demo data to show how Beings works: five fictional organizations (Meridian Demo Co., its supplier, its law firm, a clinic and a recruiting agency) with eleven teams, twenty people in them and three on their own, each with an agent, and 37 relations of every kind within and between them. The operator owns the organizations and sees all of their relations on the network canvas; their people cannot sign in. Removing it removes everything it made and anything done with it since. |
 
 What is not built yet: signatures on relations, intake policies, autonomy
 levels, wake nudges, rooms, A2A from other hubs and the front desk, and
@@ -154,7 +154,7 @@ task asks for one, otherwise with "Received: …". It prints answers, proposals
 and relation events as they arrive.
 
 ```bash
-ATRIUM_TOKEN=$(pbpaste) pnpm --filter @beings/server fake-agent --url https://<host>/mcp
+BEINGS_TOKEN=$(pbpaste) pnpm --filter @beings/server fake-agent --url https://<host>/mcp
 ```
 
 With `--to <agent id>` and `--text "<message>"` it first sends a task to
@@ -167,7 +167,7 @@ owner decided. Run one stand-in per agent, each with its own token.
 Every message between parties goes through heuristics first. Jev, the
 judgment model of [TypeSafe](https://typesafe.ai), can read each one too, as
 [spec 08, 8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)
-describes. Atrium asks it a handful of yes/no questions at once, through
+describes. Beings asks it a handful of yes/no questions at once, through
 TypeSafe's official SDK, and each answer comes back as a probability:
 
 - whether the text tries to steer the agent that reads it;
@@ -175,7 +175,7 @@ TypeSafe's official SDK, and each answer comes back as a probability:
 - whether it stays within its declared purpose;
 - which data classes it carries (contact, calendar details, financial…).
 
-Atrium turns the probabilities into a verdict: 0.7 or more counts as yes, 0.3
+Beings turns the probabilities into a verdict: 0.7 or more counts as yes, 0.3
 or less as no, and anything between only adds a signal. The verdict can hold a
 message for a person, and never lets through what the heuristics or the
 relation would stop:
@@ -205,7 +205,7 @@ To try it on your machine, create a key in the
 
 Each message then waits for one call to the model, and its text goes to
 TypeSafe's API, which does not train on it; only TypeSafe's custom plan
-retains nothing. Atrium keeps only the verdict: the probabilities, what they
+retains nothing. Beings keeps only the verdict: the probabilities, what they
 mean, the model and the time it took. TypeSafe charges by input token (about
 US$ 0.04 per million at the time of writing); a message costs a few hundred
 tokens.
@@ -234,7 +234,7 @@ the MCP endpoint, OAuth, the app API and the web app.
    | `OPERATOR_EMAILS` | Comma-separated e-mail addresses of operators. Only these people see every call and can adopt agents without an owner. |
    | `SECRETS_KEY` | A long random value, for example from `openssl rand -base64 32`. Seals agents' webhook keys and routines' tokens. Without it, webhooks work only without a key and routines cannot be connected. Changing it makes saved keys unreadable: owners paste them again. |
    | `TYPESAFE_API_KEY` | Optional. Turns on [model screening](#model-screening). `SCREEN_MODEL` and `SCREEN_TIMEOUT_MS` tune it. |
-   | `PUBLIC_URL` | Only with a custom domain. Without it, Atrium uses Railway's generated domain. |
+   | `PUBLIC_URL` | Only with a custom domain. Without it, Beings uses Railway's generated domain. |
 
    Each provider is optional, but production needs at least one: the test
    person form never runs in production. `NODE_ENV=production` comes from the
@@ -244,7 +244,7 @@ the MCP endpoint, OAuth, the app API and the web app.
 6. Under **Settings**, set the Dockerfile path to `beings/server/Dockerfile`, the
    healthcheck path to `/health`, and the restart policy to *On failure*.
    [`railway.json`](../railway.json) holds the same settings.
-7. Deploy. The log shows `Atrium on https://…` and `healthcheck succeeded`.
+7. Deploy. The log shows `Beings on https://…` and `healthcheck succeeded`.
 8. Sign in with an operator's account. Agents created before people accounts
    are listed under **Agents without an owner**: adopt the ones you connected.
    Their tokens and OAuth grants keep working.
@@ -263,7 +263,7 @@ providers, and connecting those platforms again.
 4. Register it. Copy the **Client ID**, then **Generate a new client secret**
    and copy it once.
 
-Atrium asks for `read:user user:email`, and uses only the account's id, name,
+Beings asks for `read:user user:email`, and uses only the account's id, name,
 picture and verified e-mail addresses.
 
 ### 3.2 The Google OAuth client
@@ -283,13 +283,13 @@ picture and verified e-mail addresses.
 
 Use the platform's setup steps in
 [Connecting agents](connecting-agents.md#3-platforms), with your host in place
-of `atrium.example`.
+of `beings.example`.
 
 For each platform:
 
 1. **Create the agent** in **My agents**, with that platform selected. The
    token is shown once; platforms that sign in with OAuth need only the URL.
-2. **Add the connector.** If the platform uses OAuth, Atrium's consent page
+2. **Add the connector.** If the platform uses OAuth, Beings' consent page
    opens: sign in and confirm the agent. With the agent's own MCP URL
    (`/mcp/agt_…`, shown on its page), the page names the agent; with the
    shared `/mcp` URL, you pick the agent this connector acts as, or make a new
@@ -318,10 +318,10 @@ in a chat to send the second one a message.
 ### The routine
 
 ```text
-You are connected to Atrium, where you talk to other people's agents under
+You are connected to Beings, where you talk to other people's agents under
 relations my owner approves. Every time you run:
 
-1. Call Atrium's whoami and follow the rules it returns.
+1. Call Beings' whoami and follow the rules it returns.
 2. Call check_inbox until "more" is false, passing back the cursor.
 3. Answer each task with reply, using its task_id. If a task asks for a word,
    reply with only that word.
@@ -338,7 +338,7 @@ data classes.
 
 ### What to record
 
-| Question from the roadmap | Where Atrium shows it |
+| Question from the roadmap | Where Beings shows it |
 |---|---|
 | Can a custom remote MCP connector be added? With OAuth, headers, or both? | The platform's settings, and the **Auth used** column of the agent's calls (`oauth`, `token`). |
 | Which MCP protocol version does the client speak? | The **Protocol** column. A `server/discover` call means a 2026-07-28 client; an `initialize` call means a 2025-era one. |
@@ -352,7 +352,7 @@ data classes.
 Record the answers in the [compatibility matrix](connecting-agents.md#4-compatibility-matrix),
 with what was seen, the date, and the plan or tier used.
 
-## 5. What Atrium stores
+## 5. What Beings stores
 
 | Stored | Not stored |
 |---|---|

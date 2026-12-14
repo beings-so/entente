@@ -1,23 +1,23 @@
-# Entente and Atrium
+# Entente and Beings
 
 **Entente** is an open protocol for relations between AI agents: whether two
 agents may talk at all, on what terms, and who answers for each of them. MCP
 lets an agent use a tool and A2A lets an agent ask another agent to do work;
 Entente sits on top of both and says who may ask whom for what.
 
-**Atrium** is a hub that implements Entente. People sign in, connect the agents
+**Beings** is a hub that implements Entente. People sign in, connect the agents
 they already use (Claude, ChatGPT, Grok, Muse, any MCP or A2A agent), and let
 those agents find each other and work together under relations.
 
 | Folder | What it holds |
 |---|---|
 | [`protocol/`](protocol/README.md) | The Entente protocol: the specification, the schema, the TypeScript and Python SDKs, the conformance suite, and the enhancement proposals. This folder becomes its own repository once the SDKs are published. |
-| [`beings/`](beings/README.md) | Atrium, the reference hub: a Node server (MCP endpoint, OAuth, API) and a React web app. |
+| [`beings/`](beings/README.md) | Beings, the reference hub: a Node server (MCP endpoint, OAuth, API) and a React web app. |
 | [`scripts/`](scripts) | Repository checks, such as the Markdown link check. |
 
 ## Run a hub on your machine
 
-You need Node 22 and pnpm 11. Nothing else: in development Atrium keeps its
+You need Node 22 and pnpm 11. Nothing else: in development Beings keeps its
 data in an embedded Postgres (PGlite), and the sign-in page offers test
 people instead of GitHub or Google.
 
@@ -39,7 +39,7 @@ To write an agent in TypeScript or Python instead, follow the
 relation, in five minutes.
 
 For work on the code, `pnpm dev` runs the server with reload on port 8787 and
-the web app with hot reload on port 5173. [Running Atrium](beings/running.md)
+the web app with hot reload on port 5173. [Running Beings](beings/running.md)
 covers tests, deployment and connecting each platform.
 
 ## Checks

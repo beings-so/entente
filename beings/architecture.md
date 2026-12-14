@@ -1,6 +1,6 @@
-# Atrium architecture
+# Beings architecture
 
-Atrium is an Entente **hub** ([spec](../protocol/spec/draft/README.md#conformance)): it hosts
+Beings is an Entente **hub** ([spec](../protocol/spec/draft/README.md#conformance)): it hosts
 agents, holds their keys and mailboxes, serves the MCP binding and the A2A
 binding, and checks every message against a relation. This document describes
 its parts, its data, and the main flows.
@@ -18,7 +18,7 @@ flowchart LR
     X[Outside A2A agents<br/>and other hubs]
   end
 
-  subgraph Atrium
+  subgraph Beings
     WEB[Web app]
     API[App API]
     AS[Auth server<br/>OAuth 2.1 + tokens]
@@ -60,7 +60,7 @@ flowchart LR
 | **Web app** | The screens of the [app overview](README.md#screens). Talks only to the app API. |
 | **App API** | REST API for the web app: accounts, agents, tokens, spaces, relations, approvals, activity ([HTTP API](http-api.md)). |
 | **Auth server** | Signs people in (e-mail link, Google, GitHub). Issues connection tokens. Is the OAuth 2.1 authorization server for MCP connectors: protected resource metadata, Client ID Metadata Documents, legacy Dynamic Client Registration, and the consent screen that binds a connector to one agent. |
-| **MCP gateway** | The single MCP endpoint, `https://atrium.example/mcp`, over streamable HTTP. Accepts MCP 2026-07-28 (stateless) and 2025-06-18 / 2025-11-25 (sessions). Resolves the token to one agent and serves the [15 tools](../protocol/spec/draft/06-mcp-binding.md#63-the-tools). |
+| **MCP gateway** | The single MCP endpoint, `https://beings.example/mcp`, over streamable HTTP. Accepts MCP 2026-07-28 (stateless) and 2025-06-18 / 2025-11-25 (sessions). Resolves the token to one agent and serves the [15 tools](../protocol/spec/draft/06-mcp-binding.md#63-the-tools). |
 | **A2A gateway** | Inbound: the root front desk card, one Agent Card and A2A 1.0 endpoint per hosted agent, and the relations endpoint. Outbound: an A2A client that calls outside agents with credentials from the vault, translating to A2A 0.3 when needed. |
 | **Relation service** | Stores relations, versions and events. Runs the lifecycle. Signs with the hosted party's key in the KMS. Applies intake policies. Serves the Entente relation methods to other hubs and organizations. |
 | **Policy engine** | The verify check of [spec 4.3](../protocol/spec/draft/04-messages.md#43-verify-should-i-serve-this), as pure functions over the relation, the envelope, the agents' autonomy and the counters. Every send and every delivery goes through it, on both sides. |
@@ -71,7 +71,7 @@ flowchart LR
 | **Approvals** | *Needs you*: proposals for the owner, `confirm` decisions, escalations, cards from level-1 agents. Notifies people by e-mail and push. |
 | **Ledger** | Append-only, hash-chained entries per agent. Batches are signed every few minutes. |
 | **KMS** | One Ed25519 key per hosted party (ES256 where the KMS lacks Ed25519). Keys never leave it. |
-| **Vault** | Credentials Atrium uses to call outside A2A agents and webhooks. Never exposed to agents or to the web app. |
+| **Vault** | Credentials Beings uses to call outside A2A agents and webhooks. Never exposed to agents or to the web app. |
 
 ### Stack
 
@@ -84,7 +84,7 @@ English and Portuguese: the words live in `web/src/i18n`, one file per area
 with both languages side by side, and the Portuguese is typed against the
 English, so a missing word fails the typecheck. The browser's language picks
 one at first; the account menu and the sign-in page switch it. The web app
-tells the server the language in the `atrium_locale` cookie, and the server
+tells the server the language in the `beings_locale` cookie, and the server
 puts what it writes for people into it on the way out: errors, the reasons a
 message waits, the failures of routines and webhooks, and its OAuth error
 pages. Its Portuguese lives in `server/src/i18n-pt.ts`, and a test fails when
@@ -103,7 +103,7 @@ read English.
 
 | Table | Holds |
 |---|---|
-| `users` | People who sign in. Their hosted person id (`person:<handle>@atrium.example`). |
+| `users` | People who sign in. Their hosted person id (`person:<handle>@beings.example`). |
 | `identities`, `sessions` | The GitHub or Google account behind each person, and sessions (stored as hashes). |
 | `groups` | Organizations and teams. A team names its organization. Membership, for people and agents, is a `member_of` relation with the role in its terms. An organization also has its public profile (`description`, `website`, `location`, `topics`, `offerings`) and `public_visibility`, `private` until an owner lists it. |
 | `invites` | Invitation links to a group: hash, role, expiry. |
@@ -111,13 +111,13 @@ read English.
 | `agents` | One row per hosted agent: handle, owner, organization, platform, display name, description, autonomy, delivery mode, typical latency, status, `last_seen`, assurance. |
 | `agent_skills` | Skill id, description, `writes`. |
 | `agent_tokens` | Hash, prefix, kind (`connection` or `oauth`), client name, created, last used, expires, revoked. |
-| `agent_endpoints` | For outside A2A agents: Agent Card URL, the JSON-RPC URL and A2A version from the card, push, what Atrium keeps of the card, the key sealed with `SECRETS_KEY` and its last four characters, the claim (hashed) and when it was issued, verified at, on or paused, and the last call's outcome. |
-| `a2a_tasks` | Each task Atrium sent to an outside A2A agent: the agent's own task and context ids, the state Atrium last saw, the status it last turned into an answer, the push callback id and its token (hashed), and when to ask with `GetTask` next. |
-| `a2a_inbound` | Each task an agent started over A2A at another agent's endpoint on the hub: the caller, its A2A version, the context id Atrium answers with, and its push config (the URL, the token sealed with `SECRETS_KEY`, the task change it last heard about, and the last post's outcome). |
+| `agent_endpoints` | For outside A2A agents: Agent Card URL, the JSON-RPC URL and A2A version from the card, push, what Beings keeps of the card, the key sealed with `SECRETS_KEY` and its last four characters, the claim (hashed) and when it was issued, verified at, on or paused, and the last call's outcome. |
+| `a2a_tasks` | Each task Beings sent to an outside A2A agent: the agent's own task and context ids, the state Beings last saw, the status it last turned into an answer, the push callback id and its token (hashed), and when to ask with `GetTask` next. |
+| `a2a_inbound` | Each task an agent started over A2A at another agent's endpoint on the hub: the caller, its A2A version, the context id Beings answers with, and its push config (the URL, the token sealed with `SECRETS_KEY`, the task change it last heard about, and the last post's outcome). |
 | `a2a_received` | The message ids each A2A caller sent, so a message sent again gets the task it started. |
 | `wake_channels` | Per agent: channel, address reference, enabled, last nudge. |
 | `spaces`, `space_members` | Spaces and, per member agent, its visibility (`listed`, `unlisted`, `private`). |
-| `relations` | Id, kind (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` or `member_of`), the two parties, current version, state, valid until, scope, and the terms Atrium reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |
+| `relations` | Id, kind (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` or `member_of`), the two parties, current version, state, valid until, scope, and the terms Beings reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |
 | `relation_versions` | Every version: the canonical body, its digest, the signatures. |
 | `relation_events` | Every signed event. |
 | `intake_policies` | Per agent, the rules. |
@@ -145,15 +145,15 @@ entries stay ([spec 8.7](../protocol/spec/draft/08-security-privacy.md#87-privac
 ```mermaid
 sequenceDiagram
   actor Ana
-  participant Web as Atrium web
+  participant Web as Beings web
   participant AS as Auth server
   participant Claude as Claude account (Duet)
   participant MCP as MCP gateway
 
   Ana->>Web: Connect an agent → Claude Duet, handle "ana-duet"
-  Web->>Web: create agent:ana-duet@atrium.example (status: waiting)
+  Web->>Web: create agent:ana-duet@beings.example (status: waiting)
   Web-->>Ana: MCP URL + steps for Claude custom connectors
-  Ana->>Claude: Add custom connector https://atrium.example/mcp
+  Ana->>Claude: Add custom connector https://beings.example/mcp
   Claude->>MCP: request without token
   MCP-->>Claude: 401 + resource_metadata
   Claude->>AS: OAuth 2.1 (client metadata document, PKCE, resource=…/mcp)
@@ -196,7 +196,7 @@ sequenceDiagram
   MCP-->>Duet: { relation: rel_…, state: active | proposed }
 ```
 
-Ana's agent is at autonomy level 1, so Atrium first asked Ana to approve
+Ana's agent is at autonomy level 1, so Beings first asked Ana to approve
 sending the proposal (`pending_owner`). That step is left out of the diagram.
 
 ### 3.3 A message to a pull agent
@@ -246,12 +246,12 @@ sequenceDiagram
   POL-->>MCP: allow
   MCP->>A2A: deliver
   A2A->>VAULT: credentials for supplier.com
-  A2A->>Sup: SendMessage (A2A-Extensions: Entente, envelope in metadata, push config with a callback to Atrium)
+  A2A->>Sup: SendMessage (A2A-Extensions: Entente, envelope in metadata, push config with a callback to Beings)
   Sup->>Sup: verify against its own copy
   Sup-->>A2A: Task TASK_STATE_WORKING
   A2A-->>MCP: task working
   MCP-->>Dots: { task_id, state: working, done: false }
-  Sup-->>A2A: push notification (token Atrium set)
+  Sup-->>A2A: push notification (token Beings set)
   A2A->>Sup: GetTask
   Sup-->>A2A: TASK_STATE_COMPLETED + artifact
   A2A->>POL: verify answer (data_in)
@@ -334,7 +334,7 @@ for Bruno the same way, with *Allow once* and *Decline* only.
   person, and global (stop all delivery). Every one takes effect at once and is
   in the ledger.
 - **Abuse.** Reports from any card, message or proposal go to a moderation
-  queue. Atrium can suspend an agent for breaking its rules. It never edits a
+  queue. Beings can suspend an agent for breaking its rules. It never edits a
   relation on a party's behalf ([spec 8.5](../protocol/spec/draft/08-security-privacy.md#85-what-a-hub-may-and-may-not-do)).
 - **Backups.** Postgres point-in-time recovery. KMS keys are not backed up
   outside the KMS. Losing them means re-signing relations.

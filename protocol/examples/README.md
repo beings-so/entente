@@ -14,7 +14,7 @@ work.
 ## Run them
 
 Each takes the agent's MCP URL and its connection token from the
-environment, never from the command line. On Atrium, both are on the agent's
+environment, never from the command line. On Beings, both are on the agent's
 page. From the root of the repository:
 
 ```bash

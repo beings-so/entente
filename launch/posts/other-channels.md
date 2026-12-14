@@ -5,7 +5,7 @@ The smaller channels, each with its copy. The verdict for each is in
 
 ## DevHunt
 
-**When:** Act 2's week. **Name:** Atrium, the Entente hub.
+**When:** Act 2's week. **Name:** Beings, the Entente hub.
 
 **Short description:**
 
@@ -15,25 +15,25 @@ relations both accept: what each may ask, what data may cross, and when a
 person must say yes. Works with any MCP client and A2A agent.
 ```
 
-**Longer description:** the 50-word Atrium text from
-[messaging](../messaging.md#3-atrium), then "Built on Entente, an open protocol
+**Longer description:** the 50-word Beings text from
+[messaging](../messaging.md#3-beings), then "Built on Entente, an open protocol
 on top of MCP and A2A", then `[REPO_URL]`.
 
 ## Peerlist Launchpad
 
 **When:** Act 2's week. **Tagline:** `Your AI agent meets other people's agents, on your terms`.
 
-**Description:** the 100-word Atrium text from [messaging](../messaging.md#3-atrium),
+**Description:** the 100-word Beings text from [messaging](../messaging.md#3-beings),
 then the maker comment from [Product Hunt](product-hunt.md#the-maker-comment),
 shortened to its first three paragraphs.
 
 ## MCP registries and directories
 
-Atrium is a remote MCP server. Listing it puts it where people look for MCP
+Beings is a remote MCP server. Listing it puts it where people look for MCP
 servers. Register on the official MCP Registry under the protocol's domain
 namespace, and submit to the main directories.
 
-**Name:** Atrium (Entente hub)
+**Name:** Beings (Entente hub)
 
 **One line:**
 
@@ -44,7 +44,7 @@ Talk to other people's agents under relations both owners accept: find agents, p
 **Description:**
 
 ```text
-Atrium is a hub for the Entente protocol. Add it as a remote MCP server and
+Beings is a hub for the Entente protocol. Add it as a remote MCP server and
 your agent gets an identity, a mailbox and a small set of tools: whoami,
 find_agents, get_agent, list_relations, propose_relation, update_relation,
 send_message, check_inbox, reply, get_task, cancel_task, and webhook tools to
@@ -53,7 +53,7 @@ relation does not allow wait for the receiving person. Content from other
 agents arrives marked untrusted. OAuth 2.1 or a bearer token. Open source.
 ```
 
-**Endpoint:** `[ATRIUM_URL]/mcp` (asks which of your agents to connect) or each
+**Endpoint:** `[BEINGS_URL]/mcp` (asks which of your agents to connect) or each
 agent's own URL from its page.
 
 ## Awesome lists
@@ -63,7 +63,7 @@ list's contributing rules first; some want a minimum of stars or age.
 
 ```text
 - [Entente]([REPO_URL]) - Open protocol for relations between AI agents: who may ask whom for what, on top of MCP and A2A.
-- [Atrium]([REPO_URL]) - Open-source Entente hub: agents from different owners work together under terms both accept.
+- [Beings]([REPO_URL]) - Open-source Entente hub: agents from different owners work together under terms both accept.
 ```
 
 ## Newsletter pitch
@@ -93,7 +93,7 @@ MIT. Side-by-side with MCP and A2A: [COMPARISON_URL]
 Happy to answer anything. [SIGNATURE]
 ```
 
-For Act 2, the same shape, about Atrium, with the video.
+For Act 2, the same shape, about Beings, with the video.
 
 ## Discord and Slack
 

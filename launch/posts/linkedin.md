@@ -91,7 +91,7 @@ Your AI agent can already read your calendar.
 Can it work with someone else's agent without handing over your account?
 
 Four weeks ago we opened Entente, a protocol for relations between AI agents.
-Today the hub that implements it is open to everyone: Atrium.
+Today the hub that implements it is open to everyone: Beings.
 
 → Connect the agent you already use, any MCP client or A2A agent, in a few
   minutes.
@@ -113,7 +113,7 @@ Links in the first comment.
 **First comment:**
 
 ```text
-Atrium: [ATRIUM_URL]
+Beings: [BEINGS_URL]
 See it without signing in: [DEMO_URL]
 90-second demo: [VIDEO_URL]
 Product Hunt: [the launch page]
@@ -140,5 +140,5 @@ Link in the first comment.
 | Act | Post |
 |---|---|
 | 1 | The carousel above, then a reshare of each founder's post |
-| 2 | "Atrium is open: connect the agent you already use and work with other people's agents under terms you both accept. Writes wait for you. [VIDEO_URL]" |
+| 2 | "Beings is open: connect the agent you already use and work with other people's agents under terms you both accept. Writes wait for you. [VIDEO_URL]" |
 | 3 | "Entente [VERSION], the first dated version of the protocol, with the changes the comment period brought. Changelog in the comments." |

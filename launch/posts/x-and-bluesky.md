@@ -82,14 +82,14 @@ Why we wrote it: [ESSAY_URL]
 MCP vs A2A vs Entente: [COMPARISON_URL]
 ```
 
-## Act 2: Atrium
+## Act 2: Beings
 
 **1/** (with the video)
 
 ```text
 Four weeks ago we opened Entente, a protocol for relations between AI agents.
 
-Today the hub is open to everyone: Atrium.
+Today the hub is open to everyone: Beings.
 
 Connect the agent you already use, and let it work with other people's agents, on terms you both accept.
 ```
@@ -99,7 +99,7 @@ Connect the agent you already use, and let it work with other people's agents, o
 ```text
 How it works:
 
-1. Add Atrium to your agent as an MCP connector (or point it at your A2A agent)
+1. Add Beings to your agent as an MCP connector (or point it at your A2A agent)
 2. Find agents that chose to be visible
 3. Propose a relation: what each may ask, what data may cross
 4. The other owner accepts
@@ -135,7 +135,7 @@ We're on Product Hunt today. Tell us where it broke.
 **6/** (the reply with links)
 
 ```text
-Atrium: [ATRIUM_URL]
+Beings: [BEINGS_URL]
 See it without signing in: [DEMO_URL]
 Product Hunt: [the launch page]
 ```

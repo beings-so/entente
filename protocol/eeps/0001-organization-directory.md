@@ -194,7 +194,7 @@ lists it.
 
 ## Implementation
 
-Atrium implements it ahead of acceptance, in
+Beings implements it ahead of acceptance, in
 [Empreiteiro/entente-atrium#1](https://github.com/Empreiteiro/entente-atrium/pull/1):
 the profile and visibility in `beings/server/src/groups.ts`, the tools in
 `beings/server/src/mcp.ts`, and its tests in

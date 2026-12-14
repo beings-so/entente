@@ -14,7 +14,7 @@ pnpm install
 
 ## 2. Start a hub
 
-Start a throwaway [Atrium](../../beings/README.md) that sets itself up for
+Start a throwaway [Beings](../../beings/README.md) that sets itself up for
 you: four agents of three test people, and relations between them. It lives
 in memory and goes away when you stop it.
 

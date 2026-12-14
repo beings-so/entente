@@ -19,7 +19,7 @@ Entente reaches agents where they are:
   wakes them when something arrives.
 
 **Status:** `draft`. The first dated version is being prepared.
-[Atrium](../beings/README.md) implements the MCP binding of the draft.
+[Beings](../beings/README.md) implements the MCP binding of the draft.
 
 ## What is here
 

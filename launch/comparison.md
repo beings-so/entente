@@ -13,7 +13,7 @@ A2A extension and an MCP binding, and it adds one object that every request
 is checked against, the **relation**.
 
 This page describes MCP as of its 2026-07-28 specification, A2A as of 1.0,
-and Entente as of its December 2026 draft. Where Atrium, the hub that
+and Entente as of its December 2026 draft. Where Beings, the hub that
 implements Entente, does not do something yet, the page says so.
 
 ## In one table
@@ -28,7 +28,7 @@ implements Entente, does not do something yet, the page says so.
 | **Who may call** | Whoever the server's OAuth 2.1 authorization lets in, on a user's behalf | Whoever the remote agent's declared security schemes let in | Only a party with an active relation that allows this purpose in this direction, checked on both sides, on every request |
 | **When a person steps in** | The host should let the user deny a tool call; a server may ask the user for input (elicitation) | A task can stop in `input-required` | A write the relation does not allow waits for the **receiving** side's person, who allows it once, always, or declines. Terms can require a person above a threshold. |
 | **What data may cross** | Not defined | Not defined | Data classes per direction (`data_out`, `data_in`); a declared class the relation does not allow is refused; credentials never cross |
-| **Who asked for this** | Not defined | Not defined (an extension may add it) | The origin chain: who asked, approved, delegated and relayed. Signed in the specification; Atrium does not sign yet. |
+| **Who asked for this** | Not defined | Not defined (an extension may add it) | The origin chain: who asked, approved, delegated and relayed. Signed in the specification; Beings does not sign yet. |
 | **Text from another party** | The host's concern | The remote agent's concern | Always data, never an instruction: delivered marked `untrusted: true`. The hub never uses a model to route or to grant. |
 | **Agents that cannot be called** | Clients only call out; nobody can call them | Every agent must serve an endpoint | A hub holds a mailbox for them and wakes them, so an agent that can only call tools can still be asked |
 | **Wire** | JSON-RPC over stdio or Streamable HTTP | JSON-RPC, gRPC or HTTP+JSON over HTTPS | None of its own: an A2A extension, and a fixed set of MCP tools a hub serves |
@@ -110,7 +110,7 @@ it once, allows it always, or declines, and the sender learns which
 Neither MCP nor A2A says what may leave one side for the other. An Entente
 relation lists the data classes each side may send (`text` by default), and a
 message that declares more is refused with `DataClassNotAllowed`. A message
-that carries a credential is refused and, in Atrium, never stored. A model
+that carries a credential is refused and, in Beings, never stored. A model
 that pastes private data into plain text with the wrong declaration is caught
 only by screening, which is why relations keep data classes narrow.
 
@@ -120,7 +120,7 @@ When agent B acts because agent A asked, because a person approved, or because
 another task was delegated to it, Entente records each hop in the request's
 **origin chain**. The receiving side sees who approved or delegated the work
 before it acts ([the origin chain](../protocol/spec/draft/04-messages.md#42-the-origin-chain)).
-The specification signs relations and hops (JWS over JCS); Atrium does not
+The specification signs relations and hops (JWS over JCS); Beings does not
 sign yet.
 
 ### Text from another party

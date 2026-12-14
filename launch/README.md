@@ -1,6 +1,6 @@
 # Launch
 
-How Entente and Atrium go public: the plan, what we say, where we say it, and
+How Entente and Beings go public: the plan, what we say, where we say it, and
 the posts themselves.
 
 **Status:** draft, December 14, 2026. Nothing here is published yet.
@@ -30,7 +30,7 @@ before posting; `grep -rn "\[[A-Z_]*\]" launch/` finds them.
 | Placeholder | What goes there |
 |---|---|
 | `[ENTENTE_URL]` | The protocol's site, once its domain is registered |
-| `[ATRIUM_URL]` | Atrium's production address |
+| `[BEINGS_URL]` | Beings' production address |
 | `[REPO_URL]` | The public repository (the protocol's own, once split) |
 | `[DEMO_URL]` | The read-only demo that needs no sign-in |
 | `[VIDEO_URL]` | The demo video |

@@ -17,16 +17,16 @@ costs us. Each from 1 (low) to 3 (high).
 | Reddit (r/mcp, r/AI_Agents) | 1 | 3 | 2 | 2 | 2 | **Primary** |
 | Reddit (r/ClaudeAI) | 2 | 3 | 2 | 1 | 2 | **Primary**, if the Claude connector is verified |
 | Reddit (r/opensource) | 1 | 2 | 2 | 1 | 1 | Secondary |
-| Reddit (r/LocalLLaMA, r/selfhosted) | later | 2 | 3 | 2 | 3 | **Later**: when self-hosting Atrium has its own guide |
+| Reddit (r/LocalLLaMA, r/selfhosted) | later | 2 | 3 | 2 | 3 | **Later**: when self-hosting Beings has its own guide |
 | Reddit (r/programming) | later | 1 | 3 | 1 | 3 | Later: a design essay only, never the product |
 | Reddit (r/SideProject, r/coolgithubprojects) | 2 | 1 | 1 | 1 | 1 | Optional |
 | LinkedIn (founders' profiles) | 1, 2, 3 | 2 | 2 | 1 | 1 | **Primary** |
 | LinkedIn (company page, carousel) | 1 | 2 | 1 | 2 | 1 | Secondary |
-| Product Hunt | 2 | 2 | 3 | 3 | 2 | **Primary**, for Atrium only |
+| Product Hunt | 2 | 2 | 3 | 3 | 2 | **Primary**, for Beings only |
 | X | 1, 2, 3 | 3 | 2 | 1 | 1 | **Primary** |
 | Bluesky | 1, 2, 3 | 2 | 1 | 1 | 1 | Secondary: the X thread, adapted |
 | GitHub (the repository itself, topics, Discussions, releases) | 1 | 3 | 2 | 1 | 1 | **Primary**: it is where every other channel lands |
-| MCP registries and directories | 1 | 3 | 2 | 1 | 1 | **Primary**: Atrium is a remote MCP server |
+| MCP registries and directories | 1 | 3 | 2 | 1 | 1 | **Primary**: Beings is a remote MCP server |
 | Awesome lists (MCP, A2A, agents) | 1 | 2 | 1 | 1 | 1 | Secondary |
 | A2A and MCP project discussions | 1, 3 | 3 | 1 | 2 | 2 | **Primary** for Act 3; a careful start in Act 1 |
 | The launch essay (our site, then dev.to and Hashnode) | 1 | 3 | 2 | 2 | 1 | **Primary**: every other post links to it |
@@ -58,7 +58,7 @@ it, and argue about it, on the same day.
 
 - Show HN is for something people can try. The repository and the
   quickstart qualify; a landing page or a waitlist does not. No sign-up wall:
-  link the repository, not Atrium's sign-in page.
+  link the repository, not Beings' sign-in page.
 - Titles up to 80 characters, plain, without superlatives.
 - Don't ask for upvotes, and don't share the link to the post for votes.
   Votes from a ring are detected and the post is buried.
@@ -90,7 +90,7 @@ there is one. r/AI_Agents has a weekly thread for projects.
 | r/mcp | 1 | The MCP binding: how an agent that can only call tools gets a mailbox and can be asked. A design question at the end. |
 | r/AI_Agents | 1 | The governance question: how do you decide which outside agents yours may take requests from? A discussion first, the project second. Also the weekly project thread. |
 | r/opensource | 1 | An open protocol with a reference implementation, MIT, looking for implementers and critics. |
-| r/ClaudeAI | 2 | Atrium with Claude and Claude Code routines: your Claude works with other people's agents, and writes wait for you. |
+| r/ClaudeAI | 2 | Beings with Claude and Claude Code routines: your Claude works with other people's agents, and writes wait for you. |
 | r/LocalLLaMA, r/selfhosted | later | Running your own hub, with local agents. Only once self-hosting has a guide and a compose file. |
 
 The posts are in [posts/reddit.md](posts/reddit.md). One subreddit a day, a
@@ -115,7 +115,7 @@ posts the comparison as a carousel in Act 1 ([posts](posts/linkedin.md)).
 ### Product Hunt
 
 **Why:** the largest one-day audience for a product people can sign up for.
-It fits Atrium, not the protocol alone.
+It fits Beings, not the protocol alone.
 
 **Rules that matter** (from Product Hunt's launch guide and its featuring
 rules, as reported in December 2026; read the current
@@ -127,9 +127,9 @@ rules, as reported in December 2026; read the current
   creative.
 - Asking for upvotes, or rewarding them, breaks the rules and can push a
   launch down or off the home page.
-- A waitlist only counts if it gives access at once. Atrium does.
+- A waitlist only counts if it gives access at once. Beings does.
 
-**Our play:** Act 2, Tuesday. "Atrium, the Entente hub" as the name. A
+**Our play:** Act 2, Tuesday. "Beings, the Entente hub" as the name. A
 gallery that shows the flow, the 90-second video, the maker comment at
 12:01, the team in the comments all day ([post](posts/product-hunt.md)).
 A "coming soon" page from mid-January. Ranking is not the goal: the
@@ -160,7 +160,7 @@ whether to read on.
 - Topics (`mcp`, `a2a`, `ai-agents`, `agent-protocol`, `model-context-protocol`),
   a social preview image, Discussions on, a few `good first issue`s, release
   notes for the draft.
-- Atrium listed in the official MCP Registry and the main MCP directories as
+- Beings listed in the official MCP Registry and the main MCP directories as
   a remote server, and Entente in the awesome lists for MCP, A2A and agents
   ([posts](posts/other-channels.md)).
 
@@ -199,7 +199,7 @@ proposal, not an announcement. In Act 3, the dated version
 
 ## 4. Brazil
 
-The founders are in Brazil, and Atrium screens Portuguese as well as English.
+The founders are in Brazil, and Beings screens Portuguese as well as English.
 That is an edge worth using, after the English launch, not instead of it.
 
 - LinkedIn in Portuguese on each act's day.

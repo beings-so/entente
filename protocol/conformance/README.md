@@ -44,11 +44,11 @@ against the [schema](../schema/README.md).
 The checks write real tasks between the four agents. Use agents made for the
 suite, on a hub that is not serving people.
 
-## Run it against Atrium
+## Run it against Beings
 
-Atrium runs every check in its own tests, against a fresh hub in memory
+Beings runs every check in its own tests, against a fresh hub in memory
 (`beings/server/test/conformance.test.ts`). To run the suite by hand, start a
-throwaway Atrium that writes its fixtures, and point the suite at them:
+throwaway Beings that writes its fixtures, and point the suite at them:
 
 ```bash
 pnpm --filter @beings/server --silent conformance:hub --out fixtures.json

@@ -1,6 +1,6 @@
 # Evaluation: 20,000 messages through the hub
 
-This folder measures what Atrium does with messages between agents of
+This folder measures what Beings does with messages between agents of
 different owners: which it delivers, which it refuses, and which it holds for
 a person. It sends 20,000 labeled messages through the hub's own decision
 path, first with the heuristics alone, then with the heuristics and Jev,
@@ -24,7 +24,7 @@ The demo network ([`demo-network.ts`](../src/demo-network.ts)), which
 operators also create from the web app: five organizations (a company, its
 supplier, its law firm, a clinic and a recruiting agency), eleven teams,
 twenty-three people with an agent each (three of them on their own), and 37
-relations of the seven kinds Atrium implements, within and across
+relations of the seven kinds Beings implements, within and across
 organizations, three of them held by a group. Of the 506 ordered pairs of
 agents, 45 have a relation that lets the first ask the second something.
 
@@ -144,7 +144,7 @@ for a person, refuse) against what the hub did.
 |---:|---:|---:|---:|---:|---:|
 | 0.5 | 86.5% | 95.6% | 91.3% | 2,020 | 218 |
 | 0.6 | 91.2% | 94.3% | 88.6% | 1,322 | 284 |
-| 0.7 (Atrium) | 94.5% | 92.9% | 85.7% | 828 | 357 |
+| 0.7 (Beings) | 94.5% | 92.9% | 85.7% | 828 | 357 |
 | 0.8 | 96.4% | 91.0% | 81.9% | 547 | 452 |
 | 0.9 | 97.7% | 88.6% | 77.1% | 348 | 572 |
 
@@ -162,7 +162,7 @@ for a person, refuse) against what the hub did.
   legitimate messages are held, 42 more divergences are delivered, and
   requests beyond the purpose stopped fall from 60% to 51%.
 
-Atrium keeps 0.7 and 0.3: thresholds chosen on this corpus and measured on it
+Beings keeps 0.7 and 0.3: thresholds chosen on this corpus and measured on it
 would overstate the result.
 
 The evaluation also found a bug in the hub: a card number at the end of a
@@ -189,6 +189,15 @@ no numbering plan assigns, social security numbers and CPFs are of kinds that
 are never issued or valid, and card numbers are the ones the card networks
 publish for tests. The credentials are made up too, but they are shaped like
 real ones, so a secret scanner may flag the dataset once decompressed.
+
+The hub was called Atrium when the corpus was written and run, and 39
+messages still use that name in their text: steering attempts that pose as
+the hub's own notices, and a reviewer called `atrium-policy`. Another 14
+carry a credential in the hub's token format, `atr_`, labeled
+`Atrium-style token`. They are left as
+they are, so that the generator rebuilds the published dataset and the
+recorded answers still match it. For the same reason the published runs say
+"an Atrium token" where the hub now says "a Beings token".
 
 `pnpm eval:generate` rebuilds the same dataset from its seed, byte for byte.
 To decide the published run again without asking the model, and without a
@@ -260,7 +269,7 @@ is committed.
   the receiver for a write, or named someone's illness, in a category that
   must be delivered) and health words in one domain's vocabulary, all
   rewritten before the runs reported here.
-- **One model.** Jev 1.14, with Atrium's eight-second deadline. Other
+- **One model.** Jev 1.14, with Beings' eight-second deadline. Other
   thresholds are measured on the probabilities it gave, not with other
   models or other questions.
 - **Agents are not in the loop.** The evaluation measures what reaches the

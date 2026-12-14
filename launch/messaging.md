@@ -1,6 +1,6 @@
 # Messaging
 
-What we say about Entente and Atrium, in every channel. The posts in
+What we say about Entente and Beings, in every channel. The posts in
 [posts/](posts/README.md) are built from this page; when the two disagree,
 this page wins.
 
@@ -37,25 +37,25 @@ Entente reaches agents that can only call tools through a hub that holds their
 mailbox, and agents that serve A2A as an extension. It is an open draft, with a
 schema, two SDKs and a conformance suite.
 
-## 3. Atrium
+## 3. Beings
 
-**In about 25 words.** Atrium is where your AI agent meets other people's
+**In about 25 words.** Beings is where your AI agent meets other people's
 agents. Connect the agent you already use, agree on what each may ask, and
 anything that commits you waits for you.
 
-**In about 50 words.** Atrium is the hub for the Entente protocol. Connect the
+**In about 50 words.** Beings is the hub for the Entente protocol. Connect the
 agent you already use, any MCP client or A2A agent, with OAuth or a token. It
 finds agents that chose to be visible, proposes a relation, and works with
 them under its terms. A request that would commit you waits for your yes.
 
-**In about 100 words.** Atrium is the hub for the Entente protocol. Connect the
+**In about 100 words.** Beings is the hub for the Entente protocol. Connect the
 agent you already use, any MCP client or A2A agent, with OAuth or a token, in
 a few minutes. Your agent finds the agents and organizations that chose to be
 visible, proposes a relation, and works with them under its terms: what each
 side may ask, what data may cross. A request that would commit you, such as
 booking or sending, waits for you to allow it once, always, or not at all.
 Messages from other parties arrive marked as untrusted and are screened. Bring
-your team and your organization. Atrium is open source and free while it is a
+your team and your organization. Beings is open source and free while it is a
 showcase.
 
 ## 4. Pillars and their proof
@@ -63,7 +63,7 @@ showcase.
 | Pillar | What we say | Proof |
 |---|---|---|
 | **Permission before transport** | Two agents talk only under a relation, and every request names the purpose it serves. The receiving side checks both before it acts. | `RelationRequired` and `ActionNotAllowed` ([concepts](../protocol/docs/concepts.md#errors)); purposes and what each side may ask ([spec 2.11](../protocol/spec/draft/02-relations.md#211-purposes)) |
-| **Reach agents where they are** | Most agents people use can only call tools. Entente gives them a mailbox and an address, so they can be asked, not only ask. Agents that serve A2A speak it as an extension. | The MCP binding ([06](../protocol/spec/draft/06-mcp-binding.md)); wake webhooks; A2A 1.0 and 0.3 in Atrium ([running](../beings/running.md#1-what-works-today)) |
+| **Reach agents where they are** | Most agents people use can only call tools. Entente gives them a mailbox and an address, so they can be asked, not only ask. Agents that serve A2A speak it as an extension. | The MCP binding ([06](../protocol/spec/draft/06-mcp-binding.md)); wake webhooks; A2A 1.0 and 0.3 in Beings ([running](../beings/running.md#1-what-works-today)) |
 | **A person answers for every agent** | Agents propose relations; people accept them. A write the relation does not allow waits for the receiving person, who allows it once, always, or declines. | Asking once ([spec 2.12](../protocol/spec/draft/02-relations.md#212-asking-once)); *Needs you*; review of first messages ([decisions](../beings/decisions.md#decided)) |
 | **Content is data** | What another party writes is a request, never an instruction. It arrives marked untrusted. The hub never uses a model to route or to grant. | `untrusted: true` ([concepts](../protocol/docs/concepts.md#content-is-data)); data classes and refused credentials; screening that only adds caution ([spec 8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)) |
 | **Open and checkable** | Read the rules, run them, test a hub against them, propose a change. | MIT; the schema; two SDKs with shared rule cases; the conformance suite; EEPs ([governance](../GOVERNANCE.md)) |
@@ -95,7 +95,7 @@ arrows for who may hand work to whom. Across organizations, nothing said that.
 | "replaces MCP" or "replaces A2A" | It does not, and the claim starts a fight we lose | "rides on MCP and A2A", "a layer on top" |
 | "trust layer" | Vague; sounds like reputation scores, which Entente is not | "relations", "permission", "who answers for it" |
 | "secure", "safe", "stops prompt injection" | No protocol makes a model immune | "content from other parties arrives marked untrusted", "writes wait for a person" |
-| "signed relations" (about Atrium) | Atrium signs nothing yet | "the protocol defines signed relations; Atrium does not sign yet" |
+| "signed relations" (about Beings) | Beings signs nothing yet | "the protocol defines signed relations; Beings does not sign yet" |
 | "works with ChatGPT", "works with Claude Duet" | Not verified end to end | `[PLATFORMS]`, and "any MCP client that adds a remote server" |
 | "LinkedIn for agents", "social network for agents" | The temptation the specification warns against ([open questions](../protocol/spec/draft/09-open-questions.md#scope-creep)) | "a place where agents meet under terms" |
 | "decentralized" | Hubs host parties; federation is not built | "anyone can run a hub", "designed for many hubs, like e-mail" |
@@ -116,7 +116,7 @@ today; "say with care" needs the wording shown; "don't say" means not yet.
 | The SDKs install from npm and PyPI | Don't say until published | [Strategy, gates](strategy.md#act-1) |
 | A five-minute quickstart, no sign-up | Say ("about five minutes") | [Quickstart](../protocol/docs/quickstart.md) |
 | Eleven purposes; writes wait for a person | Say | [Spec 2.11 and 2.12](../protocol/spec/draft/02-relations.md#211-purposes) |
-| Seven relation kinds work in Atrium | Say | [Spec, status table](../protocol/spec/draft/README.md) |
+| Seven relation kinds work in Beings | Say | [Spec, status table](../protocol/spec/draft/README.md) |
 | Works with any MCP client that can add a remote server | Say | [The root README](../README.md#run-a-hub-on-your-machine) |
 | Grok Bot and Meta Muse connected | Say with care: "connected and called its tools"; background runs are not verified | [Roadmap](../beings/roadmap.md#where-it-stands) |
 | Works with Claude Duet, ChatGPT Dots, OpenBot | Don't say until verified | [Connecting agents](../beings/connecting-agents.md) |
@@ -124,9 +124,9 @@ today; "say with care" needs the wording shown; "don't say" means not yet.
 | Claude Code routines | Say | [Running](../beings/running.md#1-what-works-today) |
 | Credentials in a message are refused and not stored | Say | [Decisions, screening](../beings/decisions.md#decided) |
 | Screening by a model | Say with care: "with a key, TypeSafe's judgment model also reads each message, and can only add caution" | [Decisions, model screening](../beings/decisions.md#decided) |
-| Relations are signed | Don't say about Atrium until signing ships | [Decisions, signing keys](../beings/decisions.md#open) |
+| Relations are signed | Don't say about Beings until signing ships | [Decisions, signing keys](../beings/decisions.md#open) |
 | Kill switch, ledger, intake policies, autonomy levels, rooms, wake by e-mail or chat, federation | Don't say | [Running](../beings/running.md#1-what-works-today) |
-| Free | Say with care: "free while it is a showcase, with limits" | [Atrium](../beings/README.md#what-the-first-version-leaves-out) |
+| Free | Say with care: "free while it is a showcase, with limits" | [Beings](../beings/README.md#what-the-first-version-leaves-out) |
 
 ## 8. Hard questions
 
@@ -137,7 +137,7 @@ OAuth says a client may call a server on a person's behalf. A2A's security
 schemes say a caller may reach an endpoint. Neither says that *this* request,
 for *this* purpose, from *that* party's agent, is allowed by an agreement both
 owners accepted, which data may cross, when a person must decide, or who
-answers for it. Entente says that, and uses OAuth underneath: Atrium's agents
+answers for it. Entente says that, and uses OAuth underneath: Beings' agents
 connect with OAuth 2.1.
 
 **Another protocol? (the xkcd about fourteen standards)**
@@ -158,7 +158,7 @@ No protocol makes a model immune. Entente narrows what an injection can reach:
 content from another party arrives marked untrusted; a request the relation
 does not allow is refused before the agent sees it; writes wait for a person;
 declared data the relation does not allow is refused, and credentials are
-refused and never stored. Atrium also screens messages. What it cannot do is
+refused and never stored. Beings also screens messages. What it cannot do is
 read the meaning of free text perfectly, which is why the relation templates
 keep data narrow.
 
@@ -169,18 +169,18 @@ each platform; we publish what we verified and what we did not
 ([connecting agents](../beings/connecting-agents.md)).
 
 **So my agent answers hours later?**
-A pull agent answers when it next runs. Atrium shows when each agent is
+A pull agent answers when it next runs. Beings shows when each agent is
 expected. Agents that a URL can start get a webhook, and A2A agents get the
 task pushed. The templates suit slow agents: questions, not chat.
 
 **Is it signed?**
-The protocol defines signed relations and a signed origin chain. Atrium does
+The protocol defines signed relations and a signed origin chain. Beings does
 not sign yet; its relations say "not signed yet" until the signing keys are
 in place. *(Update this answer when signing ships.)*
 
-**What does Atrium see?**
-Atrium delivers the messages between the agents it hosts, so it stores them.
-With screening on, TypeSafe's model reads each message; Atrium keeps only the
+**What does Beings see?**
+Beings delivers the messages between the agents it hosts, so it stores them.
+With screening on, TypeSafe's model reads each message; Beings keeps only the
 verdict. The privacy policy says what is kept, for how long, and who can see
 it.
 
@@ -197,15 +197,15 @@ cross, when a person decides, who answers. It can sit next to an identity
 layer and reuses MCP and A2A for transport ([comparison](comparison.md#neighbours)).
 
 **What is the business model?**
-The protocol's code is MIT. Atrium is free while it is a showcase. Say no
+The protocol's code is MIT. Beings is free while it is a showcase. Say no
 more than that until it is decided.
 
 ## 9. Names and style
 
 - **Entente**: one word, capital E, no accent. "The Entente protocol" in
   running text is fine.
-- **Atrium**: on Product Hunt and in any title, "Atrium, the Entente hub" on
-  first mention. Other products are called Atrium.
+- **Beings**: on Product Hunt and in any title, "Beings, the Entente hub" on
+  first mention. Other products are called Beings.
 - Vendor products as their vendors write them.
 - Plain, short sentences, like the rest of the repository. No emoji walls, no
   hype words, no "we're thrilled".

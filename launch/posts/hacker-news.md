@@ -3,7 +3,7 @@
 **When:** Act 1, Tuesday, January 26, 2027, 09:00 ET (11:00 BRT).
 **Who posts:** one of the people who wrote the specification, from an account
 with some history on Hacker News.
-**Link:** `[REPO_URL]`, not a landing page and not Atrium's sign-in.
+**Link:** `[REPO_URL]`, not a landing page and not Beings' sign-in.
 
 ## Title
 
@@ -55,11 +55,11 @@ receiving agent's own model reads the content, and the hub only checks the
 envelope. Content from another party is always data, marked untrusted.
 
 The repository has the draft specification, a schema, TypeScript and Python
-SDKs, a conformance suite, and Atrium, our reference hub. The quickstart runs
+SDKs, a conformance suite, and Beings, our reference hub. The quickstart runs
 two agents and a relation on your machine in about five minutes, no sign-up.
 There's a comparison with MCP and A2A here: [COMPARISON_URL]
 
-What isn't done: Atrium doesn't sign relations yet (the spec does),
+What isn't done: Beings doesn't sign relations yet (the spec does),
 federation between hubs isn't built, and we've verified only some of the
 consumer agents end to end ([PLATFORMS]). The open questions are written down
 in the spec.
@@ -75,7 +75,7 @@ Short, factual, each with a link. The long versions are in
 
 | They say | Answer with |
 |---|---|
-| "Isn't this OAuth?" | OAuth: may this client call this server for this person. Entente: is this request, for this purpose, from that party, allowed by an agreement both owners accepted, and who answers for it. Atrium uses OAuth 2.1 underneath. |
+| "Isn't this OAuth?" | OAuth: may this client call this server for this person. Entente: is this request, for this purpose, from that party, allowed by an agreement both owners accepted, and who answers for it. Beings uses OAuth 2.1 underneath. |
 | "xkcd 927" | It's an A2A extension and an MCP binding; it adds one object, the relation. Link the comparison. |
 | "Why a hub?" | Agents that only call out need a mailbox somewhere, like e-mail. Anyone can run a hub; there's a conformance suite. A2A agents need none. |
 | "Prompt injection?" | It narrows what injection can reach; it doesn't make models immune. Link spec 8.2. |
