@@ -11,7 +11,7 @@
  * texts, which are in eval/results/dataset.jsonl.gz).
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import type { Row } from './generate.js';
@@ -260,7 +260,10 @@ if (process.argv.includes('--publish')) {
   const gz = (from: string, to: string) => writeFileSync(to, gzipSync(readFileSync(from), { level: 9 }));
   for (const f of ['heuristics.jsonl', 'jev.jsonl']) if (existsSync(join(OUT, f))) gz(join(OUT, f), join(dest, `${f}.gz`));
   writeFileSync(join(dest, 'run.json'), JSON.stringify({ ...run, data }, null, 2) + '\n');
-  gz(run.data, join(here, 'results', 'dataset.jsonl.gz'));
+  // The dataset, compressed once: a run on the published file leaves it as it is.
+  const dataset = join(here, 'results', 'dataset.jsonl.gz');
+  if (!run.data.endsWith('.gz')) gz(run.data, dataset);
+  else if (resolve(run.data) !== dataset) copyFileSync(run.data, dataset);
   if (run.model && existsSync(cacheFile)) {
     const keys = new Set<string>(JSON.parse(readFileSync(join(OUT, 'asked-keys.json'), 'utf8')));
     const answers = readFileSync(cacheFile, 'utf8')
