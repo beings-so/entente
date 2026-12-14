@@ -1,4 +1,4 @@
-import express, { type Router } from 'express';
+import express, { type RequestHandler, type Router } from 'express';
 import type { IncomingHttpHeaders } from 'node:http';
 import { ENTENTE_VERSION, ERROR_CODES } from '@entente/sdk';
 import type { Db } from './db.js';
@@ -11,6 +11,7 @@ import { MAX_TEXT, UNDELIVERED_CODES, type Messages, type Task } from './message
 import { newId, type Sealer } from './secrets.js';
 import type { Agent, Store } from './store.js';
 import { envelopeOf } from './envelope.js';
+import { A2aRelations, RELATION_METHODS } from './a2a-relations.js';
 import { A2A_ERRORS, ENTENTE_URI, RpcError, SERVED, activated, pushOut, readPushConfig, resultOut, taskOut, textOf, type A2aVersion, type MessageOut, type PushConfig } from './a2a-wire.js';
 
 /**
@@ -67,6 +68,7 @@ const ENTENTE_ERRORS: Record<string, keyof typeof ERROR_CODES> = {
 export class A2aInbound {
   private readonly timer: NodeJS.Timeout;
   private readonly retryMs: number[];
+  private readonly relationMethods: A2aRelations;
   private running = false;
   private again = false;
   private closed = false;
@@ -80,6 +82,7 @@ export class A2aInbound {
     private readonly publicUrl: URL,
     private readonly options: InboundOptions,
   ) {
+    this.relationMethods = new A2aRelations(parties, relations);
     this.retryMs = options.retryMs ?? [10_000, 60_000, 300_000];
     this.timer = setInterval(() => this.kick(), options.intervalMs ?? 5_000);
     this.timer.unref?.();
@@ -109,6 +112,11 @@ export class A2aInbound {
   /** The A2A endpoint of a hosted agent. */
   endpointOf(agent: Agent): string {
     return new URL(`/a/${encodeURIComponent(agent.handle)}/a2a`, this.publicUrl).href;
+  }
+
+  /** A hosted agent's relations endpoint (spec 05, 5.1). Its A2A endpoint takes the same methods. */
+  relationsEndpointOf(agent: Agent): string {
+    return new URL(`/a/${encodeURIComponent(agent.handle)}/relations`, this.publicUrl).href;
   }
 
   /** Where a hosted agent's Agent Card is served. */
@@ -141,9 +149,9 @@ export class A2aInbound {
         extensions: [
           {
             uri: ENTENTE_URI,
-            description: 'Serves only callers with an active relation. Every message carries an Entente envelope that names its purpose.',
+            description: 'Serves only callers with an active relation, and accepts relation proposals. Every message carries an Entente envelope that names its purpose.',
             required: true,
-            params: { party: party?.id ?? null, hub: host, front_desk: false, purposes: PURPOSES },
+            params: { party: party?.id ?? null, hub: host, relations_endpoint: this.relationsEndpointOf(agent), front_desk: false, purposes: PURPOSES },
           },
         ],
       },
@@ -170,17 +178,20 @@ export class A2aInbound {
     const method = typeof req?.method === 'string' ? req.method : null;
     const fail = (e: RpcError) => ({ body: { jsonrpc: '2.0', id, error: { code: e.code, message: e.message, ...(e.data ? { data: e.data } : {}) } }, method });
     if (!req || req.jsonrpc !== '2.0' || !method) return fail(new RpcError(-32600, 'Invalid request: send one JSON-RPC 2.0 call.'));
-    const served = Object.hasOwn(SERVED, method) ? SERVED[method] : undefined;
-    if (!served) return fail(new RpcError(-32601, `Method not found: ${method.slice(0, 80)}.`));
+    // The relation methods of spec 04, 4.4, or A2A's own.
+    const relational = RELATION_METHODS.has(method);
+    const served = !relational && Object.hasOwn(SERVED, method) ? SERVED[method] : undefined;
+    if (!relational && !served) return fail(new RpcError(-32601, `Method not found: ${method.slice(0, 80)}.`));
     if (!activated(headers)) {
       return fail(new RpcError(A2A_ERRORS.extensionRequired, `This agent serves only Entente callers: list ${ENTENTE_URI} in the A2A-Extensions header.`, { uri: ENTENTE_URI }));
     }
+    const params = record(req.params) ?? {};
     try {
-      const result = await this.dispatch(served.op, caller, agent, served.version, record(req.params) ?? {});
+      const result = served ? await this.dispatch(served.op, caller, agent, served.version, params) : await this.relationMethods.call(method, (await this.store.getAgent(caller.slice(6)))!, agent, params);
       return { body: { jsonrpc: '2.0', id, result }, method };
     } catch (err) {
       if (err instanceof RpcError) return fail(err);
-      if (err instanceof RelationError) return fail(rpcErrorOf(err, served.op));
+      if (err instanceof RelationError) return fail(rpcErrorOf(err, served?.op ?? 'relation'));
       throw err;
     }
   }
@@ -503,7 +514,8 @@ export function a2aInboundRouter(inbound: A2aInbound, store: Store): Router {
     res.set('Cache-Control', 'no-cache').json(await inbound.card(agent));
   });
 
-  router.post('/a/:handle/a2a', express.raw({ type: () => true, limit: '1mb' }), async (req, res) => {
+  // The relations endpoint and the A2A endpoint take the same methods (spec 05, 5.1).
+  const serve: RequestHandler<{ handle: string }> = async (req, res) => {
     const caller = await callerOf(req.headers.authorization);
     if (!caller || caller === 'invalid') {
       return void res
@@ -519,7 +531,10 @@ export function a2aInboundRouter(inbound: A2aInbound, store: Store): Router {
     res.locals.entente = activated(req.headers);
     res.locals.rpcError = (body.error as { code?: number } | undefined)?.code ?? null;
     res.json(body);
-  });
+  };
+  const raw = express.raw({ type: () => true, limit: '1mb' });
+  router.post('/a/:handle/a2a', raw, serve);
+  router.post('/a/:handle/relations', raw, serve);
 
   return router;
 }
