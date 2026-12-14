@@ -102,3 +102,169 @@ export function cardAddress(url: URL): URL {
   if (url.pathname === '/' || url.pathname === '') return new URL('/.well-known/agent-card.json', url);
   return url;
 }
+
+// ---- calls ----------------------------------------------------------------------
+
+/** The JSON-RPC methods Atrium calls, by version. */
+export const METHODS = {
+  '1.0': { send: 'SendMessage', get: 'GetTask', cancel: 'CancelTask' },
+  '0.3': { send: 'message/send', get: 'tasks/get', cancel: 'tasks/cancel' },
+} as const satisfies Record<A2aVersion, Record<string, string>>;
+
+/** The headers of a call: the version, and the Entente extension, activated (spec 05, 5.2). */
+export function callHeaders(version: A2aVersion): Record<string, string> {
+  return version === '1.0'
+    ? { 'content-type': 'application/json', accept: 'application/json', 'a2a-version': '1.0', 'a2a-extensions': ENTENTE_URI }
+    : { 'content-type': 'application/json', accept: 'application/json', 'x-a2a-extensions': ENTENTE_URI };
+}
+
+export interface Outgoing {
+  messageId: string;
+  text: string;
+  /** The Entente envelope, carried in the message's metadata (spec 05, 5.3). */
+  envelope: Record<string, unknown>;
+  /** The conversation the agent gave, once it gave one. */
+  contextId?: string | null;
+  /** The agent's task this message continues, while that task is not over. */
+  taskId?: string | null;
+  /** The agent's earlier task, when this message starts a new one in the same conversation. */
+  referenceTaskId?: string | null;
+  /** Where the agent posts changes to the task, and the token it sends. Only for a new task. */
+  push?: { url: string; token: string } | null;
+}
+
+/**
+ * The params of a send. Atrium asks for the task back at once, without
+ * waiting for it to finish: answers come later, by push or by GetTask.
+ */
+export function sendParams(version: A2aVersion, out: Outgoing): Record<string, unknown> {
+  const v1 = version === '1.0';
+  const message: Record<string, unknown> = {
+    messageId: out.messageId,
+    role: v1 ? 'ROLE_USER' : 'user',
+    parts: [v1 ? { text: out.text } : { kind: 'text', text: out.text }],
+    ...(v1 ? {} : { kind: 'message' }),
+    ...(out.contextId ? { contextId: out.contextId } : {}),
+    ...(out.taskId ? { taskId: out.taskId } : {}),
+    ...(out.referenceTaskId ? { referenceTaskIds: [out.referenceTaskId] } : {}),
+    extensions: [ENTENTE_URI],
+    metadata: { [ENTENTE_URI]: out.envelope },
+  };
+  const push = out.push
+    ? v1
+      ? { taskPushNotificationConfig: { url: out.push.url, token: out.push.token, authentication: { scheme: 'Bearer', credentials: out.push.token } } }
+      : { pushNotificationConfig: { url: out.push.url, token: out.push.token, authentication: { schemes: ['Bearer'], credentials: out.push.token } } }
+    : {};
+  return { message, configuration: { ...(v1 ? { returnImmediately: true } : { blocking: false }), ...push } };
+}
+
+// ---- answers ----------------------------------------------------------------------
+
+export type RemoteState = 'submitted' | 'working' | 'input_required' | 'auth_required' | 'completed' | 'failed' | 'canceled' | 'rejected' | 'unknown';
+
+/** States a task does not leave (A2A: terminal). */
+export const TERMINAL: readonly RemoteState[] = ['completed', 'failed', 'canceled', 'rejected'];
+/** States where the agent waits for the sender. */
+export const INTERRUPTED: readonly RemoteState[] = ['input_required', 'auth_required'];
+
+/** `TASK_STATE_INPUT_REQUIRED` (1.0) and `input-required` (0.3) are both `input_required`. */
+export function readState(input: unknown): RemoteState {
+  const s = typeof input === 'string' ? input.toLowerCase().replace(/^task_state_/, '').replace(/-/g, '_') : '';
+  return (['submitted', 'working', 'input_required', 'auth_required', 'completed', 'failed', 'canceled', 'rejected'] as const).find((x) => x === s) ?? (s === 'cancelled' ? 'canceled' : 'unknown');
+}
+
+export interface RemoteMessage {
+  messageId: string | null;
+  contextId: string | null;
+  taskId: string | null;
+  role: 'user' | 'agent' | null;
+  text: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface RemoteTask {
+  id: string;
+  contextId: string | null;
+  state: RemoteState;
+  /** The status's message, the agent's words about where the task stands. */
+  status: RemoteMessage | null;
+  /** When the status was set, if the agent says. */
+  statusAt: string | null;
+  /** The text of the task's artifacts, its results. */
+  artifacts: string[];
+  metadata: Record<string, unknown>;
+}
+
+/** The text of a message's parts. Data is shown as JSON; a file by its name, type and address, never its bytes. */
+export function textOf(parts: unknown): string {
+  if (!Array.isArray(parts)) return '';
+  const out: string[] = [];
+  for (const raw of parts) {
+    const part = record(raw);
+    if (!part) continue;
+    const kind = typeof part.kind === 'string' ? part.kind : null;
+    if (typeof part.text === 'string' && (!kind || kind === 'text')) out.push(part.text);
+    else if ('data' in part && (!kind || kind === 'data')) out.push(JSON.stringify(part.data, null, 2));
+    else {
+      const file = record(part.file) ?? part;
+      const name = text(file.filename ?? file.name, 200);
+      const type = text(file.mediaType ?? file.mimeType, 100);
+      const url = text(file.url ?? file.uri, 1000);
+      if (name || type || url) out.push(`[file${name ? ` ${name}` : ''}${type ? ` (${type})` : ''}${url ? ` ${url}` : ''}]`);
+    }
+  }
+  return out.join('\n\n').trim();
+}
+
+export function readMessage(input: unknown): RemoteMessage | null {
+  const m = record(input);
+  if (!m || !Array.isArray(m.parts)) return null;
+  const role = typeof m.role === 'string' ? m.role.toLowerCase().replace(/^role_/, '') : '';
+  return {
+    messageId: typeof m.messageId === 'string' ? m.messageId : null,
+    contextId: typeof m.contextId === 'string' ? m.contextId : null,
+    taskId: typeof m.taskId === 'string' ? m.taskId : null,
+    role: role === 'user' || role === 'agent' ? role : null,
+    text: textOf(m.parts),
+    metadata: record(m.metadata) ?? {},
+  };
+}
+
+export function readTask(input: unknown): RemoteTask | null {
+  const t = record(input);
+  const status = record(t?.status);
+  if (!t || typeof t.id !== 'string' || !status) return null;
+  return {
+    id: t.id,
+    contextId: typeof t.contextId === 'string' ? t.contextId : null,
+    state: readState(status.state),
+    status: readMessage(status.message),
+    statusAt: typeof status.timestamp === 'string' ? status.timestamp : null,
+    artifacts: (Array.isArray(t.artifacts) ? t.artifacts : []).map((a) => textOf(record(a)?.parts)).filter(Boolean),
+    metadata: record(t.metadata) ?? {},
+  };
+}
+
+/**
+ * The result of a send: a task (1.0 wraps it as `{task}`; 0.3 gives it with
+ * `kind: "task"`), or a message the agent answered with at once.
+ */
+export function readResult(input: unknown): { task: RemoteTask } | { message: RemoteMessage } | null {
+  const r = record(input);
+  if (!r) return null;
+  if (record(r.task)) return wrap(readTask(r.task), readMessage(null));
+  if (record(r.message)) return wrap(null, readMessage(r.message));
+  if (r.kind === 'message' || (!('status' in r) && Array.isArray(r.parts))) return wrap(null, readMessage(r));
+  return wrap(readTask(r), null);
+}
+
+const wrap = (task: RemoteTask | null, message: RemoteMessage | null) => (task ? { task } : message ? { message } : null);
+
+/** What an answer's Entente envelope says, if the agent speaks Entente: its decision and data classes. */
+export function ententeOf(...sources: Record<string, unknown>[]): { decision: string | null; data_classes: string[] | null } {
+  for (const metadata of sources) {
+    const env = record(metadata[ENTENTE_URI]);
+    if (env) return { decision: typeof env.decision === 'string' ? env.decision : null, data_classes: Array.isArray(env.data_classes) ? strings(env.data_classes) : null };
+  }
+  return { decision: null, data_classes: null };
+}

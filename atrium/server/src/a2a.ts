@@ -1,9 +1,29 @@
+import { ENTENTE_VERSION } from '@entente/sdk';
 import type { Db } from './db.js';
 import { RelationError } from './errors.js';
-import { newId, sha256, type Sealer } from './secrets.js';
+import { newId, newToken, safeEqual, sha256, type Sealer } from './secrets.js';
 import { checkPublicUrl, request, Unreachable } from './net.js';
-import { readCredentials, type AuthType } from './credentials.js';
-import { cardAddress, readCard, type A2aVersion, type CardInfo, type Skill } from './a2a-wire.js';
+import { credentialHeaders, readCredentials, type AuthType } from './credentials.js';
+import type { Parties } from './parties.js';
+import type { Relations } from './relations.js';
+import type { Message, Messages, ReplyState, Task } from './messages.js';
+import {
+  METHODS,
+  TERMINAL,
+  callHeaders,
+  cardAddress,
+  ententeOf,
+  readCard,
+  readResult,
+  readTask,
+  sendParams,
+  type A2aVersion,
+  type CardInfo,
+  type RemoteMessage,
+  type RemoteState,
+  type RemoteTask,
+  type Skill,
+} from './a2a-wire.js';
 
 /**
  * Outside A2A agents (spec 05; connecting-agents.md, 3.7). An agent that
@@ -15,6 +35,15 @@ import { cardAddress, readCard, type A2aVersion, type CardInfo, type Skill } fro
  * gives a one-time code, the owner puts `<hub host>:<code>` in the card's
  * `hub_claims` (in the Entente extension's params, or in the card's
  * `metadata`), and Atrium reads the card again.
+ *
+ * Delivery: the mailbox is the queue. A task for a verified agent is sent
+ * with SendMessage, its Entente envelope in the message's metadata, and the
+ * item counts as delivered once the agent took it; failed sends are tried
+ * again, then the task ends undelivered. Atrium asks for the agent's task
+ * back at once and follows it: by push notification when the card offers
+ * them, and by GetTask on a widening schedule. When the agent's task needs
+ * input, finishes, fails or is rejected, its words become the answer, through
+ * the same checks as any agent's `reply`.
  */
 
 export interface EndpointView {
@@ -51,8 +80,56 @@ export interface A2aOptions {
   allowPrivate: boolean;
   /** Seals keys at rest. Without it, an endpoint can be saved only without a key. */
   sealer?: Sealer;
+  /** Where agents post push notifications: this hub's public URL. */
+  publicUrl: URL;
   timeoutMs?: number;
+  /** How often Atrium looks for work: tasks to send, agents' tasks to ask about. */
+  intervalMs?: number;
+  /** Waits before each new try of a send that failed for a reason that may pass. */
+  retryMs?: number[];
+  /** Waits between GetTask calls on one task; the last repeats. */
+  pollMs?: number[];
+  /** How long Atrium follows an agent's task before it gives up on it (spec 03, 3.4: 72 hours). */
+  deadlineMs?: number;
 }
+
+/** One task delivered over A2A (the a2a_tasks table). */
+interface Link {
+  task_id: string;
+  agent_id: string;
+  remote_task_id: string | null;
+  context_id: string | null;
+  remote_state: RemoteState | null;
+  answered: string | null;
+  callback_id: string;
+  callback_hash: string | null;
+  polls: number;
+  next_poll_at: Date | null;
+  sent_at: Date | null;
+}
+
+/** The outcome of one call: the result, or why there is none and whether trying again may help. */
+type CallOutcome = { ok: true; result: unknown } | { ok: false; retry: boolean; error: string; rpcCode?: number };
+
+/** The answer state for each state of the agent's task. */
+const REPLY_FOR: Partial<Record<RemoteState, ReplyState>> = {
+  completed: 'completed',
+  input_required: 'input_required',
+  auth_required: 'input_required',
+  failed: 'failed',
+  canceled: 'failed',
+  rejected: 'rejected',
+};
+
+/** What to say when the agent ends in a state without words. */
+const SILENT: Partial<Record<RemoteState, string>> = {
+  completed: '[The agent finished the task without a text answer.]',
+  input_required: '[The agent needs more from you to go on.]',
+  auth_required: '[The agent needs credentials to go on.]',
+  failed: '[The agent could not do the task.]',
+  canceled: '[The agent canceled the task.]',
+  rejected: '[The agent rejected the task.]',
+};
 
 /** Checks an Agent Card or A2A URL as the owner typed it, or as a card gives it. */
 export function checkAgentUrl(input: unknown, allowPrivate: boolean): URL {
@@ -65,16 +142,34 @@ export function checkAgentUrl(input: unknown, allowPrivate: boolean): URL {
 
 export class A2aAgents {
   private readonly sealer?: Sealer;
+  /** This hub's host, which a claim names: `<host>:<code>`. */
+  private readonly host: string;
   private readonly timeoutMs: number;
+  private readonly retryMs: number[];
+  private readonly pollMs: number[];
+  private readonly deadlineMs: number;
+  private readonly timer: NodeJS.Timeout;
+  /** Sends that failed for a reason that may pass: tries so far, and when to try again. */
+  private readonly backoff = new Map<string, { tries: number; at: number }>();
+  private running = false;
+  private again = false;
+  private closed = false;
 
   constructor(
     private readonly db: Db,
-    /** This hub's host, which a claim names: `<host>:<code>`. */
-    private readonly host: string,
+    private readonly parties: Parties,
+    private readonly messages: Messages,
+    private readonly relations: Relations,
     private readonly options: A2aOptions,
   ) {
     this.sealer = options.sealer;
+    this.host = parties.host;
     this.timeoutMs = options.timeoutMs ?? 15_000;
+    this.retryMs = options.retryMs ?? [5_000, 30_000, 120_000, 600_000];
+    this.pollMs = options.pollMs ?? [2_000, 5_000, 15_000, 30_000, 60_000, 120_000, 300_000, 600_000];
+    this.deadlineMs = options.deadlineMs ?? 72 * 3600_000;
+    this.timer = setInterval(() => this.kick(), options.intervalMs ?? 5_000);
+    this.timer.unref?.();
   }
 
   // ---- the endpoint ----------------------------------------------------------------
@@ -204,6 +299,8 @@ export class A2aAgents {
        where agent_id = $1 returning *`,
       [agentId, card.url, card.version, card.push, JSON.stringify(cardView(card))],
     );
+    // Tasks that waited for the proof go now.
+    this.kick();
     return this.view(saved!);
   }
 
@@ -224,13 +321,392 @@ export class A2aAgents {
   async setEnabled(agentId: string, enabled: boolean): Promise<EndpointView> {
     const [row] = await this.db.query<EndpointRow>('update agent_endpoints set enabled = $2, updated_at = now() where agent_id = $1 returning *', [agentId, enabled]);
     if (!row) throw new RelationError('not_found', 'This agent has no A2A endpoint.', 404);
+    if (enabled) this.kick();
     return this.view(row);
   }
 
   async remove(agentId: string): Promise<boolean> {
     const rows = await this.db.query('delete from agent_endpoints where agent_id = $1 returning agent_id', [agentId]);
+    // Its tasks stay where they are; Atrium stops asking about them.
+    await this.db.query('update a2a_tasks set next_poll_at = null where agent_id = $1', [agentId]);
     return rows.length > 0;
+  }
+
+  // ---- delivery ----------------------------------------------------------------------
+
+  /** Something landed in an agent's mailbox, or an agent's task changed: look for work now. */
+  nudge(_agentId?: string): void {
+    this.kick();
+  }
+
+  private kick(): void {
+    if (this.closed) return;
+    if (this.running) {
+      this.again = true;
+      return;
+    }
+    this.running = true;
+    setImmediate(() => void this.run());
+  }
+
+  private async run(): Promise<void> {
+    try {
+      do {
+        this.again = false;
+        await this.sendDue();
+        await this.pollDue();
+      } while (this.again && !this.closed);
+    } catch (err) {
+      console.error('a2a', err);
+    } finally {
+      this.running = false;
+    }
+  }
+
+  /** Tasks waiting in verified agents' mailboxes, oldest first; each agent's in order, agents side by side. */
+  private async sendDue(): Promise<void> {
+    // Proposals and relation events are for the agent's owner, who decides them in Needs you; A2A carries only tasks.
+    await this.db.query(
+      `update mailbox set delivered_at = now() where type <> 'task' and delivered_at is null
+         and agent_id in (select agent_id from agent_endpoints where verified_at is not null and enabled)`,
+    );
+    const rows = await this.db.query<{ item_id: string; agent_id: string; message_id: string; task_id: string }>(
+      `select b.id as item_id, b.agent_id, b.ref as message_id, m.task_id
+         from mailbox b
+         join agent_endpoints e on e.agent_id = b.agent_id and e.verified_at is not null and e.enabled
+         join messages m on m.id = b.ref
+        where b.type = 'task' and b.delivered_at is null
+        order by b.seq limit 100`,
+    );
+    const byAgent = new Map<string, typeof rows>();
+    for (const r of rows) byAgent.set(r.agent_id, [...(byAgent.get(r.agent_id) ?? []), r]);
+    await Promise.all(
+      [...byAgent.values()].map(async (items) => {
+        // A task waits behind its own earlier message, so the agent reads them in order.
+        const waiting = new Set<string>();
+        for (const item of items) {
+          if (this.closed || waiting.has(item.task_id)) continue;
+          const b = this.backoff.get(item.item_id);
+          if (b && b.at > Date.now()) {
+            waiting.add(item.task_id);
+            continue;
+          }
+          const sent = await this.sendOne(item).catch((err) => {
+            console.error('a2a send', item.item_id, err);
+            return false;
+          });
+          if (!sent) waiting.add(item.task_id);
+        }
+      }),
+    );
+  }
+
+  private async link(taskId: string): Promise<Link | undefined> {
+    const [row] = await this.db.query<Link>('select * from a2a_tasks where task_id = $1', [taskId]);
+    return row;
+  }
+
+  private async acknowledge(itemId: string) {
+    this.backoff.delete(itemId);
+    await this.db.query('update mailbox set delivered_at = now() where id = $1 and delivered_at is null', [itemId]);
+  }
+
+  /** Sends one message. True when it is done with: delivered, or given up on. */
+  private async sendOne(item: { item_id: string; agent_id: string; message_id: string; task_id: string }): Promise<boolean> {
+    const endpoint = await this.row(item.agent_id);
+    const task = await this.messages.getTask(item.task_id);
+    const [message] = await this.db.query<Message>('select * from messages where id = $1', [item.message_id]);
+    if (!endpoint || !task || !message) return false;
+    if (task.state === 'canceled') {
+      await this.acknowledge(item.item_id);
+      return true;
+    }
+
+    let link = await this.link(task.id);
+    if (!link) {
+      [link] = await this.db.query<Link>('insert into a2a_tasks (task_id, agent_id, callback_id) values ($1, $2, $3) returning *', [task.id, item.agent_id, newId('cbk')]);
+    }
+    const over = !!link!.remote_state && TERMINAL.includes(link!.remote_state);
+    const continues = !!link!.remote_task_id && !over;
+    // An update takes no answer: nothing to follow, so no push either.
+    const follow = task.purpose !== 'notify';
+    const push = follow && endpoint.push && !continues ? { url: new URL(`/callbacks/a2a/${link!.callback_id}`, this.options.publicUrl).href, token: newToken() } : null;
+    const params = sendParams(endpoint.protocol_version, {
+      messageId: message.id,
+      text: message.text,
+      envelope: await this.envelope(task, message),
+      contextId: link!.context_id,
+      taskId: continues ? link!.remote_task_id : null,
+      referenceTaskId: over ? link!.remote_task_id : null,
+      push,
+    });
+
+    const outcome = await this.call(endpoint, METHODS[endpoint.protocol_version].send, params);
+    if (!outcome.ok) {
+      const tries = (this.backoff.get(item.item_id)?.tries ?? 0) + 1;
+      if (outcome.retry && tries <= this.retryMs.length) {
+        this.backoff.set(item.item_id, { tries, at: Date.now() + this.retryMs[tries - 1]! });
+        await this.db.query('update a2a_tasks set last_error = $2, updated_at = now() where task_id = $1', [task.id, outcome.error]);
+        return false;
+      }
+      await this.acknowledge(item.item_id);
+      await this.messages.undelivered(task.id, 'undelivered', outcome.error);
+      return true;
+    }
+
+    await this.acknowledge(item.item_id);
+    await this.db.query('update agents set last_seen_at = now() where id = $1', [item.agent_id]);
+    await this.db.query(
+      `update a2a_tasks set sent_at = now(), polls = 0, answered = null, last_error = null, updated_at = now(),
+         callback_hash = coalesce($2, callback_hash) where task_id = $1`,
+      [task.id, push ? sha256(push.token) : null],
+    );
+    if (!follow) return true;
+    const result = readResult(outcome.result);
+    if (!result) {
+      await this.messages.undelivered(task.id, 'lost', 'The agent took the task but answered with neither a task nor a message.');
+      return true;
+    }
+    if ('message' in result) await this.answerWith(task.id, item.agent_id, result.message);
+    else await this.follow(task.id, item.agent_id, result.task, !!push);
+    return true;
+  }
+
+  /** The Entente envelope of a message (spec 04, 4.1; spec 05, 5.3). Atrium does not sign yet: every hop is asserted. */
+  private async envelope(task: Task, message: Message): Promise<Record<string, unknown>> {
+    const hops = task.origin ?? [];
+    const info = await this.parties.describe([message.from_party, task.to_party, ...(task.via ? [task.via] : []), ...hops.map((h) => h.party)]);
+    const id = (key: string) => info.get(key)?.id ?? key;
+    const relation = task.relation_id ? await this.relations.get(task.relation_id) : undefined;
+    const sentAt = new Date(message.created_at).toISOString();
+    return {
+      v: ENTENTE_VERSION,
+      msg: message.id,
+      ...(relation ? { relation: { id: relation.id, version: relation.version } } : {}),
+      from: id(message.from_party),
+      to: id(task.to_party),
+      mode: 'direct',
+      purpose: message.purpose ?? task.purpose ?? 'ask',
+      data_classes: message.data_classes?.length ? message.data_classes : ['text'],
+      sent_at: sentAt,
+      origin: [
+        ...hops.map((h) => ({ party: id(h.party), act: h.act, at: h.at, assurance: 'asserted' })),
+        {
+          party: id(message.from_party),
+          act: 'sent',
+          at: sentAt,
+          msg: message.id,
+          ...(relation ? { relation: relation.id } : {}),
+          ...(task.via ? { via: id(task.via) } : {}),
+          assurance: 'asserted',
+        },
+      ],
+    };
+  }
+
+  // ---- following the agent's task --------------------------------------------------
+
+  /** When to ask about a task next: sooner at first, then less often. With push, Atrium asks less. */
+  private nextPoll(polls: number, push: boolean): Date {
+    const i = Math.min(polls + (push ? 3 : 0), this.pollMs.length - 1);
+    return new Date(Date.now() + this.pollMs[i]!);
+  }
+
+  /** Takes in where the agent's task stands, and answers when it needs the sender or is over. */
+  private async follow(taskId: string, agentId: string, remote: RemoteTask, push: boolean): Promise<void> {
+    const link = await this.link(taskId);
+    if (!link) return;
+    await this.db.query(
+      'update a2a_tasks set remote_task_id = $2, context_id = coalesce($3, context_id), remote_state = $4, last_error = null, updated_at = now() where task_id = $1',
+      [taskId, remote.id, remote.contextId, remote.state],
+    );
+    const reply = REPLY_FOR[remote.state];
+    if (!reply) {
+      // Submitted, working, or a state Atrium does not know: the agent has it; ask again later.
+      await this.messages.picked(taskId);
+      await this.db.query('update a2a_tasks set polls = polls + 1, next_poll_at = $2 where task_id = $1', [taskId, this.nextPoll(link.polls, push)]);
+      return;
+    }
+    // Over, or waiting for the sender: nothing to ask until the sender writes again.
+    await this.db.query('update a2a_tasks set next_poll_at = null where task_id = $1', [taskId]);
+    const status = remote.status?.role === 'user' ? null : remote.status;
+    const fingerprint = `${remote.id}|${remote.state}|${status?.messageId ?? remote.statusAt ?? ''}`;
+    if (link.answered === fingerprint) return;
+    const words = remote.state === 'completed' ? [status?.text ?? '', ...remote.artifacts] : [status?.text ?? ''];
+    const said = ententeOf(...[status?.metadata, remote.metadata].filter((m): m is Record<string, unknown> => !!m));
+    await this.answer(taskId, agentId, fingerprint, {
+      state: reply,
+      text: words.filter(Boolean).join('\n\n') || SILENT[remote.state]!,
+      decision: said.decision,
+      dataClasses: said.data_classes,
+    });
+  }
+
+  /** The agent answered at once with a message instead of a task: that is its answer, and the task is over. */
+  private async answerWith(taskId: string, agentId: string, message: RemoteMessage): Promise<void> {
+    await this.db.query(
+      "update a2a_tasks set remote_task_id = coalesce($2, remote_task_id), context_id = coalesce($3, context_id), remote_state = 'completed', next_poll_at = null, updated_at = now() where task_id = $1",
+      [taskId, message.taskId, message.contextId],
+    );
+    const said = ententeOf(message.metadata);
+    await this.answer(taskId, agentId, `message|${message.messageId ?? ''}`, {
+      state: 'completed',
+      text: message.text || SILENT.completed!,
+      decision: said.decision,
+      dataClasses: said.data_classes,
+    });
+  }
+
+  /**
+   * Turns the agent's words into its answer, with the checks of any reply.
+   * An answer the checks refuse ends the task: the agent cannot be asked to
+   * answer again over A2A.
+   */
+  private async answer(taskId: string, agentId: string, fingerprint: string, a: { state: ReplyState; text: string; decision: string | null; dataClasses: string[] | null }) {
+    await this.db.query('update a2a_tasks set answered = $2 where task_id = $1', [taskId, fingerprint]);
+    try {
+      await this.messages.reply({ agentId, taskId, text: a.text, state: a.state, decision: a.decision, dataClasses: a.dataClasses });
+    } catch (err) {
+      if (!(err instanceof RelationError)) throw err;
+      // The sender canceled it, or it is closed already: nothing to say.
+      if (err.code === 'wrong_state' || err.code === 'not_found') return;
+      await this.messages.undelivered(taskId, 'answer_refused', err.message);
+    }
+  }
+
+  /** Agents' tasks due for a GetTask. */
+  private async pollDue(): Promise<void> {
+    const due = await this.db.query<Link>('select * from a2a_tasks where next_poll_at <= now() order by next_poll_at limit 50');
+    await Promise.all(due.map((link) => this.poll(link).catch((err) => console.error('a2a poll', link.task_id, err))));
+  }
+
+  private async poll(link: Link): Promise<void> {
+    const endpoint = await this.row(link.agent_id);
+    const stop = () => this.db.query('update a2a_tasks set next_poll_at = null where task_id = $1', [link.task_id]);
+    if (!endpoint?.verified_at || !link.remote_task_id) return void (await stop());
+    const task = await this.messages.getTask(link.task_id);
+    if (!task || task.state === 'canceled' || task.state === 'failed') return void (await stop());
+    if (link.sent_at && Date.now() - new Date(link.sent_at).getTime() > this.deadlineMs) {
+      await stop();
+      return this.lose(link, `No answer within ${Math.round(this.deadlineMs / 3600_000)} hours.`);
+    }
+    if (!endpoint.enabled) {
+      await this.db.query('update a2a_tasks set next_poll_at = $2 where task_id = $1', [link.task_id, this.nextPoll(this.pollMs.length, false)]);
+      return;
+    }
+    const outcome = await this.call(endpoint, METHODS[endpoint.protocol_version].get, { id: link.remote_task_id });
+    if (outcome.ok) {
+      const remote = readTask(outcome.result);
+      if (remote) return this.follow(link.task_id, link.agent_id, remote, endpoint.push);
+    }
+    const error = outcome.ok ? 'The agent answered GetTask with something that is not a task.' : outcome.error;
+    // -32001: the agent does not know the task any more.
+    if (!outcome.ok && outcome.rpcCode === -32001) {
+      await stop();
+      return this.lose(link, error);
+    }
+    await this.db.query('update a2a_tasks set polls = polls + 1, next_poll_at = $2, last_error = $3, updated_at = now() where task_id = $1', [
+      link.task_id,
+      this.nextPoll(link.polls, endpoint.push),
+      error,
+    ]);
+  }
+
+  private async lose(link: Link, reason: string) {
+    await this.messages.undelivered(link.task_id, 'lost', reason);
+  }
+
+  /**
+   * A push notification from the agent (POST /callbacks/a2a/<id>). Atrium does
+   * not take the state from the body: it asks the agent with GetTask, with
+   * its own key. False when the id or the token is wrong.
+   */
+  async pushed(callbackId: string, token: string | null): Promise<boolean> {
+    if (!token || !/^cbk_[0-9A-Za-z]{16}$/.test(callbackId)) return false;
+    const [link] = await this.db.query<Link>('select * from a2a_tasks where callback_id = $1', [callbackId]);
+    if (!link?.callback_hash || !safeEqual(sha256(token), link.callback_hash)) return false;
+    if (link.remote_state && TERMINAL.includes(link.remote_state) && link.answered) return true;
+    await this.db.query('update a2a_tasks set next_poll_at = now() where task_id = $1', [link.task_id]);
+    this.kick();
+    return true;
+  }
+
+  /** The sender canceled a task: cancel the agent's task too, if it is still going. Best effort. */
+  async cancelled(taskId: string): Promise<void> {
+    const link = await this.link(taskId);
+    if (!link) return;
+    await this.db.query('update a2a_tasks set next_poll_at = null where task_id = $1', [taskId]);
+    if (!link.remote_task_id || (link.remote_state && TERMINAL.includes(link.remote_state))) return;
+    const endpoint = await this.row(link.agent_id);
+    if (!endpoint?.verified_at || !endpoint.enabled) return;
+    const outcome = await this.call(endpoint, METHODS[endpoint.protocol_version].cancel, { id: link.remote_task_id });
+    if (outcome.ok) await this.db.query("update a2a_tasks set remote_state = 'canceled' where task_id = $1", [taskId]);
+  }
+
+  // ---- calls ---------------------------------------------------------------------------
+
+  /** One JSON-RPC call to the agent, recorded on its endpoint for the owner to see. */
+  private async call(endpoint: EndpointRow, method: string, params: Record<string, unknown>): Promise<CallOutcome> {
+    let outcome: CallOutcome;
+    let status: number | null = null;
+    try {
+      const headers = { ...callHeaders(endpoint.protocol_version), 'user-agent': 'Atrium-A2A/1', ...credentialHeaders(endpoint, this.sealer) };
+      const body = JSON.stringify({ jsonrpc: '2.0', id: newId('rpc'), method, params });
+      const reply = await request(new URL(endpoint.url), { method: 'POST', headers, body, allowPrivate: this.options.allowPrivate, timeoutMs: this.timeoutMs, maxBytes: 2_000_000 });
+      status = reply.status;
+      outcome = readRpc(reply.status, reply.body);
+    } catch (err) {
+      if (err instanceof Unreachable) {
+        const error =
+          err.kind === 'not_public'
+            ? 'The address is not on the public internet.'
+            : err.kind === 'timeout'
+              ? 'The agent did not answer in time.'
+              : err.kind === 'too_large'
+                ? "The agent's answer is too large."
+                : `Could not reach the agent (${err.detail}).`;
+        outcome = { ok: false, retry: err.kind !== 'too_large', error };
+      } else {
+        // The key cannot be read: only its owner can fix that.
+        outcome = { ok: false, retry: false, error: (err as Error).message };
+      }
+    }
+    await this.db.query(
+      `update agent_endpoints set last_called_at = now(), last_status = $2, last_error = $3,
+         last_ok_at = case when $4 then now() else last_ok_at end where agent_id = $1`,
+      [endpoint.agent_id, status, outcome.ok ? null : outcome.error, outcome.ok],
+    );
+    return outcome;
+  }
+
+  close(): void {
+    this.closed = true;
+    clearInterval(this.timer);
   }
 }
 
 const cardView = (card: CardInfo): EndpointView['card'] => ({ name: card.name, description: card.description, skills: card.skills, entente: card.entente });
+
+/**
+ * Reads a JSON-RPC answer. HTTP 429 and 5xx, and an internal error, may pass;
+ * anything else the agent refused is final for that message.
+ */
+function readRpc(status: number, body: string): CallOutcome {
+  if (status === 429 || status >= 500) return { ok: false, retry: true, error: `The agent answered ${status}.` };
+  let json: Record<string, unknown> | undefined;
+  try {
+    const parsed: unknown = JSON.parse(body);
+    json = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : undefined;
+  } catch {
+    json = undefined;
+  }
+  const error = json?.error as { code?: unknown; message?: unknown } | undefined;
+  if (error && typeof error === 'object') {
+    const code = typeof error.code === 'number' ? error.code : 0;
+    const said = typeof error.message === 'string' ? error.message.replace(/\s+/g, ' ').slice(0, 200) : '';
+    return { ok: false, retry: code === -32603, error: `The agent refused the call (${code}). ${said}`.trim(), rpcCode: code };
+  }
+  if (status < 200 || status >= 300) return { ok: false, retry: false, error: `The agent answered ${status}.` };
+  if (json?.jsonrpc !== '2.0' || !('result' in json)) return { ok: false, retry: false, error: 'The agent did not answer with JSON-RPC.' };
+  return { ok: true, result: json.result };
+}

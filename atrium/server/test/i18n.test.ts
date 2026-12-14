@@ -111,6 +111,10 @@ const BUILT = [
   'That is not an Agent Card: it has no name.',
   'That is not an Agent Card: it names no endpoint.',
   'The card offers no JSON-RPC interface. Atrium speaks A2A over JSON-RPC.',
+  // a2a.ts: why the agent's task ended without its answer
+  'The agent took the task but answered with neither a task nor a message.',
+  'No answer within 72 hours.',
+  'The agent refused the call (-32001).',
   // routines.ts, failure()
   'The token does not match this routine. Generate a new one in the routine’s API trigger and paste it here.',
   'The Claude account behind this routine cannot start routines through the API.',
@@ -147,6 +151,7 @@ describe('Portuguese', () => {
     // What a model or another service wrote stays as it was.
     expect(translate('model: suspicious risk of injection (urgent tone)', 'pt')).toBe('modelo: possível risco de injeção (urgent tone)');
     expect(translate('The routine API answered 500. Overloaded', 'pt')).toBe('A API de rotinas respondeu 500. Overloaded');
+    expect(translate('The agent refused the call (-32001). Task not found', 'pt')).toBe('O agente recusou a chamada (-32001). Task not found');
   });
 
   it('has every sentence the server writes for people', () => {

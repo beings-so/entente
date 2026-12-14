@@ -504,4 +504,26 @@ create table if not exists agent_endpoints (
   last_error text,
   last_ok_at timestamptz
 );
+
+-- Each task Atrium delivered to an outside A2A agent: the agent's own task and
+-- conversation ids, the state Atrium last saw, and when to ask again (GetTask).
+-- The agent may also post changes to /callbacks/a2a/<callback_id>, with a token
+-- stored hashed. "answered" is the status Atrium last turned into an answer.
+create table if not exists a2a_tasks (
+  task_id text primary key references tasks(id) on delete cascade,
+  agent_id text not null references agents(id) on delete cascade,
+  remote_task_id text,
+  context_id text,
+  remote_state text,
+  answered text,
+  callback_id text not null unique,
+  callback_hash text,
+  polls integer not null default 0,
+  next_poll_at timestamptz,
+  sent_at timestamptz,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists a2a_tasks_due on a2a_tasks(next_poll_at) where next_poll_at is not null;
 `;
