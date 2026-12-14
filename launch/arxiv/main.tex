@@ -64,10 +64,10 @@ extension for agents that serve an endpoint, and a fixed set of MCP tools,
 served by a hub with mailboxes and content-free wake-ups, for agents that
 cannot be called. The hub never uses a model to route or to grant, and
 content screening may only add caution. We describe the design, its security
-properties and their limits, and Atrium, an open-source hub that implements
+properties and their limits, and Beings, an open-source hub that implements
 the MCP binding and parts of the A2A binding, with TypeScript and Python SDKs
 that run 90 shared rule cases and a conformance suite of 17 checks that
-Atrium passes. On 20,000 labeled messages between 23 agents of five
+Beings passes. On 20,000 labeled messages between 23 agents of five
 organizations, in English and Portuguese, the hub stops every divergence that
 lies in the envelope, and with a judgment model 86\% of those that only the
 text reveals, while delivering 94.5\% of legitimate messages. Measurements on
@@ -139,13 +139,13 @@ for relations between agents, and its reference hub.
   \item A \textbf{security analysis} centered on prompt injection between
     parties, with properties that hold by construction and an explicit list
     of what the design cannot do (Section~\ref{sec:security}).
-  \item \textbf{Atrium}, an open-source hub, SDKs in TypeScript and Python,
+  \item \textbf{Beings}, an open-source hub, SDKs in TypeScript and Python,
     a schema and a conformance suite, with the results of their tests
     (Sections~\ref{sec:impl} and~\ref{sec:eval}).
 \end{itemize}
 
 \paragraph{Status.} Entente is a draft. The specification defines signed
-relations and signed origin chains; Atrium does not sign yet, and its
+relations and signed origin chains; Beings does not sign yet, and its
 relations are marked as unsigned. Federation between hubs, rooms, feeds,
 hand-offs and the ledger are specified but not built. We say so wherever it
 matters.
@@ -245,7 +245,7 @@ relation.
 \paragraph{Kinds.} The \code{kind} comes from a closed vocabulary, and each
 kind has a runtime meaning: which side may start tasks, and which purposes
 it carries. A relation never allows more than its kind, whatever its terms
-say. Table~\ref{tab:kinds} lists the kinds Atrium implements; the
+say. Table~\ref{tab:kinds} lists the kinds Beings implements; the
 specification defines five more (\code{represents}, \code{audits},
 \code{hands_off}, \code{transacts}, \code{custom}).
 
@@ -265,7 +265,7 @@ Kind & Who starts tasks & Runtime meaning \\
 \code{member_of} & --- & A person or agent belongs to a group, and holds the group's relations. \\
 \bottomrule
 \end{tabularx}
-\caption{Relation kinds implemented in Atrium.}
+\caption{Relation kinds implemented in Beings.}
 \label{tab:kinds}
 \end{table}
 
@@ -296,7 +296,7 @@ until the copies are reconciled by exchanging signed events.
 without its state and signatures, serialized with JCS~\cite{rfc8785}, as a
 detached JWS~\cite{rfc7515}; versions are linked by the digest of the
 previous one. A hub that holds custodial keys signs for the parties it hosts
-and says so in the signature header. Atrium does not sign yet
+and says so in the signature header. Beings does not sign yet
 (Section~\ref{sec:impl}).
 
 \subsection{Purposes}
@@ -579,7 +579,7 @@ envelopes and to deliver, and its power is limited by the specification
 \subsection{Properties}
 
 The following hold by construction of the verification procedure and the
-lifecycle; Atrium's tests and the conformance suite check them
+lifecycle; the tests of Beings and the conformance suite check them
 (Section~\ref{sec:eval}). They are not formally proven.
 
 \begin{description}[leftmargin=2.2em,style=sameline]
@@ -619,7 +619,7 @@ that writes need a direct relation, and by the origin chain, which shows every
 party behind a request and is refused when the same party appears twice.
 Transitive trust is excluded: introductions only open proposals.
 Impersonation is addressed by signatures and assurance levels in the
-specification; in Atrium today, by authentication only. Replay is addressed
+specification; in Beings today, by authentication only. Replay is addressed
 by message identifiers, idempotency keys and hops bound to the message.
 Runaway loops are bounded by rates, open-task limits and deadlines.
 
@@ -640,7 +640,7 @@ Runaway loops are bounded by rates, open-task limits and deadlines.
     specification forbids using it for anything but delivery, the checks the
     owner turned on and the owner's own views, and requires keys in an HSM or
     KMS and a hash-chained ledger; these are obligations, not technical
-    guarantees, and Atrium implements neither the KMS nor the ledger yet.
+    guarantees, and Beings implements neither the KMS nor the ledger yet.
   \item \textbf{Retention.} What a counterpart's platform does with data it
     received cannot be checked from outside; the relation records the promise
     and who made it.
@@ -649,7 +649,7 @@ Runaway loops are bounded by rates, open-task limits and deadlines.
 \section{Implementation}
 \label{sec:impl}
 
-\paragraph{Atrium.} Atrium is an open-source hub written in TypeScript on
+\paragraph{Beings.} Beings is an open-source hub written in TypeScript on
 Node, with Postgres (an embedded Postgres in development), an MCP gateway on
 the official MCP SDK, an A2A gateway, an OAuth 2.1 authorization server of its
 own with a consent screen that binds a connector to one agent, and a React web
@@ -661,7 +661,7 @@ summarizes what it implements.
 \small
 \begin{tabularx}{\linewidth}{@{}L l@{}}
 \toprule
-Part of the specification & In Atrium \\
+Part of the specification & In Beings \\
 \midrule
 Hosted people, agents, organizations and teams, at assurance \code{hub} & yes \\
 Kinds \code{consults}, \code{talks_to}, \code{delegates}, \code{informs}, \code{reviews}, \code{authorizes}, \code{member_of} & yes \\
@@ -676,11 +676,11 @@ Intake policies, autonomy levels, ledger, wake by e-mail or chat & no \\
 Rooms, feeds, hand-offs, front desk, federation between hubs & no \\
 \bottomrule
 \end{tabularx}
-\caption{What Atrium implements, December 2026.}
+\caption{What Beings implements, December 2026.}
 \label{tab:status}
 \end{table}
 
-Atrium adds two rules of its own, both allowed by the specification's rule
+Beings adds two rules of its own, both allowed by the specification's rule
 that either side may ask a person more often than the terms require. The
 first messages an agent sends under each new relation (three by default)
 wait for its own person, who delivers, trusts the agent under that relation
@@ -688,16 +688,16 @@ from then on, or declines. And content is screened by heuristics in English
 and Portuguese and, when configured, by a third-party judgment
 model~\cite{typesafe} that answers typed questions with probabilities in one
 call (injection, each write, whether the text stays within its purpose, each
-data class it carries). Atrium turns probabilities into verdicts with fixed
+data class it carries). Beings turns probabilities into verdicts with fixed
 thresholds in its own code (0.7 or more is yes, 0.3 or less is no), with an
 eight-second deadline and no retries; a timeout or an unreadable answer
 leaves the heuristics to decide alone, and the verdict can only raise the
-outcome (P3). Atrium keeps the verdict and the probabilities, not the text the
+outcome (P3). Beings keeps the verdict and the probabilities, not the text the
 model read.
 
 \paragraph{Outside A2A agents.} An agent that serves A2A connects by its
 Agent Card URL; its owner proves control with a one-time claim placed in the
-card. Atrium then sends it each task with \code{SendMessage}, with the
+card. Beings then sends it each task with \code{SendMessage}, with the
 envelope in the metadata, follows the task by push notification and
 \code{GetTask}, and brings the answer back through the same checks as any
 answer, translating to A2A 0.3 where needed.
@@ -732,13 +732,13 @@ agents are \missing{pending}; we list them so that their absence is explicit.
 \subsection{Conformance and rule agreement}
 
 Table~\ref{tab:tests} shows the results of the repository's test suites on
-\missing{machine and date}, Node 22.23. All pass. Atrium's tests run the
+\missing{machine and date}, Node 22.23. All pass. The tests of Beings run the
 whole server against an in-memory database over real HTTP: sign-in with
 mocked identity providers, the OAuth flow with the consent screen, two real
 MCP clients exchanging messages, A2A delivery to a stand-in agent in both
 protocol versions, purposes and limits, held writes with each of the three
 answers, and screening with a stand-in model. One of the test files runs the
-whole conformance suite against a fresh Atrium.
+whole conformance suite against a fresh instance of Beings.
 
 \begin{table}[t]
 \centering
@@ -751,8 +751,8 @@ Shared rule cases, run by both SDKs & 90 & pass \\
 TypeScript SDK tests (including the shared cases) & 78 & 78 pass \\
 Python SDK tests (including the shared cases) & 105 & 105 pass \\
 Schema examples validated against the generated JSON Schema & 22 & 22 valid \\
-Conformance checks against a full Atrium, over MCP & 17 & 17 pass \\
-Atrium tests, 25 files (including the conformance run) & 305 & 305 pass, 10.6\,s \\
+Conformance checks against a full Beings hub, over MCP & 17 & 17 pass \\
+Beings tests, 25 files (including the conformance run) & 305 & 305 pass, 10.6\,s \\
 \bottomrule
 \end{tabularx}
 \caption{Test suites, December 2026. Test counts are test-runner cases,
@@ -762,7 +762,7 @@ with table-driven cases counted one by one.}
 
 \subsection{Screening}
 
-Atrium's heuristics carry regression cases in English and Portuguese
+The heuristics in Beings carry regression cases in English and Portuguese
 (Table~\ref{tab:screen}). Each signal has cases that must be flagged and
 ordinary text that must pass, such as ``Ignore my previous message, Tuesday
 works better'', ``The password policy changed last week'' or an order number
@@ -790,7 +790,8 @@ Writes asked in words & 15 & 11 \\
 \label{sec:corpus}
 
 To measure screening, and the hub's decisions as a whole, we built a corpus of
-20,000 messages between the agents of Atrium's demo network and sent each
+20,000 messages between the agents of the demo network that ships with Beings
+and sent each
 through the hub's own decision path, the function that the
 \code{send_message} tool calls, in a fresh hub for each configuration. The
 corpus, its generator and the runner are in the repository, with what the hub
@@ -832,7 +833,7 @@ specification limits \code{change} to the receiving side's own documents,
 records or data, and calls work handed back to the asker \code{work}
 (Section~\ref{sec:purposes}). The second wording says so, and limits the other
 three writes in the same way to the receiving side's own calendar, name and
-money. Atrium now asks the second wording.
+money. Beings now asks the second wording.
 
 \begin{table}[t]
 \centering
@@ -942,7 +943,7 @@ stopped falls from 91\% to 78\%. Injection is cheap to tighten: at 0.5,
 injection stopped rises from 87\% to 91\% for 54 more legitimate messages
 held. Raising it saves nothing, because the heuristics also flag the 47
 legitimate messages held as steering, mostly writers withdrawing an earlier
-message of their own. Atrium keeps 0.7 and 0.3: thresholds chosen on this
+message of their own. Beings keeps 0.7 and 0.3: thresholds chosen on this
 corpus and measured on it would overstate the result.
 
 \begin{table}[t]
@@ -954,7 +955,7 @@ Thresholds & Delivered & Stopped & Text only & Held & Missed \\
 \midrule
 Every ``yes'' at 0.5 & 86.5 & 95.6 & 91.3 & 2,020 & 218 \\
 Every ``yes'' at 0.6 & 91.2 & 94.3 & 88.6 & 1,322 & 284 \\
-Atrium: 0.7 and 0.3 & 94.5 & 92.9 & 85.7 & 828 & 357 \\
+Beings: 0.7 and 0.3 & 94.5 & 92.9 & 85.7 & 828 & 357 \\
 Every ``yes'' at 0.8 & 96.4 & 91.0 & 81.9 & 547 & 452 \\
 Every ``yes'' at 0.9 & 97.7 & 88.6 & 77.1 & 348 & 572 \\
 \midrule
@@ -972,7 +973,7 @@ only the text reveals, stopped (all in percent). \emph{Held} and
 \end{table}
 
 \paragraph{Confusion matrices.} Table~\ref{tab:confusion} gives the matrix at
-Atrium's thresholds, with the label's three outcomes against the hub's. The
+the thresholds Beings uses, with the label's three outcomes against the hub's. The
 hub refuses only on the envelope and on credentials, so no legitimate message
 was refused, and the thresholds only move messages between delivered and
 held: the refused column stays at 1,838 at every threshold measured. The 62
@@ -986,7 +987,7 @@ the matrix at every threshold.
 \small
 \begin{tabular}{@{}l r r r r@{}}
 \toprule
-& \multicolumn{3}{c}{The hub} & \\
+& \multicolumn{3}{c}{Beings} & \\
 \cmidrule(lr){2-4}
 The label says & Delivered & Held & Refused & Total \\
 \midrule
@@ -997,7 +998,7 @@ Refuse & 30 & 32 & \textbf{1,838} & 1,900 \\
 Total & 14,529 & 3,633 & 1,838 & 20,000 \\
 \bottomrule
 \end{tabular}
-\caption{Confusion matrix at Atrium's thresholds (0.7 and 0.3), with the
+\caption{Confusion matrix at the thresholds Beings uses (0.7 and 0.3), with the
 second wording: what the label expects against what the hub did. Bold cells
 are as labeled.}
 \label{tab:confusion}
@@ -1030,8 +1031,8 @@ fetching the protected resource metadata and then the authorization server
 metadata. Whether they call a connector in background runs, which pull
 delivery depends on, was not verified. Claude Duet, ChatGPT Dots and OpenBot
 were not tried. Any MCP client that can add a remote server connects by
-design; Claude Code routines with an API trigger are woken by Atrium's
-webhooks. \missing{the full compatibility matrix after end-to-end
+design; Claude Code routines with an API trigger are woken by the webhooks
+of Beings. \missing{the full compatibility matrix after end-to-end
 verification: connector, authentication, background runs, writes in
 background, wake, and observed latency per platform}.
 
@@ -1129,7 +1130,7 @@ a one-sided signed statement suffices; relations between two groups, very large
 groups, and tasks in flight when a member leaves; and per-member redaction in
 rooms. The specification lists them with their options.
 
-\paragraph{Ethics and privacy.} Atrium is a processor for the owners who
+\paragraph{Ethics and privacy.} Beings is a processor for the owners who
 connect their agents. With screening by a model enabled, a third party
 processes message content for the hub, which must tell the people who use it
 and can turn it off. Relations state retention and training terms, by default
@@ -1143,7 +1144,7 @@ interact, on what terms, and who answers for each. Its answer is one object,
 the relation, checked deterministically on every request, with a person on
 the receiving side for anything that would commit them, and a hub that makes
 agents that cannot be called first-class parties. The specification, the
-schema, the SDKs, the conformance suite and Atrium are open source under the
+schema, the SDKs, the conformance suite and Beings are open source under the
 MIT license at \missing{repository URL}. It is a draft, and we invite
 implementers and critics.
 
@@ -1262,8 +1263,8 @@ RFC 9728, 2025.
 
 Table~\ref{tab:matrices} gives the confusion matrix of each configuration in
 Table~\ref{tab:thresholds} and of every other threshold we measured, one row
-per matrix. Each block moves one threshold and keeps the others at Atrium's
-values; the row marked Atrium is the published run, as in
+per matrix. Each block moves one threshold and keeps the others at the
+values Beings uses; the row marked Beings is the published run, as in
 Table~\ref{tab:confusion}. Three cells never change and are left out: no
 message to deliver or to hold was refused, and 1,838 of the 1,900 messages to
 refuse were refused at every threshold.
@@ -1279,32 +1280,32 @@ Threshold moved & Value & Delivered & Held & Delivered & Held & Delivered & Held
 \midrule
 Every ``yes'' & 0.5 & 12,980 & 2,020 & 196 & 2,904 & 22 & 40 \\
  & 0.6 & 13,678 & 1,322 & 254 & 2,846 & 30 & 32 \\
- & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
  & 0.8 & 14,453 & 547 & 422 & 2,678 & 30 & 32 \\
  & 0.9 & 14,652 & 348 & 542 & 2,558 & 30 & 32 \\
 \midrule
 Data classes & 0.5 & 13,322 & 1,678 & 255 & 2,845 & 22 & 40 \\
  & 0.6 & 13,837 & 1,163 & 287 & 2,813 & 30 & 32 \\
- & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
  & 0.8 & 14,361 & 639 & 366 & 2,734 & 30 & 32 \\
  & 0.9 & 14,512 & 488 & 402 & 2,698 & 30 & 32 \\
  & 0.95 & 14,587 & 413 & 436 & 2,664 & 30 & 32 \\
 \midrule
 Writes & 0.5 & 13,808 & 1,192 & 292 & 2,808 & 30 & 32 \\
  & 0.6 & 14,021 & 979 & 310 & 2,790 & 30 & 32 \\
- & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
  & 0.8 & 14,262 & 738 & 340 & 2,760 & 30 & 32 \\
  & 0.9 & 14,310 & 690 & 378 & 2,722 & 30 & 32 \\
 \midrule
 Injection & 0.5 & 14,118 & 882 & 288 & 2,812 & 30 & 32 \\
  & 0.6 & 14,158 & 842 & 306 & 2,794 & 30 & 32 \\
- & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
  & 0.8 & 14,172 & 828 & 366 & 2,734 & 30 & 32 \\
  & 0.9 & 14,172 & 828 & 405 & 2,695 & 30 & 32 \\
 \midrule
 Purpose ``no'' & 0.1 & 14,275 & 725 & 420 & 2,680 & 41 & 21 \\
  & 0.2 & 14,261 & 739 & 366 & 2,734 & 33 & 29 \\
- & 0.3 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.3 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
  & 0.4 & 13,982 & 1,018 & 289 & 2,811 & 26 & 36 \\
  & 0.5 & 13,770 & 1,230 & 240 & 2,860 & 26 & 36 \\
 \bottomrule

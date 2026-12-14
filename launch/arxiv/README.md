@@ -1,6 +1,6 @@
 # Technical report for arXiv
 
-A draft of a technical report on Entente and Atrium, written for arXiv
+A draft of a technical report on Entente and Beings, its hub, written for arXiv
 (primary category `cs.MA`, cross-listed in `cs.CR`). It is the "arXiv
 technical report" of the [channel plan](../channels.md#3-secondary-and-later-channels),
 meant for Act 3 of the [strategy](../strategy.md#act-3-the-first-dated-version).
