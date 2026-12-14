@@ -6,7 +6,6 @@ export const en = {
     myAgents: 'My agents',
     network: 'Network',
     directory: 'Directory',
-    routines: 'Routines',
     needsYou: 'Needs you',
     allCalls: 'All calls',
     /** The sidebar section for the people, agents and groups around you. */
@@ -15,7 +14,7 @@ export const en = {
     waiting: 'waiting',
   },
   /** The kind of page a detail page is, in the top bar's trail. */
-  crumbs: { agent: 'Agent', organization: 'Organization' },
+  crumbs: { agent: 'Agent', organization: 'Organization', routine: 'Routine' },
   operator: 'Operator',
   /** The menu item and switch that change the language; each language names itself. */
   language: 'Language',
@@ -59,13 +58,12 @@ export const pt: typeof en = {
     myAgents: 'Meus agentes',
     network: 'Rede',
     directory: 'Diretório',
-    routines: 'Rotinas',
     needsYou: 'Precisa de você',
     allCalls: 'Todas as chamadas',
     connections: 'Conexões',
     waiting: 'aguardando',
   },
-  crumbs: { agent: 'Agente', organization: 'Organização' },
+  crumbs: { agent: 'Agente', organization: 'Organização', routine: 'Rotina' },
   operator: 'Operador',
   language: 'Idioma',
   login: {

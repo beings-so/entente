@@ -1,40 +1,176 @@
-import { useCallback, useState, type FormEvent } from 'react';
-import { Plus, UserPlus } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Bot, UserPlus, Workflow } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
 import { Alert } from '@/components/arc/alert/alert';
+import { Badge } from '@/components/arc/badge/badge';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
+import { DropdownMenu } from '@/components/arc/dropdown-menu/dropdown-menu';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
-import { api, errorText, PLATFORMS, platformLabel, type AgentSummary, type Created, type Platform } from '@/lib/api';
+import { api, errorText, PLATFORMS, platformLabel, type AgentSummary, type Created, type Platform, type Routine, type SharedRoutine } from '@/lib/api';
+import { handOver } from '@/lib/created';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { useNow, usePolling } from '@/lib/time';
-import { IconButton, PageHeader, PlatformBadge, Secret, Section, SeenBadge } from './shared';
+import { NewRoutineDialog, RoutineStatus, SharedRoutineRow } from './RoutinePage';
+import { IconButton, PageHeader, PlatformBadge, Section, SeenBadge, ToolSearch } from './shared';
 
-type Row = AgentSummary & Record<string, unknown>;
+type AgentRow = AgentSummary & Record<string, unknown>;
 
+/** One row of the list: an agent or a routine, with what both show and what only agents have left empty. */
+type Row = {
+  id: string;
+  kind: 'agent' | 'routine';
+  name: string;
+  detail: string;
+  href: string;
+  platform: string;
+  /** When an agent was last seen, or a routine last started. */
+  activity: string | null;
+  public_visibility: string | null;
+  unread: number | null;
+  open_tasks: number | null;
+  calls: number | null;
+  agent?: AgentSummary;
+  routine?: Routine;
+} & Record<string, unknown>;
+
+const KIND_COLORS = { agent: undefined, routine: 'teal' } as const;
+const KIND_ICONS = { agent: Bot, routine: Workflow } as const;
+
+/**
+ * The person's agents and the Claude Code routines they connected, in one list. Each opens its own page; the New
+ * menu makes either in a dialog and then opens it. Routines others let them start, and for operators the agents
+ * nobody owns, follow.
+ */
 export function AgentsPage() {
-  const t = useT().agents;
+  const tr = useT();
+  const t = tr.agents;
   const tp = t.agentsPage;
   const { me } = useSession();
   const [data, setData] = useState<{ agents: AgentSummary[]; unowned: AgentSummary[] } | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [routines, setRoutines] = useState<{ routines: Routine[]; shared: SharedRoutine[]; secrets: boolean } | null>(null);
+  const [creating, setCreating] = useState<'agent' | 'routine' | null>(null);
+  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const now = useNow();
 
   const load = useCallback(() => {
     api<{ agents: AgentSummary[]; unowned: AgentSummary[] }>('/api/agents').then(setData).catch(() => {});
+    api<{ routines: Routine[]; shared: SharedRoutine[]; secrets: boolean }>('/api/routines').then(setRoutines).catch(() => {});
   }, []);
   usePolling(load, 5000, []);
+
+  // A choice in the New menu opens its dialog once the menu has closed and handed the focus back to its button: the
+  // dialog's first field then takes the focus, and closing the dialog returns it to the button.
+  const chosen = useRef<'agent' | 'routine' | null>(null);
+  const choose = (kind: 'agent' | 'routine') => () => {
+    chosen.current = kind;
+  };
+  const openChosen = () => {
+    const kind = chosen.current;
+    chosen.current = null;
+    if (kind) window.setTimeout(() => setCreating(kind));
+  };
+
+  const rows: Row[] = useMemo(() => {
+    const agents = (data?.agents ?? []).map(
+      (a): Row => ({
+        id: a.id,
+        kind: 'agent',
+        name: a.name,
+        detail: a.party,
+        href: `/agents/${a.id}`,
+        platform: platformLabel(a.platform),
+        activity: a.last_seen_at,
+        public_visibility: t.visibility[a.public_visibility],
+        unread: a.unread,
+        open_tasks: a.open_tasks,
+        calls: a.calls,
+        agent: a,
+      }),
+    );
+    const own = (routines?.routines ?? []).map(
+      (r): Row => ({
+        id: r.id,
+        kind: 'routine',
+        name: r.name,
+        detail: r.trigger_id,
+        href: `/routines/${r.id}`,
+        platform: 'Claude Code',
+        activity: r.last_fired_at,
+        public_visibility: null,
+        unread: null,
+        open_tasks: null,
+        calls: null,
+        routine: r,
+      }),
+    );
+    return [...agents, ...own];
+  }, [data, routines, t.visibility]);
+  const needle = query.trim().toLowerCase();
+  const shown = needle ? rows.filter((r) => [r.name, r.detail, tp.kinds[r.kind]].some((text) => text.toLowerCase().includes(needle))) : rows;
+  const dash = <span className="muted">—</span>;
 
   const columns: DataColumn<Row>[] = [
     {
       key: 'name',
-      label: tp.columns.agent,
+      label: tp.columns.name,
+      sortable: true,
+      render: (_v, r) => {
+        const Icon = KIND_ICONS[r.kind];
+        return (
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <div className="min-w-0">
+              <Link href={r.href} className="link font-medium">
+                {r.name}
+              </Link>
+              <div className="muted mono truncate">{r.detail}</div>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'kind',
+      label: tp.columns.kind,
+      sortable: true,
+      width: 110,
+      render: (_v, r) => (
+        <Badge size="sm" color={KIND_COLORS[r.kind]} outline>
+          {tp.kinds[r.kind]}
+        </Badge>
+      ),
+    },
+    {
+      key: 'platform',
+      label: tp.columns.platform,
+      sortable: true,
+      width: 140,
+      render: (_v, r) => (r.agent ? <PlatformBadge platform={r.agent.platform} /> : <Badge size="sm">{r.platform}</Badge>),
+    },
+    {
+      key: 'activity',
+      label: tp.columns.status,
+      sortable: true,
+      width: 160,
+      render: (_v, r) => (r.agent ? <SeenBadge lastSeen={r.agent.last_seen_at} revoked={r.agent.revoked_at} now={now} /> : <RoutineStatus enabled={r.routine!.enabled} />),
+    },
+    { key: 'public_visibility', label: tp.columns.publicDirectory, width: 130, render: (v) => (v as string | null) ?? dash },
+    { key: 'unread', label: tp.columns.unread, sortable: true, numeric: true, width: 80, render: (v) => (v as number | null) ?? dash },
+    { key: 'open_tasks', label: tp.columns.openTasks, sortable: true, numeric: true, width: 100, render: (v) => (v as number | null) ?? dash },
+    { key: 'calls', label: tp.columns.calls, sortable: true, numeric: true, width: 80, render: (v) => (v as number | null) ?? dash },
+  ];
+
+  const unownedColumns: DataColumn<AgentRow>[] = [
+    {
+      key: 'name',
+      label: tp.columns.name,
       sortable: true,
       render: (_v, a) => (
         <div className="min-w-0">
@@ -47,16 +183,6 @@ export function AgentsPage() {
     },
     { key: 'platform', label: tp.columns.platform, sortable: true, width: 140, render: (_v, a) => <PlatformBadge platform={a.platform} /> },
     { key: 'last_seen_at', label: tp.columns.status, sortable: true, width: 160, render: (_v, a) => <SeenBadge lastSeen={a.last_seen_at} revoked={a.revoked_at} now={now} /> },
-    { key: 'public_visibility', label: tp.columns.publicDirectory, width: 130, render: (_v, a) => t.visibility[a.public_visibility] },
-    { key: 'unread', label: tp.columns.unread, sortable: true, numeric: true, width: 80 },
-    { key: 'open_tasks', label: tp.columns.openTasks, sortable: true, numeric: true, width: 100 },
-    { key: 'calls', label: tp.columns.calls, sortable: true, numeric: true, width: 80 },
-  ];
-
-  const unownedColumns: DataColumn<Row>[] = [
-    columns[0]!,
-    columns[1]!,
-    columns[2]!,
     { key: 'calls', label: tp.columns.calls, numeric: true, width: 80 },
     {
       key: 'id',
@@ -80,63 +206,78 @@ export function AgentsPage() {
     },
   ];
 
+  const newMenu = (
+    <DropdownMenu
+      label={tp.new}
+      onCloseAutoFocus={openChosen}
+      items={[
+        { label: t.newAgent.title, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: choose('agent') },
+        { label: tp.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: choose('routine') },
+      ]}
+    />
+  );
+
   return (
     <div className="space-y-8">
-      <PageHeader title={tp.title} intro={tp.intro} tools={<NewAgentButton onClick={() => setCreating(true)} />} />
-      {creating && <NewAgentDialog onClose={() => setCreating(false)} onCreated={load} />}
+      <PageHeader
+        title={tp.title}
+        intro={tp.intro}
+        tools={
+          <>
+            {rows.length > 0 && <ToolSearch label={tp.search} placeholder={tp.search} value={query} onValueChange={setQuery} />}
+            {newMenu}
+          </>
+        }
+      />
+      {creating === 'agent' && <NewAgentDialog onClose={() => setCreating(null)} onCreated={load} />}
+      {creating === 'routine' && <NewRoutineDialog onClose={() => setCreating(null)} onDone={load} secrets={routines?.secrets} />}
 
-      {data === null ? (
+      {data === null || routines === null ? (
         <Skeleton lines={4} label={tp.loading} />
-      ) : data.agents.length === 0 ? (
-        <EmptyState title={tp.emptyTitle} description={tp.emptyDescription(me.mcp_url)} action={<NewAgentButton onClick={() => setCreating(true)} />} />
-      ) : (
-        <SortableDataTable<Row>
-          rows={data.agents as Row[]}
-          columns={columns}
-          rowKey="id"
-          caption={tp.title}
-          defaultSort={{ key: 'last_seen_at', direction: 'desc' }}
-          itemName={tp.itemName}
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title={tp.emptyTitle}
+          description={tp.emptyDescription(me.mcp_url)}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button size="sm" onClick={() => setCreating('agent')}>
+                <Bot size={16} strokeWidth={1.75} aria-hidden="true" /> {t.newAgent.title}
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => setCreating('routine')}>
+                <Workflow size={16} strokeWidth={1.75} aria-hidden="true" /> {tp.newRoutine}
+              </Button>
+            </div>
+          }
         />
+      ) : (
+        <SortableDataTable<Row> rows={shown} columns={columns} rowKey="id" caption={tp.title} defaultSort={{ key: 'activity', direction: 'desc' }} itemName={tp.itemName} />
+      )}
+
+      {routines && routines.shared.length > 0 && (
+        <Section title={tr.routines.page.sharedTitle} description={tr.routines.page.sharedDescription}>
+          <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
+            {routines.shared.map((r) => (
+              <SharedRoutineRow key={r.id} routine={r} onChange={load} />
+            ))}
+          </ul>
+        </Section>
       )}
 
       {me.operator && data && data.unowned.length > 0 && (
         <Section title={tp.unownedTitle} description={tp.unownedDescription}>
           {error && <Alert tone="danger" title={error} />}
-          <SortableDataTable<Row> rows={data.unowned as Row[]} columns={unownedColumns} rowKey="id" caption={tp.unownedTitle} itemName={tp.itemName} />
+          <SortableDataTable<AgentRow> rows={data.unowned as AgentRow[]} columns={unownedColumns} rowKey="id" caption={tp.unownedTitle} itemName={tp.agentName} />
         </Section>
       )}
     </div>
   );
 }
 
-function NewAgentButton({ onClick }: { onClick: () => void }) {
-  const t = useT().agents.newAgent;
-  return (
-    <Button size="sm" onClick={onClick}>
-      <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {t.title}
-    </Button>
-  );
-}
-
 /** An A2A agent opens on its Connect tab, where its card and key go. */
 const agentHref = (created: Created) => `/agents/${created.agent.id}${created.agent.platform === 'a2a' ? '?tab=connect' : ''}`;
 
-/** What a new agent needs to connect, shown once: the MCP server URL and its connection token. */
-function CreatedAgent({ created }: { created: Created }) {
-  const t = useT().agents;
-  return (
-    <>
-      {created.agent.platform === 'a2a' && <Alert tone="info" title={t.created.a2aNext} />}
-      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={created.agent.platform === 'a2a' ? t.created.a2aMcpNote : t.created.mcpUrlNote} />
-      <Secret label={t.created.connectionToken} value={created.connection_token} note={t.created.tokenNote} />
-    </>
-  );
-}
-
 /**
- * Makes an agent in a dialog, wherever the person is, and then shows its token there, once. While the token shows,
- * a click outside does not close the dialog: only Done or Open does, so the token is not lost by accident.
+ * Makes an agent in a dialog, wherever the person is, then opens the agent's page, which shows its token once.
  */
 export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; onCreated?: () => void }) {
   const tr = useT();
@@ -147,53 +288,39 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
   const [platform, setPlatform] = useState<Platform>('duet');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<Created | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      setCreated(await api<Created>('/api/agents', { body: { name, platform } }));
+      const created = await api<Created>('/api/agents', { body: { name, platform } });
       onCreated?.();
+      handOver(created);
+      navigate(agentHref(created));
     } catch (err) {
       setError(errorText(err, w.failed));
-    } finally {
       setBusy(false);
     }
   }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      {created ? (
-        <DialogContent title={w.ready(created.agent.name)} description={t.created.tokenOnce} onPointerDownOutside={(e) => e.preventDefault()}>
-          <div className="space-y-4">
-            <CreatedAgent created={created} />
-            <div className="flex gap-2">
-              <Button onClick={() => navigate(agentHref(created))}>{t.created.open}</Button>
-              <Button variant="ghost" onClick={onClose}>
-                {t.created.done}
-              </Button>
-            </div>
+      <DialogContent title={w.title} description={w.description}>
+        <form onSubmit={submit} className="space-y-4">
+          <Input label={w.name} placeholder={w.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
+          <Select label={w.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
+          {error && <Alert tone="danger" title={error} />}
+          <div className="flex gap-2">
+            <Button type="submit" loading={busy} disabled={!name.trim()}>
+              {w.create}
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {tr.common.actions.cancel}
+            </Button>
           </div>
-        </DialogContent>
-      ) : (
-        <DialogContent title={w.title} description={w.description}>
-          <form onSubmit={submit} className="space-y-4">
-            <Input label={w.name} placeholder={w.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
-            <Select label={w.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
-            {error && <Alert tone="danger" title={error} />}
-            <div className="flex gap-2">
-              <Button type="submit" loading={busy} disabled={!name.trim()}>
-                {w.create}
-              </Button>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                {tr.common.actions.cancel}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      )}
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

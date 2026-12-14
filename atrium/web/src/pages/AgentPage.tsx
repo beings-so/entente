@@ -9,7 +9,8 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
-import { api, errorText, type AgentDetail, type Call, type Group, type PartyInfo, type ProposableKind, type Visibility } from '@/lib/api';
+import { api, errorText, type AgentDetail, type Call, type Created, type Group, type PartyInfo, type ProposableKind, type Visibility } from '@/lib/api';
+import { createdFor, forgetCreated } from '@/lib/created';
 import { useT } from '@/lib/i18n';
 import { Link } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
@@ -33,6 +34,9 @@ export function AgentPage({ id }: { id: string }) {
   const [revealed, setRevealed] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [dialog, setDialog] = useState<'share' | 'connect' | null>(null);
+  // Just made: the dialog that made it handed over its token, shown on this visit only.
+  const [created, setCreated] = useState(() => createdFor(id));
+  useEffect(() => forgetCreated, []);
   const now = useNow(5000);
 
   const load = useCallback(() => {
@@ -112,6 +116,19 @@ export function AgentPage({ id }: { id: string }) {
         )}
       </div>
 
+      {created && (
+        <Section
+          title={t.newAgent.ready(agent.name)}
+          description={t.created.tokenOnce}
+          action={
+            <Button size="sm" variant="ghost" onClick={() => setCreated(null)}>
+              {t.created.done}
+            </Button>
+          }
+        >
+          <CreatedAgent created={created} />
+        </Section>
+      )}
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       {revealed && (
         <section className="panel space-y-3 p-6">
@@ -239,6 +256,18 @@ export function AgentPage({ id }: { id: string }) {
 
       {dialog && <RelationDialog mode={dialog} agent={detail} onClose={() => setDialog(null)} onDone={changed} />}
     </div>
+  );
+}
+
+/** What a new agent needs to connect, shown once: the MCP server URL and its connection token. */
+function CreatedAgent({ created }: { created: Created }) {
+  const t = useT().agents;
+  return (
+    <>
+      {created.agent.platform === 'a2a' && <Alert tone="info" title={t.created.a2aNext} />}
+      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={created.agent.platform === 'a2a' ? t.created.a2aMcpNote : t.created.mcpUrlNote} />
+      <Secret label={t.created.connectionToken} value={created.connection_token} note={t.created.tokenNote} />
+    </>
   );
 }
 

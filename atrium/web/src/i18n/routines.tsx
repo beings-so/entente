@@ -1,22 +1,18 @@
 /**
- * Words of the Routines page: connecting a Claude Code routine, sharing it,
- * starting it, and the routines others share with you.
+ * Words of routines, listed with the person's agents, and of each routine's page:
+ * connecting a Claude Code routine, sharing it, starting it, and the routines
+ * others share with you.
  */
 import type { Group, Routine } from '@/lib/api';
 
 type RunStatus = Routine['runs'][number]['status'];
 
 export const en = {
+  /** Words of routines in the list of the person's agents. */
   page: {
-    title: 'Routines',
-    intro:
-      'Claude Code routines you connect, and those shared with you. Connect a routine with its API trigger, then pick who may start it: your agents, other agents, people, and organizations or teams. Each routine also shows on your Network.',
     connect: 'Connect a routine',
     noSecrets: 'This Atrium cannot store routine tokens yet: its operator must set SECRETS_KEY.',
-    loading: 'Loading routines',
-    emptyTitle: 'No routines yet',
-    emptyDescription: 'In Claude Code on the web, open a routine, add an API trigger and generate its token. Then connect it here.',
-    sharedTitle: 'Shared with you',
+    sharedTitle: 'Routines shared with you',
     sharedDescription: 'Routines other people let you start, directly or through an organization or team you belong to.',
   },
   /** Words several parts of the page share. */
@@ -41,7 +37,11 @@ export const en = {
     tokenHint: 'Starts with sk-ant-oat01-. It can only start this routine. Atrium stores it sealed and never shows it again.',
     connect: 'Connect',
   },
-  card: {
+  /** Words of a routine's page. */
+  routine: {
+    kind: 'Routine',
+    loading: 'Loading routine',
+    missing: 'This routine does not exist, or it is not shared with you.',
     on: 'on',
     trigger: 'Trigger',
     token: 'Token',
@@ -62,7 +62,7 @@ export const en = {
     pickAgent: (name: string): string => `${name} · agent`,
     share: 'Share',
     shareNote:
-      'People start it from their Routines page; agents with run_routine. Shared with an organization or a team, each member may, and the limit counts per member. You can also drag from the routine to someone on your Network.',
+      'People start it from its page, which My agents lists; agents with run_routine. Shared with an organization or a team, each member may, and the limit counts per member. You can also drag from the routine to someone on your Network.',
     latestStarts: 'Latest starts',
     runStatus: { started: 'started', failed: 'failed' } as Record<RunStatus, string>,
     session: 'session',
@@ -81,20 +81,26 @@ export const en = {
     noDailyLimit: 'No daily limit',
     perDay: (n: number): string => `${n} a day`,
     usedToday: (n: number): string => `${n} today`,
+    holdToRemove: 'Hold to remove',
+    removed: 'Removed',
+    tabs: { label: 'Routine sections', access: 'Who may start it', runs: 'Starts', settings: 'Settings' },
+    runsDescription: 'The ten latest starts: by you, by your agents and by whoever you shared it with.',
+    noRuns: 'Nobody has started it yet.',
+    columns: { status: 'Status', by: 'Who', session: 'Session', when: 'When' },
+    triggerTitle: 'API trigger',
+    triggerDescription: 'How Atrium starts it in Claude Code. Each start counts against the Claude plan behind it.',
+    detailsTitle: 'Name and description',
+    saved: 'Saved.',
+    startTitle: (name: string): string => `Start ${name}`,
+    startDescription: 'It runs in Claude Code, under the plan of whoever connected it.',
   },
 };
 
 export const pt: typeof en = {
   page: {
-    title: 'Rotinas',
-    intro:
-      'Rotinas do Claude Code que você conecta e as que compartilham com você. Conecte uma rotina pelo gatilho de API e escolha quem pode iniciá-la: seus agentes, outros agentes, pessoas, e organizações ou equipes. Cada rotina também aparece na sua Rede.',
     connect: 'Conectar uma rotina',
     noSecrets: 'Este Atrium ainda não pode guardar tokens de rotinas: o operador precisa definir SECRETS_KEY.',
-    loading: 'Carregando rotinas',
-    emptyTitle: 'Nenhuma rotina ainda',
-    emptyDescription: 'No Claude Code na web, abra uma rotina, adicione um gatilho de API e gere o token dela. Depois conecte-a aqui.',
-    sharedTitle: 'Compartilhadas com você',
+    sharedTitle: 'Rotinas compartilhadas com você',
     sharedDescription: 'Rotinas que outras pessoas deixam você iniciar, diretamente ou por meio de uma organização ou equipe da qual você faz parte.',
   },
   paused: 'pausada',
@@ -118,7 +124,10 @@ export const pt: typeof en = {
     tokenHint: 'Começa com sk-ant-oat01-. Ele só pode iniciar esta rotina. O Atrium o guarda criptografado e nunca mais o mostra.',
     connect: 'Conectar',
   },
-  card: {
+  routine: {
+    kind: 'Rotina',
+    loading: 'Carregando rotina',
+    missing: 'Esta rotina não existe ou não foi compartilhada com você.',
     on: 'ativa',
     trigger: 'Gatilho',
     token: 'Token',
@@ -139,7 +148,7 @@ export const pt: typeof en = {
     pickAgent: (name: string): string => `${name} · agente`,
     share: 'Compartilhar',
     shareNote:
-      'As pessoas a iniciam pela página Rotinas; os agentes, com run_routine. Se compartilhada com uma organização ou equipe, cada membro pode iniciá-la, e o limite conta por membro. Você também pode arrastar da rotina até alguém na sua Rede.',
+      'As pessoas a iniciam pela página dela, listada em Meus agentes; os agentes, com run_routine. Se compartilhada com uma organização ou equipe, cada membro pode iniciá-la, e o limite conta por membro. Você também pode arrastar da rotina até alguém na sua Rede.',
     latestStarts: 'Últimas execuções',
     runStatus: { started: 'iniciada', failed: 'falhou' },
     session: 'sessão',
@@ -158,5 +167,17 @@ export const pt: typeof en = {
     noDailyLimit: 'Sem limite diário',
     perDay: (n: number): string => `${n} por dia`,
     usedToday: (n: number): string => `${n} hoje`,
+    holdToRemove: 'Segure para remover',
+    removed: 'Removida',
+    tabs: { label: 'Seções da rotina', access: 'Quem pode iniciar', runs: 'Execuções', settings: 'Configurações' },
+    runsDescription: 'As dez execuções mais recentes: suas, dos seus agentes e de quem você deu acesso.',
+    noRuns: 'Ninguém a iniciou ainda.',
+    columns: { status: 'Status', by: 'Quem', session: 'Sessão', when: 'Quando' },
+    triggerTitle: 'Gatilho de API',
+    triggerDescription: 'Como o Atrium a inicia no Claude Code. Cada execução conta no plano do Claude por trás dela.',
+    detailsTitle: 'Nome e descrição',
+    saved: 'Salvo.',
+    startTitle: (name: string): string => `Iniciar ${name}`,
+    startDescription: 'Ela roda no Claude Code, no plano de quem a conectou.',
   },
 };

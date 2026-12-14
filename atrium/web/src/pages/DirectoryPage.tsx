@@ -31,7 +31,7 @@ import { useSession } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
 import { IconButton, PageHeader, PartyChip, PlatformBadge, StateBadge, ToolSearch } from './shared';
 import { NewAgentDialog } from './AgentsPage';
-import { NewRoutineDialog } from './RoutinesPage';
+import { NewRoutineDialog } from './RoutinePage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
 import { DemoSection } from './DemoSection';
@@ -380,8 +380,8 @@ function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => strin
 function pageOf(entry: Entry): string | null {
   if (entry.type === 'org') return entry.org.member ? `/groups/${entry.org.id}` : null;
   if (entry.type === 'team') return `/groups/${entry.team.id}`;
-  // Routines, shared ones too, are started and managed on the routines page.
-  if (entry.type === 'routine') return '/routines';
+  // A routine, shared ones too, is started and managed on its own page.
+  if (entry.type === 'routine') return `/routines/${entry.routine.id}`;
   return entry.agent.mine ? `/agents/${entry.agent.key.split(':')[1]}` : null;
 }
 

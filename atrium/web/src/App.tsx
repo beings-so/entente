@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, BookUser, Bot, Inbox, Languages, Waypoints, Workflow, type LucideIcon } from 'lucide-react';
+import { Activity, BookUser, Bot, Inbox, Languages, Waypoints, type LucideIcon } from 'lucide-react';
 import { SidebarRail, type Crumb, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
@@ -21,7 +21,7 @@ import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
 import { NetworkPage } from '@/pages/NetworkPage';
-import { RoutinesPage } from '@/pages/RoutinesPage';
+import { RoutinePage } from '@/pages/RoutinePage';
 
 export function App() {
   const { path, search } = useLocation();
@@ -40,8 +40,8 @@ type Item = { id: string; href: string; label: keyof Omit<Nav, 'label' | 'connec
 const YOURS: Item[] = [
   // What waits for the person comes first: it is where they act.
   { id: 'needs-you', href: '/needs-you', label: 'needsYou', icon: Inbox, match: (p) => p === '/needs-you' },
-  { id: 'agents', href: '/', label: 'myAgents', icon: Bot, match: (p) => p === '/' || p.startsWith('/agents') },
-  { id: 'routines', href: '/routines', label: 'routines', icon: Workflow, match: (p) => p.startsWith('/routines') },
+  // Agents and routines share one list; each has a page of its own under it.
+  { id: 'agents', href: '/', label: 'myAgents', icon: Bot, match: (p) => p === '/' || p.startsWith('/agents') || p.startsWith('/routines') },
 ];
 const CONNECTIONS: Item[] = [
   { id: 'network', href: '/network', label: 'network', icon: Waypoints, match: (p) => p === '/network' },
@@ -54,6 +54,7 @@ const OPERATOR: Item[] = [{ id: 'calls', href: '/calls', label: 'allCalls', icon
 function crumbsFor(path: string, item: Item | undefined, t: Messages['shell']): Crumb[] {
   if (/^\/agents\/[^/]+$/.test(path)) return [{ label: t.nav.myAgents, href: '/' }, { label: t.crumbs.agent }];
   if (/^\/groups\/[^/]+$/.test(path)) return [{ label: t.nav.directory, href: '/directory' }, { label: t.crumbs.organization }];
+  if (/^\/routines\/[^/]+$/.test(path)) return [{ label: t.nav.myAgents, href: '/' }, { label: t.crumbs.routine }];
   return [{ label: t.nav[item?.label ?? 'myAgents'] }];
 }
 
@@ -87,8 +88,11 @@ function Shell({ path, search }: { path: string; search: string }) {
 
   const agent = /^\/agents\/([^/]+)$/.exec(path);
   const group = /^\/groups\/([^/]+)$/.exec(path);
+  const routine = /^\/routines\/([^/]+)$/.exec(path);
   const page = agent ? (
     <AgentPage key={agent[1]} id={agent[1]!} />
+  ) : routine ? (
+    <RoutinePage key={routine[1]} id={routine[1]!} />
   ) : group ? (
     <GroupPage key={group[1]} id={group[1]!} />
   ) : /^\/conversations(\/|$)/.test(path) ? (
@@ -97,7 +101,8 @@ function Shell({ path, search }: { path: string; search: string }) {
   ) : path === '/network' ? (
     <NetworkPage />
   ) : path === '/routines' ? (
-    <RoutinesPage />
+    // Routines joined My agents; old links land there.
+    <Redirect to="/" />
   ) : path === '/directory' ? (
     <DirectoryPage />
   ) : path === '/groups' ? (

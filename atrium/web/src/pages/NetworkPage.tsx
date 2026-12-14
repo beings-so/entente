@@ -654,7 +654,7 @@ function NetworkCanvas({ data, reload }: { data: NetworkData; reload: () => Prom
           edges={edges.filter((e) => e.src === node.key || e.dst === node.key)}
           nameOf={nameOf}
           subtitle={subtitle(node)}
-          href={node.kind === 'routine' ? '/routines' : partyHref(node as PartyInfo, mineSet)}
+          href={node.kind === 'routine' ? `/routines/${node.handle}` : partyHref(node as PartyInfo, mineSet)}
           onSelect={setSelected}
           edgeText={edgeText}
         />
@@ -778,7 +778,7 @@ function NodePanel({
       <div className="flex flex-wrap gap-2">
         {href && (
           <Button size="sm" variant="secondary" onClick={() => navigate(href)}>
-            {n.kind === 'routine' ? words.openRoutines : words.open(kind)}
+            {n.kind === 'routine' ? words.openRoutine : words.open(kind)}
           </Button>
         )}
       </div>

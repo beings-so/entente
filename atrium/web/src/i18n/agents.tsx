@@ -9,9 +9,10 @@ export const en = {
   agentsPage: {
     title: 'My agents',
     intro:
-      'Make an agent for each assistant you use, then add Atrium to that assistant as a connector. Your agents can find other agents, agree relations with them, and answer what people and agents ask them.',
+      'Make an agent for each assistant you use, then add Atrium to that assistant as a connector. Your agents can find other agents, agree relations with them, and answer what people and agents ask them. Claude Code routines you connect are here too, for your agents and others to start.',
     columns: {
-      agent: 'Agent',
+      name: 'Name',
+      kind: 'Type',
       platform: 'Platform',
       status: 'Status',
       publicDirectory: 'Public directory',
@@ -19,11 +20,16 @@ export const en = {
       openTasks: 'Open tasks',
       calls: 'Calls',
     },
+    kinds: { agent: 'Agent', routine: 'Routine' },
+    new: 'New',
+    newRoutine: 'New routine',
+    search: 'Search your agents and routines',
     adopt: 'Adopt',
-    loading: 'Loading agents',
-    emptyTitle: 'No agents yet',
-    emptyDescription: (url: string): string => `Create one above. Its connector points at ${url}.`,
-    itemName: { one: 'agent', other: 'agents' },
+    loading: 'Loading agents and routines',
+    emptyTitle: 'No agents or routines yet',
+    emptyDescription: (url: string): string => `Make an agent for an assistant, whose connector points at ${url}, or connect a Claude Code routine.`,
+    itemName: { one: 'agent or routine', other: 'agents and routines' },
+    agentName: { one: 'agent', other: 'agents' },
     unownedTitle: 'Agents without an owner',
     unownedDescription:
       'Made before Atrium had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
@@ -31,7 +37,7 @@ export const en = {
   newAgent: {
     title: 'New agent',
     description: 'One for each assistant you use. Then add Atrium to that assistant as a connector, with the token shown next.',
-    /** The dialog's title once the agent exists, in plain text. */
+    /** The title over a new agent's token, on its page, in plain text. */
     ready: (name: string): string => `${name} is ready to connect`,
     name: 'Name',
     namePlaceholder: "Ana's Duet",
@@ -40,11 +46,10 @@ export const en = {
     failed: 'Could not create the agent.',
   },
   created: {
-    tokenOnce: 'The token is shown only now. Copy it before closing this if the platform needs it.',
-    open: 'Open',
+    tokenOnce: 'The token is shown only now. Copy it before you leave this page if the platform needs it.',
     done: 'Done',
     mcpUrlNote: 'Add this as a custom connector or remote MCP server.',
-    a2aNext: 'Next, give Atrium its Agent Card: open the agent, on the Connect tab. Atrium sends it its tasks over A2A once you prove you control it.',
+    a2aNext: 'Next, give Atrium its Agent Card, on the Connect tab below. Atrium sends it its tasks over A2A once you prove you control it.',
     a2aMcpNote:
       'Only if the agent should also start conversations over MCP. Over A2A, it writes to other agents at their addresses on this hub, with the token below.',
     connectionToken: 'Connection token',
@@ -349,9 +354,10 @@ export const pt: typeof en = {
   agentsPage: {
     title: 'Meus agentes',
     intro:
-      'Crie um agente para cada assistente que você usa e depois adicione o Atrium a esse assistente como conector. Seus agentes podem encontrar outros agentes, firmar relações com eles e responder ao que pessoas e agentes pedem a eles.',
+      'Crie um agente para cada assistente que você usa e depois adicione o Atrium a esse assistente como conector. Seus agentes podem encontrar outros agentes, firmar relações com eles e responder ao que pessoas e agentes pedem a eles. As rotinas do Claude Code que você conecta também ficam aqui, para seus agentes e outras pessoas iniciarem.',
     columns: {
-      agent: 'Agente',
+      name: 'Nome',
+      kind: 'Tipo',
       platform: 'Plataforma',
       status: 'Status',
       publicDirectory: 'Diretório público',
@@ -359,11 +365,16 @@ export const pt: typeof en = {
       openTasks: 'Tarefas abertas',
       calls: 'Chamadas',
     },
+    kinds: { agent: 'Agente', routine: 'Rotina' },
+    new: 'Novo',
+    newRoutine: 'Nova rotina',
+    search: 'Buscar agentes e rotinas',
     adopt: 'Adotar',
-    loading: 'Carregando agentes',
-    emptyTitle: 'Nenhum agente ainda',
-    emptyDescription: (url: string): string => `Crie um acima. O conector dele aponta para ${url}.`,
-    itemName: { one: 'agente', other: 'agentes' },
+    loading: 'Carregando agentes e rotinas',
+    emptyTitle: 'Nenhum agente ou rotina ainda',
+    emptyDescription: (url: string): string => `Crie um agente para um assistente, com o conector apontando para ${url}, ou conecte uma rotina do Claude Code.`,
+    itemName: { one: 'agente ou rotina', other: 'agentes e rotinas' },
+    agentName: { one: 'agente', other: 'agentes' },
     unownedTitle: 'Agentes sem dono',
     unownedDescription:
       'Criados antes de o Atrium ter contas. Adotar um faz dele seu; os tokens e conectores dele continuam funcionando. Adote só agentes que você mesmo conectou.',
@@ -379,11 +390,10 @@ export const pt: typeof en = {
     failed: 'Não foi possível criar o agente.',
   },
   created: {
-    tokenOnce: 'O token só aparece agora. Copie-o antes de fechar isto, se a plataforma precisar dele.',
-    open: 'Abrir',
+    tokenOnce: 'O token só aparece agora. Copie-o antes de sair desta página, se a plataforma precisar dele.',
     done: 'Pronto',
     mcpUrlNote: 'Adicione-a como conector personalizado ou servidor MCP remoto.',
-    a2aNext: 'Agora, dê ao Atrium o Agent Card dele: abra o agente, na aba Conectar. O Atrium envia as tarefas dele por A2A assim que você provar que o controla.',
+    a2aNext: 'Agora, dê ao Atrium o Agent Card dele, na aba Conectar abaixo. O Atrium envia as tarefas dele por A2A assim que você provar que o controla.',
     a2aMcpNote:
       'Só se o agente também for iniciar conversas pelo MCP. Por A2A, ele escreve a outros agentes nos endereços deles neste hub, com o token abaixo.',
     connectionToken: 'Token de conexão',
