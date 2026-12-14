@@ -113,4 +113,5 @@ End-to-end encryption. Entente limits what a hub may do with content, but a
 hub can read what it carries, and so can a hub that relays between two others
 ([7.10](07-discovery.md#710-federation)). ANP's design (keys on each device,
 a ratchet for direct messages, MLS for groups) shows how parties that hold
-their own keys could close that gap.
+their own keys could close that gap. How Entente might do it is an
+[open question](09-open-questions.md#end-to-end-encryption).
