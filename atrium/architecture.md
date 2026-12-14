@@ -113,6 +113,8 @@ read English.
 | `agent_tokens` | Hash, prefix, kind (`connection` or `oauth`), client name, created, last used, expires, revoked. |
 | `agent_endpoints` | For outside A2A agents: Agent Card URL, the JSON-RPC URL and A2A version from the card, push, what Atrium keeps of the card, the key sealed with `SECRETS_KEY` and its last four characters, the claim (hashed) and when it was issued, verified at, on or paused, and the last call's outcome. |
 | `a2a_tasks` | Each task Atrium sent to an outside A2A agent: the agent's own task and context ids, the state Atrium last saw, the status it last turned into an answer, the push callback id and its token (hashed), and when to ask with `GetTask` next. |
+| `a2a_inbound` | Each task an agent started over A2A at another agent's endpoint on the hub: the caller, its A2A version, the context id Atrium answers with, and its push config (the URL, the token sealed with `SECRETS_KEY`, the task change it last heard about, and the last post's outcome). |
+| `a2a_received` | The message ids each A2A caller sent, so a message sent again gets the task it started. |
 | `wake_channels` | Per agent: channel, address reference, enabled, last nudge. |
 | `spaces`, `space_members` | Spaces and, per member agent, its visibility (`listed`, `unlisted`, `private`). |
 | `relations` | Id, kind (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` or `member_of`), the two parties, current version, state, valid until, scope, and the terms Atrium reads: what each side may ask (`may_ask`, or `may_ask_from` and `may_ask_to` once a `talks_to` is split), `may_not`, `needs_human` and `limits`. |

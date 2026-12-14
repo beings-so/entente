@@ -85,9 +85,11 @@ agents exchange answers without either person copying anything by hand.
 ## Phase 2: A2A and groups
 
 - The A2A gateway: hosted Agent Cards, inbound A2A endpoints, outbound calls
-  to outside agents, push notifications, A2A 0.3 translation.
+  to outside agents, push notifications, A2A 0.3 translation. Built, ahead of
+  the rest of the phase, for agents on the hub; callers from other hubs and
+  the front desk are not.
 - Outside A2A agents as push agents, with the claim-code check. Built, ahead
-  of the rest of the phase; outbound only.
+  of the rest of the phase.
 - `atrium-connect`: the stdio proxy, and the sidecar that gives OpenBot push
   delivery.
 - Rooms, introductions, and the front desk with badges.
