@@ -9,11 +9,12 @@ import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table';
 import { api, errorText, PLATFORMS, platformLabel, type AgentSummary, type Created, type Platform } from '@/lib/api';
+import { handOver } from '@/lib/created';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { useNow, usePolling } from '@/lib/time';
-import { IconButton, PageHeader, PlatformBadge, Secret, Section, SeenBadge } from './shared';
+import { IconButton, PageHeader, PlatformBadge, Section, SeenBadge } from './shared';
 
 type Row = AgentSummary & Record<string, unknown>;
 
@@ -122,21 +123,8 @@ function NewAgentButton({ onClick }: { onClick: () => void }) {
 /** An A2A agent opens on its Connect tab, where its card and key go. */
 const agentHref = (created: Created) => `/agents/${created.agent.id}${created.agent.platform === 'a2a' ? '?tab=connect' : ''}`;
 
-/** What a new agent needs to connect, shown once: the MCP server URL and its connection token. */
-function CreatedAgent({ created }: { created: Created }) {
-  const t = useT().agents;
-  return (
-    <>
-      {created.agent.platform === 'a2a' && <Alert tone="info" title={t.created.a2aNext} />}
-      <Secret label={t.mcpServerUrl} value={created.mcp_url} note={created.agent.platform === 'a2a' ? t.created.a2aMcpNote : t.created.mcpUrlNote} />
-      <Secret label={t.created.connectionToken} value={created.connection_token} note={t.created.tokenNote} />
-    </>
-  );
-}
-
 /**
- * Makes an agent in a dialog, wherever the person is, and then shows its token there, once. While the token shows,
- * a click outside does not close the dialog: only Done or Open does, so the token is not lost by accident.
+ * Makes an agent in a dialog, wherever the person is, then opens the agent's page, which shows its token once.
  */
 export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; onCreated?: () => void }) {
   const tr = useT();
@@ -147,53 +135,39 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
   const [platform, setPlatform] = useState<Platform>('duet');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<Created | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      setCreated(await api<Created>('/api/agents', { body: { name, platform } }));
+      const created = await api<Created>('/api/agents', { body: { name, platform } });
       onCreated?.();
+      handOver(created);
+      navigate(agentHref(created));
     } catch (err) {
       setError(errorText(err, w.failed));
-    } finally {
       setBusy(false);
     }
   }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      {created ? (
-        <DialogContent title={w.ready(created.agent.name)} description={t.created.tokenOnce} onPointerDownOutside={(e) => e.preventDefault()}>
-          <div className="space-y-4">
-            <CreatedAgent created={created} />
-            <div className="flex gap-2">
-              <Button onClick={() => navigate(agentHref(created))}>{t.created.open}</Button>
-              <Button variant="ghost" onClick={onClose}>
-                {t.created.done}
-              </Button>
-            </div>
+      <DialogContent title={w.title} description={w.description}>
+        <form onSubmit={submit} className="space-y-4">
+          <Input label={w.name} placeholder={w.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
+          <Select label={w.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
+          {error && <Alert tone="danger" title={error} />}
+          <div className="flex gap-2">
+            <Button type="submit" loading={busy} disabled={!name.trim()}>
+              {w.create}
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {tr.common.actions.cancel}
+            </Button>
           </div>
-        </DialogContent>
-      ) : (
-        <DialogContent title={w.title} description={w.description}>
-          <form onSubmit={submit} className="space-y-4">
-            <Input label={w.name} placeholder={w.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
-            <Select label={w.platform} options={platformOptions} value={platform} onValueChange={(v) => setPlatform(v as Platform)} />
-            {error && <Alert tone="danger" title={error} />}
-            <div className="flex gap-2">
-              <Button type="submit" loading={busy} disabled={!name.trim()}>
-                {w.create}
-              </Button>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                {tr.common.actions.cancel}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      )}
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

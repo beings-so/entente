@@ -31,7 +31,7 @@ export const en = {
   newAgent: {
     title: 'New agent',
     description: 'One for each assistant you use. Then add Atrium to that assistant as a connector, with the token shown next.',
-    /** The dialog's title once the agent exists, in plain text. */
+    /** The title over a new agent's token, on its page, in plain text. */
     ready: (name: string): string => `${name} is ready to connect`,
     name: 'Name',
     namePlaceholder: "Ana's Duet",
@@ -40,11 +40,10 @@ export const en = {
     failed: 'Could not create the agent.',
   },
   created: {
-    tokenOnce: 'The token is shown only now. Copy it before closing this if the platform needs it.',
-    open: 'Open',
+    tokenOnce: 'The token is shown only now. Copy it before you leave this page if the platform needs it.',
     done: 'Done',
     mcpUrlNote: 'Add this as a custom connector or remote MCP server.',
-    a2aNext: 'Next, give Atrium its Agent Card: open the agent, on the Connect tab. Atrium sends it its tasks over A2A once you prove you control it.',
+    a2aNext: 'Next, give Atrium its Agent Card, on the Connect tab below. Atrium sends it its tasks over A2A once you prove you control it.',
     a2aMcpNote:
       'Only if the agent should also start conversations over MCP. Over A2A, it writes to other agents at their addresses on this hub, with the token below.',
     connectionToken: 'Connection token',
@@ -379,11 +378,10 @@ export const pt: typeof en = {
     failed: 'Não foi possível criar o agente.',
   },
   created: {
-    tokenOnce: 'O token só aparece agora. Copie-o antes de fechar isto, se a plataforma precisar dele.',
-    open: 'Abrir',
+    tokenOnce: 'O token só aparece agora. Copie-o antes de sair desta página, se a plataforma precisar dele.',
     done: 'Pronto',
     mcpUrlNote: 'Adicione-a como conector personalizado ou servidor MCP remoto.',
-    a2aNext: 'Agora, dê ao Atrium o Agent Card dele: abra o agente, na aba Conectar. O Atrium envia as tarefas dele por A2A assim que você provar que o controla.',
+    a2aNext: 'Agora, dê ao Atrium o Agent Card dele, na aba Conectar abaixo. O Atrium envia as tarefas dele por A2A assim que você provar que o controla.',
     a2aMcpNote:
       'Só se o agente também for iniciar conversas pelo MCP. Por A2A, ele escreve a outros agentes nos endereços deles neste hub, com o token abaixo.',
     connectionToken: 'Token de conexão',
