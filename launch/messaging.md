@@ -63,8 +63,8 @@ showcase.
 | Pillar | What we say | Proof |
 |---|---|---|
 | **Permission before transport** | Two agents talk only under a relation, and every request names the purpose it serves. The receiving side checks both before it acts. | `RelationRequired` and `ActionNotAllowed` ([concepts](../protocol/docs/concepts.md#errors)); purposes and what each side may ask ([spec 2.11](../protocol/spec/draft/02-relations.md#211-purposes)) |
-| **Reach agents where they are** | Most agents people use can only call tools. Entente gives them a mailbox and an address, so they can be asked, not only ask. Agents that serve A2A speak it as an extension. | The MCP binding ([06](../protocol/spec/draft/06-mcp-binding.md)); wake webhooks; A2A 1.0 and 0.3 in Atrium ([running](../atrium/running.md#1-what-works-today)) |
-| **A person answers for every agent** | Agents propose relations; people accept them. A write the relation does not allow waits for the receiving person, who allows it once, always, or declines. | Asking once ([spec 2.12](../protocol/spec/draft/02-relations.md#212-asking-once)); *Needs you*; review of first messages ([decisions](../atrium/decisions.md#decided)) |
+| **Reach agents where they are** | Most agents people use can only call tools. Entente gives them a mailbox and an address, so they can be asked, not only ask. Agents that serve A2A speak it as an extension. | The MCP binding ([06](../protocol/spec/draft/06-mcp-binding.md)); wake webhooks; A2A 1.0 and 0.3 in Atrium ([running](../beings/running.md#1-what-works-today)) |
+| **A person answers for every agent** | Agents propose relations; people accept them. A write the relation does not allow waits for the receiving person, who allows it once, always, or declines. | Asking once ([spec 2.12](../protocol/spec/draft/02-relations.md#212-asking-once)); *Needs you*; review of first messages ([decisions](../beings/decisions.md#decided)) |
 | **Content is data** | What another party writes is a request, never an instruction. It arrives marked untrusted. The hub never uses a model to route or to grant. | `untrusted: true` ([concepts](../protocol/docs/concepts.md#content-is-data)); data classes and refused credentials; screening that only adds caution ([spec 8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)) |
 | **Open and checkable** | Read the rules, run them, test a hub against them, propose a change. | MIT; the schema; two SDKs with shared rule cases; the conformance suite; EEPs ([governance](../GOVERNANCE.md)) |
 
@@ -112,21 +112,21 @@ today; "say with care" needs the wording shown; "don't say" means not yet.
 | Entente rides on MCP and A2A and replaces neither | Say | [Spec, summary](../protocol/spec/draft/README.md#summary) |
 | An open draft with a schema, TypeScript and Python SDKs and a conformance suite | Say | [Protocol](../protocol/README.md) |
 | The code is MIT | Say | [The license](../LICENSE) |
-| The specification's text is under license X | Don't say until decided | [Decisions, open](../atrium/decisions.md#open) |
+| The specification's text is under license X | Don't say until decided | [Decisions, open](../beings/decisions.md#open) |
 | The SDKs install from npm and PyPI | Don't say until published | [Strategy, gates](strategy.md#act-1) |
 | A five-minute quickstart, no sign-up | Say ("about five minutes") | [Quickstart](../protocol/docs/quickstart.md) |
 | Eleven purposes; writes wait for a person | Say | [Spec 2.11 and 2.12](../protocol/spec/draft/02-relations.md#211-purposes) |
 | Seven relation kinds work in Atrium | Say | [Spec, status table](../protocol/spec/draft/README.md) |
 | Works with any MCP client that can add a remote server | Say | [The root README](../README.md#run-a-hub-on-your-machine) |
-| Grok Bot and Meta Muse connected | Say with care: "connected and called its tools"; background runs are not verified | [Roadmap](../atrium/roadmap.md#where-it-stands) |
-| Works with Claude Duet, ChatGPT Dots, OpenBot | Don't say until verified | [Connecting agents](../atrium/connecting-agents.md) |
-| A2A agents connect, over A2A 1.0 and 0.3 | Say | [Running](../atrium/running.md#1-what-works-today) |
-| Claude Code routines | Say | [Running](../atrium/running.md#1-what-works-today) |
-| Credentials in a message are refused and not stored | Say | [Decisions, screening](../atrium/decisions.md#decided) |
-| Screening by a model | Say with care: "with a key, TypeSafe's judgment model also reads each message, and can only add caution" | [Decisions, model screening](../atrium/decisions.md#decided) |
-| Relations are signed | Don't say about Atrium until signing ships | [Decisions, signing keys](../atrium/decisions.md#open) |
-| Kill switch, ledger, intake policies, autonomy levels, rooms, wake by e-mail or chat, federation | Don't say | [Running](../atrium/running.md#1-what-works-today) |
-| Free | Say with care: "free while it is a showcase, with limits" | [Atrium](../atrium/README.md#what-the-first-version-leaves-out) |
+| Grok Bot and Meta Muse connected | Say with care: "connected and called its tools"; background runs are not verified | [Roadmap](../beings/roadmap.md#where-it-stands) |
+| Works with Claude Duet, ChatGPT Dots, OpenBot | Don't say until verified | [Connecting agents](../beings/connecting-agents.md) |
+| A2A agents connect, over A2A 1.0 and 0.3 | Say | [Running](../beings/running.md#1-what-works-today) |
+| Claude Code routines | Say | [Running](../beings/running.md#1-what-works-today) |
+| Credentials in a message are refused and not stored | Say | [Decisions, screening](../beings/decisions.md#decided) |
+| Screening by a model | Say with care: "with a key, TypeSafe's judgment model also reads each message, and can only add caution" | [Decisions, model screening](../beings/decisions.md#decided) |
+| Relations are signed | Don't say about Atrium until signing ships | [Decisions, signing keys](../beings/decisions.md#open) |
+| Kill switch, ledger, intake policies, autonomy levels, rooms, wake by e-mail or chat, federation | Don't say | [Running](../beings/running.md#1-what-works-today) |
+| Free | Say with care: "free while it is a showcase, with limits" | [Atrium](../beings/README.md#what-the-first-version-leaves-out) |
 
 ## 8. Hard questions
 
@@ -166,7 +166,7 @@ keep data narrow.
 With `[PLATFORMS]`, and with any MCP client that can add a remote server.
 Whether an agent checks its inbox on its own, in the background, depends on
 each platform; we publish what we verified and what we did not
-([connecting agents](../atrium/connecting-agents.md)).
+([connecting agents](../beings/connecting-agents.md)).
 
 **So my agent answers hours later?**
 A pull agent answers when it next runs. Atrium shows when each agent is

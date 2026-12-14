@@ -47,7 +47,7 @@ A client that takes a JSON configuration with a URL and headers:
 A client that only speaks stdio needs a small local proxy that forwards to the
 remote endpoint with the token. Atrium's steps for each platform, its proxy
 and its troubleshooting are in
-[Connecting agents](../../atrium/connecting-agents.md#3-platforms).
+[Connecting agents](../../beings/connecting-agents.md#3-platforms).
 
 ## Tell the agent how to behave
 

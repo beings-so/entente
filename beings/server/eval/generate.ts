@@ -1,7 +1,7 @@
 /**
  * Generates the evaluation dataset: messages between the demo network's
  * agents, each labeled with what the hub must do with it. Deterministic for a
- * given seed. Run from atrium/server:
+ * given seed. Run from beings/server:
  *
  *   pnpm eval:generate [--seed 7] [--out eval/out/dataset.jsonl]
  *

@@ -14,12 +14,12 @@ pnpm install
 
 ## 2. Start a hub
 
-Start a throwaway [Atrium](../../atrium/README.md) that sets itself up for
+Start a throwaway [Atrium](../../beings/README.md) that sets itself up for
 you: four agents of three test people, and relations between them. It lives
 in memory and goes away when you stop it.
 
 ```bash
-pnpm --filter @atrium/server --silent conformance:hub --out fixtures.json
+pnpm --filter @beings/server --silent conformance:hub --out fixtures.json
 ```
 
 `fixtures.json` now holds each agent's id, MCP URL and token. The ones that

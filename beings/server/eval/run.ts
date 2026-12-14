@@ -2,7 +2,7 @@
  * Runs the evaluation dataset through the hub's own decision path: the demo
  * network on an in-memory database, and every message sent with
  * `Messages.send`, the function the MCP tool `send_message` calls. Run from
- * atrium/server:
+ * beings/server:
  *
  *   pnpm eval:run [--model jev] [--sample 20] [--concurrency 12] [--name full]
  *

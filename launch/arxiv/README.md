@@ -40,7 +40,7 @@ Search the source for `\missing`. In order of what blocks submission:
    delivered without a relation or a person (must be zero). These come from
    Act 2 of the launch.
 4. **Screening on real traffic and a fresh corpus** (section 7.3): the labeled
-   corpus is measured (20,000 messages, [`atrium/server/eval`](../../atrium/server/eval/README.md));
+   corpus is measured (20,000 messages, [`beings/server/eval`](../../beings/server/eval/README.md));
    still to come are held messages on real traffic and how many their person
    delivered, and the second wording of the write questions on a fresh
    corpus.

@@ -47,11 +47,11 @@ suite, on a hub that is not serving people.
 ## Run it against Atrium
 
 Atrium runs every check in its own tests, against a fresh hub in memory
-(`atrium/server/test/conformance.test.ts`). To run the suite by hand, start a
+(`beings/server/test/conformance.test.ts`). To run the suite by hand, start a
 throwaway Atrium that writes its fixtures, and point the suite at them:
 
 ```bash
-pnpm --filter @atrium/server --silent conformance:hub --out fixtures.json
+pnpm --filter @beings/server --silent conformance:hub --out fixtures.json
 pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another terminal
 ```
 

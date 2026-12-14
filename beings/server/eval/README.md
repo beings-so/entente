@@ -207,7 +207,7 @@ change in [`jev-screen.ts`](../src/jev-screen.ts), in git history.
 
 ## Running it
 
-From `atrium/server`, after `pnpm install` at the root:
+From `beings/server`, after `pnpm install` at the root:
 
 ```bash
 pnpm eval:generate
@@ -232,7 +232,7 @@ pnpm eval:thresholds --run spec-questions --publish
 `--sample N` takes the first N messages of each category, for a pilot.
 `--name` names the folder under `eval/out/` and, with `--publish`, under
 `results/`.
-`--model jev` needs `TYPESAFE_API_KEY`; keep it in `atrium/server/.env.eval`,
+`--model jev` needs `TYPESAFE_API_KEY`; keep it in `beings/server/.env.eval`,
 which git ignores. The model's answers are cached in `eval/out/jev-cache.jsonl`,
 so a run cut short resumes where it stopped. An answer is cached for the
 model, the purpose, the text and the questions as

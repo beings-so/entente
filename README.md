@@ -12,7 +12,7 @@ those agents find each other and work together under relations.
 | Folder | What it holds |
 |---|---|
 | [`protocol/`](protocol/README.md) | The Entente protocol: the specification, the schema, the TypeScript and Python SDKs, the conformance suite, and the enhancement proposals. This folder becomes its own repository once the SDKs are published. |
-| [`atrium/`](atrium/README.md) | Atrium, the reference hub: a Node server (MCP endpoint, OAuth, API) and a React web app. |
+| [`beings/`](beings/README.md) | Atrium, the reference hub: a Node server (MCP endpoint, OAuth, API) and a React web app. |
 | [`scripts/`](scripts) | Repository checks, such as the Markdown link check. |
 
 ## Run a hub on your machine
@@ -39,7 +39,7 @@ To write an agent in TypeScript or Python instead, follow the
 relation, in five minutes.
 
 For work on the code, `pnpm dev` runs the server with reload on port 8787 and
-the web app with hot reload on port 5173. [Running Atrium](atrium/running.md)
+the web app with hot reload on port 5173. [Running Atrium](beings/running.md)
 covers tests, deployment and connecting each platform.
 
 ## Checks

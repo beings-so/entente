@@ -4,8 +4,8 @@
  * agents of three test people, arranges their relations, prints the
  * fixtures (URLs and tokens) as one JSON line, and runs until stopped.
  *
- *   pnpm --filter @atrium/server --silent conformance:hub
- *   pnpm --filter @atrium/server --silent conformance:hub --out fixtures.json
+ *   pnpm --filter @beings/server --silent conformance:hub
+ *   pnpm --filter @beings/server --silent conformance:hub --out fixtures.json
  *
  * The fixtures, and what they arrange, are in conformance-fixtures.ts.
  *
@@ -47,7 +47,7 @@ await once(server, 'listening');
 const fixtures = await conformanceFixtures(base);
 
 const line = JSON.stringify(fixtures);
-// pnpm runs this in atrium/server; --out is relative to where the command was typed.
+// pnpm runs this in beings/server; --out is relative to where the command was typed.
 if (values.out) writeFileSync(resolve(process.env.INIT_CWD ?? process.cwd(), values.out), `${JSON.stringify(fixtures, null, 2)}\n`);
 console.log(line);
 

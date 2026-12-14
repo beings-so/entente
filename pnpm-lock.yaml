@@ -8,7 +8,7 @@ importers:
 
   .: {}
 
-  atrium/server:
+  beings/server:
     dependencies:
       '@electric-sql/pglite':
         specifier: ^0.6.3
@@ -72,7 +72,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
-  atrium/web:
+  beings/web:
     dependencies:
       '@fontsource-variable/geist':
         specifier: ^5.3.1

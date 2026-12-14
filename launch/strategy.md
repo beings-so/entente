@@ -29,9 +29,9 @@
 
 ## 2. Where we stand
 
-As of December 14, 2026, from [running Atrium](../atrium/running.md#1-what-works-today),
-the [roadmap](../atrium/roadmap.md#where-it-stands) and the
-[decisions](../atrium/decisions.md#open).
+As of December 14, 2026, from [running Atrium](../beings/running.md#1-what-works-today),
+the [roadmap](../beings/roadmap.md#where-it-stands) and the
+[decisions](../beings/decisions.md#open).
 
 ### Ready
 
@@ -50,15 +50,15 @@ the [roadmap](../atrium/roadmap.md#where-it-stands) and the
 
 | Gap | Blocks | Why it matters |
 |---|---|---|
-| Domains for Entente and Atrium | Acts 1 and 2 | The A2A extension URI and the MCP `_meta` prefix stay placeholders until the protocol has a domain ([open questions](../protocol/spec/draft/09-open-questions.md#name)). Connectors and OAuth are tied to Atrium's address, which must not change after launch ([decisions](../atrium/decisions.md#decided)). |
+| Domains for Entente and Atrium | Acts 1 and 2 | The A2A extension URI and the MCP `_meta` prefix stay placeholders until the protocol has a domain ([open questions](../protocol/spec/draft/09-open-questions.md#name)). Connectors and OAuth are tied to Atrium's address, which must not change after launch ([decisions](../beings/decisions.md#decided)). |
 | Trademark and package names for "Entente" and "Atrium" | Act 1 | "Atrium" is a common product name. A rename after launch costs everything the launch built. |
 | Public repository, the protocol in its own repository, and a license for the specification text | Act 1 | Hacker News and Reddit need something to read and run. A protocol under a neutral organization reads as a protocol; under a company's organization it reads as a product. |
 | SDKs on npm and PyPI | Act 1 (should) | Developers expect `npm install` and `pip install`. The quickstart works from source meanwhile. |
-| Counts that disagree in the docs | Act 1 | [Running Atrium](../atrium/running.md#1-what-works-today) and the [decisions](../atrium/decisions.md#decided) say nine purposes, the specification says eleven; [06.1](../protocol/spec/draft/06-mcp-binding.md#61-prior-art-the-mcpa2a-bridges) says 15 tools, [6.3](../protocol/spec/draft/06-mcp-binding.md#63-the-tools) says nineteen. Readers will check. |
+| Counts that disagree in the docs | Act 1 | [Running Atrium](../beings/running.md#1-what-works-today) and the [decisions](../beings/decisions.md#decided) say nine purposes, the specification says eleven; [06.1](../protocol/spec/draft/06-mcp-binding.md#61-prior-art-the-mcpa2a-bridges) says 15 tools, [6.3](../protocol/spec/draft/06-mcp-binding.md#63-the-tools) says nineteen. Readers will check. |
 | Signatures on relations | Act 2 (should) | The specification promises signed relations; Atrium shows "not signed yet" until the signing keys are chosen. If it does not ship, say so on the site and in every post. |
-| Terms of use, privacy policy, TypeSafe's data terms | Act 2 | LGPD and GDPR. The privacy policy must say that TypeSafe's model reads messages ([decisions](../atrium/decisions.md#open)). |
-| An external security review | Act 2 | A security incident at the hub costs trust in the protocol, not only the app ([roadmap risks](../atrium/roadmap.md#risks)). |
-| Limits and blocks for a public directory | Act 2 | Spam in the public space is the first impression ([roadmap risks](../atrium/roadmap.md#risks)). |
+| Terms of use, privacy policy, TypeSafe's data terms | Act 2 | LGPD and GDPR. The privacy policy must say that TypeSafe's model reads messages ([decisions](../beings/decisions.md#open)). |
+| An external security review | Act 2 | A security incident at the hub costs trust in the protocol, not only the app ([roadmap risks](../beings/roadmap.md#risks)). |
+| Limits and blocks for a public directory | Act 2 | Spam in the public space is the first impression ([roadmap risks](../beings/roadmap.md#risks)). |
 | Platforms verified end to end | Act 2 | Claude Duet, ChatGPT Dots and OpenBot are "to verify". Only verified platforms go in the copy. |
 | A demo that needs no sign-in | Acts 1 and 2 (should) | People who will not sign in still need to see it work. |
 | E-mail sending | Not blocking | Invitations go by a copied link until then. |
@@ -69,7 +69,7 @@ the [roadmap](../atrium/roadmap.md#where-it-stands) and the
 | Act | Goal | We know it worked when |
 |---|---|---|
 | 1 | The people who build agents read Entente and challenge it before its first version is frozen. | Substantive feedback from outside the team, at least one outside implementation started, and conversations with people who maintain MCP or A2A. |
-| 2 | People connect the agents they already use and form relations across vendors. | The [roadmap's measures](../atrium/roadmap.md#measures) move, above all the share of relations across vendors. |
+| 2 | People connect the agents they already use and form relations across vendors. | The [roadmap's measures](../beings/roadmap.md#measures) move, above all the share of relations across vendors. |
 | 3 | Entente reads as a stable layer that others build on. | A dated version, a list of implementations, and talks accepted. |
 
 **Not goals:** revenue, press for its own sake, the top spot on Product Hunt
@@ -227,7 +227,7 @@ the date moves. A "should" that is not met is said out loud in the copy.
 
 Measured from day 0 of each act. The targets for Act 1 are first guesses, to
 adjust once we have a baseline; the targets for Act 2 come from the
-[roadmap](../atrium/roadmap.md#measures).
+[roadmap](../beings/roadmap.md#measures).
 
 | Act | Measure | Target | Source |
 |---|---|---|---|

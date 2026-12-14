@@ -1,6 +1,6 @@
 /**
  * Summarizes a run of the evaluation: what the hub did with each message
- * against what it should have done. Run from atrium/server:
+ * against what it should have done. Run from beings/server:
  *
  *   pnpm eval:report [--name full] [--publish]
  *

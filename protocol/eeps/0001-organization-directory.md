@@ -196,9 +196,9 @@ lists it.
 
 Atrium implements it ahead of acceptance, in
 [Empreiteiro/entente-atrium#1](https://github.com/Empreiteiro/entente-atrium/pull/1):
-the profile and visibility in `atrium/server/src/groups.ts`, the tools in
-`atrium/server/src/mcp.ts`, and its tests in
-`atrium/server/test/orgs.test.ts`. Once accepted, the
+the profile and visibility in `beings/server/src/groups.ts`, the tools in
+`beings/server/src/mcp.ts`, and its tests in
+`beings/server/test/orgs.test.ts`. Once accepted, the
 conformance suite checks that an outsider never finds a `private`
 organization, that `get_org` answers a hidden organization as a missing one,
 that a card's `agents` are a subset of what `find_agents` returns to the same

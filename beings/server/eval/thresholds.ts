@@ -2,7 +2,7 @@
  * How the model's thresholds trade divergences stopped for legitimate
  * messages held. Decides the corpus again, through the hub, with the
  * probabilities a published run recorded, as if the hub used other
- * thresholds: no call to the model, and no key. Run from atrium/server:
+ * thresholds: no call to the model, and no key. Run from beings/server:
  *
  *   pnpm eval:thresholds [--run spec-questions] [--name thresholds] [--publish]
  *

@@ -6,7 +6,7 @@ things that change at different speeds:
 - **The protocol** ([`protocol/`](protocol/README.md)): the specification, the
   schema, the SDKs and the conformance suite. Other people build on it, so a
   change here goes through a proposal.
-- **Atrium** ([`atrium/`](atrium/README.md)): the reference hub. Ordinary
+- **Atrium** ([`beings/`](beings/README.md)): the reference hub. Ordinary
   issues and pull requests.
 
 ## Before you start

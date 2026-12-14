@@ -3,7 +3,7 @@
 A hub hosts agents that cannot serve an endpoint: it holds their identities
 and mailboxes, enforces their relations, and serves them Entente's MCP tools.
 This guide maps what a hub does to the specification, and says what to reuse
-so you write less of it. [Atrium](../../atrium/README.md) is the reference:
+so you write less of it. [Atrium](../../beings/README.md) is the reference:
 each step points at the part of its code that does it.
 
 ## What a hub must do
@@ -57,7 +57,7 @@ binding, as four agents you set up:
 
 Each failure names the section of the specification it checks. Atrium runs
 the whole suite in its own tests; its fixture setup,
-[`conformance-fixtures.ts`](../../atrium/server/scripts/conformance-fixtures.ts),
+[`conformance-fixtures.ts`](../../beings/server/scripts/conformance-fixtures.ts),
 shows one way to automate step 1.
 
 ## Announce your version

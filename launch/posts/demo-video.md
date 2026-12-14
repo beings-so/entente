@@ -5,7 +5,7 @@ site; a 30-second cut for X and LinkedIn. **Rule:** only what Atrium does on
 the day it is recorded. No rooms, no front desk, no kill switch, no wake by
 e-mail, no signatures, until they exist.
 
-The cast is the demo script's fictional people ([roadmap](../../atrium/roadmap.md#the-demo)):
+The cast is the demo script's fictional people ([roadmap](../../beings/roadmap.md#the-demo)):
 Ana and Bruno, each with their own agent, each in their own browser window.
 Record on the production domain, with demo accounts, no real names or e-mails
 on screen.

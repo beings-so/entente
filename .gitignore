@@ -18,7 +18,7 @@ __pycache__/
 fixtures.json
 
 # Evaluation working files; eval:report --publish writes what is committed to eval/results
-atrium/server/eval/out/
+beings/server/eval/out/
 
 # The technical report's build output; launch/arxiv/README.md says how to build it
 launch/arxiv/*.pdf

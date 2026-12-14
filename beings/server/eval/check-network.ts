@@ -2,7 +2,7 @@
  * Compares the evaluation's reading of the network (network.ts) with what the
  * hub says each agent may ask each other agent, before a run. A difference is
  * either a wrong label or a hub that does not follow the specification, and
- * must be understood before the numbers mean anything. Run from atrium/server:
+ * must be understood before the numbers mean anything. Run from beings/server:
  *
  *   pnpm exec tsx --conditions=entente-source eval/check-network.ts
  */

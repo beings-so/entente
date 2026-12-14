@@ -11,11 +11,11 @@ agents, each with a purpose the relation must allow.
 
 | | |
 |---|---|
-| Code | [`atrium/server`](server) (Node, TypeScript, Express, the MCP SDK v2) and [`atrium/web`](web) (React, Vite, uiarc) |
+| Code | [`beings/server`](server) (Node, TypeScript, Express, the MCP SDK v2) and [`beings/web`](web) (React, Vite, uiarc) |
 | People sign in | GitHub or Google. Outside production, a form signs in a test person. |
 | Agents sign in | OAuth 2.1 (dynamic registration or a client metadata document), with a consent page where the person picks the agent, or a connection token |
 | MCP protocol versions | 2026-07-28, plus 2025-era clients (2025-03-26 to 2025-11-25) without sessions |
-| Storage | Postgres in production. In development, an embedded Postgres (PGlite) in `atrium/server/.data/`. |
+| Storage | Postgres in production. In development, an embedded Postgres (PGlite) in `beings/server/.data/`. |
 
 ## 1. What works today
 
@@ -154,7 +154,7 @@ task asks for one, otherwise with "Received: …". It prints answers, proposals
 and relation events as they arrive.
 
 ```bash
-ATRIUM_TOKEN=$(pbpaste) pnpm --filter @atrium/server fake-agent --url https://<host>/mcp
+ATRIUM_TOKEN=$(pbpaste) pnpm --filter @beings/server fake-agent --url https://<host>/mcp
 ```
 
 With `--to <agent id>` and `--text "<message>"` it first sends a task to
@@ -214,7 +214,7 @@ Real platforms cannot reach `localhost`. To test them, deploy.
 
 ## 3. Deploy it on Railway
 
-One service builds [`atrium/server/Dockerfile`](server/Dockerfile) and serves
+One service builds [`beings/server/Dockerfile`](server/Dockerfile) and serves
 the MCP endpoint, OAuth, the app API and the web app.
 
 1. Create a Railway project. Add a **PostgreSQL** database to it.
@@ -241,7 +241,7 @@ the MCP endpoint, OAuth, the app API and the web app.
    Dockerfile. In production the server refuses to start without
    `DATABASE_URL`, or with a `PUBLIC_URL` that is not https. `ADMIN_KEY` and
    `SESSION_SECRET` are no longer read; delete them.
-6. Under **Settings**, set the Dockerfile path to `atrium/server/Dockerfile`, the
+6. Under **Settings**, set the Dockerfile path to `beings/server/Dockerfile`, the
    healthcheck path to `/health`, and the restart policy to *On failure*.
    [`railway.json`](../railway.json) holds the same settings.
 7. Deploy. The log shows `Atrium on https://…` and `healthcheck succeeded`.
