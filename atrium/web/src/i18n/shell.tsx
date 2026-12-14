@@ -6,7 +6,6 @@ export const en = {
     myAgents: 'My agents',
     network: 'Network',
     directory: 'Directory',
-    routines: 'Routines',
     needsYou: 'Needs you',
     allCalls: 'All calls',
     /** The sidebar section for the people, agents and groups around you. */
@@ -59,7 +58,6 @@ export const pt: typeof en = {
     myAgents: 'Meus agentes',
     network: 'Rede',
     directory: 'Diretório',
-    routines: 'Rotinas',
     needsYou: 'Precisa de você',
     allCalls: 'Todas as chamadas',
     connections: 'Conexões',

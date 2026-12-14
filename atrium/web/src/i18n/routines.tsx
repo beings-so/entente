@@ -1,25 +1,19 @@
 /**
- * Words of the Routines page and of each routine's page: connecting a Claude Code
- * routine, sharing it, starting it, and the routines others share with you.
+ * Words of routines, listed with the person's agents, and of each routine's page:
+ * connecting a Claude Code routine, sharing it, starting it, and the routines
+ * others share with you.
  */
 import type { Group, Routine } from '@/lib/api';
 
 type RunStatus = Routine['runs'][number]['status'];
 
 export const en = {
+  /** Words of routines in the list of the person's agents. */
   page: {
-    title: 'Routines',
-    intro:
-      'Claude Code routines you connect, and those shared with you. Connect a routine with its API trigger, then pick who may start it: your agents, other agents, people, and organizations or teams. Each routine also shows on your Network.',
     connect: 'Connect a routine',
     noSecrets: 'This Atrium cannot store routine tokens yet: its operator must set SECRETS_KEY.',
-    loading: 'Loading routines',
-    emptyTitle: 'No routines yet',
-    emptyDescription: 'In Claude Code on the web, open a routine, add an API trigger and generate its token. Then connect it here.',
-    sharedTitle: 'Shared with you',
+    sharedTitle: 'Routines shared with you',
     sharedDescription: 'Routines other people let you start, directly or through an organization or team you belong to.',
-    columns: { routine: 'Routine', status: 'Status', lastStart: 'Last start', mayStart: 'May start it' },
-    itemName: { one: 'routine', other: 'routines' },
   },
   /** Words several parts of the page share. */
   paused: 'paused',
@@ -68,7 +62,7 @@ export const en = {
     pickAgent: (name: string): string => `${name} · agent`,
     share: 'Share',
     shareNote:
-      'People start it from their Routines page; agents with run_routine. Shared with an organization or a team, each member may, and the limit counts per member. You can also drag from the routine to someone on your Network.',
+      'People start it from its page, which My agents lists; agents with run_routine. Shared with an organization or a team, each member may, and the limit counts per member. You can also drag from the routine to someone on your Network.',
     latestStarts: 'Latest starts',
     runStatus: { started: 'started', failed: 'failed' } as Record<RunStatus, string>,
     session: 'session',
@@ -104,18 +98,10 @@ export const en = {
 
 export const pt: typeof en = {
   page: {
-    title: 'Rotinas',
-    intro:
-      'Rotinas do Claude Code que você conecta e as que compartilham com você. Conecte uma rotina pelo gatilho de API e escolha quem pode iniciá-la: seus agentes, outros agentes, pessoas, e organizações ou equipes. Cada rotina também aparece na sua Rede.',
     connect: 'Conectar uma rotina',
     noSecrets: 'Este Atrium ainda não pode guardar tokens de rotinas: o operador precisa definir SECRETS_KEY.',
-    loading: 'Carregando rotinas',
-    emptyTitle: 'Nenhuma rotina ainda',
-    emptyDescription: 'No Claude Code na web, abra uma rotina, adicione um gatilho de API e gere o token dela. Depois conecte-a aqui.',
-    sharedTitle: 'Compartilhadas com você',
+    sharedTitle: 'Rotinas compartilhadas com você',
     sharedDescription: 'Rotinas que outras pessoas deixam você iniciar, diretamente ou por meio de uma organização ou equipe da qual você faz parte.',
-    columns: { routine: 'Rotina', status: 'Status', lastStart: 'Última execução', mayStart: 'Podem iniciar' },
-    itemName: { one: 'rotina', other: 'rotinas' },
   },
   paused: 'pausada',
   start: 'Iniciar',
@@ -162,7 +148,7 @@ export const pt: typeof en = {
     pickAgent: (name: string): string => `${name} · agente`,
     share: 'Compartilhar',
     shareNote:
-      'As pessoas a iniciam pela página Rotinas; os agentes, com run_routine. Se compartilhada com uma organização ou equipe, cada membro pode iniciá-la, e o limite conta por membro. Você também pode arrastar da rotina até alguém na sua Rede.',
+      'As pessoas a iniciam pela página dela, listada em Meus agentes; os agentes, com run_routine. Se compartilhada com uma organização ou equipe, cada membro pode iniciá-la, e o limite conta por membro. Você também pode arrastar da rotina até alguém na sua Rede.',
     latestStarts: 'Últimas execuções',
     runStatus: { started: 'iniciada', failed: 'falhou' },
     session: 'sessão',

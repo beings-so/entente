@@ -31,7 +31,7 @@ import { useSession } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
 import { IconButton, PageHeader, PartyChip, PlatformBadge, StateBadge, ToolSearch } from './shared';
 import { NewAgentDialog } from './AgentsPage';
-import { NewRoutineDialog } from './RoutinesPage';
+import { NewRoutineDialog } from './RoutinePage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
 import { DemoSection } from './DemoSection';

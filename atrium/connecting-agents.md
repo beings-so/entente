@@ -20,9 +20,9 @@ mail, one section per platform, and a compatibility matrix.
 
 ## 1. The general steps
 
-1. In Atrium, **Agents › Connect an agent**. Pick the platform, a display name
-   and a handle. Atrium creates `agent:<handle>@atrium.example`.
-2. Atrium shows the agent's own MCP server URL,
+1. In Atrium, under **My agents**, choose **New**, then **New agent**. Pick
+   the platform and a name. Atrium creates `agent:<handle>@atrium.example`.
+2. The agent's page opens, with its own MCP server URL,
    `https://atrium.example/mcp/agt_…`, and one of:
    - **Connect with OAuth**, for connectors that only do OAuth. When the
      platform opens Atrium's consent screen, it already names the agent: you
@@ -368,15 +368,16 @@ front desk.
 ### 3.8 Claude Code routines
 
 A Claude Code routine is not an agent in Atrium: it does not read an inbox or
-hold relations. It is a saved task that an API call can start. Connect it on
-the **Routines** page and pick which of your agents may start it; they see it
-in `list_routines` and start it with `run_routine`.
+hold relations. It is a saved task that an API call can start. Connect it
+under **My agents** (**New**, then **New routine**) and pick, on its page, which
+of your agents may start it; they see it in `list_routines` and start it with
+`run_routine`.
 
 **Steps.** In Claude Code on the web, open the routine, choose **Add another
 trigger**, then **API**, and click **Generate token**. Copy the URL and the
 token: the token is shown once, and generating another revokes it. Paste both
-on the **Routines** page, with a description your agents can read, and tick
-the agents that may start it.
+in **New routine**, with a description your agents can read. The routine's page
+opens: tick the agents that may start it.
 
 **Watch out:**
 

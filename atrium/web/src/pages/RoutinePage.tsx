@@ -15,7 +15,7 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Routine, type SharedRoutine } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
-import { navigate } from '@/lib/router';
+import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useTrail } from '@/lib/trail';
 import { IconButton, PageTitle, Section } from './shared';
@@ -83,7 +83,7 @@ export function RoutinePage({ id }: { id: string }) {
   }, [me.user.id]);
 
   const name = data && ('routine' in data ? data.routine.name : data.shared.name);
-  useTrail(name ? [{ label: t.shell.nav.routines, href: '/routines' }, { label: name }] : null);
+  useTrail(name ? [{ label: t.shell.nav.myAgents, href: '/' }, { label: name }] : null);
 
   if (missing) return <Alert tone="warning" title={w.missing} />;
   if (!data) return <Skeleton lines={6} label={w.loading} />;
@@ -165,7 +165,7 @@ function OwnRoutine({ routine: r, agents, targets, me, onChange }: { routine: Ro
               onConfirm={() =>
                 act(async () => {
                   await api(`/api/routines/${r.id}`, { method: 'DELETE' });
-                  navigate('/routines', true);
+                  navigate('/', true);
                   return null;
                 })
               }
@@ -580,5 +580,153 @@ function SharedRoutineView({ routine: r, onChange }: { routine: SharedRoutine; o
         />
       )}
     </div>
+  );
+}
+
+/**
+ * Connects a routine in a dialog, wherever the person is, then opens the routine's page. `secrets` false says this
+ * Atrium cannot store routine tokens yet.
+ */
+export function NewRoutineDialog({ onClose, onDone, secrets }: { onClose: () => void; onDone?: () => void; secrets?: boolean }) {
+  const t = useT();
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent title={t.routines.page.connect} description={t.routines.addRoutine.description}>
+        {secrets === false && <Alert tone="warning" title={t.routines.page.noSecrets} />}
+        <RoutineForm
+          onDone={(routine) => {
+            onDone?.();
+            navigate(`/routines/${routine.id}`);
+          }}
+          onCancel={onClose}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** A routine's name, what it does, its API trigger and its token. */
+function RoutineForm({ onDone, onCancel }: { onDone: (routine: Routine) => void; onCancel: () => void }) {
+  const t = useT();
+  const w = t.routines.addRoutine;
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [url, setUrl] = useState('');
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const { routine } = await api<{ routine: Routine }>('/api/routines', { body: { name, description, url, token } });
+      onDone(routine);
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="space-y-4" onSubmit={submit}>
+      {error && <Alert tone="danger" title={error} />}
+      <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} autoFocus />
+      <Textarea
+        label={w.whatItDoes}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        description={w.whatItDoesHint}
+        rows={3}
+      />
+      <Input
+        label={w.url}
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire"
+      />
+      <PasswordField
+        label={w.token}
+        value={token}
+        onChange={(e) => setToken(e.target.value)}
+        autoComplete="off"
+        description={w.tokenHint}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={busy} disabled={!name.trim() || !url.trim() || !token.trim()}>
+          {w.connect}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+          {t.common.actions.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Someone else's routine the person may start: its page, whose it is, and what is left of today's limit. */
+export function SharedRoutineRow({ routine: r, onChange }: { routine: SharedRoutine; onChange: () => void }) {
+  const t = useT();
+  const w = t.routines.sharedRow;
+  const [running, setRunning] = useState(false);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const usedUp = !!r.per_day && r.used_today >= r.per_day;
+
+  async function start() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api(`/api/routines/${r.id}/run`, { body: { text } });
+      setRunning(false);
+      setText('');
+      setNotice({ tone: 'success', text: w.started });
+    } catch (err) {
+      setNotice({ tone: 'danger', text: errorText(err) });
+    } finally {
+      setBusy(false);
+      onChange();
+    }
+  }
+
+  return (
+    <li className="space-y-3 py-3">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="m-0 font-medium">
+            <Link href={`/routines/${r.id}`} className="link">
+              {r.name}
+            </Link>
+            {!r.enabled && (
+              <Badge size="sm" tone="warning" className="ml-2">
+                {t.routines.paused}
+              </Badge>
+            )}
+          </p>
+          {r.description && <p className="muted m-0 text-sm">{r.description}</p>}
+          <p className="muted m-0 text-xs">
+            {w.from(r.owner?.name ?? w.someone)}
+            {r.via ? ` · ${t.routines.through(r.via.name)}` : ''} · {w.usage(r.used_today, r.per_day)}
+          </p>
+        </div>
+        {!running && <IconButton label={t.routines.start} icon={Play} disabled={!r.enabled || usedUp} onClick={() => setRunning(true)} />}
+      </div>
+      {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
+      {running && (
+        <div className="space-y-3">
+          <Textarea label={t.routines.textLabel} value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+          <div className="flex gap-2">
+            <Button loading={busy} onClick={() => void start()}>
+              {t.routines.start}
+            </Button>
+            <Button variant="ghost" onClick={() => setRunning(false)} disabled={busy}>
+              {t.common.actions.cancel}
+            </Button>
+          </div>
+        </div>
+      )}
+    </li>
   );
 }
