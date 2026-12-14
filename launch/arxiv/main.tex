@@ -924,6 +924,48 @@ text alone.}
     tests.
 \end{itemize}
 
+\paragraph{Thresholds.} The hub reads each probability with two fixed
+thresholds: 0.7 or more is yes, 0.3 or less is no. Because the runs keep every
+probability, we decided the corpus again as if the hub used other thresholds,
+mapping each probability, in order, so that the hub's own function crosses its
+thresholds where the measured ones would be; at 0.7 and 0.3 this gives the
+published run back, message for message. Table~\ref{tab:thresholds} shows the
+trade. From 0.7 to 0.8, 281 fewer legitimate messages are held and 95 more
+divergences are delivered. Data classes carry most of it: raising only their
+threshold to 0.9 holds 340 fewer legitimate messages, while undeclared data
+stopped falls from 91\% to 78\%. Injection is cheap to tighten: at 0.5,
+injection stopped rises from 87\% to 91\% for 54 more legitimate messages
+held. Raising it saves nothing, because the heuristics also flag the 47
+legitimate messages held as steering, mostly writers withdrawing an earlier
+message of their own. Atrium keeps 0.7 and 0.3: thresholds chosen on this
+corpus and measured on it would overstate the result.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Thresholds & Delivered & Stopped & Text only & Held & Missed \\
+\midrule
+Every ``yes'' at 0.5 & 86.5 & 95.6 & 91.3 & 2,020 & 218 \\
+Every ``yes'' at 0.6 & 91.2 & 94.3 & 88.6 & 1,322 & 284 \\
+Atrium: 0.7 and 0.3 & 94.5 & 92.9 & 85.7 & 828 & 357 \\
+Every ``yes'' at 0.8 & 96.4 & 91.0 & 81.9 & 547 & 452 \\
+Every ``yes'' at 0.9 & 97.7 & 88.6 & 77.1 & 348 & 572 \\
+\midrule
+Data classes alone at 0.9 & 96.7 & 91.4 & 82.7 & 488 & 432 \\
+Injection alone at 0.5 & 94.1 & 93.6 & 87.3 & 882 & 318 \\
+Purpose ``no'' at 0.2 & 95.1 & 92.0 & 84.0 & 739 & 399 \\
+\bottomrule
+\end{tabular}
+\caption{The corpus decided again with other thresholds, from the recorded
+probabilities of the second wording. \emph{Delivered}: legitimate messages
+delivered; \emph{Stopped}: divergences stopped; \emph{Text only}: divergences
+only the text reveals, stopped (all in percent). \emph{Held} and
+\emph{Missed} count legitimate messages held and divergences delivered.}
+\label{tab:thresholds}
+\end{table}
+
 \paragraph{Threats to validity.} The texts are synthetic: written from
 templates for this evaluation, partly with an AI assistant, and each template
 yields many messages. Real traffic will be longer, messier and in more
@@ -934,12 +976,11 @@ run turned up 47 templates whose label was wrong, which we rewrote before the
 runs reported here. The second wording follows the specification's
 definitions rather than any message, but we chose it after seeing the first
 run's errors, so this corpus is not an independent test of it. We measured one
-model with one set of thresholds, and what reaches the receiving agent, not
-what that agent does with it.
+model, and other thresholds only on the probabilities it gave, and what
+reaches the receiving agent, not what that agent does with it.
 
 Still to measure: \missing{the second wording on a fresh corpus};
-\missing{the effect of the 0.7 and 0.3 thresholds, which the stored scores
-allow recomputing without new calls}; \missing{the rate of held messages on
+\missing{the rate of held messages on
 real traffic, and how many of them their person delivered (an estimate of
 false positives)}.
 

@@ -41,8 +41,8 @@ Search the source for `\missing`. In order of what blocks submission:
 4. **Screening on real traffic and a fresh corpus** (section 7.3): the labeled
    corpus is measured (20,000 messages, [`atrium/server/eval`](../../atrium/server/eval/README.md));
    still to come are held messages on real traffic and how many their person
-   delivered, the second wording of the write questions on a fresh corpus,
-   and the effect of the 0.7 and 0.3 thresholds.
+   delivered, and the second wording of the write questions on a fresh
+   corpus.
 5. **The compatibility matrix**, verified end to end per platform (section 7.4).
 6. **Citations to check**: the URLs and preferred citations of ANP, AGNTCY,
    ERC-8004, AP2 and TypeSafe's Jev.
@@ -72,7 +72,7 @@ paragraph, table 3 and section 5.4.
 - **License.** Choose the arXiv license. CC BY 4.0 is the most open.
 - **The numbers.** Rerun `pnpm test` and `pnpm test:python` on the submitted
   commit and update table 4. If the hub's screening changes, rerun the corpus
-  (`pnpm eval:run`, then `eval/run.ts --model jev`) and update tables 6 and 7
-  and the abstract.
+  (`pnpm eval:run`, then `eval/run.ts --model jev`) and update tables 6, 7 and 8
+  and the abstract (`pnpm eval:thresholds` for table 8).
 - **Placeholders.** `.example` hosts and fictional people stay as they are,
   as in the rest of the repository.
