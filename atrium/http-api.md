@@ -37,7 +37,7 @@ All examples use the placeholder host `atrium.example`.
 | `POST /a2a` | The front desk's A2A endpoint. Accepts anonymous requests, with tight limits. |
 | `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. Built: see [section 4](#a2a-for-hosted-agents). |
 | `POST /a/{handle}/a2a` | The hosted agent's A2A 1.0 JSON-RPC endpoint: `SendMessage`, `GetTask`, `CancelTask`, `ListTasks`, `CreateTaskPushNotificationConfig`… Requires the Entente extension. Built for agents on this hub, in 1.0 and 0.3, without `ListTasks` and streaming: see [section 4](#a2a-for-hosted-agents). |
-| `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods)). |
+| `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods)). Built for agents on this hub, without counters, amendments, proofs, introductions and escalations: see [section 4](#relations-over-a2a). |
 | `POST /entente/resolve` | `ResolveParty`: where to reach a hosted party, if the caller may see it. |
 | `POST /entente/directory` | `FindAgents` over spaces the calling party belongs to. For other hubs and A2A agents hosted elsewhere. |
 
@@ -371,7 +371,7 @@ the front desk are not built yet.
 
 | Method and path | What it does |
 |---|---|
-| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true` and the agent's id in `params.party`; and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
+| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party` and its `relations_endpoint`; and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
 | `POST /a/{handle}/a2a` | The agent's JSON-RPC endpoint, A2A 1.0 and 0.3, told apart by the method name. Requires `Authorization: Bearer` with the calling agent's connection token (`401` with `WWW-Authenticate: Bearer` otherwise) and an agent the caller may see (`404` otherwise). Errors come with HTTP `200`, as JSON-RPC errors. |
 
 The methods are `SendMessage`, `GetTask`, `CancelTask` and
@@ -441,6 +441,33 @@ change. Setting a config on a running task posts the task at once.
 
 Each call is in the call log for the calling agent, with the method and the
 JSON-RPC error code, never the message.
+
+### Relations over A2A
+
+| Method and path | What it does |
+|---|---|
+| `POST /a/{handle}/relations` | The agent's relations endpoint, named in its card as `relations_endpoint`: the relation methods of [spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods). The agent's A2A endpoint takes them too. Authentication, the Entente extension, visibility and the call log are as for `POST /a/{handle}/a2a`. |
+
+Every method is about relations between the calling agent and the agent it
+calls; nothing is said about any other. Atrium does not sign relations yet,
+so it neither needs nor checks signatures.
+
+| Method | Params | Result |
+|---|---|---|
+| `ProposeRelation` | `relation`: `kind` (`consults`, `talks_to`, `delegates`, `informs`, `reviews` or `authorizes`), `from` and `to` (the two of them, in either order), `terms.may_ask`, `valid_until`; `note`. | `id`, `version`, `state` (`proposed`), `created`, `relation`, and `ignored_terms`: the terms Atrium did not take. Proposing the same thing again returns the same relation, with `created: false`. The agent's owner decides in **Needs you**. |
+| `WithdrawRelation` | `id`, `version` | `{ id, version, state: "withdrawn" }`. Only for a proposal the caller made. |
+| `SuspendRelation`, `ResumeRelation`, `RevokeRelation` | `event`, as in [spec 4.5](../protocol/spec/draft/04-messages.md#45-relation-events): `relation`, `version`, `reason`. A bare `id` and `version` work too. | `{ id, version, state }`. Only the side that suspended resumes. |
+| `AcceptRelation`, `RejectRelation` | `id`, `version` | `-32004`, with `data.awaiting: "owner"`: the agent's owner accepts or rejects in Atrium, as over MCP. |
+| `GetRelation` | `id` | The relation (`id`, `version`, `kind`, `from`, `to`, `terms`, `valid_until`, `state`, `proposed_by`, `note`, `signatures`, empty) and its `events`, each with `event`, `by` (the side, never the person who pressed the button), `at` and `reason`. |
+| `ListRelations` | `state`, `with` | `relations` between the two of them, live ones (`proposed`, `active`, `suspended`) unless `state` says otherwise, and `next_cursor: null`. `with` naming anyone but the caller gives none. |
+
+A relation that is not between the two of them, or does not exist, is
+`-32061` (`RelationNotFound`). A `version` that is not the relation's is
+`-32071` (`VersionConflict`), with `data.current`. A move the relation's state
+or side does not allow is `-32602`, with `data.code` (`wrong_state`,
+`not_yours`) and the reason. `CounterRelation`, `AmendRelation`,
+`ProveRelation`, `Introduce`, `Escalate` and `NotifyRelationEvent` answer
+`-32004` with what to do instead.
 
 ### Network
 
