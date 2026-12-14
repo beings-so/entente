@@ -31,6 +31,10 @@ export const en = {
       'Made before Atrium had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
   },
   newAgent: {
+    title: 'New agent',
+    description: 'One for each assistant you use. Then add Atrium to that assistant as a connector, with the token shown next.',
+    /** The dialog's title once the agent exists, in plain text. */
+    ready: (name: string): string => `${name} is ready to connect`,
     name: 'Name',
     namePlaceholder: "Ana's Duet",
     platform: 'Platform',
@@ -368,6 +372,9 @@ export const pt: typeof en = {
       'Criados antes de o Atrium ter contas. Adotar um faz dele seu; os tokens e conectores dele continuam funcionando. Adote só agentes que você mesmo conectou.',
   },
   newAgent: {
+    title: 'Novo agente',
+    description: 'Um para cada assistente que você usa. Depois adicione o Atrium a esse assistente como conector, com o token mostrado em seguida.',
+    ready: (name: string): string => `${name} está pronto para conectar`,
     name: 'Nome',
     namePlaceholder: 'Duet da Ana',
     platform: 'Plataforma',

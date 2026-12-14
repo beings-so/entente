@@ -31,6 +31,8 @@ import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
 import { PageTitle, PartyChip, PlatformBadge, StateBadge } from './shared';
+import { NewAgentDialog } from './AgentsPage';
+import { NewRoutineDialog } from './RoutinesPage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
 import { DemoSection } from './DemoSection';
@@ -161,7 +163,7 @@ export function DirectoryPage() {
   // The person's own groups, for their role and their teams.
   const [groups, setGroups] = useState<Group[]>([]);
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<'org' | 'agent' | 'routine' | null>(null);
   const [details, setDetails] = useState<Entry | null>(null);
   const [routines, setRoutines] = useState<DirectoryRoutine[]>([]);
 
@@ -184,7 +186,7 @@ export function DirectoryPage() {
   }, []);
   useEffect(loadGroups, [loadGroups]);
   // Routines: the person's own, and those someone shared with them. The directory searches them here.
-  useEffect(() => {
+  const loadRoutines = useCallback(() => {
     api<{ routines: Routine[]; shared: SharedRoutine[] }>('/api/routines')
       .then((r) =>
         setRoutines([
@@ -194,6 +196,7 @@ export function DirectoryPage() {
       )
       .catch(() => {});
   }, []);
+  useEffect(loadRoutines, [loadRoutines]);
 
   // The person's role in an organization comes from their groups; the directory does not say it.
   const roles = new Map(groups.map((g) => [g.id, g.role]));
@@ -235,14 +238,14 @@ export function DirectoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageTitle title={t.title}>{t.intro}</PageTitle>
-        {/* A new organization starts here; an agent or a routine starts on its own page, with its form open. */}
+        {/* A new organization, agent or routine is made here, in a dialog: the person stays in the directory. */}
         <SplitButton
           label={t.newOrg}
           icon={<Plus size={16} strokeWidth={1.75} aria-hidden="true" />}
-          onClick={() => setCreating(true)}
+          onClick={() => setCreating('org')}
           actions={[
-            { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: () => navigate('/?new=agent') },
-            { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: () => navigate('/routines?new=routine') },
+            { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: () => setCreating('agent') },
+            { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: () => setCreating('routine') },
           ]}
         />
       </div>
@@ -300,7 +303,9 @@ export function DirectoryPage() {
           }}
         />
       )}
-      {creating && <NewOrgDialog onClose={() => setCreating(false)} />}
+      {creating === 'org' && <NewOrgDialog onClose={() => setCreating(null)} />}
+      {creating === 'agent' && <NewAgentDialog onClose={() => setCreating(null)} onCreated={load} />}
+      {creating === 'routine' && <NewRoutineDialog onClose={() => setCreating(null)} onDone={loadRoutines} />}
     </div>
   );
 }

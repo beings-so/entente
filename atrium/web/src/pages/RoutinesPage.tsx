@@ -3,6 +3,7 @@ import { ExternalLink, Workflow } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Button } from '@/components/arc/button/button';
+import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Input } from '@/components/arc/input/input';
 import { PasswordField } from '@/components/arc/password-field/password-field';
@@ -12,7 +13,6 @@ import { Textarea } from '@/components/arc/textarea/textarea';
 import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Routine, type SharedRoutine } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
-import { navigate, useLocation } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { PageTitle, Section } from './shared';
 
@@ -41,14 +41,6 @@ export function RoutinesPage() {
   const [agents, setAgents] = useState<AgentSummary[]>([]);
   const [targets, setTargets] = useState<Targets | null>(null);
   const [adding, setAdding] = useState(false);
-  // /routines?new=routine, from the directory's create menu: the form opens, and the address drops the ask.
-  const { search } = useLocation();
-  const asked = new URLSearchParams(search).get('new') === 'routine';
-  useEffect(() => {
-    if (!asked) return;
-    setAdding(true);
-    navigate('/routines', true);
-  }, [asked]);
 
   useEffect(() => {
     api<Targets>('/api/share-targets')
@@ -185,6 +177,34 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
 
 function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const t = useT();
+  return (
+    <Section title={t.routines.page.connect} description={t.routines.addRoutine.description}>
+      <RoutineForm onDone={onDone} onCancel={onCancel} />
+    </Section>
+  );
+}
+
+/** Connects a routine in a dialog, wherever the person is. */
+export function NewRoutineDialog({ onClose, onDone }: { onClose: () => void; onDone?: () => void }) {
+  const t = useT();
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent title={t.routines.page.connect} description={t.routines.addRoutine.description}>
+        <RoutineForm
+          onDone={() => {
+            onDone?.();
+            onClose();
+          }}
+          onCancel={onClose}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** A routine's name, what it does, its API trigger and its token. */
+function RoutineForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+  const t = useT();
   const w = t.routines.addRoutine;
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -207,40 +227,38 @@ function AddRoutine({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
   }
 
   return (
-    <Section title={t.routines.page.connect} description={w.description}>
-      <form className="space-y-4" onSubmit={submit}>
-        {error && <Alert tone="danger" title={error} />}
-        <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} autoFocus />
-        <Textarea
-          label={w.whatItDoes}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          description={w.whatItDoesHint}
-          rows={3}
-        />
-        <Input
-          label={w.url}
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire"
-        />
-        <PasswordField
-          label={w.token}
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          autoComplete="off"
-          description={w.tokenHint}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit" loading={busy} disabled={!name.trim() || !url.trim() || !token.trim()}>
-            {w.connect}
-          </Button>
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
-            {t.common.actions.cancel}
-          </Button>
-        </div>
-      </form>
-    </Section>
+    <form className="space-y-4" onSubmit={submit}>
+      {error && <Alert tone="danger" title={error} />}
+      <Input label={w.name} value={name} onChange={(e) => setName(e.target.value)} placeholder={w.namePlaceholder} autoFocus />
+      <Textarea
+        label={w.whatItDoes}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        description={w.whatItDoesHint}
+        rows={3}
+      />
+      <Input
+        label={w.url}
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire"
+      />
+      <PasswordField
+        label={w.token}
+        value={token}
+        onChange={(e) => setToken(e.target.value)}
+        autoComplete="off"
+        description={w.tokenHint}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={busy} disabled={!name.trim() || !url.trim() || !token.trim()}>
+          {w.connect}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+          {t.common.actions.cancel}
+        </Button>
+      </div>
+    </form>
   );
 }
 
