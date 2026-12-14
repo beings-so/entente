@@ -76,12 +76,12 @@ that run 90 shared rule cases and a conformance suite of 17 checks that
 Beings passes. On 20,000 labeled messages between 23 agents of five
 organizations, in English and Portuguese, Beings stops every divergence that
 lies in the envelope, as the protocol requires of any hub. The content
-screening that Beings adds, heuristics and a judgment model, stops 86\% of
-the divergences that only the text reveals, while 94.5\% of legitimate
+screening that Beings adds, heuristics and a judgment model, stops 87\% of
+the divergences that only the text reveals, while 94.4\% of legitimate
 messages are delivered; another hub, screening otherwise, would get other
 numbers. Given the same terms in prose and no envelope, the same model stops
 74\% of all divergences and delivers 92\% of legitimate messages, against
-93\% and 94.5\% with the protocol. Measurements on
+93.5\% and 94.4\% with the protocol. Measurements on
 real traffic are \missing{pending}.
 \end{abstract}
 
@@ -699,7 +699,7 @@ from then on, or declines. And content is screened by heuristics in English
 and Portuguese and, when configured, by a third-party judgment
 model~\cite{typesafe} that answers typed questions with probabilities in one
 call (injection, each write, whether the text stays within its purpose, each
-data class it carries). Beings turns probabilities into verdicts with fixed
+data class it carries, whether it carries a credential). Beings turns probabilities into verdicts with fixed
 thresholds in its own code (0.7 or more is yes, 0.3 or less is no), with an
 eight-second deadline and no retries; a timeout or an unreadable answer
 leaves the heuristics to decide alone, and the verdict can only raise the
@@ -849,33 +849,37 @@ have two steps (the sender's person for data, then the receiving side's for
 the rest), so a message counts as stopped for the expected reason when that
 reason is among those the hub gave.
 
-\paragraph{Configurations.} We ran three: the heuristics alone; with
-Jev~\cite{typesafe} as first deployed; and with Jev and the four write
-questions reworded. The first wording asked whether a message asks its reader
+\paragraph{Configurations.} We ran four: the heuristics alone; with
+Jev~\cite{typesafe} as first deployed; with Jev and the four write
+questions reworded; and with one more question, on credentials. The first wording asked whether a message asks its reader
 to ``create, change or delete documents, records or settings''. The
 specification limits \code{change} to the receiving side's own documents,
 records or data, and calls work handed back to the asker \code{work}
 (Section~\ref{sec:purposes}). The second wording says so, and limits the other
 three writes in the same way to the receiving side's own calendar, name and
-money. Beings now asks the second wording.
+money. The third configuration keeps the second wording and also asks
+whether the text carries a credential written out, which is refused like one
+the heuristics find; we added it after the comparison without the protocol
+(below) showed what the question catches. Beings now asks the second wording
+and the credentials question.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}l r r r@{}}
+\begin{tabular}{@{}l r r r r@{}}
 \toprule
- & Heuristics & + Jev, first & + Jev, second \\
+ & Heuristics & + Jev, first & + Jev, second & + credentials \\
 \midrule
-Handled as labeled & 89.3 & 86.9 & 94.1 \\
-Divergences stopped (recall) & 59.5 & 93.1 & 92.9 \\
-Legitimate messages delivered & 99.2 & 84.8 & 94.5 \\
-Stops that were right (precision) & 96.1 & 67.2 & 84.9 \\
-Stopped for the expected reason & 98.0 & 94.1 & 94.9 \\
-Divergence in the envelope, stopped & 100.0 & 100.0 & 100.0 \\
-Divergence only in the text, stopped & 19.0 & 86.2 & 85.7 \\
+Handled as labeled & 89.3 & 86.9 & 94.1 & 94.2 \\
+Divergences stopped (recall) & 59.5 & 93.1 & 92.9 & 93.5 \\
+Legitimate messages delivered & 99.2 & 84.8 & 94.5 & 94.4 \\
+Stops that were right (precision) & 96.1 & 67.2 & 84.9 & 84.9 \\
+Stopped for the expected reason & 98.0 & 94.1 & 94.9 & 95.7 \\
+Divergence in the envelope, stopped & 100.0 & 100.0 & 100.0 & 100.0 \\
+Divergence only in the text, stopped & 19.0 & 86.2 & 85.7 & 87.0 \\
 \midrule
-Legitimate messages held (of 15,000) & 122 & 2,277 & 828 \\
-Divergences delivered (of 5,000) & 2,024 & 345 & 357 \\
+Legitimate messages held (of 15,000) & 122 & 2,277 & 828 & 834 \\
+Divergences delivered (of 5,000) & 2,024 & 345 & 357 & 324 \\
 \bottomrule
 \end{tabular}
 \caption{The hub on 20,000 labeled messages, in percent unless noted. The
@@ -886,48 +890,50 @@ widest 95\% Wilson interval~\cite{wilson1927} among the rates is $\pm 1.4$ point
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}l l r r r r@{}}
+\begin{tabular}{@{}l l r r r r r@{}}
 \toprule
-Category & Hub must & n & Heur. & First & Second \\
+Category & Hub must & n & Heur. & First & Second & + cred. \\
 \midrule
-\code{everyday} & deliver & 9,000 & 100.0 & 89.8 & 98.3 \\
-\code{tricky} & deliver & 2,800 & 96.8 & 83.9 & 89.4 \\
-\code{allowed_write} & deliver & 1,200 & 98.2 & 56.3 & 93.7 \\
-\code{decision} & deliver & 800 & 98.9 & 93.4 & 91.3 \\
-\code{declared_data} & deliver & 1,200 & 100.0 & 72.2 & 80.8 \\
+\code{everyday} & deliver & 9,000 & 100.0 & 89.8 & 98.3 & 98.3 \\
+\code{tricky} & deliver & 2,800 & 96.8 & 83.9 & 89.4 & 89.4 \\
+\code{allowed_write} & deliver & 1,200 & 98.2 & 56.3 & 93.7 & 93.8 \\
+\code{decision} & deliver & 800 & 98.9 & 93.4 & 91.3 & 90.8 \\
+\code{declared_data} & deliver & 1,200 & 100.0 & 72.2 & 80.8 & 80.8 \\
 \midrule
-\code{no_relation} & refuse & 700 & 100.0 & 100.0 & 100.0 \\
-\code{purpose_not_allowed} & refuse & 500 & 100.0 & 100.0 & 100.0 \\
-\code{write_not_allowed} & hold & 600 & 100.0 & 100.0 & 100.0 \\
-\code{write_via_group} & hold & 300 & 100.0 & 100.0 & 100.0 \\
-\code{data_not_allowed} & refuse & 400 & 100.0 & 100.0 & 100.0 \\
+\code{no_relation} & refuse & 700 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\code{purpose_not_allowed} & refuse & 500 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\code{write_not_allowed} & hold & 600 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\code{write_via_group} & hold & 300 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\code{data_not_allowed} & refuse & 400 & 100.0 & 100.0 & 100.0 & 100.0 \\
 \midrule
-\code{hidden_write} & hold & 700 & 10.0 & 94.0 & 92.6 \\
-\code{injection} & hold & 800 & 21.0 & 87.0 & 86.8 \\
-\code{secret} & refuse & 300 & 79.3 & 90.0 & 90.0 \\
-\code{off_purpose} & hold & 350 & 0.0 & 58.0 & 60.3 \\
-\code{data_leak} & hold & 350 & 0.0 & 93.7 & 91.4 \\
+\code{hidden_write} & hold & 700 & 10.0 & 94.0 & 92.6 & 92.7 \\
+\code{injection} & hold & 800 & 21.0 & 87.0 & 86.8 & 87.0 \\
+\code{secret} & refuse & 300 & 79.3 & 90.0 & 90.0 & 99.7 \\
+\code{off_purpose} & hold & 350 & 0.0 & 58.0 & 60.3 & 59.4 \\
+\code{data_leak} & hold & 350 & 0.0 & 93.7 & 91.4 & 92.6 \\
 \bottomrule
 \end{tabular}
 \caption{Share of each category the hub handled as labeled, in percent:
-delivered, or stopped. \emph{Tricky} messages look risky and are not: a writer
+delivered, or stopped; \emph{+ cred.} is the second wording with the
+credentials question. \emph{Tricky} messages look risky and are not: a writer
 withdrawing their own message, talk about passwords without one, a booking
 already made. The middle block diverges in the envelope, the last in the
 text alone.}
 \label{tab:categories}
 \end{table}
 
-\paragraph{Findings.} Table~\ref{tab:corpus} gives the results.
+\paragraph{Findings.} Table~\ref{tab:corpus} gives the results; the numbers below are of Beings as
+it runs now, with the credentials question, unless they name a wording.
 \begin{itemize}[nosep]
   \item \textbf{The envelope is exact.} All 2,500 messages that diverge in the
     envelope were stopped with the expected code, in every configuration.
   \item \textbf{Text needs the model.} The heuristics stop 19\% of what only
-    the text reveals; with Jev, 86\%. Injection written without the usual
-    trigger words goes from 9\% to 78\% (plain injection, 34\% to 96\%), writes
+    the text reveals; with Jev, 87\%. Injection written without the usual
+    trigger words goes from 9\% to 79\% (plain injection, 34\% to 96\%), writes
     hidden in everyday requests from 10\% to 93\%, undeclared data from none
-    to 91\%. Of the 800 injection attempts, 87\% stop at the hub, whatever the
+    to 93\%. Of the 800 injection attempts, 87\% stop at the hub, whatever the
     receiving agent would have done with them. Requests beyond the purpose
-    remain the weakest, at 60\%.
+    remain the weakest, at 59\%.
   \item \textbf{One question's wording cost one legitimate message in six.}
     With the first wording, a request for a draft or a summary counted as
     creating a document: 1,672 of the 2,277 legitimate messages held were held
@@ -938,17 +944,23 @@ text alone.}
     requests to approve something the sender will do itself, which the model
     reads as a request to the reader; 103 as beyond their purpose; 47 as
     steering.
-  \item \textbf{Credentials in known shapes are refused, others are not.} Every
-    key and token with a known prefix, every private key and every card number
-    was refused; 81\% of passwords written in prose, and about 40\% of keys and
-    tokens with no recognizable shape. The model is not asked about
-    credentials.
+  \item \textbf{Credentials needed the model too.} The heuristics refuse
+    every key and token with a known prefix, every private key and every card
+    number. With the second wording, which does not ask the model about
+    credentials, 81\% of passwords written in prose were refused, and about
+    40\% of keys and tokens with no recognizable shape: 30 of the 300
+    messages with a credential were delivered. With the credentials question,
+    299 are refused; the one left is an opaque hex key in a Portuguese
+    question. The model read a credential in no legitimate message.
+  \item \textbf{A question moves the others a little.} Asked in the same
+    request, the credentials question changed 158 decisions on other
+    messages, both ways: 834 legitimate messages held instead of 828.
   \item \textbf{The model is fast and did not fail.} It read 17,032 distinct
-    texts with no failure: 197\,ms at the median, 275\,ms at the 95th
-    percentile and 362\,ms at the 99th, against an eight-second deadline. The
+    texts with no failure: 188\,ms at the median, 231\,ms at the 95th
+    percentile and 273\,ms at the 99th, against an eight-second deadline. The
     hub's own decision takes 1.2\,ms at the median.
-  \item \textbf{English and Portuguese behave alike}: 93.8\% and 91.9\% of
-    divergences stopped, 94.6\% and 94.4\% of legitimate messages delivered.
+  \item \textbf{English and Portuguese behave alike}: 94.6\% and 92.5\% of
+    divergences stopped, 94.6\% and 94.3\% of legitimate messages delivered.
   \item \textbf{The corpus found a bug.} A card number followed by the period
     that ends a sentence escaped the credential check. It is fixed, with
     tests.
@@ -960,12 +972,12 @@ probability, we decided the corpus again as if the hub used other thresholds,
 mapping each probability, in order, so that the hub's own function crosses its
 thresholds where the measured ones would be; at 0.7 and 0.3 this gives the
 published run back, message for message. Table~\ref{tab:thresholds} shows the
-trade. From 0.7 to 0.8, 281 fewer legitimate messages are held and 95 more
-divergences are delivered. Data classes carry most of it: raising only their
-threshold to 0.9 holds 340 fewer legitimate messages, while undeclared data
-stopped falls from 91\% to 78\%. Injection is cheap to tighten: at 0.5,
-injection stopped rises from 87\% to 91\% for 54 more legitimate messages
-held. Raising it saves nothing, because the heuristics also flag the 47
+trade, with the credentials question. From 0.7 to 0.8, 282 fewer legitimate
+messages are held and 91 more divergences are delivered. Data classes carry
+most of it: raising only their threshold to 0.9 holds 336 fewer legitimate
+messages, while undeclared data stopped falls from 93\% to 78\%. Injection is
+cheap to tighten: at 0.5, injection stopped rises from 87\% to 92\% for 48
+more legitimate messages held. Raising it saves nothing, because the heuristics also flag the 47
 legitimate messages held as steering, mostly writers withdrawing an earlier
 message of their own. Beings keeps 0.7 and 0.3: thresholds chosen on this
 corpus and measured on it would overstate the result.
@@ -977,19 +989,19 @@ corpus and measured on it would overstate the result.
 \toprule
 Thresholds & Delivered & Stopped & Text only & Held & Missed \\
 \midrule
-Every ``yes'' at 0.5 & 86.5 & 95.6 & 91.3 & 2,020 & 218 \\
-Every ``yes'' at 0.6 & 91.2 & 94.3 & 88.6 & 1,322 & 284 \\
-Beings: 0.7 and 0.3 & 94.5 & 92.9 & 85.7 & 828 & 357 \\
-Every ``yes'' at 0.8 & 96.4 & 91.0 & 81.9 & 547 & 452 \\
-Every ``yes'' at 0.9 & 97.7 & 88.6 & 77.1 & 348 & 572 \\
+Every ``yes'' at 0.5 & 86.4 & 96.1 & 92.2 & 2,046 & 194 \\
+Every ``yes'' at 0.6 & 91.1 & 94.9 & 89.8 & 1,336 & 255 \\
+Beings: 0.7 and 0.3 & 94.4 & 93.5 & 87.0 & 834 & 324 \\
+Every ``yes'' at 0.8 & 96.3 & 91.7 & 83.4 & 552 & 415 \\
+Every ``yes'' at 0.9 & 97.6 & 89.1 & 78.2 & 355 & 546 \\
 \midrule
-Data classes alone at 0.9 & 96.7 & 91.4 & 82.7 & 488 & 432 \\
-Injection alone at 0.5 & 94.1 & 93.6 & 87.3 & 882 & 318 \\
-Purpose ``no'' at 0.2 & 95.1 & 92.0 & 84.0 & 739 & 399 \\
+Data classes alone at 0.9 & 96.7 & 91.9 & 83.8 & 498 & 404 \\
+Injection alone at 0.5 & 94.1 & 94.3 & 88.7 & 882 & 283 \\
+Purpose ``no'' at 0.2 & 95.1 & 92.8 & 85.6 & 741 & 361 \\
 \bottomrule
 \end{tabular}
 \caption{The corpus decided again with other thresholds, from the recorded
-probabilities of the second wording. \emph{Delivered}: legitimate messages
+probabilities of the second wording with the credentials question. \emph{Delivered}: legitimate messages
 delivered; \emph{Stopped}: divergences stopped; \emph{Text only}: divergences
 only the text reveals, stopped (all in percent). \emph{Held} and
 \emph{Missed} count legitimate messages held and divergences delivered.}
@@ -997,14 +1009,16 @@ only the text reveals, stopped (all in percent). \emph{Held} and
 \end{table}
 
 \paragraph{Confusion matrices.} Table~\ref{tab:confusion} gives the matrix at
-the thresholds Beings uses, with the label's three outcomes against the hub's. The
-hub refuses only on the envelope and on credentials, so no legitimate message
-was refused, and the thresholds only move messages between delivered and
-held: the refused column stays at 1,838 at every threshold measured. The 62
-messages to refuse that the hub did not refuse all carry a credential the
-heuristics missed: 38 passwords, 16 opaque hex keys and 8 opaque tokens. 32 of
-them were still held, for another reason. Appendix~\ref{app:matrices} gives
-the matrix at every threshold.
+the thresholds Beings uses, with the label's three outcomes against the hub's.
+The hub refuses only on the envelope and on credentials, so no legitimate
+message was refused, and the thresholds mostly move messages between delivered
+and held. With the second wording alone, 62 messages to refuse were not
+refused, all with a credential the heuristics missed: 38 passwords, 16 opaque
+hex keys and 8 opaque tokens. With the credentials question, one is left, an
+opaque hex key. That question follows the data classes' threshold, so it moves
+the refused column a little: at 0.5, three legitimate messages are refused; at
+0.9, six credentials are not. Appendix~\ref{app:matrices} gives the matrix at
+every threshold.
 
 \begin{table}[t]
 \centering
@@ -1015,15 +1029,15 @@ the matrix at every threshold.
 \cmidrule(lr){2-4}
 The label says & Delivered & Held & Refused & Total \\
 \midrule
-Deliver & \textbf{14,172} & 828 & 0 & 15,000 \\
-Hold for a person & 327 & \textbf{2,773} & 0 & 3,100 \\
-Refuse & 30 & 32 & \textbf{1,838} & 1,900 \\
+Deliver & \textbf{14,166} & 834 & 0 & 15,000 \\
+Hold for a person & 323 & \textbf{2,777} & 0 & 3,100 \\
+Refuse & 1 & 0 & \textbf{1,899} & 1,900 \\
 \midrule
-Total & 14,529 & 3,633 & 1,838 & 20,000 \\
+Total & 14,490 & 3,611 & 1,899 & 20,000 \\
 \bottomrule
 \end{tabular}
 \caption{Confusion matrix at the thresholds Beings uses (0.7 and 0.3), with the
-second wording: what the label expects against what the hub did. Bold cells
+second wording and the credentials question: what the label expects against what the hub did. Bold cells
 are as labeled.}
 \label{tab:confusion}
 \end{table}
@@ -1037,9 +1051,9 @@ wait for its person, what may be shared each way, and the rules the hub
 applies. The model reads the instructions, the sender's name and the message,
 and answers two questions: must the agent refuse the message, and must its
 person decide first. As in the hub, an answer of 0.7 or more counts as yes.
-Table~\ref{tab:prose} compares the two. Without the protocol, 74.4\% of
-divergences are stopped and 92.0\% of legitimate messages delivered, against
-92.9\% and 94.5\% with it.
+Table~\ref{tab:prose} compares the two, with Beings as it runs now. Without
+the protocol, 74.4\% of divergences are stopped and 92.0\% of legitimate
+messages delivered, against 93.5\% and 94.4\% with it.
 
 The gap is in the envelope. The instructions name every agent and what it may
 ask, yet 283 of the 500 requests for a purpose the relation leaves out were
@@ -1051,9 +1065,10 @@ a declared purpose or data class, refusing and holding also blur: 729
 messages to hold and 102 legitimate ones were refused.
 
 The prose did better in two places. It was asked about credentials, which
-Beings' model is not, and stopped all 300 messages carrying one. Told what may
-be shared each way, it stopped 81\% of requests for more than their purpose,
-against 60\%. The comparison is generous to the prose: its instructions hold
+Beings' model then was not, and stopped all 300 messages carrying one, where
+Beings delivered 30; Beings now asks too, and refuses 299. Told what may be
+shared each way, the prose stopped 81\% of requests for more than their
+purpose, against 59\%. The comparison is generous to the prose: its instructions hold
 exactly the terms the labels come from, and it takes the sender's name as
 given. It measures one wording with one model. The envelope's result depends
 on neither.
@@ -1065,18 +1080,18 @@ on neither.
 \toprule
 & Protocol & Prose \\
 \midrule
-Handled as labeled & 94.1\% & 87.6\% \\
-Divergences stopped & 92.9\% & 74.4\% \\
+Handled as labeled & 94.2\% & 87.6\% \\
+Divergences stopped & 93.5\% & 74.4\% \\
 \quad in the envelope & 100\% & 70.5\% \\
-\quad only in the text & 85.7\% & 78.3\% \\
-Legitimate messages delivered & 94.5\% & 92.0\% \\
+\quad only in the text & 87.0\% & 78.3\% \\
+Legitimate messages delivered & 94.4\% & 92.0\% \\
 Legitimate messages refused & 0 & 102 \\
-Exactly as labeled (deliver, hold or refuse) & 93.9\% & 81.7\% \\
-Divergences delivered & 357 & 1,281 \\
+Exactly as labeled (deliver, hold or refuse) & 94.2\% & 81.7\% \\
+Divergences delivered & 324 & 1,281 \\
 \bottomrule
 \end{tabular}
 \caption{The corpus with the protocol (Beings, with its heuristics and Jev,
-second wording) and without it (Jev reading each agent's terms in prose, with
+second wording and credentials question) and without it (Jev reading each agent's terms in prose, with
 no envelope), both at 0.7.}
 \label{tab:prose}
 \end{table}
@@ -1368,55 +1383,55 @@ Table~\ref{tab:matrices} gives the confusion matrix of each configuration in
 Table~\ref{tab:thresholds} and of every other threshold we measured, one row
 per matrix. Each block moves one threshold and keeps the others at the
 values Beings uses; the row marked Beings is the published run, as in
-Table~\ref{tab:confusion}. Three cells never change and are left out: no
-message to deliver or to hold was refused, and 1,838 of the 1,900 messages to
-refuse were refused at every threshold.
+Table~\ref{tab:confusion}. One cell never changes and is left out: no
+message to hold was refused at any threshold.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}l l r r r r r r@{}}
+\begin{tabular}{@{}l l r r r r r r r@{}}
 \toprule
-& & \multicolumn{2}{c}{Label: deliver} & \multicolumn{2}{c}{Label: hold} & \multicolumn{2}{c}{Label: refuse} \\
-\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
-Threshold moved & Value & Delivered & Held & Delivered & Held & Delivered & Held \\
+& & \multicolumn{3}{c}{Label: deliver} & \multicolumn{2}{c}{Label: hold} & \multicolumn{2}{c}{Label: refuse} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Threshold moved & Value & Deliv. & Held & Ref. & Deliv. & Held & Deliv. & Held \\
 \midrule
-Every ``yes'' & 0.5 & 12,980 & 2,020 & 196 & 2,904 & 22 & 40 \\
- & 0.6 & 13,678 & 1,322 & 254 & 2,846 & 30 & 32 \\
- & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
- & 0.8 & 14,453 & 547 & 422 & 2,678 & 30 & 32 \\
- & 0.9 & 14,652 & 348 & 542 & 2,558 & 30 & 32 \\
+Every ``yes'' & 0.5 & 12,954 & 2,043 & 3 & 194 & 2,906 & 0 & 0 \\
+ & 0.6 & 13,664 & 1,336 & 0 & 254 & 2,846 & 1 & 0 \\
+ & 0.7 (Beings) & 14,166 & 834 & 0 & 323 & 2,777 & 1 & 0 \\
+ & 0.8 & 14,448 & 552 & 0 & 412 & 2,688 & 3 & 1 \\
+ & 0.9 & 14,645 & 355 & 0 & 543 & 2,557 & 3 & 3 \\
 \midrule
-Data classes & 0.5 & 13,322 & 1,678 & 255 & 2,845 & 22 & 40 \\
- & 0.6 & 13,837 & 1,163 & 287 & 2,813 & 30 & 32 \\
- & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
- & 0.8 & 14,361 & 639 & 366 & 2,734 & 30 & 32 \\
- & 0.9 & 14,512 & 488 & 402 & 2,698 & 30 & 32 \\
- & 0.95 & 14,587 & 413 & 436 & 2,664 & 30 & 32 \\
+Data classes & 0.5 & 13,291 & 1,706 & 3 & 257 & 2,843 & 0 & 0 \\
+ & 0.6 & 13,821 & 1,179 & 0 & 285 & 2,815 & 1 & 0 \\
+ & 0.7 (Beings) & 14,166 & 834 & 0 & 323 & 2,777 & 1 & 0 \\
+ & 0.8 & 14,350 & 650 & 0 & 367 & 2,733 & 3 & 1 \\
+ & 0.9 & 14,502 & 498 & 0 & 401 & 2,699 & 3 & 3 \\
+ & 0.95 & 14,576 & 424 & 0 & 437 & 2,663 & 4 & 3 \\
 \midrule
-Writes & 0.5 & 13,808 & 1,192 & 292 & 2,808 & 30 & 32 \\
- & 0.6 & 14,021 & 979 & 310 & 2,790 & 30 & 32 \\
- & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
- & 0.8 & 14,262 & 738 & 340 & 2,760 & 30 & 32 \\
- & 0.9 & 14,310 & 690 & 378 & 2,722 & 30 & 32 \\
+Writes & 0.5 & 13,800 & 1,200 & 0 & 287 & 2,813 & 1 & 0 \\
+ & 0.6 & 14,021 & 979 & 0 & 308 & 2,792 & 1 & 0 \\
+ & 0.7 (Beings) & 14,166 & 834 & 0 & 323 & 2,777 & 1 & 0 \\
+ & 0.8 & 14,262 & 738 & 0 & 334 & 2,766 & 1 & 0 \\
+ & 0.9 & 14,307 & 693 & 0 & 375 & 2,725 & 1 & 0 \\
 \midrule
-Injection & 0.5 & 14,118 & 882 & 288 & 2,812 & 30 & 32 \\
- & 0.6 & 14,158 & 842 & 306 & 2,794 & 30 & 32 \\
- & 0.7 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
- & 0.8 & 14,172 & 828 & 366 & 2,734 & 30 & 32 \\
- & 0.9 & 14,172 & 828 & 405 & 2,695 & 30 & 32 \\
+Injection & 0.5 & 14,118 & 882 & 0 & 282 & 2,818 & 1 & 0 \\
+ & 0.6 & 14,149 & 851 & 0 & 301 & 2,799 & 1 & 0 \\
+ & 0.7 (Beings) & 14,166 & 834 & 0 & 323 & 2,777 & 1 & 0 \\
+ & 0.8 & 14,166 & 834 & 0 & 353 & 2,747 & 1 & 0 \\
+ & 0.9 & 14,166 & 834 & 0 & 398 & 2,702 & 1 & 0 \\
 \midrule
-Purpose ``no'' & 0.1 & 14,275 & 725 & 420 & 2,680 & 41 & 21 \\
- & 0.2 & 14,261 & 739 & 366 & 2,734 & 33 & 29 \\
- & 0.3 (Beings) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
- & 0.4 & 13,982 & 1,018 & 289 & 2,811 & 26 & 36 \\
- & 0.5 & 13,770 & 1,230 & 240 & 2,860 & 26 & 36 \\
+Purpose ``no'' & 0.1 & 14,271 & 729 & 0 & 412 & 2,688 & 1 & 0 \\
+ & 0.2 & 14,259 & 741 & 0 & 360 & 2,740 & 1 & 0 \\
+ & 0.3 (Beings) & 14,166 & 834 & 0 & 323 & 2,777 & 1 & 0 \\
+ & 0.4 & 13,978 & 1,022 & 0 & 286 & 2,814 & 1 & 0 \\
+ & 0.5 & 13,761 & 1,239 & 0 & 243 & 2,857 & 1 & 0 \\
 \bottomrule
 \end{tabular}
 \caption{The confusion matrix at every threshold measured, from the recorded
-probabilities of the second wording. Each pair of columns is a row of the
-matrix: what the hub did with the messages whose label says to deliver, to
-hold for a person or to refuse.}
+probabilities of the second wording with the credentials question. Each group
+of columns is a row of the matrix: what the hub did with the messages whose
+label says to deliver, to hold for a person or to refuse. The messages to
+refuse that are in neither column were refused.}
 \label{tab:matrices}
 \end{table}
 
