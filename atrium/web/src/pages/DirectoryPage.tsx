@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Bot, Building2, KeyRound, LayoutGrid, ListFilter, Tag, UserRound, Users, Workflow, type LucideIcon } from 'lucide-react';
+import { Bot, Building2, Info, KeyRound, LayoutGrid, ListFilter, Tag, UserRound, Users, Workflow, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { FilterToolbar, type FilterChip, type FilterField } from '@/components/arc/filter-toolbar/filter-toolbar';
 import { Select } from '@/components/arc/select/select';
@@ -484,19 +484,15 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
     columns.push({
       key: 'actions',
       label: '',
-      width: 240,
+      width: 180,
       render: (_v, row) => {
         const { entry } = row;
         if (pageOf(entry)) return null;
-        const details = (
-          <Button size="sm" variant="ghost" onClick={() => onDetails(entry)}>
-            {t.details}
-          </Button>
-        );
+        const details = <IconButton label={t.details} icon={Info} onClick={() => onDetails(entry)} />;
         if (entry.type !== 'agent') return <div className="flex justify-end">{details}</div>;
         return (
-          <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-            <AgentAction agent={entry.agent} onAsk={(mode) => onAsk(entry.agent, mode)} />
+          <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+            <AgentAction agent={entry.agent} onAsk={(mode) => onAsk(entry.agent, mode)} compact />
             {details}
           </div>
         );
@@ -505,8 +501,11 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
   return <SortableDataTable<Row> rows={rows} columns={columns} rowKey="key" caption={t.title} emptyMessage={t.noMatch} />;
 }
 
-/** Where the person stands with someone else's agent: their agents may write to it, its owner has yet to answer, or they can ask. */
-function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void }) {
+/**
+ * Where the person stands with someone else's agent: their agents may write to it, its owner has yet to answer, or they can ask.
+ * Compact in a list, where asking is an icon; in words in the details.
+ */
+function AgentAction({ agent: a, onAsk, compact }: { agent: DirectoryAgent; onAsk: (mode: 'access' | 'connect') => void; compact?: boolean }) {
   const t = useT().conversations.directory;
   if (a.can_message)
     return (
@@ -520,6 +519,7 @@ function AgentAction({ agent: a, onAsk }: { agent: DirectoryAgent; onAsk: (mode:
         {t.filters.access.waiting}
       </Badge>
     );
+  if (compact) return <IconButton label={t.requestAccess} icon={KeyRound} onClick={() => onAsk('access')} />;
   return (
     <Button size="sm" variant="secondary" onClick={() => onAsk('access')}>
       {t.requestAccess}

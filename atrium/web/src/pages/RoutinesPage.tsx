@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ExternalLink, Plus, Workflow } from 'lucide-react';
+import { ExternalLink, Play, Plus, Workflow, X } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Button } from '@/components/arc/button/button';
@@ -14,7 +14,7 @@ import { api, errorText, type AgentSummary, type Group, type PartyInfo, type Rou
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { ago, useNow, usePolling } from '@/lib/time';
-import { PageHeader, Section } from './shared';
+import { IconButton, PageHeader, Section } from './shared';
 
 /** Daily limits offered for each party that may start a routine; "none" comes first. */
 const LIMIT_VALUES = [1, 2, 3, 5, 10, 20];
@@ -148,11 +148,7 @@ function SharedRow({ routine: r, onChange }: { routine: SharedRoutine; onChange:
             {r.via ? ` · ${t.routines.through(r.via.name)}` : ''} · {w.usage(r.used_today, r.per_day)}
           </p>
         </div>
-        {!running && (
-          <Button size="sm" variant="secondary" disabled={!r.enabled || usedUp} onClick={() => setRunning(true)}>
-            {t.routines.start}
-          </Button>
-        )}
+        {!running && <IconButton label={t.routines.start} icon={Play} disabled={!r.enabled || usedUp} onClick={() => setRunning(true)} />}
       </div>
       {notice && <Alert tone={notice.tone} title={notice.text} onDismiss={() => setNotice(null)} />}
       {running && (
@@ -413,9 +409,7 @@ function RoutineCard({
                   </span>
                 </div>
                 {limitFor(g.party.key, g)}
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => void unshare(g.party.key)}>
-                  {t.common.actions.remove}
-                </Button>
+                <IconButton label={t.common.actions.remove} icon={X} danger disabled={busy} onClick={() => void unshare(g.party.key)} />
               </li>
             ))}
           </ul>

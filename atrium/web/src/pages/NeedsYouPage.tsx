@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
+import { Eye, Info } from 'lucide-react';
 import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
-import { Button } from '@/components/arc/button/button';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { EmptyState } from '@/components/arc/empty-state/empty-state';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
@@ -11,7 +11,7 @@ import { api, type HeldMessage, type PartyInfo, type Relation } from '@/lib/api'
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { ago, clock, useNow, usePolling } from '@/lib/time';
-import { PageTitle, PartyChip, RelationActions, RelationList, partyHref, relationSentence, useRelationActions } from './shared';
+import { IconButton, PageTitle, PartyChip, RelationActions, RelationList, partyHref, relationSentence, useRelationActions } from './shared';
 import { HeldCard } from './purpose-parts';
 
 /** What waits: a message held for the person's OK, a relation for them to accept, or one they proposed. */
@@ -125,19 +125,15 @@ export function NeedsYouPage() {
     {
       key: 'actions',
       label: '',
-      width: 230,
+      width: 120,
       render: (_v, row) => (
-        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
           {row.item.kind === 'held' ? (
-            <Button size="sm" onClick={() => setOpen(row.key)}>
-              {t.review}
-            </Button>
+            <IconButton label={t.review} icon={Eye} onClick={() => setOpen(row.key)} />
           ) : (
             <>
               <RelationActions relation={row.item.relation} busy={busy} onAct={act} />
-              <Button size="sm" variant="ghost" onClick={() => setOpen(row.key)}>
-                {tr.common.actions.details}
-              </Button>
+              <IconButton label={tr.common.actions.details} icon={Info} onClick={() => setOpen(row.key)} />
             </>
           )}
         </div>

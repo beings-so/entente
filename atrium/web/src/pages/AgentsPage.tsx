@@ -1,5 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, UserPlus } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
@@ -13,7 +13,7 @@ import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
 import { useNow, usePolling } from '@/lib/time';
-import { PageHeader, PlatformBadge, Secret, Section, SeenBadge } from './shared';
+import { IconButton, PageHeader, PlatformBadge, Secret, Section, SeenBadge } from './shared';
 
 type Row = AgentSummary & Record<string, unknown>;
 
@@ -61,11 +61,11 @@ export function AgentsPage() {
     {
       key: 'id',
       label: '',
-      width: 110,
+      width: 56,
       render: (_v, a) => (
-        <Button
-          size="sm"
-          variant="secondary"
+        <IconButton
+          label={tp.adopt}
+          icon={UserPlus}
           onClick={async () => {
             setError(null);
             try {
@@ -75,9 +75,7 @@ export function AgentsPage() {
               setError(errorText(err));
             }
           }}
-        >
-          {tp.adopt}
-        </Button>
+        />
       ),
     },
   ];

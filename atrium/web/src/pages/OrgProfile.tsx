@@ -8,7 +8,7 @@ import { Badge } from '@/components/arc/badge/badge';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { api, errorText, type Group, type Offering, type OrgProfile, type Role, type Visibility } from '@/lib/api';
 import { useT } from '@/lib/i18n';
-import { Section } from './shared';
+import { IconButton, Section } from './shared';
 
 /** Who can find an organization. Listing it never lists its agents. */
 const ORG_VISIBILITY: Visibility[] = ['private', 'unlisted', 'listed'];
@@ -120,9 +120,7 @@ export function OrgProfileTab({ group, profile, role, onSaved }: { group: Group;
                   disabled={!admin}
                 />
                 {admin && (
-                  <Button type="button" variant="ghost" size="sm" aria-label={w.remove(o.name)} onClick={() => setOfferings((list) => list.filter((_, j) => j !== i))}>
-                    <X size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </Button>
+                  <IconButton type="button" label={w.remove(o.name)} icon={X} danger onClick={() => setOfferings((list) => list.filter((_, j) => j !== i))} />
                 )}
               </div>
             ))}
