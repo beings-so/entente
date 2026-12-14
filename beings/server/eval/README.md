@@ -227,7 +227,7 @@ pnpm eval:run --sample 20 --name pilot
 ```
 
 ```bash
-node --env-file=.env.eval node_modules/.bin/tsx --conditions=entente-source eval/run.ts --model jev --name full
+node --env-file=.env.eval node_modules/tsx/dist/cli.mjs --conditions=entente-source eval/run.ts --model jev --name full
 ```
 
 ```bash
