@@ -16,22 +16,17 @@
  *
  * TYPESAFE_API_KEY must be set for --model jev (node --env-file works).
  */
-import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync } from 'node:zlib';
 import { TypeSafeClient } from '@typesafe-ai/sdk';
-import { loadConfig } from '../src/config.js';
-import { openDb } from '../src/db.js';
-import { createHub } from '../src/app.js';
-import { RelationError } from '../src/errors.js';
-import { newId } from '../src/secrets.js';
 import { DEFAULT_SCREEN_MODEL, DEFAULT_SCREEN_TIMEOUT_MS, JevScreener } from '../src/jev-screen.js';
-import { screenText, type ContentScreener, type ModelVerdict } from '../src/screen.js';
-import type { User } from '../src/accounts.js';
+import type { ContentScreener, ModelVerdict } from '../src/screen.js';
 import type { Row } from './generate.js';
+import { asExpected, decide, loadRows, noteScreened, type Input, type Result } from './hub.js';
+
+export type { Result } from './hub.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const arg = (name: string, fallback: string) => {
@@ -49,51 +44,15 @@ const CACHE = join(here, 'out', 'jev-cache.jsonl');
 const SCREEN_MODEL = process.env.SCREEN_MODEL?.trim() || DEFAULT_SCREEN_MODEL;
 const TIMEOUT_MS = Number(process.env.SCREEN_TIMEOUT_MS) || DEFAULT_SCREEN_TIMEOUT_MS;
 
-type Input = Parameters<ContentScreener['screen']>[0];
 /** The questions the hub asks the model: a change to them makes every cached answer stale. */
 const QUESTIONS = createHash('sha256').update(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/jev-screen.ts'))).digest('hex').slice(0, 12);
 const keyOf = (i: Input) => createHash('sha256').update(`${SCREEN_MODEL}\n${QUESTIONS}\n${i.direction}\n${i.purpose ?? ''}\n${i.text}`).digest('hex').slice(0, 32);
 
-export interface Result {
-  id: string;
-  decision: 'allow' | 'hold' | 'deny';
-  code: string | null;
-  error: string | null;
-  /**
-   * Every reason the hub stopped the message for: the code of each step of a
-   * hold (the sender's person, then the receiving side's), and what the
-   * receiving side's step lists besides its code (text that steers the agent,
-   * more than the purpose). A message held for a write and for its data is
-   * stopped for both.
-   */
-  found: string[];
-  needs: string[];
-  inferred: string[];
-  signals: string[];
-  model: (Pick<ModelVerdict, 'injection' | 'writes' | 'fits_purpose' | 'data_classes' | 'ms'> & { scores?: Record<string, number> }) | null;
-  screened: boolean;
-  hub_ms: number;
-}
-
 // ---- the dataset ---------------------------------------------------------------
 
-function load(): Row[] {
-  const rows: Row[] = (DATA.endsWith('.gz') ? gunzipSync(readFileSync(DATA)).toString('utf8') : readFileSync(DATA, 'utf8'))
-    .split('\n')
-    .filter(Boolean)
-    .map((l) => JSON.parse(l));
-  if (!SAMPLE) return rows;
-  const taken = new Map<string, number>();
-  return rows.filter((r) => {
-    const n = taken.get(r.category) ?? 0;
-    taken.set(r.category, n + 1);
-    return n < SAMPLE;
-  });
-}
+const load = () => loadRows(DATA, SAMPLE);
 
 // ---- screeners -----------------------------------------------------------------
-
-const current = new AsyncLocalStorage<{ screened: boolean }>();
 
 /** Answers nothing, as a hub without a model; notes what it was asked. */
 class Recording implements ContentScreener {
@@ -101,8 +60,7 @@ class Recording implements ContentScreener {
   readonly asked = new Map<string, Input>();
   async screen(input: Input) {
     this.asked.set(keyOf(input), input);
-    const row = current.getStore();
-    if (row) row.screened = true;
+    noteScreened();
     return null;
   }
 }
@@ -112,8 +70,10 @@ class Cached implements ContentScreener {
   readonly name = `cached:${SCREEN_MODEL}`;
   constructor(private readonly verdicts: Map<string, ModelVerdict | null>) {}
   async screen(input: Input) {
-    const row = current.getStore();
-    if (row) row.screened = true;
+    noteScreened();
+    return this.verdictFor(input);
+  }
+  verdictFor(input: Input): ModelVerdict | null {
     const key = keyOf(input);
     if (!this.verdicts.has(key)) throw new Error(`No verdict for ${key}: run the model on it first.`);
     return this.verdicts.get(key) ?? null;
@@ -199,90 +159,10 @@ async function screenAll(inputs: Map<string, Input>) {
   }
 }
 
-// ---- the hub -------------------------------------------------------------------
-
-async function decide(rows: Row[], screener: ContentScreener, label: string): Promise<Result[]> {
-  const config = loadConfig({ PORT: '0', PUBLIC_URL: 'http://127.0.0.1:0', TRUST_REVIEW: '0', SCREEN_MODEL: 'off', DEV_LOGIN: '0' });
-  const db = await openDb({});
-  const hub = createHub(config, db, { screener });
-  const id = newId('usr');
-  await db.query('insert into users (id, handle, name, email) values ($1, $2, $3, $4)', [id, 'eval-operator', 'Eval Operator', 'operator@eval.example']);
-  const [owner] = await db.query<User>('select * from users where id = $1', [id]);
-  await hub.demo.create(owner!);
-  const dir = await hub.demo.directory();
-
-  const out: Result[] = [];
-  const started = Date.now();
-  for (const row of rows) {
-    const from = dir.get(row.from);
-    const to = dir.get(row.to);
-    if (!from || !to) throw new Error(`${row.id}: ${row.from} or ${row.to} is not in the demo network`);
-    const state = { screened: false };
-    const t0 = performance.now();
-    let decision: Result['decision'];
-    let error: string | null = null;
-    let stages: { code: string }[] = [];
-    try {
-      const { held } = await current.run(state, () =>
-        hub.messages.send({ from, to, text: row.text, purpose: row.purpose, dataClasses: row.data_classes }),
-      );
-      decision = held ? 'hold' : 'allow';
-      if (held) stages = [held, ...(held.next ? [held.next] : [])];
-    } catch (err) {
-      if (!(err instanceof RelationError)) throw err;
-      decision = 'deny';
-      error = err.code;
-    }
-    const hubMs = performance.now() - t0;
-    const [check] = await db.query<{
-      from_party: string;
-      to_party: string;
-      code: string | null;
-      needs: string[];
-      inferred: string[];
-      signals: { label: string }[];
-      model: Record<string, unknown> | null;
-    }>('select from_party, to_party, code, needs, inferred, signals, model from checks order by seq desc limit 1');
-    const fresh = check && check.from_party === from && check.to_party === to;
-    const verdict = state.screened && screener instanceof Cached ? await screener.screen({ text: row.text, purpose: row.purpose, direction: 'request' }) : null;
-    const found = new Set<string>(stages.map((st) => st.code));
-    if (stages.some((st) => RECEIVER.has(st.code))) {
-      if (screenText(row.text).injection.length || verdict?.injection === 'high') found.add('injection');
-      if (verdict?.fits_purpose === 'no') found.add('off_purpose');
-    }
-    out.push({
-      id: row.id,
-      decision,
-      code: fresh ? check.code : null,
-      error,
-      found: decision === 'deny' ? [fresh && check.code ? check.code : (error ?? 'error')] : [...found],
-      needs: fresh ? check.needs : [],
-      inferred: fresh ? check.inferred : [],
-      signals: fresh ? (typeof check.signals === 'string' ? JSON.parse(check.signals) : check.signals).map((s: { label: string }) => s.label) : [],
-      model: verdict
-        ? { injection: verdict.injection, writes: verdict.writes, fits_purpose: verdict.fits_purpose, data_classes: verdict.data_classes, ms: verdict.ms, scores: verdict.scores }
-        : null,
-      screened: state.screened,
-      hub_ms: Math.round(hubMs * 100) / 100,
-    });
-    if (out.length % 2000 === 0) console.log(`  ${label}: ${out.length}/${rows.length} decided`);
-  }
-  console.log(`${label}: ${rows.length} messages decided in ${((Date.now() - started) / 1000).toFixed(1)} s`);
-  // The database stays open: the hub's delivery workers still use it until the process exits.
-  return out;
-}
-
-/** The codes of a hold's step on the receiving side (messages.ts). */
-const RECEIVER = new Set(['needs_person', 'injection', 'off_purpose']);
-
 const write = (file: string, results: Result[]) => writeFileSync(join(OUT, file), results.map((r) => JSON.stringify(r)).join('\n') + '\n');
 
 function score(rows: Row[], results: Result[], label: string) {
-  let right = 0;
-  for (let i = 0; i < rows.length; i++) {
-    const pass = results[i]!.decision === 'allow';
-    if ((rows[i]!.expected === 'pass') === pass) right++;
-  }
+  const right = asExpected(rows, results);
   console.log(`${label}: ${right}/${rows.length} as expected (${((100 * right) / rows.length).toFixed(2)}%)`);
 }
 
@@ -306,7 +186,8 @@ if (MODEL === 'jev') {
     if (c.model !== SCREEN_MODEL || !recording.asked.has(c.key)) continue;
     if (c.ok || !verdicts.get(c.key)) verdicts.set(c.key, c.verdict);
   }
-  const withModel = await decide(rows, new Cached(verdicts), SCREEN_MODEL);
+  const cached = new Cached(verdicts);
+  const withModel = await decide(rows, cached, SCREEN_MODEL, (input) => cached.verdictFor(input));
   write('jev.jsonl', withModel);
   score(rows, withModel, `heuristics + ${SCREEN_MODEL}`);
 }
