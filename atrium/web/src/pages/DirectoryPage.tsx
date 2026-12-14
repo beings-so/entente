@@ -29,7 +29,8 @@ import {
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate, useLocation } from '@/lib/router';
-import { IconButton, PageHeader, PartyChip, PlatformBadge, StateBadge, ToolSearch } from './shared';
+import { PageInfo, PageTools } from '@/lib/topbar';
+import { IconButton, PartyChip, PlatformBadge, StateBadge, ToolSearch } from './shared';
 import { NewAgentDialog } from './AgentsPage';
 import { NewRoutineDialog } from './RoutinePage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
@@ -247,32 +248,27 @@ export function DirectoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t.title}
-        intro={t.intro}
-        tools={
-          <>
-            {/* The filters sit under the header while open, and stay while any applies. */}
-            <IconButton
-              label={t.filter}
-              icon={ListFilter}
-              aria-pressed={filtering || chips.length > 0}
-              onClick={() => setFiltering((open) => !open)}
-            />
-            <ToolSearch label={t.search} placeholder={t.searchPlaceholder} title={t.searchHint} value={q} onValueChange={(value) => setParams({ q: value })} />
-            {/* A new organization, agent or routine is made here, in a dialog: the person stays in the directory. */}
-            <DropdownMenu
-              label={t.new}
-              onCloseAutoFocus={openChosen}
-              items={[
-                { label: t.newOrg, icon: <Building2 size={16} strokeWidth={1.75} />, onSelect: create('org') },
-                { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: create('agent') },
-                { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: create('routine') },
-              ]}
-            />
-          </>
-        }
-      />
+      <PageInfo>{t.intro}</PageInfo>
+      <PageTools>
+        {/* The filters sit at the top of the page while open, and stay while any applies. */}
+        <IconButton
+          label={t.filter}
+          icon={ListFilter}
+          aria-pressed={filtering || chips.length > 0}
+          onClick={() => setFiltering((open) => !open)}
+        />
+        <ToolSearch label={t.search} placeholder={t.searchPlaceholder} title={t.searchHint} value={q} onValueChange={(value) => setParams({ q: value })} />
+        {/* A new organization, agent or routine is made here, in a dialog: the person stays in the directory. */}
+        <DropdownMenu
+          label={t.new}
+          onCloseAutoFocus={openChosen}
+          items={[
+            { label: t.newOrg, icon: <Building2 size={16} strokeWidth={1.75} />, onSelect: create('org') },
+            { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: create('agent') },
+            { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: create('routine') },
+          ]}
+        />
+      </PageTools>
       {(filtering || chips.length > 0) && (
         <FilterToolbar
           filters={chips}

@@ -338,7 +338,6 @@ export const en = {
     unproven: 'waiting for proof',
   },
   calls: {
-    title: 'All calls',
     description:
       'Every request to the MCP endpoint, the OAuth endpoints and the discovery documents. Calls made before a platform has a token (discovery, registration, sign-in) belong to no agent yet.',
     show: 'Show',
@@ -682,7 +681,6 @@ export const pt: typeof en = {
     unproven: 'aguardando prova',
   },
   calls: {
-    title: 'Todas as chamadas',
     description:
       'Todas as requisições ao endpoint MCP, aos endpoints OAuth e aos documentos de descoberta. Chamadas feitas antes de uma plataforma ter um token (descoberta, registro, entrada) ainda não pertencem a nenhum agente.',
     show: 'Mostrar',

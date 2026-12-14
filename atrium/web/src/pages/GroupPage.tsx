@@ -13,7 +13,7 @@ import { useSession } from '@/lib/me';
 import { Link } from '@/lib/router';
 import { usePolling } from '@/lib/time';
 import { useTrail } from '@/lib/trail';
-import { IconButton, PageTitle, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
+import { IconButton, PartyChip, RelationList, Secret, Section, StateBadge } from './shared';
 import { OrgProfileTab } from './OrgProfile';
 
 /** Roles in the order a role picker lists them. */
@@ -66,7 +66,6 @@ export function GroupPage({ id }: { id: string }) {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <PageTitle title={group.name} />
         <div className="flex flex-wrap items-center gap-2">
           <Badge size="sm" color={group.kind === 'org' ? 'violet' : 'teal'}>
             {t.common.kinds[group.kind]}

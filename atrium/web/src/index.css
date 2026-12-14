@@ -83,3 +83,8 @@ button.link {
 .tool-search > div > div {
   min-height: var(--control-height-sm);
 }
+
+/* A page's tools in the top bar are as tall as the bar's own controls, whatever size each one has elsewhere. */
+.topbar-tools {
+  --control-height-md: var(--control-height-sm);
+}

@@ -15,9 +15,10 @@ import { handOver } from '@/lib/created';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
 import { Link, navigate } from '@/lib/router';
+import { PageInfo, PageTools } from '@/lib/topbar';
 import { useNow, usePolling } from '@/lib/time';
 import { NewRoutineDialog, RoutineStatus, SharedRoutineRow } from './RoutinePage';
-import { IconButton, PageHeader, PlatformBadge, Section, SeenBadge, ToolSearch } from './shared';
+import { IconButton, PlatformBadge, Section, SeenBadge, ToolSearch } from './shared';
 
 type AgentRow = AgentSummary & Record<string, unknown>;
 
@@ -121,6 +122,8 @@ export function AgentsPage() {
       key: 'name',
       label: tp.columns.name,
       sortable: true,
+      // A long handle truncates, as in the Directory: without a width the other columns squeeze the name to nothing.
+      width: 240,
       render: (_v, r) => {
         const Icon = KIND_ICONS[r.kind];
         return (
@@ -219,16 +222,11 @@ export function AgentsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title={tp.title}
-        intro={tp.intro}
-        tools={
-          <>
-            {rows.length > 0 && <ToolSearch label={tp.search} placeholder={tp.search} value={query} onValueChange={setQuery} />}
-            {newMenu}
-          </>
-        }
-      />
+      <PageInfo>{tp.intro}</PageInfo>
+      <PageTools>
+        {rows.length > 0 && <ToolSearch label={tp.search} placeholder={tp.search} value={query} onValueChange={setQuery} />}
+        {newMenu}
+      </PageTools>
       {creating === 'agent' && <NewAgentDialog onClose={() => setCreating(null)} onCreated={load} />}
       {creating === 'routine' && <NewRoutineDialog onClose={() => setCreating(null)} onDone={load} secrets={routines?.secrets} />}
 

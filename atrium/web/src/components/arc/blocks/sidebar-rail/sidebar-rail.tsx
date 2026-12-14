@@ -60,6 +60,8 @@ export interface SidebarRailProps {
   /** Called when a row is picked. Rows with `href` navigate on their own. */
   onSelect?: (id: string) => void;
   crumbs?: Crumb[];
+  /** Beside the trail, after its last step: a small control about the page, such as what it is for. */
+  trailEnd?: ReactNode;
   topbarEnd?: ReactNode;
   /** The page fills the area under the top bar edge to edge, such as a canvas, instead of scrolling in it. */
   bleed?: boolean;
@@ -155,7 +157,7 @@ function PanelGlyph({ collapsed, reduce }: { collapsed: boolean; reduce: boolean
   </svg>;
 }
 
-export function SidebarRail({ brand, sections, footer = [], profile, active, onSelect, crumbs, topbarEnd, bleed = false, children }: SidebarRailProps) {
+export function SidebarRail({ brand, sections, footer = [], profile, active, onSelect, crumbs, trailEnd, topbarEnd, bleed = false, children }: SidebarRailProps) {
   const baseId = useId();
   const prefersReduced = !!useReducedMotion();
   // The first measurement settles the layout before paint, so it never animates.
@@ -271,7 +273,7 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
         <div className={styles.main}>
           <header className={styles.topbar}>
             <button ref={menuButton} type="button" className={`${styles.iconButton} ${styles.menuButton}`} aria-label={words.openNavigation} aria-haspopup="dialog" aria-expanded={sheetOpen} aria-keyshortcuts="[" onClick={() => setSheetOpen(true)}><PanelGlyph collapsed={false} reduce={reduce} /></button>
-            {crumbs && crumbs.length > 0 && <nav className={styles.crumbs} aria-label={words.breadcrumb}>
+            {crumbs && crumbs.length > 0 && <div className={styles.trail}><nav className={styles.crumbs} aria-label={words.breadcrumb}>
               <ol>
                 {crumbs.map((crumb, index) => {
                   const last = index === crumbs.length - 1;
@@ -283,7 +285,7 @@ export function SidebarRail({ brand, sections, footer = [], profile, active, onS
                   </li>;
                 })}
               </ol>
-            </nav>}
+            </nav>{trailEnd && <div className={styles.trailEnd}>{trailEnd}</div>}</div>}
             {topbarEnd && <div className={styles.topbarEnd}>{topbarEnd}</div>}
             <div className={styles.compactProfile}>{profile({ collapsed: true })}</div>
           </header>

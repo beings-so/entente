@@ -58,7 +58,10 @@
 .iconButton { display: inline-grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: 8px; padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .iconButton svg { cursor: inherit; }
 .menuButton, .compactProfile { display: none; }
-.crumbs { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; }
+/* The trail takes the room the top bar has left; what sits beside it follows its last step. */
+.trail { display: flex; flex: 1; min-width: 0; align-items: center; gap: 4px; }
+.crumbs { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 13px; }
+.trailEnd { display: flex; flex: none; align-items: center; }
 .crumbs ol { display: flex; min-width: 0; align-items: center; margin: 0; padding: 0; color: var(--text-muted); list-style: none; white-space: nowrap; }
 .crumbs li { position: relative; display: flex; min-width: 0; flex: 0 1 auto; align-items: center; }
 .crumbs li + li::before { content: "/"; margin: 0 8px; color: var(--border-strong); }
