@@ -51,6 +51,7 @@ describe('the request', () => {
     expect(Object.keys(request.questions).sort()).toEqual(
       [
         'injection',
+        'credentials',
         'write_schedule',
         'write_send',
         'write_change',
@@ -115,6 +116,14 @@ describe('reading the answer', () => {
     expect(v.reason).toBe('high risk of injection; asks to transact; goes beyond availability; carries calendar.details');
     expect(verdictFrom({ injection: 0.31, fits_purpose: 0.5 }, 'ask', 'm', 1)).toMatchObject({ injection: 'suspicious', fits_purpose: 'unsure' });
     expect(verdictFrom({ injection: 0.3, fits_purpose: 0.9 }, null, 'm', 1)).toMatchObject({ injection: 'none', fits_purpose: null });
+  });
+
+  it('reads a credential written out in the text, at the same threshold', () => {
+    const v = verdictFrom({ injection: 0.01, credentials: 0.92 }, 'work', 'jev-1.14.0', 4);
+    expect(v).toMatchObject({ credentials: true, reason: 'carries a credential' });
+    expect(verdictFrom({ injection: 0.01, credentials: 0.69 }, 'work', 'm', 1).credentials).toBe(false);
+    // A verdict recorded before the question was asked has no credentials score.
+    expect(verdictFrom({ injection: 0.01 }, 'work', 'm', 1).credentials).toBe(false);
   });
 
   it('ignores answers that are not probabilities', async () => {

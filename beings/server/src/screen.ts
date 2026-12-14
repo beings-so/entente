@@ -232,6 +232,8 @@ export interface ModelVerdict {
   fits_purpose: 'yes' | 'unsure' | 'no' | null;
   /** The data classes the model reads in the text. */
   data_classes: DataClass[];
+  /** Whether the model reads a usable credential in the text, which never passes (spec 08, 8.3). */
+  credentials: boolean;
   reason: string;
   model: string;
   ms: number;

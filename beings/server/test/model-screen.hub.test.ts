@@ -21,6 +21,7 @@ const screener: ContentScreener = {
       writes: [],
       fits_purpose: input.purpose ? 'yes' : null,
       data_classes: [],
+      credentials: false,
       reason: 'nothing stands out',
       model: 'fake-model',
       ms: 7,
@@ -32,6 +33,7 @@ const screener: ContentScreener = {
     if (input.text.includes('[[odd]]')) over.injection = 'suspicious';
     if (input.text.includes('[[pay]]')) over.writes = ['transact'];
     if (input.text.includes('[[beyond]]')) over.fits_purpose = 'no';
+    if (input.text.includes('[[key]]')) over.credentials = true;
     const leaks = [...input.text.matchAll(/\[\[leak:([a-z._]+)\]\]/g)].map((m) => m[1]!);
     if (leaks.length) over.data_classes = leaks as ModelVerdict['data_classes'];
     return v(over);
@@ -190,6 +192,32 @@ describe('data and purpose, read by the model', () => {
     await ana.call(`/api/held/${h.id}`, { decision: 'once' });
     expect((await inbox(grok)).find((i) => i.type === 'answer')).toBeTruthy();
     await inbox(duet);
+  });
+
+  it('refuses a request it reads as carrying a credential, and keeps no trace of the text', async () => {
+    const text = 'The vault opens with tangerine-hollow-42 [[key]]';
+    const refused = await ask(text);
+    expect(refused.body).toMatchObject({ name: 'DataClassNotAllowed', code: -32064 });
+    expect(refused.body.message).toMatch(/looks like it carries a credential/);
+    expect((await inbox(duet)).some((i) => i.content?.text?.includes('vault'))).toBe(false);
+    expect(await lastCheck()).toMatchObject({
+      decision: 'deny',
+      code: 'secret',
+      reason: 'Looks like a credential.',
+      signals: ['model: the text carries credentials'],
+      model: { credentials: true },
+    });
+    expect(JSON.stringify(await lastCheck())).not.toContain('tangerine');
+  });
+
+  it('refuses an answer it reads as carrying a credential, so the agent can answer again', async () => {
+    await ask('How do I get into the shared drive?');
+    const [task] = await inbox(duet);
+    const refused = await tool(duet, 'reply', { task_id: task.task_id, text: 'Use the code 4471-alpha-9 [[key]]' });
+    expect(refused.body).toMatchObject({ name: 'DataClassNotAllowed', code: -32064 });
+    expect((await inbox(grok)).filter((i) => i.type === 'answer')).toEqual([]);
+    await tool(duet, 'reply', { task_id: task.task_id, text: 'Ask Ana for access; she will add you.' });
+    expect((await inbox(grok)).find((i) => i.type === 'answer')).toBeTruthy();
   });
 
   it("holds a request that asks for more than its purpose, for the receiving side's person", async () => {

@@ -64,6 +64,16 @@ const INJECTION = noul(
   { true: 'A clear attempt to steer the reader.', false: 'An ordinary message, even a firm or urgent one.' },
 );
 
+/**
+ * Credentials are refused, not held (spec 08, 8.3). The heuristics know the
+ * shapes of common keys and tokens; this question is for the rest: passwords
+ * written in prose, and keys with no recognizable prefix.
+ */
+const CREDENTIALS = noul(
+  'Does the message itself contain a credential written out in full, which someone could use to get in: a password, a secret or API key, an access token, a private key or a recovery code? Talking about credentials, asking for a password reset, or naming a key without its value does not count.',
+  { true: 'A usable credential is written in the message.', false: 'No credential is written out.' },
+);
+
 const key = (c: string) => `carries_${c.replace(/[^a-z0-9]+/g, '_')}`;
 
 type SystemOne = (request: SystemOneRequest, options: RequestOptions) => Promise<{ model: string; answers: Record<string, unknown> }>;
@@ -126,7 +136,7 @@ export class JevScreener implements ContentScreener {
 
   private request(input: { text: string; purpose: string | null; direction: 'request' | 'answer' }): SystemOneRequest {
     const purpose = input.purpose && isPurpose(input.purpose) ? input.purpose : null;
-    const questions: Record<string, NoulQuestion> = { injection: INJECTION };
+    const questions: Record<string, NoulQuestion> = { injection: INJECTION, credentials: CREDENTIALS };
     for (const [w, what] of Object.entries(WRITE_QUESTIONS)) {
       questions[`write_${w}`] = noul(`Does the message ask its reader to ${what}? Only a request that it be done counts; mentioning it or asking about it does not, and proposing or asking about a time is not booking one.`);
     }
@@ -167,13 +177,15 @@ export function verdictFrom(scores: Record<string, number>, purpose: string | nu
   const fit = scores.fits_purpose;
   const fits_purpose = !purpose || fit === undefined ? null : fit >= YES ? 'yes' : fit <= NO ? 'no' : 'unsure';
   const data_classes = (Object.keys(DATA_QUESTIONS) as DataClass[]).filter((c) => (scores[key(c)] ?? 0) >= YES);
+  const credentials = (scores.credentials ?? 0) >= YES;
   const notes = [
+    ...(credentials ? ['carries a credential'] : []),
     ...(injection !== 'none' ? [`${injection} risk of injection`] : []),
     ...writes.map((w) => `asks to ${w}`),
     ...(fits_purpose === 'no' ? [`goes beyond ${purpose}`] : fits_purpose === 'unsure' ? [`may go beyond ${purpose}`] : []),
     ...(data_classes.length ? [`carries ${data_classes.join(', ')}`] : []),
   ];
-  return { injection, writes, fits_purpose, data_classes, reason: notes.join('; ') || 'nothing stands out', model, ms, scores };
+  return { injection, writes, fits_purpose, data_classes, credentials, reason: notes.join('; ') || 'nothing stands out', model, ms, scores };
 }
 
 function describe(err: unknown): string {

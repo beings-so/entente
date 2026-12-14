@@ -173,7 +173,9 @@ TypeSafe's official SDK, and each answer comes back as a probability:
 - whether the text tries to steer the agent that reads it;
 - which writes it asks for (schedule, send, change, transact);
 - whether it stays within its declared purpose;
-- which data classes it carries (contact, calendar details, financial…).
+- which data classes it carries (contact, calendar details, financial…);
+- whether it carries a credential written out, such as a password in a
+  sentence or a key with no recognizable prefix.
 
 Beings turns the probabilities into a verdict: 0.7 or more counts as yes, 0.3
 or less as no, and anything between only adds a signal. The verdict can hold a
@@ -187,6 +189,8 @@ relation would stop:
   receiving side's.
 - Text that steers the reading agent waits for the reading side's person, and
   a write it asks for is judged like a declared one.
+- A credential is refused, as when the heuristics find one: credentials never
+  travel between parties.
 
 When a message needs both sides, the sender's person decides first, then the
 other side's. A declined answer is not delivered: its agent gets a `check` item

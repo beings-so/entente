@@ -61,6 +61,7 @@ function limitsOf(question: string, t: Thresholds): [number, number] {
   if (question === 'fits_purpose') return [YES, t.beyond];
   if (question === 'injection') return [t.injection, NO];
   if (question.startsWith('write_')) return [t.writes, NO];
+  // The data classes, and credentials, a data class no relation allows.
   return [t.data, NO];
 }
 

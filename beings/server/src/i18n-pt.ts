@@ -129,6 +129,7 @@ const SENTENCES: Record<string, string> = {
   // What screening noticed (screen.ts)
   'a private key': 'uma chave privada',
   'a Beings token': 'um token do Beings',
+  'a credential': 'uma credencial',
   'an AWS access key': 'uma chave de acesso da AWS',
   'a GitHub token': 'um token do GitHub',
   'a Slack token': 'um token do Slack',

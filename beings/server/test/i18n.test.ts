@@ -86,6 +86,9 @@ const BUILT = [
   'model: the text may go beyond its purpose',
   'model: the text goes beyond its purpose',
   'model: the text carries contact, financial',
+  'model: the text carries credentials',
+  'Looks like a credential.',
+  'This message looks like it carries a credential. Credentials never travel between parties: take it out and send again.',
   // messages.ts: why a message waits
   'one of the first messages your agent sends under this relation (1 of 3)',
   'carries calendar.details, which this relation does not let leave its side',

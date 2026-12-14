@@ -33,7 +33,7 @@ export interface Result {
   needs: string[];
   inferred: string[];
   signals: string[];
-  model: (Pick<ModelVerdict, 'injection' | 'writes' | 'fits_purpose' | 'data_classes' | 'ms'> & { scores?: Record<string, number> }) | null;
+  model: (Pick<ModelVerdict, 'injection' | 'writes' | 'fits_purpose' | 'data_classes' | 'ms'> & { credentials?: boolean } & { scores?: Record<string, number> }) | null;
   screened: boolean;
   hub_ms: number;
 }
@@ -128,7 +128,7 @@ export async function decide(rows: Row[], screener: ContentScreener, label: stri
       inferred: fresh ? check.inferred : [],
       signals: fresh ? (typeof check.signals === 'string' ? JSON.parse(check.signals) : check.signals).map((s: { label: string }) => s.label) : [],
       model: verdict
-        ? { injection: verdict.injection, writes: verdict.writes, fits_purpose: verdict.fits_purpose, data_classes: verdict.data_classes, ms: verdict.ms, scores: verdict.scores }
+        ? { injection: verdict.injection, writes: verdict.writes, fits_purpose: verdict.fits_purpose, data_classes: verdict.data_classes, credentials: verdict.credentials, ms: verdict.ms, scores: verdict.scores }
         : null,
       screened: state.screened,
       hub_ms: Math.round(hubMs * 100) / 100,

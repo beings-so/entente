@@ -188,6 +188,10 @@ export const UNDELIVERED_CODES = ['undelivered', 'answer_refused', 'lost'] as co
 export type UndeliveredCode = (typeof UNDELIVERED_CODES)[number];
 const isUndelivered = (code: string | null): code is UndeliveredCode => !!code && (UNDELIVERED_CODES as readonly string[]).includes(code);
 
+/** A credential the model reads, which the heuristics did not (spec 08, 8.3): refused as a secret. */
+const MODEL_CREDENTIAL = 'a credential';
+const CREDENTIAL_SIGNAL: Signal = { kind: 'model', label: 'model: the text carries credentials' };
+
 /** What the ledger keeps of a model's verdict: its view and the numbers, never the text. */
 const noteOf = (v: ModelVerdict | null): Record<string, unknown> | null =>
   v
@@ -197,6 +201,7 @@ const noteOf = (v: ModelVerdict | null): Record<string, unknown> | null =>
         writes: v.writes,
         fits_purpose: v.fits_purpose,
         data_classes: v.data_classes,
+        credentials: v.credentials,
         reason: v.reason,
         ms: v.ms,
         ...(v.scores ? { scores: v.scores } : {}),
@@ -419,6 +424,26 @@ export class Messages {
       );
     }
     const model = await this.modelVerdict(text, declared, 'request');
+    // A credential the model reads is refused like one the heuristics find.
+    if (model?.credentials) {
+      await this.checks.record({
+        direction: 'request',
+        task_id: found?.id,
+        from_party: input.from,
+        to_party: target.key,
+        purpose: declared,
+        decision: 'deny',
+        code: 'secret',
+        reason: `Looks like ${MODEL_CREDENTIAL}.`,
+        signals: [CREDENTIAL_SIGNAL],
+        model: noteOf(model),
+      });
+      throw new RelationError(
+        'data_class_not_allowed',
+        `This message looks like it carries ${MODEL_CREDENTIAL}. Credentials never travel between parties: take it out and send again.`,
+        422,
+      );
+    }
     const inferred = unique([...screening.intents, ...(model?.writes ?? [])]).filter((p) => p !== declared && isWrite(p));
     const injection = [...screening.injection, ...(model?.injection === 'high' ? this.injectionSignal(model) : [])];
     const signals = [...screening.injection, ...screening.signals.filter((s) => s.kind === 'intent'), ...this.modelSignals(model)];
@@ -632,6 +657,24 @@ export class Messages {
       }
       const model = await this.modelVerdict(text, task.purpose, 'answer');
       modelNote = noteOf(model);
+      if (model?.credentials) {
+        await this.checks.record({
+          direction: 'answer',
+          task_id: task.id,
+          from_party: task.to_party,
+          to_party: task.from_party,
+          decision: 'deny',
+          code: 'secret',
+          reason: `Looks like ${MODEL_CREDENTIAL}.`,
+          signals: [CREDENTIAL_SIGNAL],
+          model: modelNote,
+        });
+        throw new RelationError(
+          'data_class_not_allowed',
+          `This answer looks like it carries ${MODEL_CREDENTIAL}. Credentials never travel between parties: take it out and answer again.`,
+          422,
+        );
+      }
       const injection = [...screening.injection, ...(model?.injection === 'high' ? this.injectionSignal(model) : [])];
       signals = [...screening.injection, ...this.modelSignals(model).filter((s) => !s.purpose)];
       // The answering side's person sees data the relation does not let out, and
