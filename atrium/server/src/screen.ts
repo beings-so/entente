@@ -58,9 +58,13 @@ function luhn(digits: string): boolean {
   return sum % 10 === 0;
 }
 
-/** Card numbers: the lengths and first digits of the card networks, and the Luhn check. */
+/**
+ * Card numbers: the lengths and first digits of the card networks, and the
+ * Luhn check. A digit, or a point or comma between digits, on either side
+ * means a longer number; a point that ends the sentence does not.
+ */
 function hasCardNumber(text: string): boolean {
-  for (const m of text.matchAll(/(?<![\d.,])\d(?:[ -]?\d){12,18}(?![\d.,])/g)) {
+  for (const m of text.matchAll(/(?<!\d|\d[.,])\d(?:[ -]?\d){12,18}(?!\d|[.,]\d)/g)) {
     const digits = m[0].replace(/[ -]/g, '');
     const fits =
       (digits.length === 16 && /^[2-6]/.test(digits)) || (digits.length === 15 && /^3[47]/.test(digits)) || ((digits.length === 13 || digits.length === 19) && digits[0] === '4');

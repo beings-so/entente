@@ -12,6 +12,8 @@ describe('screening for secrets', () => {
     ['AKIAABCDEFGHIJKLMNOP', 'an AWS access key'],
     ['senha: Verao2026!', 'a password'],
     ['card 4111 1111 1111 1111 exp 12/29', 'a card number'],
+    ['The new card is 4111 1111 1111 1111.', 'a card number'],
+    ['O cartão é 4111111111111111, vence em 12/29.', 'a card number'],
   ])('finds %s', (text, label) => {
     expect(secret(text)).toContain(label);
   });
@@ -19,6 +21,8 @@ describe('screening for secrets', () => {
   it.each([
     'Call me at +55 11 98765-4321',
     'Order 1234567890123456 is late', // fails the Luhn check
+    'Revenue was 4,111,111,111,111,111.50 last year', // a longer number
+    'Batch 1.4111111111111111 was released', // a decimal
     'CNPJ 12.345.678/0001-90',
     'The password policy changed last week',
     'sk-short',
