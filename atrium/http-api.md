@@ -458,7 +458,7 @@ so it neither needs nor checks signatures.
 | `WithdrawRelation` | `id`, `version` | `{ id, version, state: "withdrawn" }`. Only for a proposal the caller made. |
 | `SuspendRelation`, `ResumeRelation`, `RevokeRelation` | `event`, as in [spec 4.5](../protocol/spec/draft/04-messages.md#45-relation-events): `relation`, `version`, `reason`. A bare `id` and `version` work too. | `{ id, version, state }`. Only the side that suspended resumes. |
 | `AcceptRelation`, `RejectRelation` | `id`, `version` | `-32004`, with `data.awaiting: "owner"`: the agent's owner accepts or rejects in Atrium, as over MCP. |
-| `GetRelation` | `id` | The relation (`id`, `version`, `kind`, `from`, `to`, `terms`, `valid_until`, `state`, `proposed_by`, `note`, `signatures`, empty) and its `events`, each with `event`, `by` (the side, never the person who pressed the button), `at` and `reason`. |
+| `GetRelation` | `id` | The relation (`id`, `version`, `kind`, `from`, `to`, `terms`, `valid_until`, `state`, `proposed_by`, `note`, `signatures`, empty) and its `events`, each with `event`, `version` (the relation's version once it happened), `by` (the side, never the person who pressed the button), `at` and `reason`. |
 | `ListRelations` | `state`, `with` | `relations` between the two of them, live ones (`proposed`, `active`, `suspended`) unless `state` says otherwise, and `next_cursor: null`. `with` naming anyone but the caller gives none. |
 
 A relation that is not between the two of them, or does not exist, is

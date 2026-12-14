@@ -264,6 +264,8 @@ create table if not exists relation_events (
   at timestamptz not null default now()
 );
 create index if not exists relation_events_rel on relation_events(relation_id, seq);
+-- The relation's version once the event happened (spec 04, 4.5). Older events have none.
+alter table relation_events add column if not exists version integer;
 
 -- ---- Tasks and messages ---------------------------------------------------
 

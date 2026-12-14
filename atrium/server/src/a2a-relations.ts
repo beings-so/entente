@@ -198,6 +198,7 @@ export class A2aRelations {
     const info = await this.parties.describe(rows.map((e) => e.side).filter((s): s is string => !!s));
     return rows.map((e) => ({
       relation: r.id,
+      version: e.version ?? r.version,
       event: e.type,
       by: e.side ? (info.get(e.side)?.id ?? null) : null,
       at: new Date(e.at).toISOString(),
