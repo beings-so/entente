@@ -167,7 +167,7 @@ export function CallsTable({ calls, showAgent }: { calls: Call[]; showAgent?: bo
 }
 
 /** The product name from a user agent, such as "Claude-User" or "python-httpx/0.28". */
-function shortAgent(ua: string | null): string {
+export function shortAgent(ua: string | null): string {
   if (!ua) return '·';
   return ua.split(' ')[0]!.slice(0, 40);
 }
