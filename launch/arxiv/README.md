@@ -9,8 +9,9 @@ meant for Act 3 of the [strategy](../strategy.md#act-3-the-first-dated-version).
 |---|---|
 | [`main.tex`](main.tex) | The whole report, with its bibliography inline (`thebibliography`), so arXiv needs no `.bbl` file |
 
-**Status:** draft, December 2026. Not compiled in this repository: no LaTeX
-is installed here. Every `\missing{…}` prints in red in the PDF.
+**Status:** draft, December 2026. It compiles with Tectonic 0.17 to 20
+pages with no line past the margin. Every `\missing{…}` prints in red in the
+PDF. The PDF is not committed: build it from `main.tex`.
 
 ## Build
 
