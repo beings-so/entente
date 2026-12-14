@@ -429,3 +429,127 @@ describe('delivering to an A2A agent', () => {
     await old.close();
   });
 });
+
+describe('telling an A2A agent about its relations', () => {
+  let atrium: Awaited<ReturnType<typeof startAtrium>>;
+  /** Speaks Entente, with a relations endpoint of its own. */
+  let supplier: Awaited<ReturnType<typeof fakeA2a>>;
+  /** Does not declare the extension: its claim is in the card's metadata. */
+  let plain: Awaited<ReturnType<typeof fakeA2a>>;
+  let dana: Session, bruno: Session;
+  let sales: CreatedAgent, desk: CreatedAgent, buyer: CreatedAgent;
+  let g: Client;
+  /** The relation Bruno's agent proposes to Dana's supplier agent. */
+  let relation: string;
+
+  const unread = async (agent: CreatedAgent) => (await dana.call(`/api/agents/${agent.agent.id}`)).inbox.unread as number;
+  const propose = async (to: CreatedAgent, note?: string) => {
+    const proposed = await tool(g, 'propose_relation', { to: to.agent.party, kind: 'consults', may_ask: ['ask', 'availability'], ...(note ? { note } : {}) });
+    expect(proposed.error, JSON.stringify(proposed.body)).toBe(false);
+    return proposed.body.relation as string;
+  };
+  /** Dana connects an agent to a fake, proves it, and lists it so Bruno's agent can find it. */
+  async function connect(name: string, fake: Awaited<ReturnType<typeof fakeA2a>>, where: 'extension' | 'metadata', auth: object = { auth_type: 'none' }) {
+    const agent = await createAgent(dana, name, 'a2a');
+    const { claim } = await dana.call(`/api/agents/${agent.agent.id}/endpoint`, { card_url: fake.cardUrl, ...auth }, { method: 'PUT' });
+    fake.claim(claim, where);
+    await dana.call(`/api/agents/${agent.agent.id}/endpoint/verify`, {});
+    await dana.call(`/api/agents/${agent.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
+    return agent;
+  }
+
+  beforeAll(async () => {
+    atrium = await startAtrium({}, { a2a: { intervalMs: 40, retryMs: [250, 250], timeoutMs: 2000 } });
+    supplier = await fakeA2a();
+    plain = await fakeA2a({ name: 'Plain' });
+    dana = await signInAs(atrium.base, 'Dana', 'dana@example.test');
+    bruno = await signInAs(atrium.base, 'Bruno', 'bruno@example.test');
+    supplier.extension({ relations_endpoint: `${supplier.base}/relations` });
+    sales = await connect('Supplier Sales', supplier, 'extension', { auth_type: 'bearer', secret: 'supplier-key-7788' });
+    desk = await connect('Plain Desk', plain, 'metadata');
+    buyer = await createAgent(bruno, 'Bruno Grok', 'grok');
+    g = await mcpClient(atrium.base, buyer.connection_token);
+  });
+  afterAll(async () => {
+    await g.close();
+    await atrium.close();
+    await supplier.close();
+    await plain.close();
+  });
+
+  it('sends a proposal to the relations endpoint the card names, with the relation', async () => {
+    relation = await propose(sales, 'For quotes on chairs.');
+    const call = await until(() => supplier.notices()[0]);
+    expect(call.path).toBe('/relations');
+    expect(call.headers.authorization).toBe('Bearer supplier-key-7788');
+    expect(call.headers['a2a-version']).toBe('1.0');
+    expect(call.headers['a2a-extensions']).toBe(ENTENTE);
+    expect(call.params.event).toEqual({ relation, version: 1, event: 'proposed', by: buyer.agent.party, at: expect.any(String), reason: 'For quotes on chairs.' });
+    expect(Date.parse(call.params.event.at)).not.toBeNaN();
+    expect(call.params.relation).toMatchObject({
+      id: relation,
+      version: 1,
+      kind: 'consults',
+      from: buyer.agent.party,
+      to: sales.agent.party,
+      state: 'proposed',
+      proposed_by: buyer.agent.party,
+      note: 'For quotes on chairs.',
+      signatures: [],
+    });
+    expect(JSON.stringify(call.params)).not.toMatch(/user:|usr_/);
+    await until(async () => (await unread(sales)) === 0);
+    // The agent cannot answer it: its owner still decides in Atrium.
+    expect((await dana.call('/api/approvals')).approvals.map((r: any) => r.id)).toContain(relation);
+  });
+
+  it('sends the answer, and a change at the version it makes', async () => {
+    await dana.call(`/api/relations/${relation}/accept`, {});
+    const accepted = await until(() => supplier.notices().find((c) => c.params.event.event === 'accepted'));
+    expect(accepted.params).toEqual({ event: { relation, version: 1, event: 'accepted', by: sales.agent.party, at: expect.any(String), reason: null } });
+
+    await dana.call(`/api/relations/${relation}/asks`, { side: 'from', may_ask: ['ask'] }, { method: 'PUT' });
+    const amended = await until(() => supplier.notices().find((c) => c.params.event.event === 'amended'));
+    expect(amended.params.event).toMatchObject({ relation, version: 2, by: sales.agent.party });
+    expect(amended.params.relation).toBeUndefined();
+    expect(supplier.notices().map((c) => c.params.event.event)).toEqual(['proposed', 'accepted', 'amended']);
+  });
+
+  it('leaves the relations of an agent without the extension to its owner', async () => {
+    const id = await propose(desk);
+    await until(async () => (await unread(desk)) === 0);
+    await dana.call(`/api/relations/${id}/accept`, {});
+    await until(async () => (await unread(desk)) === 0);
+    expect(plain.calls).toEqual([]);
+  });
+
+  it('tries a failing agent again, then gives up', async () => {
+    const flaky = await fakeA2a({ name: 'Flaky' });
+    const agent = await connect('Flaky', flaky, 'extension');
+    flaky.on('NotifyRelationEvent', () => ({ status: 503, error: { code: -32603, message: 'busy' } }));
+    await propose(agent);
+    await until(async () => (await unread(agent)) === 0);
+    // Once, and twice again: then the item is done with.
+    expect(flaky.notices()).toHaveLength(3);
+    // Without a relations endpoint in the card, the calls go to its A2A endpoint.
+    expect(flaky.notices().every((c) => c.path === '/a2a')).toBe(true);
+    const { endpoint } = await dana.call(`/api/agents/${agent.agent.id}/endpoint`);
+    expect(endpoint).toMatchObject({ last_status: 503, last_error: 'The agent answered 503.' });
+    await flaky.close();
+  });
+
+  it('keeps a relation’s events in order while one waits to be tried again', async () => {
+    const slow = await fakeA2a({ name: 'Slow' });
+    const agent = await connect('Slow', slow, 'extension');
+    let n = 0;
+    slow.on('NotifyRelationEvent', () => (++n === 1 ? { status: 503 } : { result: {} }));
+    const id = await propose(agent);
+    await until(() => slow.notices()[0]);
+    // The proposal waits to be tried again; the answer waits behind it.
+    await dana.call(`/api/relations/${id}/accept`, {});
+    await until(() => slow.notices().find((c) => c.params.event.event === 'accepted'));
+    expect(slow.notices().map((c) => c.params.event.event)).toEqual(['proposed', 'proposed', 'accepted']);
+    await until(async () => (await unread(agent)) === 0);
+    await slow.close();
+  });
+});

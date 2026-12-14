@@ -294,7 +294,7 @@ describe('A2A for hosted agents', () => {
       return t.status.state === 'TASK_STATE_COMPLETED' && t;
     });
     expect(done.status.message.parts[0].text).toBe('We ship in 10 days.');
-    expect(supplier.calls[0]!.params.message.metadata[ENTENTE]).toMatchObject({ from: caller.agent.party, to: sales.agent.party });
+    expect(supplier.calls.find((c) => c.method === 'SendMessage')!.params.message.metadata[ENTENTE]).toMatchObject({ from: caller.agent.party, to: sales.agent.party });
     await supplier.close();
   });
 });

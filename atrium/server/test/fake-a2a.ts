@@ -4,6 +4,8 @@ import http from 'node:http';
 /**
  * An outside A2A agent for tests: it serves an Agent Card and a JSON-RPC
  * endpoint, records every call, and answers each method the way a test says.
+ * It takes NotifyRelationEvent, as an agent that speaks Entente does (spec
+ * 04, 4.4), unless a test says otherwise.
  */
 
 export interface RpcCall {
@@ -18,7 +20,7 @@ export type Handler = (call: RpcCall) => { result?: unknown; error?: { code: num
 
 export async function fakeA2a(opts: { version?: '1.0' | '0.3'; push?: boolean; name?: string } = {}) {
   const calls: RpcCall[] = [];
-  const handlers = new Map<string, Handler>();
+  const handlers = new Map<string, Handler>([['NotifyRelationEvent', () => ({ result: {} })]]);
   let cardStatus = 200;
   let extra: Record<string, unknown> = {};
   /** The Entente extension's params, once the card declares it. */
@@ -76,6 +78,8 @@ export async function fakeA2a(opts: { version?: '1.0' | '0.3'; push?: boolean; n
     base,
     cardUrl: `${base}/.well-known/agent-card.json`,
     calls,
+    /** The NotifyRelationEvent calls so far. */
+    notices: () => calls.filter((c) => c.method === 'NotifyRelationEvent'),
     /** Answers a method from now on. */
     on(method: string, handler: Handler) {
       handlers.set(method, handler);
