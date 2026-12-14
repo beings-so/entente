@@ -72,7 +72,8 @@ paragraph, table 3 and section 5.4.
 - **License.** Choose the arXiv license. CC BY 4.0 is the most open.
 - **The numbers.** Rerun `pnpm test` and `pnpm test:python` on the submitted
   commit and update table 4. If the hub's screening changes, rerun the corpus
-  (`pnpm eval:run`, then `eval/run.ts --model jev`) and update tables 6, 7 and 8
-  and the abstract (`pnpm eval:thresholds` for table 8).
+  (`pnpm eval:run`, then `eval/run.ts --model jev`) and update tables 6 to 10
+  and the abstract (`pnpm eval:thresholds` for tables 8 to 10, from
+  `eval/results/thresholds/summary.json`).
 - **Placeholders.** `.example` hosts and fictional people stay as they are,
   as in the rest of the repository.

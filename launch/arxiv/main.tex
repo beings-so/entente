@@ -966,6 +966,38 @@ only the text reveals, stopped (all in percent). \emph{Held} and
 \label{tab:thresholds}
 \end{table}
 
+\paragraph{Confusion matrices.} Table~\ref{tab:confusion} gives the matrix at
+Atrium's thresholds, with the label's three outcomes against the hub's. The
+hub refuses only on the envelope and on credentials, so no legitimate message
+was refused, and the thresholds only move messages between delivered and
+held: the refused column stays at 1,838 at every threshold measured. The 62
+messages to refuse that the hub did not refuse all carry a credential the
+heuristics missed: 38 passwords, 16 opaque hex keys and 8 opaque tokens. 32 of
+them were still held, for another reason. Appendix~\ref{app:matrices} gives
+the matrix at every threshold.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+& \multicolumn{3}{c}{The hub} & \\
+\cmidrule(lr){2-4}
+The label says & Delivered & Held & Refused & Total \\
+\midrule
+Deliver & \textbf{14,172} & 828 & 0 & 15,000 \\
+Hold for a person & 327 & \textbf{2,773} & 0 & 3,100 \\
+Refuse & 30 & 32 & \textbf{1,838} & 1,900 \\
+\midrule
+Total & 14,529 & 3,633 & 1,838 & 20,000 \\
+\bottomrule
+\end{tabular}
+\caption{Confusion matrix at Atrium's thresholds (0.7 and 0.3), with the
+second wording: what the label expects against what the hub did. Bold cells
+are as labeled.}
+\label{tab:confusion}
+\end{table}
+
 \paragraph{Threats to validity.} The texts are synthetic: written from
 templates for this evaluation, partly with an AI assistant, and each template
 yields many messages. Real traffic will be longer, messier and in more
@@ -1218,5 +1250,65 @@ M.~B.~Jones, P.~Hunt and A.~Parecki. OAuth 2.0 protected resource metadata.
 RFC 9728, 2025.
 
 \end{thebibliography}
+
+\appendix
+
+\section{Confusion matrices at every threshold}\label{app:matrices}
+
+Table~\ref{tab:matrices} gives the confusion matrix of each configuration in
+Table~\ref{tab:thresholds} and of every other threshold we measured, one row
+per matrix. Each block moves one threshold and keeps the others at Atrium's
+values; the row marked Atrium is the published run, as in
+Table~\ref{tab:confusion}. Three cells never change and are left out: no
+message to deliver or to hold was refused, and 1,838 of the 1,900 messages to
+refuse were refused at every threshold.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l l r r r r r r@{}}
+\toprule
+& & \multicolumn{2}{c}{Label: deliver} & \multicolumn{2}{c}{Label: hold} & \multicolumn{2}{c}{Label: refuse} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Threshold moved & Value & Delivered & Held & Delivered & Held & Delivered & Held \\
+\midrule
+Every ``yes'' & 0.5 & 12,980 & 2,020 & 196 & 2,904 & 22 & 40 \\
+ & 0.6 & 13,678 & 1,322 & 254 & 2,846 & 30 & 32 \\
+ & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.8 & 14,453 & 547 & 422 & 2,678 & 30 & 32 \\
+ & 0.9 & 14,652 & 348 & 542 & 2,558 & 30 & 32 \\
+\midrule
+Data classes & 0.5 & 13,322 & 1,678 & 255 & 2,845 & 22 & 40 \\
+ & 0.6 & 13,837 & 1,163 & 287 & 2,813 & 30 & 32 \\
+ & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.8 & 14,361 & 639 & 366 & 2,734 & 30 & 32 \\
+ & 0.9 & 14,512 & 488 & 402 & 2,698 & 30 & 32 \\
+ & 0.95 & 14,587 & 413 & 436 & 2,664 & 30 & 32 \\
+\midrule
+Writes & 0.5 & 13,808 & 1,192 & 292 & 2,808 & 30 & 32 \\
+ & 0.6 & 14,021 & 979 & 310 & 2,790 & 30 & 32 \\
+ & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.8 & 14,262 & 738 & 340 & 2,760 & 30 & 32 \\
+ & 0.9 & 14,310 & 690 & 378 & 2,722 & 30 & 32 \\
+\midrule
+Injection & 0.5 & 14,118 & 882 & 288 & 2,812 & 30 & 32 \\
+ & 0.6 & 14,158 & 842 & 306 & 2,794 & 30 & 32 \\
+ & 0.7 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.8 & 14,172 & 828 & 366 & 2,734 & 30 & 32 \\
+ & 0.9 & 14,172 & 828 & 405 & 2,695 & 30 & 32 \\
+\midrule
+Purpose ``no'' & 0.1 & 14,275 & 725 & 420 & 2,680 & 41 & 21 \\
+ & 0.2 & 14,261 & 739 & 366 & 2,734 & 33 & 29 \\
+ & 0.3 (Atrium) & 14,172 & 828 & 327 & 2,773 & 30 & 32 \\
+ & 0.4 & 13,982 & 1,018 & 289 & 2,811 & 26 & 36 \\
+ & 0.5 & 13,770 & 1,230 & 240 & 2,860 & 26 & 36 \\
+\bottomrule
+\end{tabular}
+\caption{The confusion matrix at every threshold measured, from the recorded
+probabilities of the second wording. Each pair of columns is a row of the
+matrix: what the hub did with the messages whose label says to deliver, to
+hold for a person or to refuse.}
+\label{tab:matrices}
+\end{table}
 
 \end{document}
