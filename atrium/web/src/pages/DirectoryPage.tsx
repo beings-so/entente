@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Building2, Plus, Users } from 'lucide-react';
+import { Bot, Building2, KeyRound, LayoutGrid, Plus, Tag, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
+import { SearchField } from '@/components/arc/search-field/search-field';
+import { FilterToolbar, type FilterChip, type FilterField } from '@/components/arc/filter-toolbar/filter-toolbar';
 import { Select } from '@/components/arc/select/select';
 import { Button } from '@/components/arc/button/button';
 import { Alert } from '@/components/arc/alert/alert';
@@ -10,14 +12,96 @@ import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
 import { Textarea } from '@/components/arc/textarea/textarea';
-import { api, errorText, type AgentSummary, type DirectoryAgent, type DirectoryOrg, type Group } from '@/lib/api';
+import type { Messages } from '@/i18n';
+import { api, errorText, platformLabel, type AgentSummary, type DirectoryAgent, type DirectoryOrg, type Group } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
-import { Link, navigate } from '@/lib/router';
+import { Link, navigate, useLocation } from '@/lib/router';
 import { PageTitle, PartyChip, PlatformBadge, StateBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
 import { DemoSection } from './DemoSection';
+
+/** What the directory filters by. Each facet keeps what it describes and drops the rest: a platform shows agents only. */
+const FACETS = ['show', 'whose', 'access', 'platform', 'topic'] as const;
+type Facet = (typeof FACETS)[number];
+type Entry = { type: 'org'; org: DirectoryOrg } | { type: 'team'; team: Group } | { type: 'agent'; agent: DirectoryAgent };
+
+/** Topics match whatever their case or accents, as find_orgs does. */
+const fold = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+function matches(entry: Entry, facet: Facet, value: string): boolean {
+  switch (facet) {
+    case 'show':
+      return value === 'agents' ? entry.type === 'agent' : entry.type !== 'agent';
+    case 'whose': {
+      const yours = entry.type === 'org' ? entry.org.member : entry.type === 'team' || entry.agent.mine;
+      return value === 'yours' ? yours : !yours;
+    }
+    case 'access': {
+      if (entry.type !== 'agent' || entry.agent.mine) return false;
+      const { can_message, relation } = entry.agent;
+      if (value === 'can_message') return can_message;
+      if (value === 'waiting') return relation?.state === 'proposed';
+      return !can_message && !relation;
+    }
+    case 'platform':
+      return entry.type === 'agent' && entry.agent.platform === value;
+    case 'topic':
+      return entry.type === 'org' && entry.org.profile.topics.some((topic) => fold(topic) === fold(value));
+  }
+}
+
+/** Replaces the directory's search or filters in the address, so a reload or a link keeps them. */
+function setParams(change: Partial<Record<Facet | 'q', string | null>>) {
+  const next = new URLSearchParams(window.location.search);
+  for (const [key, value] of Object.entries(change)) {
+    if (value) next.set(key, value);
+    else next.delete(key);
+  }
+  const query = next.toString();
+  navigate(`/directory${query ? `?${query}` : ''}`, true);
+}
+
+/** The values a facet offers, from what the person can see: platforms of the agents, topics of the organizations. */
+function facetOptions(facet: Facet, f: Messages['conversations']['directory']['filters'], orgs: DirectoryOrg[], agents: DirectoryAgent[]) {
+  switch (facet) {
+    case 'show':
+      return [
+        { value: 'orgs', label: f.show.orgs },
+        { value: 'agents', label: f.show.agents },
+      ];
+    case 'whose':
+      return [
+        { value: 'yours', label: f.whose.yours },
+        { value: 'others', label: f.whose.others },
+      ];
+    case 'access':
+      return [
+        { value: 'can_message', label: f.access.canMessage },
+        { value: 'waiting', label: f.access.waiting },
+        { value: 'none', label: f.access.none },
+      ];
+    case 'platform': {
+      const platforms = [...new Set(agents.flatMap((a) => (a.platform ? [a.platform] : [])))];
+      return platforms.map((p) => ({ value: p, label: platformLabel(p) })).sort((a, b) => a.label.localeCompare(b.label));
+    }
+    case 'topic': {
+      // The most common first, each under its first spelling; a long list would not fit the menu.
+      const seen = new Map<string, { label: string; count: number }>();
+      for (const topic of orgs.flatMap((o) => o.profile.topics)) {
+        const entry = seen.get(fold(topic)) ?? { label: topic, count: 0 };
+        seen.set(fold(topic), { ...entry, count: entry.count + 1 });
+      }
+      return [...seen.values()]
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+        .slice(0, 20)
+        .map(({ label }) => ({ value: label, label }));
+    }
+  }
+}
+
+const FACET_ICONS: Record<Facet, LucideIcon> = { show: LayoutGrid, whose: UserRound, access: KeyRound, platform: Bot, topic: Tag };
 
 /**
  * Organizations and agents the person can see: listed ones, their groups and
@@ -28,8 +112,15 @@ import { DemoSection } from './DemoSection';
  */
 export function DirectoryPage() {
   const t = useT().conversations.directory;
+  const f = t.filters;
   const { me, refresh } = useSession();
-  const [q, setQ] = useState('');
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const q = params.get('q') ?? '';
+  const active = FACETS.flatMap((facet) => {
+    const value = params.get(facet);
+    return value ? [{ facet, value }] : [];
+  });
   const [agents, setAgents] = useState<DirectoryAgent[] | null>(null);
   const [orgs, setOrgs] = useState<DirectoryOrg[]>([]);
   // The person's own groups, for their role and their teams.
@@ -60,9 +151,34 @@ export function DirectoryPage() {
   const teamsOf = (orgId: string) => groups.filter((g) => g.kind === 'team' && g.org_id === orgId);
   // A team of an organization the person is not in still belongs on their list.
   const looseTeams = groups.filter((g) => g.kind === 'team' && !groups.some((o) => o.kind === 'org' && o.id === g.org_id));
-  const words = q.trim().toLowerCase();
-  const shownTeams = words ? looseTeams.filter((g) => g.name.toLowerCase().includes(words)) : looseTeams;
-  const hasGroups = orgs.length + shownTeams.length > 0;
+  const words = fold(q.trim());
+  const entries: Entry[] = [
+    ...orgs.map((org) => ({ type: 'org' as const, org })),
+    ...looseTeams.filter((team) => fold(team.name).includes(words)).map((team) => ({ type: 'team' as const, team })),
+    ...(agents ?? []).map((agent) => ({ type: 'agent' as const, agent })),
+  ];
+  const passes = (entry: Entry, skip?: Facet) => active.every((a) => a.facet === skip || matches(entry, a.facet, a.value));
+  const shown = entries.filter((entry) => passes(entry));
+  const shownOrgs = shown.flatMap((e) => (e.type === 'org' ? [e.org] : []));
+  const shownTeams = shown.flatMap((e) => (e.type === 'team' ? [e.team] : []));
+  const shownAgents = shown.flatMap((e) => (e.type === 'agent' ? [e.agent] : []));
+  const hasGroups = shownOrgs.length + shownTeams.length > 0;
+
+  const fields: FilterField[] = FACETS.map((facet) => {
+    const Icon = FACET_ICONS[facet];
+    return {
+      id: facet,
+      label: f[facet].label,
+      icon: <Icon size={15} strokeWidth={1.75} aria-hidden="true" />,
+      // Each value counts what it would show next to the other filters.
+      options: facetOptions(facet, f, orgs, agents ?? []).map((o) => ({
+        ...o,
+        hint: entries.filter((e) => passes(e, facet) && matches(e, facet, o.value)).length,
+      })),
+    };
+  }).filter((field) => field.options.length > 0);
+  const labelOf = (facet: Facet, value: string) => facetOptions(facet, f, orgs, agents ?? []).find((o) => o.value === value)?.label ?? value;
+  const chips: FilterChip[] = active.map(({ facet, value }) => ({ id: facet, label: f[facet].label, value: labelOf(facet, value) }));
 
   return (
     <div className="space-y-6">
@@ -72,8 +188,23 @@ export function DirectoryPage() {
           <Plus size={16} strokeWidth={1.75} aria-hidden="true" /> {t.newOrg}
         </Button>
       </div>
-      <div className="max-w-md">
-        <Input label={t.search} type="search" placeholder={t.searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="space-y-3">
+        <div className="max-w-md">
+          <SearchField label={t.search} placeholder={t.searchPlaceholder} value={q} onValueChange={(value) => setParams({ q: value })} />
+        </div>
+        <FilterToolbar
+          filters={chips}
+          onRemove={(id) => setParams({ [id]: null })}
+          onClearAll={() => setParams(Object.fromEntries(FACETS.map((facet) => [facet, null])))}
+          addFilter={{
+            fields,
+            align: 'end',
+            onAdd: (chip, field) => {
+              const option = facetOptions(field.id as Facet, f, orgs, agents ?? []).find((o) => o.label === chip.value);
+              if (option) setParams({ [field.id]: option.value });
+            },
+          }}
+        />
       </div>
       {hasGroups && (
         <section className="space-y-3" aria-labelledby="directory-orgs">
@@ -81,7 +212,7 @@ export function DirectoryPage() {
             {t.organizations}
           </h2>
           <ul className="grid gap-4 md:grid-cols-2">
-            {orgs.map((o) => (
+            {shownOrgs.map((o) => (
               <OrgCard key={o.key} org={o} group={mine.get(o.id)} teams={teamsOf(o.id)} />
             ))}
             {shownTeams.map((team) => (
@@ -90,17 +221,19 @@ export function DirectoryPage() {
           </ul>
         </section>
       )}
-      {hasGroups && agents !== null && agents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
+      {hasGroups && shownAgents.length > 0 && <h2 className="text-xl font-semibold">{t.agents}</h2>}
       {agents === null ? (
         <Skeleton lines={5} label={t.loading} />
-      ) : agents.length === 0 ? (
-        !hasGroups && <EmptyState title={q ? t.noMatch : t.empty} description={t.emptyDescription} />
+      ) : shown.length === 0 ? (
+        <EmptyState title={q || active.length ? t.noMatch : t.empty} description={active.length ? f.noMatch : t.emptyDescription} />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {agents.map((a) => (
-            <AgentCard key={a.key} agent={a} onAsk={(mode) => setAsking({ agent: a, mode })} />
-          ))}
-        </ul>
+        shownAgents.length > 0 && (
+          <ul className="grid gap-4 md:grid-cols-2">
+            {shownAgents.map((a) => (
+              <AgentCard key={a.key} agent={a} onAsk={(mode) => setAsking({ agent: a, mode })} />
+            ))}
+          </ul>
+        )
       )}
       {me.operator && (
         <DemoSection
