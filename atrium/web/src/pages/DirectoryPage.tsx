@@ -253,7 +253,7 @@ export function DirectoryPage() {
 }
 
 /** One line of the directory's table. The plain fields are what its columns sort by. */
-type Row = { key: string; name: string; type: string; about: string; whose: string; entry: Entry } & Record<string, unknown>;
+type Row = { key: string; name: string; type: string; platform: string; about: string; whose: string; entry: Entry } & Record<string, unknown>;
 
 /** The words a row sorts and shows by, in the person's language. */
 function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => string | null): Row {
@@ -263,16 +263,24 @@ function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => strin
     case 'org': {
       const { org } = entry;
       const about = org.profile.description ?? org.profile.topics.join(' · ');
-      return { key: org.key, name: org.name, type: t.organization, about, whose: org.member ? (org.role ? role(org.role) : t.yours) : '', entry };
+      return { key: org.key, name: org.name, type: t.organization, platform: '', about, whose: org.member ? (org.role ? role(org.role) : t.yours) : '', entry };
     }
     case 'team': {
       const { team } = entry;
       const org = orgName(team.org_id);
-      return { key: team.key, name: team.name, type: t.team, about: org ? t.teamOf(org) : '', whose: role(team.role), entry };
+      return { key: team.key, name: team.name, type: t.team, platform: '', about: org ? t.teamOf(org) : '', whose: role(team.role), entry };
     }
     case 'agent': {
       const { agent } = entry;
-      return { key: agent.key, name: agent.name, type: t.agent, about: agent.description ?? '', whose: agent.mine ? t.yours : (agent.owner_name ?? ''), entry };
+      return {
+        key: agent.key,
+        name: agent.name,
+        type: t.agent,
+        platform: agent.platform ? platformLabel(agent.platform) : '',
+        about: agent.description ?? '',
+        whose: agent.mine ? t.yours : (agent.owner_name ?? ''),
+        entry,
+      };
     }
   }
 }
@@ -295,6 +303,8 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
       key: 'name',
       label: t.columns.name,
       sortable: true,
+      // A long id truncates.
+      width: 240,
       render: (_v, row) => {
         const Icon = TYPE_ICONS[row.entry.type];
         const page = pageOf(row.entry);
@@ -322,24 +332,31 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
       sortable: true,
       width: 130,
       render: (_v, row) => (
-        <div className="flex flex-col items-start gap-1">
-          <Badge size="sm" color={row.entry.type === 'agent' ? undefined : 'violet'} outline>
-            {row.type}
-          </Badge>
-          {row.entry.type === 'agent' && row.entry.agent.platform && <span className="muted text-xs">{platformLabel(row.entry.agent.platform)}</span>}
-        </div>
+        <Badge size="sm" color={row.entry.type === 'agent' ? undefined : 'violet'} outline>
+          {row.type}
+        </Badge>
       ),
+    },
+    // Where an agent runs, such as Claude or Grok: a column of its own, apart from what the row is.
+    {
+      key: 'platform',
+      label: t.filters.platform.label,
+      sortable: true,
+      width: 110,
+      render: (_v, row) => (row.platform ? <span className="text-sm">{row.platform}</span> : <span className="muted">–</span>),
     },
     {
       key: 'about',
       label: t.columns.about,
+      // Every column has a width: the table grows to their sum and scrolls on a narrow screen, so About is never squeezed to nothing.
+      width: 220,
       render: (_v, row) => (row.about ? <span className="line-clamp-2 text-sm">{row.about}</span> : <span className="muted">–</span>),
     },
     {
       key: 'whose',
       label: t.filters.whose.label,
       sortable: true,
-      width: 130,
+      width: 120,
       render: (_v, row) => {
         const { entry } = row;
         const yours = entry.type === 'team' || (entry.type === 'org' ? entry.org.member : entry.agent.mine);
@@ -359,6 +376,7 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
     columns.push({
       key: 'actions',
       label: '',
+      width: 240,
       render: (_v, row) => {
         const { entry } = row;
         if (pageOf(entry)) return null;
