@@ -268,3 +268,134 @@ export function ententeOf(...sources: Record<string, unknown>[]): { decision: st
   }
   return { decision: null, data_classes: null };
 }
+
+// ---- serving -------------------------------------------------------------------------
+
+/** The methods Atrium serves for its hosted agents, by their name in either version. */
+export const SERVED: Readonly<Record<string, { version: A2aVersion; op: 'send' | 'get' | 'cancel' | 'push' | 'stream' }>> = {
+  SendMessage: { version: '1.0', op: 'send' },
+  GetTask: { version: '1.0', op: 'get' },
+  CancelTask: { version: '1.0', op: 'cancel' },
+  CreateTaskPushNotificationConfig: { version: '1.0', op: 'push' },
+  SendStreamingMessage: { version: '1.0', op: 'stream' },
+  SubscribeToTask: { version: '1.0', op: 'stream' },
+  'message/send': { version: '0.3', op: 'send' },
+  'tasks/get': { version: '0.3', op: 'get' },
+  'tasks/cancel': { version: '0.3', op: 'cancel' },
+  'tasks/pushNotificationConfig/set': { version: '0.3', op: 'push' },
+  'message/stream': { version: '0.3', op: 'stream' },
+  'tasks/resubscribe': { version: '0.3', op: 'stream' },
+};
+
+/** A2A's own JSON-RPC error codes. */
+export const A2A_ERRORS = {
+  taskNotFound: -32001,
+  taskNotCancelable: -32002,
+  pushNotSupported: -32003,
+  unsupported: -32004,
+  extensionRequired: -32008,
+} as const;
+
+/** Whether a request activated the Entente extension: `A2A-Extensions` in 1.0, `X-A2A-Extensions` in 0.3 (spec 05, 5.2). */
+export function activated(headers: Record<string, string | string[] | undefined>): boolean {
+  return [headers['a2a-extensions'], headers['x-a2a-extensions']]
+    .flat()
+    .filter((h): h is string => typeof h === 'string')
+    .flatMap((h) => h.split(','))
+    .some((uri) => uri.trim() === ENTENTE_URI);
+}
+
+/** A task state in the words of each version: `TASK_STATE_INPUT_REQUIRED`, or `input-required`. */
+export function stateOut(version: A2aVersion, state: string): string {
+  return version === '1.0' ? `TASK_STATE_${state.toUpperCase()}` : state.replace(/_/g, '-');
+}
+
+export interface MessageOut {
+  messageId: string;
+  role: 'user' | 'agent';
+  text: string;
+  contextId: string;
+  taskId: string;
+  metadata?: Record<string, unknown>;
+}
+
+export function messageOut(version: A2aVersion, m: MessageOut): Record<string, unknown> {
+  const v1 = version === '1.0';
+  return {
+    ...(v1 ? {} : { kind: 'message' }),
+    messageId: m.messageId,
+    role: v1 ? (m.role === 'user' ? 'ROLE_USER' : 'ROLE_AGENT') : m.role,
+    parts: [v1 ? { text: m.text } : { kind: 'text', text: m.text }],
+    contextId: m.contextId,
+    taskId: m.taskId,
+    ...(m.metadata ? { extensions: [ENTENTE_URI], metadata: m.metadata } : {}),
+  };
+}
+
+export interface TaskOut {
+  id: string;
+  contextId: string;
+  /** Atrium's task state: submitted, working, input_required, completed, failed, canceled or rejected. */
+  state: string;
+  /** The agent's latest words, when they are the latest of the task. */
+  status: MessageOut | null;
+  at: string;
+  history: MessageOut[];
+  artifacts: { artifactId: string; name: string; text: string }[];
+  metadata: Record<string, unknown>;
+}
+
+export function taskOut(version: A2aVersion, t: TaskOut): Record<string, unknown> {
+  const v1 = version === '1.0';
+  return {
+    ...(v1 ? {} : { kind: 'task' }),
+    id: t.id,
+    contextId: t.contextId,
+    status: { state: stateOut(version, t.state), ...(t.status ? { message: messageOut(version, t.status) } : {}), timestamp: t.at },
+    artifacts: t.artifacts.map((a) => ({ artifactId: a.artifactId, name: a.name, parts: [v1 ? { text: a.text } : { kind: 'text', text: a.text }] })),
+    history: t.history.map((m) => messageOut(version, m)),
+    metadata: t.metadata,
+  };
+}
+
+/** What a send answers with: 1.0 wraps the task as `{task}`; 0.3 gives it as is. */
+export function resultOut(version: A2aVersion, task: Record<string, unknown>): Record<string, unknown> {
+  return version === '1.0' ? { task } : task;
+}
+
+export interface PushConfig {
+  url: string;
+  /** What the caller checks Atrium's notifications by. */
+  token: string | null;
+  /** How Atrium authenticates to the caller's push URL. */
+  scheme: string | null;
+  credentials: string | null;
+  id: string | null;
+}
+
+/** A push notification config, as either version gives it. */
+export function readPushConfig(input: unknown): PushConfig | null {
+  const c = record(input);
+  if (!c || typeof c.url !== 'string') return null;
+  const auth = record(c.authentication);
+  return {
+    url: c.url,
+    token: text(c.token, 2000),
+    scheme: text(auth?.scheme, 40) ?? strings(auth?.schemes)[0] ?? null,
+    credentials: text(auth?.credentials, 4000),
+    id: text(c.id, 200),
+  };
+}
+
+/**
+ * A push notification about a task. 1.0 posts a StreamResponse with the task
+ * in it; 0.3 posts the task. The token goes in A2A 0.3's header, and as a
+ * bearer when the caller gave no authentication of its own.
+ */
+export function pushOut(version: A2aVersion, task: Record<string, unknown>, secret: { token?: string | null; scheme?: string | null; credentials?: string | null }) {
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'user-agent': 'Atrium-A2A/1' };
+  if (secret.token) headers['x-a2a-notification-token'] = secret.token;
+  if (secret.credentials) headers.authorization = `${secret.scheme ?? 'Bearer'} ${secret.credentials}`;
+  else if (secret.token) headers.authorization = `Bearer ${secret.token}`;
+  return { headers, body: version === '1.0' ? { task } : task };
+}

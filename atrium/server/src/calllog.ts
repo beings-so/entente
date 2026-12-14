@@ -79,6 +79,8 @@ export function callLog(store: Store) {
       // The consent request id is a one-time secret: keep the route, not the id.
       const pathname = rawPath.replace(/^\/api\/consent\/[^/]+/, '/api/consent/:id');
       const isMcp = pathname === '/mcp';
+      // An A2A call to a hosted agent: never its body, which carries the message.
+      const isA2a = pathname.startsWith('/a/');
       const rpc = isMcp ? summarizeRpc(req.body) : null;
       const authHeader = req.headers.authorization ?? '';
       const authInfo = (req as Request & { auth?: { extra?: Record<string, unknown> } }).auth;
@@ -98,13 +100,19 @@ export function callLog(store: Store) {
             session_header: Boolean(req.headers['mcp-session-id']),
             ...(res.statusCode === 401 ? { www_authenticate: res.getHeader('www-authenticate') ?? null } : {}),
           }
-        : {
-            query: pick(req.query),
-            body: pick(req.body),
-            client_name: res.locals.clientName ?? null,
-            oauth_error: res.locals.oauthError ?? null,
-            redirect: res.statusCode >= 300 && res.statusCode < 400 ? redirectSummary(res.getHeader('location')) : null,
-          };
+        : isA2a
+          ? {
+              a2a_version: (req.headers['a2a-version'] as string | undefined) ?? null,
+              entente: res.locals.entente ?? null,
+              rpc_error: res.locals.rpcError ?? null,
+            }
+          : {
+              query: pick(req.query),
+              body: pick(req.body),
+              client_name: res.locals.clientName ?? null,
+              oauth_error: res.locals.oauthError ?? null,
+              redirect: res.statusCode >= 300 && res.statusCode < 400 ? redirectSummary(res.getHeader('location')) : null,
+            };
 
       store
         .logCall({
@@ -115,7 +123,7 @@ export function callLog(store: Store) {
           duration_ms: Math.round(performance.now() - started),
           auth,
           protocol_version: (req.headers['mcp-protocol-version'] as string | undefined) ?? rpc?.protocolVersion ?? null,
-          rpc_method: rpc?.method ?? null,
+          rpc_method: rpc?.method ?? (res.locals.rpcMethod as string | undefined) ?? null,
           tool: rpc?.tool ?? null,
           client_name: rpc?.clientName ?? (res.locals.clientName as string | undefined) ?? null,
           client_version: rpc?.clientVersion ?? null,
@@ -125,7 +133,7 @@ export function callLog(store: Store) {
         })
         .catch((err) => console.error('call log failed', err));
 
-      if (agentId && isMcp && res.statusCode < 400) store.touchAgent(agentId).catch(() => {});
+      if (agentId && (isMcp || isA2a) && res.statusCode < 400) store.touchAgent(agentId).catch(() => {});
     });
     next();
   };

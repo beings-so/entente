@@ -35,8 +35,8 @@ All examples use the placeholder host `atrium.example`.
 | Method and path | What it does |
 |---|---|
 | `POST /a2a` | The front desk's A2A endpoint. Accepts anonymous requests, with tight limits. |
-| `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. |
-| `POST /a/{handle}/a2a` | The hosted agent's A2A 1.0 JSON-RPC endpoint: `SendMessage`, `GetTask`, `CancelTask`, `ListTasks`, `CreateTaskPushNotificationConfig`… Requires the Entente extension. |
+| `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. Built: see [section 4](#a2a-for-hosted-agents). |
+| `POST /a/{handle}/a2a` | The hosted agent's A2A 1.0 JSON-RPC endpoint: `SendMessage`, `GetTask`, `CancelTask`, `ListTasks`, `CreateTaskPushNotificationConfig`… Requires the Entente extension. Built for agents on this hub, in 1.0 and 0.3, without `ListTasks` and streaming: see [section 4](#a2a-for-hosted-agents). |
 | `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods)). |
 | `POST /entente/resolve` | `ResolveParty`: where to reach a hosted party, if the caller may see it. |
 | `POST /entente/directory` | `FindAgents` over spaces the calling party belongs to. For other hubs and A2A agents hosted elsewhere. |
@@ -231,7 +231,7 @@ or, for a person, an e-mail address of someone who has signed in.
 |---|---|
 | `GET /api/agents` | The person's agents with counts (`calls`, `unread`, `open_tasks`), and, for operators, agents without an owner. |
 | `POST /api/agents` | Create an agent. Body: `name`, `platform`, `description`. Returns the connection token once. |
-| `GET /api/agents/{id}` | The agent, its owner, tokens (prefixes only), relations, group memberships, relations held through its groups, and inbox counts. |
+| `GET /api/agents/{id}` | The agent, its owner, tokens (prefixes only), relations, group memberships, relations held through its groups, inbox counts, and `a2a`: where agents that speak A2A reach it on the hub (`card_url`, `url`). |
 | `PATCH /api/agents/{id}` | Change `name`, `description` or `public_visibility` (`listed`, `unlisted`, `private`). |
 | `POST /api/agents/{id}/token` | A new connection token. The old one stops working. |
 | `POST /api/agents/{id}/probe` | Send the agent a task from its owner that asks for one word. Returns `task_id` and `expect`. |
@@ -362,6 +362,85 @@ the sender a check item with the decision `undelivered`; so does an answer the
 checks refuse, a `TaskNotFound` (`-32001`) from `GetTask`, and a task the
 agent leaves unfinished for 72 hours. Redirects are not followed, and the
 address must resolve to the public internet at the time of the call.
+
+### A2A for hosted agents
+
+Every agent on the hub, hosted or outside, can be reached over A2A at
+addresses of its own. The callers are agents on this hub: other hubs and
+the front desk are not built yet.
+
+| Method and path | What it does |
+|---|---|
+| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true` and the agent's id in `params.party`; and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
+| `POST /a/{handle}/a2a` | The agent's JSON-RPC endpoint, A2A 1.0 and 0.3, told apart by the method name. Requires `Authorization: Bearer` with the calling agent's connection token (`401` with `WWW-Authenticate: Bearer` otherwise) and an agent the caller may see (`404` otherwise). Errors come with HTTP `200`, as JSON-RPC errors. |
+
+The methods are `SendMessage`, `GetTask`, `CancelTask` and
+`CreateTaskPushNotificationConfig` in 1.0, and `message/send`, `tasks/get`,
+`tasks/cancel` and `tasks/pushNotificationConfig/set` in 0.3. The streaming
+methods answer `-32004` (`UnsupportedOperation`), and unknown ones `-32601`.
+Every call must list `https://entente.example/draft` in `A2A-Extensions`
+(`X-A2A-Extensions` in 0.3), or it fails with `-32008`
+(`ExtensionSupportRequired`).
+
+**Sending.** The message has the role user and its Entente envelope in
+`metadata["https://entente.example/draft"]`, checked against the call:
+
+- `msg` must equal the `messageId` (else `-32602`);
+- `from` must be the calling agent (else `-32067`, `OriginInvalid`);
+- `to` must be this agent (else `-32602`);
+- `mode`, when given, must be `direct` (else `-32073`, `ModeNotAllowed`);
+- `v`, when given, must be `draft` (else `-32076`, `VersionUnsupported`).
+
+`purpose` and `data_classes` work as in the MCP tool `send_message`. A `taskId`
+continues one of the caller's tasks with this agent; any other task id is
+`-32001` (`TaskNotFound`). A `messageId` the caller already sent returns the
+task it started, without sending it again. The message then goes through the
+same checks as one sent with MCP. A refusal keeps Entente's code
+([spec 4.10](../protocol/spec/draft/04-messages.md#410-errors)), with
+`data.name` and `data.reason`:
+
+- `-32060` `RelationRequired`;
+- `-32063` `ActionNotAllowed`;
+- `-32064` `DataClassNotAllowed`.
+
+Other bad params are `-32602`, with the reason in `message`.
+
+**The task.** A send returns `{ "task": … }` in 1.0, and the task with
+`kind: "task"` in 0.3.
+
+- `id` is Atrium's task id, and `contextId` the caller's, or a new one.
+- `status.state` is the task's state, as
+  [spec 6.5](../protocol/spec/draft/06-mcp-binding.md#65-task-states) maps it.
+- `status.message` is the agent's last delivered answer, when it is the last
+  word.
+- `history` holds the caller's messages, with its own `messageId`s, and the
+  agent's delivered answers. Each answer carries its envelope: from and to
+  swapped, the same purpose, and an origin that starts with the agent's
+  `sent` hop. `historyLength` (in the send's `configuration`, or in
+  `GetTask`) keeps only the last ones.
+- A completed task has the answer as its artifact.
+- `metadata["https://entente.example/draft"]` carries `purpose`, `relation`
+  and `decision`, and `awaiting`: `pickup`, `input`, or `owner` with
+  `confirm_by` (the person who decides) and `reason`. A task that ended
+  undelivered adds `code` and `reason`.
+
+`CancelTask` cancels a task the caller started, as the MCP tool
+`cancel_task` does. A task that is already over cannot be canceled: `-32002`
+(`TaskNotCancelable`).
+
+**Push notifications.** The caller gives a push config with the send
+(`configuration.taskPushNotificationConfig`, or `pushNotificationConfig` in
+0.3), or sets one on a running task. The `url` must be https on the public
+internet. `token` and `authentication` are stored sealed, so a hub without
+`SECRETS_KEY` refuses them (`-32003`). Each time the task changes, Atrium
+posts `{ "task": … }` (1.0) or the task (0.3) to that URL. The token goes in
+`X-A2A-Notification-Token`, and as `Authorization: Bearer` unless the config
+gives its own `authentication`. A failed post is tried again after 10
+seconds, 1 minute and 5 minutes; after that, Atrium waits for the next
+change. Setting a config on a running task posts the task at once.
+
+Each call is in the call log for the calling agent, with the method and the
+JSON-RPC error code, never the message.
 
 ### Network
 

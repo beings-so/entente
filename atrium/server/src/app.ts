@@ -23,6 +23,7 @@ import { Webhooks, type WebhookOptions } from './webhooks.js';
 import { Sealer } from './secrets.js';
 import { Routines, type RoutineOptions } from './routines.js';
 import { A2aAgents, type A2aOptions } from './a2a.js';
+import { A2aInbound, a2aInboundRouter, type InboundOptions } from './a2a-inbound.js';
 import { Demo } from './demo.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
@@ -40,6 +41,8 @@ export interface AppOptions {
   routines?: Pick<RoutineOptions, 'baseUrl' | 'fetch' | 'timeoutMs'>;
   /** Timing of calls to outside A2A agents (tests shorten it). */
   a2a?: Omit<A2aOptions, 'allowPrivate' | 'sealer' | 'publicUrl'>;
+  /** Timing of push notifications to A2A callers (tests shorten it). */
+  a2aInbound?: Omit<InboundOptions, 'allowPrivate' | 'sealer'>;
 }
 
 export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub {
@@ -56,13 +59,15 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const network = new Network(db, relations, groups, parties, routines);
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   const a2a = new A2aAgents(db, parties, messages, relations, { allowPrivate: !config.production, sealer, publicUrl: config.publicUrl, ...options.a2a });
+  const a2aInbound = new A2aInbound(db, store, parties, relations, messages, config.publicUrl, { allowPrivate: !config.production, sealer, ...options.a2aInbound });
   messages.onDeliver = (agentId) => {
     webhooks.nudge(agentId);
     a2a.nudge(agentId);
+    a2aInbound.nudge(agentId);
   };
   messages.onCancel = (taskId) => void a2a.cancelled(taskId).catch((err) => console.error('a2a cancel', taskId, err));
   const demo = new Demo(db, store, groups, relations);
-  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, auth, demo };
+  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, a2aInbound, auth, demo };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {
@@ -89,7 +94,7 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
 
   // Everything an agent or a connector touches is logged.
   const logged = callLog(store);
-  app.use(['/mcp', '/oauth', '/.well-known', '/api/consent'], logged);
+  app.use(['/mcp', '/oauth', '/.well-known', '/api/consent', '/a'], logged);
 
   app.use(hub.auth.router());
   app.use(oauthRouter(config, store, options.fetchMetadata ?? fetchClientMetadata, hub.auth));
@@ -149,6 +154,10 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     (req, res) => serveMcp(req, res, req.body),
   );
 
+  // ---- A2A for hosted agents: their cards and endpoints ----------------------------
+
+  app.use(a2aInboundRouter(hub.a2aInbound, store));
+
   // ---- Push notifications from outside A2A agents ----------------------------------
 
   // The token Atrium set in the push config comes as a bearer, or in A2A 0.3's own header.
@@ -184,6 +193,7 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     close: () => {
       hub.webhooks.close();
       hub.a2a.close();
+      hub.a2aInbound.close();
       return mcpHandler.close();
     },
   };
