@@ -361,6 +361,23 @@ export type Decision = 'approved' | 'denied' | 'changes_requested';
 /* Extensions (spec 11)                                                        */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * A part of Entente an implementation supports as a whole, and declares
+ * (spec 11, 11.4). `core` is always supported.
+ */
+export type Module =
+  | 'core'
+  | 'decisions'
+  | 'delegation'
+  | 'representation'
+  | 'groups'
+  | 'rooms'
+  | 'commerce'
+  | 'handoff'
+  | 'audit'
+  | 'custom'
+  | 'profiles';
+
 /** A data class or a term a vocabulary defines. */
 export interface VocabularyName {
   name: ExtensionName;
@@ -509,6 +526,7 @@ export interface UntrustedContent {
  * | -32074 | ProposalRefused |
  * | -32075 | Undeliverable |
  * | -32076 | VersionUnsupported |
+ * | -32077 | KindUnsupported |
  */
 export type ErrorCode =
   | -32060
@@ -527,7 +545,8 @@ export type ErrorCode =
   | -32073
   | -32074
   | -32075
-  | -32076;
+  | -32076
+  | -32077;
 
 /** The names of Entente's error codes, in the order of their codes. */
 export type ErrorName =
@@ -547,7 +566,8 @@ export type ErrorName =
   | 'ModeNotAllowed'
   | 'ProposalRefused'
   | 'Undeliverable'
-  | 'VersionUnsupported';
+  | 'VersionUnsupported'
+  | 'KindUnsupported';
 
 /**
  * A refusal returned by a tool of the MCP binding, as a tool result with
@@ -561,6 +581,8 @@ export interface ToolError {
   name?: ErrorName;
   /** The relation involved, when there is one the caller is a party to. */
   relation?: RelationId;
+  /** For `KindUnsupported`: the modules the hub supports (spec 11, 11.4). */
+  modules?: Module[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -773,6 +795,8 @@ export interface WhoamiOutput {
   entente: EntenteVersion;
   /** Every version the hub supports, newest first. */
   entente_versions?: EntenteVersion[];
+  /** The modules the hub supports, `core` among them (spec 11, 11.4). */
+  modules?: Module[];
   autonomy?: AutonomyLevel;
   platform?: string;
   inbox: { unread: number; oldest: Timestamp | null };

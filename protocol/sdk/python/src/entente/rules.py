@@ -141,6 +141,31 @@ def _terms(terms: Any) -> Mapping[str, Any]:
     return terms
 
 
+MODULES: Mapping[str, tuple[str, ...]] = {
+    "core": ("consults", "talks_to", "informs"),
+    "decisions": ("authorizes", "reviews"),
+    "delegation": ("delegates",),
+    "representation": ("represents",),
+    "groups": ("member_of",),
+    "rooms": ("member_of",),
+    "commerce": ("transacts",),
+    "handoff": ("hands_off",),
+    "audit": ("audits",),
+    "custom": ("custom",),
+    "profiles": (),
+}
+"""The modules of Entente and the kinds each brings (spec 11, 11.4).
+``member_of`` comes with groups and with rooms."""
+
+
+def kind_supported(kind: str, modules: Sequence[str] | None) -> bool:
+    """Whether a party that declares ``modules`` supports ``kind`` (spec 11,
+    11.4). A party that declares none is known to support ``core`` only.
+    Unknown module names are ignored."""
+    declared = list(modules) if modules else ["core"]
+    return any(kind in MODULES.get(m, ()) for m in declared)
+
+
 def ask_list(kind: str, terms: Any, side: Side) -> list[str]:
     """What ``side`` may ask the other side under a relation of ``kind``, as
     listed (with ``*``), before limits."""

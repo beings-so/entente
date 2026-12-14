@@ -10,7 +10,7 @@
  * Python SDK runs. A hub uses them to enforce relations; an agent uses them
  * to know, before it asks, what will happen.
  */
-import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, Vocabulary, WritePurpose } from './schema.js';
+import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, Module, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, Vocabulary, WritePurpose } from './schema.js';
 
 /** Every purpose, in the specification's order. */
 export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const satisfies readonly Purpose[];
@@ -70,6 +70,31 @@ export const RELATION_KINDS = [
   'member_of',
   'custom',
 ] as const satisfies readonly RelationKind[];
+
+/** The modules of Entente and the kinds each brings (spec 11, 11.4). `member_of` comes with groups and with rooms. */
+export const MODULES: Readonly<Record<Module, readonly RelationKind[]>> = {
+  core: ['consults', 'talks_to', 'informs'],
+  decisions: ['authorizes', 'reviews'],
+  delegation: ['delegates'],
+  representation: ['represents'],
+  groups: ['member_of'],
+  rooms: ['member_of'],
+  commerce: ['transacts'],
+  handoff: ['hands_off'],
+  audit: ['audits'],
+  custom: ['custom'],
+  profiles: [],
+};
+
+/**
+ * Whether a party that declares `modules` supports `kind` (spec 11, 11.4).
+ * A party that declares none is known to support `core` only. Unknown module
+ * names are ignored.
+ */
+export function kindSupported(kind: string, modules: readonly string[] | null | undefined): boolean {
+  const declared = modules?.length ? modules : ['core'];
+  return declared.some((m) => (MODULES[m as Module] as readonly string[] | undefined)?.includes(kind) ?? false);
+}
 
 /** The kinds an agent proposes through the MCP binding. */
 export const PROPOSABLE_KINDS = ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes'] as const satisfies readonly ProposableKind[];

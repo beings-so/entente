@@ -676,6 +676,23 @@
       ],
       "description": "The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `changes_requested`)."
     },
+    "Module": {
+      "type": "string",
+      "enum": [
+        "core",
+        "decisions",
+        "delegation",
+        "representation",
+        "groups",
+        "rooms",
+        "commerce",
+        "handoff",
+        "audit",
+        "custom",
+        "profiles"
+      ],
+      "description": "A part of Entente an implementation supports as a whole, and declares (spec 11, 11.4). `core` is always supported."
+    },
     "VocabularyName": {
       "type": "object",
       "properties": {
@@ -1016,9 +1033,10 @@
         -32073,
         -32074,
         -32075,
-        -32076
+        -32076,
+        -32077
       ],
-      "description": "Entente's JSON-RPC error codes, -32060 to -32079.\n\n| Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported |"
+      "description": "Entente's JSON-RPC error codes, -32060 to -32079.\n\n| Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported | | -32077 | KindUnsupported |"
     },
     "ErrorName": {
       "type": "string",
@@ -1039,7 +1057,8 @@
         "ModeNotAllowed",
         "ProposalRefused",
         "Undeliverable",
-        "VersionUnsupported"
+        "VersionUnsupported",
+        "KindUnsupported"
       ],
       "description": "The names of Entente's error codes, in the order of their codes."
     },
@@ -1061,6 +1080,13 @@
         "relation": {
           "$ref": "#/definitions/RelationId",
           "description": "The relation involved, when there is one the caller is a party to."
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Module"
+          },
+          "description": "For `KindUnsupported`: the modules the hub supports (spec 11, 11.4)."
         }
       },
       "required": [
@@ -2196,6 +2222,13 @@
             "$ref": "#/definitions/EntenteVersion"
           },
           "description": "Every version the hub supports, newest first."
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Module"
+          },
+          "description": "The modules the hub supports, `core` among them (spec 11, 11.4)."
         },
         "autonomy": {
           "$ref": "#/definitions/AutonomyLevel"

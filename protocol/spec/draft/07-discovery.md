@@ -148,13 +148,16 @@ https://supplier.com/.well-known/entente/configuration
   "resolve_endpoint": "https://supplier.com/entente/resolve",
   "relations_endpoint": "https://supplier.com/a2a/relations",
   "hub": null,
-  "delegated_domains": []
+  "delegated_domains": [],
+  "modules": ["core", "decisions", "commerce"]
 }
 ```
 
 - A hub's configuration also lists `mcp_endpoint`, `directory_endpoint`, and
   `delegated_domains`, the organizations whose delegation record points to it
   ([01](01-identity.md#12-self-hosted-and-hosted-parties)).
+- `modules` are the parts of Entente the domain supports
+  ([11.4](11-extensions.md#114-modules)).
 - `resolve_endpoint` answers `ResolveParty(id)` with the Agent Card URL and the
   relations endpoint of that party, **if the caller may see it**. For a
   private agent, a caller with no relation gets the front desk instead.

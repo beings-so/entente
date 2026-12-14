@@ -19,6 +19,7 @@ import {
 } from './purposes.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
 import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
+import type { Module } from '@entente/sdk';
 
 /**
  * Entente relations (spec 02), as Atrium keeps them.
@@ -34,6 +35,11 @@ import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
  */
 export { PROPOSABLE_KINDS };
 export type ProposableKind = (typeof PROPOSABLE_KINDS)[number];
+/**
+ * The modules of Entente Atrium supports as a whole (spec 11, 11.4). Not
+ * representation, rooms, commerce, handoff, audit, custom or profiles yet.
+ */
+export const MODULES = ['core', 'decisions', 'delegation', 'groups'] as const satisfies readonly Module[];
 export type RelationKind = ProposableKind | 'member_of';
 export type RelationState = 'proposed' | 'active' | 'suspended' | 'rejected' | 'withdrawn' | 'revoked' | 'expired';
 export const ROLES = ['owner', 'admin', 'member'] as const;

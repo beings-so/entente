@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Ajv, type ValidateFunction } from 'ajv';
 import addFormatsModule from 'ajv-formats';
-import { EntenteClient, EntenteError, type InboxItem, type TaskItem, type ToolName, type Tools } from '@entente/sdk';
+import { EntenteClient, EntenteError, type InboxItem, type Module, type TaskItem, type ToolName, type Tools } from '@entente/sdk';
 
 /** What a hub arranges before the suite runs (fixtures.schema.json). */
 export interface Fixtures {
@@ -78,10 +78,13 @@ export interface Context {
   agent(name: AgentName): Promise<CheckedClient>;
   /** The id of one of the fixture agents. */
   id(name: AgentName): string;
+  /** The modules the hub declares in whoami (spec 11, 11.4), or null when it declares none. */
+  modules(): Promise<Module[] | null>;
 }
 
 export function createContext(fixtures: Fixtures) {
   const open = new Map<AgentName, Promise<CheckedClient>>();
+  let declared: Promise<Module[] | null> | undefined;
   const context: Context = {
     fixtures,
     id: (name) => fixtures.agents[name].id,
@@ -93,6 +96,10 @@ export function createContext(fixtures: Fixtures) {
         open.set(name, client);
       }
       return client;
+    },
+    modules() {
+      declared ??= context.agent('a').then(async (a) => (await a.whoami()).modules ?? null);
+      return declared;
     },
   };
   return {

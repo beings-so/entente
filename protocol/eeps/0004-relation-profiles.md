@@ -86,7 +86,8 @@ same thing.
 An addition: an optional field that older parties ignore
 ([10.4](../spec/draft/10-versioning.md#104-compatibility)). A hub that does
 not keep profiles drops the name and keeps the relation, which still holds
-as its kind.
+as its kind, and does not declare the `profiles` module
+([EEP-0005](0005-modules.md)).
 
 ## Security and privacy
 

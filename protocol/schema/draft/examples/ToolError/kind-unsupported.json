@@ -1,0 +1,12 @@
+{
+  "error": "kind_unsupported",
+  "message": "This hub does not implement transacts. It supports core, decisions, delegation, groups.",
+  "code": -32077,
+  "name": "KindUnsupported",
+  "modules": [
+    "core",
+    "decisions",
+    "delegation",
+    "groups"
+  ]
+}

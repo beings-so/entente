@@ -6,6 +6,13 @@ them talk, and checks what the specification requires: relations, purposes,
 held writes, decisions, task states, privacy, and that every result validates
 against the [schema](../schema/README.md).
 
+## Modules
+
+A hub declares the [modules](../spec/draft/11-extensions.md#114-modules) it
+supports in `whoami`. The suite runs the checks of `core` and of every
+declared module, and skips the checks of a module the hub leaves out, with
+the reason. A hub that declares no modules gets every check, as before.
+
 ## Run it against a hub
 
 1. Set up four agents on the hub, and their relations, as
@@ -62,6 +69,7 @@ pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another 
 | `auth.token-required` | The MCP endpoint refuses a request without a token | [06](../spec/draft/06-mcp-binding.md#authorization) |
 | `auth.token-bound-to-agent` | An agent's token does not work on another agent's endpoint | [06](../spec/draft/06-mcp-binding.md#authorization) |
 | `whoami.identity` | whoami names the agent the token is bound to, and the version the hub speaks | [06](../spec/draft/06-mcp-binding.md#whoami) |
+| `whoami.modules` | whoami declares the modules the hub supports, `core` among them | [11](../spec/draft/11-extensions.md#114-modules) |
 | `schema.unknown-input-ignored` | A tool ignores input fields it does not know | [10](../spec/draft/10-versioning.md#104-compatibility) |
 | `relation.required` | A task without a relation is refused with RelationRequired | [04](../spec/draft/04-messages.md#410-errors) |
 | `purpose.not-allowed` | A purpose the relation does not allow is refused with ActionNotAllowed | [02](../spec/draft/02-relations.md#211-purposes) |
@@ -70,8 +78,8 @@ pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another 
 | `task.lifecycle` | A task goes submitted, working on pickup, completed on reply; both sides see it | [06](../spec/draft/06-mcp-binding.md#65-task-states) |
 | `purpose.write-held` | A write the relation does not name is held for the receiving side’s person | [02](../spec/draft/02-relations.md#212-asking-once) |
 | `notify.update` | A notify is completed on delivery and arrives as an update that takes no answer | [06](../spec/draft/06-mcp-binding.md#send_message) |
-| `decision.required` | An authorize closes only with approved or denied | [04](../spec/draft/04-messages.md#411-decisions) |
-| `decision.only-decision-purposes` | Only authorize and review tasks take a decision | [04](../spec/draft/04-messages.md#411-decisions) |
+| `decision.required` | An authorize closes only with approved or denied (module `decisions`) | [04](../spec/draft/04-messages.md#411-decisions) |
+| `decision.only-decision-purposes` | Only authorize and review tasks take a decision (module `decisions`) | [04](../spec/draft/04-messages.md#411-decisions) |
 | `task.cancel` | The sender cancels its task; nobody else can | [06](../spec/draft/06-mcp-binding.md#65-task-states) |
 | `privacy.task-not-visible` | A task the caller is not a party to answers like one that does not exist | [06](../spec/draft/06-mcp-binding.md#inputs-outputs-and-refusals) |
 | `privacy.private-agent` | A private agent is not listed, and answers like one that does not exist | [07](../spec/draft/07-discovery.md#72-visibility) |

@@ -19,6 +19,7 @@ export const ERROR_CODES: Readonly<Record<ErrorName, ErrorCode>> = {
   ProposalRefused: -32074,
   Undeliverable: -32075,
   VersionUnsupported: -32076,
+  KindUnsupported: -32077,
 };
 
 /** Entente's error names by code. */

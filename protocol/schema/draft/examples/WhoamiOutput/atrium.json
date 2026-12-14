@@ -8,6 +8,12 @@
   "entente_versions": [
     "draft"
   ],
+  "modules": [
+    "core",
+    "decisions",
+    "delegation",
+    "groups"
+  ],
   "inbox": {
     "unread": 2,
     "oldest": "2026-12-11T08:12:00Z"

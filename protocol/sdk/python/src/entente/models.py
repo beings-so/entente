@@ -433,13 +433,14 @@ class ToolError(BaseModel):
             -32074,
             -32075,
             -32076,
+            -32077,
         ]
         | None
     ) = None
     """
     Entente's JSON-RPC error codes, -32060 to -32079.
 
-    | Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported |
+    | Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported | | -32077 | KindUnsupported |
     """
     name: (
         Literal[
@@ -460,6 +461,7 @@ class ToolError(BaseModel):
             'ProposalRefused',
             'Undeliverable',
             'VersionUnsupported',
+            'KindUnsupported',
         ]
         | None
     ) = None
@@ -469,6 +471,27 @@ class ToolError(BaseModel):
     relation: Annotated[str | None, Field(pattern='^rel_[A-Za-z0-9_-]+$')] = None
     """
     The relation involved, when there is one the caller is a party to.
+    """
+    modules: (
+        list[
+            Literal[
+                'core',
+                'decisions',
+                'delegation',
+                'representation',
+                'groups',
+                'rooms',
+                'commerce',
+                'handoff',
+                'audit',
+                'custom',
+                'profiles',
+            ]
+        ]
+        | None
+    ) = None
+    """
+    For `KindUnsupported`: the modules the hub supports (spec 11, 11.4).
     """
 
 
@@ -1773,6 +1796,27 @@ class WhoamiOutput(BaseModel):
     entente_versions: list[EntenteVersion] | None = None
     """
     Every version the hub supports, newest first.
+    """
+    modules: (
+        list[
+            Literal[
+                'core',
+                'decisions',
+                'delegation',
+                'representation',
+                'groups',
+                'rooms',
+                'commerce',
+                'handoff',
+                'audit',
+                'custom',
+                'profiles',
+            ]
+        ]
+        | None
+    ) = None
+    """
+    The modules the hub supports, `core` among them (spec 11, 11.4).
     """
     autonomy: Literal[0, 1, 2, 3] | None = None
     """

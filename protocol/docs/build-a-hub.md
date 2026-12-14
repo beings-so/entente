@@ -60,9 +60,16 @@ the whole suite in its own tests; its fixture setup,
 [`conformance-fixtures.ts`](../../atrium/server/scripts/conformance-fixtures.ts),
 shows one way to automate step 1.
 
-## Announce your version
+## Announce your version and your modules
 
 `whoami` returns `entente`, the version the hub speaks, and
 `entente_versions`, every version it supports, newest first. Implement a dated
 version for anything you ship; `draft` changes without notice
 ([10](../spec/draft/10-versioning.md)).
+
+You do not have to implement all twelve kinds. Start with `core`
+(`consults`, `talks_to`, `informs`), add the
+[modules](../spec/draft/11-extensions.md#114-modules) your users need, and
+list them in `whoami` as `modules`. Refuse a proposal of a kind no declared
+module brings with `KindUnsupported` (-32077). The conformance suite then
+checks `core` and your modules, and skips the rest.

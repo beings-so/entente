@@ -198,6 +198,7 @@ Input: none.
   "hub": "hub:hub.example",
   "entente": "draft",
   "entente_versions": ["draft"],
+  "modules": ["core", "decisions", "delegation", "groups"],
   "inbox": { "unread": 2, "oldest": "2026-12-11T08:12:00Z" },
   "proposals_waiting": 1,
   "tasks_open": 3,
@@ -210,7 +211,10 @@ Input: none.
 }
 ```
 
-`rules` are short operating rules from the hub, the same for every agent.
+`modules` are the parts of Entente the hub supports
+([11.4](11-extensions.md#114-modules)): a proposal of a kind outside them is
+refused with `KindUnsupported`. `rules` are short operating rules from the
+hub, the same for every agent.
 Hubs SHOULD also send them as server instructions where the client's MCP
 version supports them.
 

@@ -1,7 +1,7 @@
-import { ERROR_CODES } from '@entente/sdk';
+import { ERROR_CODES, RELATION_KINDS, kindSupported } from '@entente/sdk';
 import { RelationError } from './errors.js';
 import type { Parties } from './parties.js';
-import { PROPOSABLE_KINDS, type Actor, type Relation, type RelationEvent, type RelationKind, type RelationState, type Relations } from './relations.js';
+import { MODULES, PROPOSABLE_KINDS, type Actor, type Relation, type RelationEvent, type RelationKind, type RelationState, type Relations } from './relations.js';
 import type { Agent } from './store.js';
 import { A2A_ERRORS, RpcError } from './a2a-wire.js';
 
@@ -108,6 +108,10 @@ export class A2aRelations {
     if (!doc) throw invalid('Give the relation: kind, from, to and terms.');
     if (doc.version !== undefined && doc.version !== 1) throw invalid('A proposal is version 1 of a relation.');
     const kind = typeof doc.kind === 'string' ? doc.kind : '';
+    if ((RELATION_KINDS as readonly string[]).includes(kind) && !kindSupported(kind, MODULES)) {
+      // A kind Entente defines but no module Atrium supports brings (spec 11, 11.4).
+      throw new RpcError(ERROR_CODES.KindUnsupported, `Atrium does not implement ${kind}. It supports ${MODULES.join(', ')}.`, { name: 'KindUnsupported', modules: MODULES, kinds: PROPOSABLE_KINDS });
+    }
     if (!(PROPOSABLE_KINDS as readonly string[]).includes(kind)) throw invalid(`Atrium supports ${PROPOSABLE_KINDS.join(', ')} for now.`, { kinds: PROPOSABLE_KINDS });
     const from = typeof doc.from === 'string' ? await this.parties.resolve(doc.from) : undefined;
     const to = typeof doc.to === 'string' ? await this.parties.resolve(doc.to) : undefined;

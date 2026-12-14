@@ -14,6 +14,7 @@ it, and what it does not know grants nothing.
 | Our own data classes, terms and skills | Extension names | [11.1](#111-extension-names) |
 | Say what those names mean, so others can use them too | Vocabularies | [11.2](#112-vocabularies) |
 | Our own kinds of relation: supplier, mentoring, external auditor | Relation profiles | [11.3](#113-relation-profiles) |
+| Implement only the parts of Entente we need | Modules | [11.4](#114-modules) |
 | A new kind, purpose or rule for everyone | An Entente Enhancement Proposal | [EEPs](../../eeps/README.md) |
 
 ## 11.1 Extension names
@@ -196,3 +197,49 @@ Its vocabulary defines it next to its other names
   enforced differently from every kind takes an EEP. A relation that only
   documents something, and allows nothing, is a `custom` relation with a
   profile.
+
+## 11.4 Modules
+
+Not every implementation needs all twelve kinds. A hub for personal
+assistants has no use for `audits`; a procurement network has no rooms. A
+**module** is a part of Entente that an implementation supports as a whole
+and says it does, so that others know what to expect from it and the
+conformance suite knows what to test.
+
+| Module | What it brings | Kinds |
+|---|---|---|
+| `core` | Relations, messages and the mailbox | `consults`, `talks_to`, `informs` |
+| `decisions` | Decisions, and requests that cite an approval ([04](04-messages.md#411-decisions)) | `authorizes`, `reviews` |
+| `delegation` | Acting on someone's behalf, and the `delegated` hop | `delegates` |
+| `representation` | Speaking for a person or an organization | `represents` |
+| `groups` | Organizations and teams as parties ([02](02-relations.md#210-relations-with-groups)) | `member_of` a group |
+| `rooms` | Rooms and `create_room` ([03](03-connections.md#35-room)) | `member_of` a room |
+| `commerce` | Offers and commitments ([04](04-messages.md#47-commitments)) | `transacts` |
+| `handoff` | Moving a live conversation ([03](03-connections.md#37-handoff)) | `hands_off` |
+| `audit` | Reading the ledger of a scope ([08](08-security-privacy.md#86-the-ledger)) | `audits` |
+| `custom` | Relations that document something and allow nothing | `custom` |
+| `profiles` | Keeping, showing and matching relation profiles ([11.3](#113-relation-profiles)) | — |
+
+- **Declaring.** A hub declares the modules it supports in `whoami`
+  ([06](06-mcp-binding.md#whoami)) and in its configuration document
+  ([07](07-discovery.md#75-resolving-a-party)). An A2A agent declares them in
+  its extension's `params.modules` ([05](05-a2a-binding.md#51-declaring-the-extension)).
+  `core` is always one of them. A module is declared only when all of it is
+  supported.
+- **A kind outside them.** A party that receives a proposal of a kind none
+  of its modules brings refuses it with `KindUnsupported` (-32077), and
+  names the modules it supports. Unlike `ActionNotAllowed`, this says
+  nothing about the relation: this party does not implement the kind, and
+  the sender may reach the other side another way.
+- **Agents.** An agent's `accepts` ([01](01-identity.md#16-the-agent-profile))
+  lists only kinds that its hub's modules bring.
+- **No declaration.** A party that declares no modules, such as a hub on an
+  earlier version, is known to support `core` only. Others MAY still propose
+  other kinds to it and learn from the answer.
+- **Conformance.** An implementation conforms for the modules it declares:
+  it satisfies every MUST of `core` and of each module it declares. The
+  conformance suite runs the checks of the declared modules and skips the
+  others.
+- **New modules** come by EEP, like new kinds
+  ([10](10-versioning.md#104-compatibility)). A party ignores a module name
+  it does not know.

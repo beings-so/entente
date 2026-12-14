@@ -380,6 +380,7 @@ collide.
 | -32074 | `ProposalRefused` | Too many open proposals, or the sender is blocked. |
 | -32075 | `Undeliverable` | The deadline passed before the receiver picked the message up. |
 | -32076 | `VersionUnsupported` | The receiver speaks none of the Entente versions the sender offered ([10.3](10-versioning.md#103-agreeing-on-a-version)). |
+| -32077 | `KindUnsupported` | The receiver implements no module that brings this relation kind. The error names the modules it supports ([11.4](11-extensions.md#114-modules)). |
 
 Every error carries `data.relation` (when there is one) and a `data.reason` in
 plain words. Reasons MUST NOT reveal anything about relations the caller is

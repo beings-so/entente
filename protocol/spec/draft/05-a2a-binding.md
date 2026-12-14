@@ -30,6 +30,7 @@ An agent that speaks Entente declares it in its Agent Card, under
           "relations_endpoint": "https://supplier.com/a2a/relations",
           "keys": "https://supplier.com/.well-known/entente/keys.json",
           "front_desk": false,
+          "modules": ["core", "decisions", "commerce"],
           "profile": { "…": "the agent profile of 01, section 1.6" }
         }
       }
@@ -48,6 +49,9 @@ An agent that speaks Entente declares it in its Agent Card, under
 - `front_desk: true` marks the organization's entry agent
   ([07](07-discovery.md#76-the-front-desk)). A2A's free-text skills cannot say
   this today.
+- `modules` names the parts of Entente the agent supports
+  ([11.4](11-extensions.md#114-modules)). Without it, a caller knows only that
+  `core` is supported.
 - `relations_endpoint` MAY be the agent's own A2A URL. A2A allows extensions
   to add methods, so the relation methods of [04](04-messages.md#44-relation-methods)
   can be served next to `SendMessage`.

@@ -6,7 +6,7 @@ import { RelationError } from './errors.js';
 import { checkPublicUrl, request, Unreachable } from './net.js';
 import type { Parties } from './parties.js';
 import { PURPOSES } from './purposes.js';
-import type { Relations } from './relations.js';
+import { MODULES, type Relations } from './relations.js';
 import { MAX_TEXT, UNDELIVERED_CODES, type Messages, type Task } from './messages.js';
 import { newId, type Sealer } from './secrets.js';
 import type { Agent, Store } from './store.js';
@@ -151,7 +151,7 @@ export class A2aInbound {
             uri: ENTENTE_URI,
             description: 'Serves only callers with an active relation, and accepts relation proposals. Every message carries an Entente envelope that names its purpose.',
             required: true,
-            params: { party: party?.id ?? null, hub: host, relations_endpoint: this.relationsEndpointOf(agent), front_desk: false, purposes: PURPOSES },
+            params: { party: party?.id ?? null, hub: host, relations_endpoint: this.relationsEndpointOf(agent), front_desk: false, modules: MODULES, purposes: PURPOSES },
           },
         ],
       },

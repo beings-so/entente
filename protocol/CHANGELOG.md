@@ -65,6 +65,18 @@ versions are frozen; `draft` collects what the next one will hold.
   adds `profile` to `Relation`, `RelationView`, `ProposalItem` and
   `ProposeRelationInput`, and `VocabularyProfile`; the SDKs add
   `profileProblem` / `profile_problem`.
+- **Modules.** An implementation declares the parts of Entente it supports
+  as a whole: `core` (`consults`, `talks_to`, `informs`), `decisions`,
+  `delegation`, `representation`, `groups`, `rooms`, `commerce`, `handoff`,
+  `audit`, `custom`, `profiles`. A hub lists them in `whoami`, an A2A agent
+  in its extension's `params.modules`, a domain in its configuration
+  document; a proposal of a kind outside them is refused with the new error
+  `KindUnsupported` (-32077) ([11.4](spec/draft/11-extensions.md#114-modules)).
+  Conformance is for `core` and the declared modules: the suite adds
+  `whoami.modules` and skips the checks of modules a hub leaves out. The
+  schema adds `Module` and `modules` on `WhoamiOutput` and `ToolError`; the
+  SDKs add `MODULES` and `kindSupported` / `kind_supported`. Atrium declares
+  `core`, `decisions`, `delegation` and `groups`.
 
 ### Relations
 

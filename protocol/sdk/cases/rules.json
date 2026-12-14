@@ -1302,6 +1302,72 @@
       "ok": false
     }
   ],
+  "kindSupported": [
+    {
+      "description": "a core kind, by a hub that declares core",
+      "kind": "consults",
+      "modules": [
+        "core"
+      ],
+      "expect": true
+    },
+    {
+      "description": "a decision kind needs the decisions module",
+      "kind": "authorizes",
+      "modules": [
+        "core"
+      ],
+      "expect": false
+    },
+    {
+      "description": "a decision kind, by a hub that declares decisions",
+      "kind": "reviews",
+      "modules": [
+        "core",
+        "decisions"
+      ],
+      "expect": true
+    },
+    {
+      "description": "member_of comes with groups",
+      "kind": "member_of",
+      "modules": [
+        "core",
+        "groups"
+      ],
+      "expect": true
+    },
+    {
+      "description": "member_of comes with rooms too",
+      "kind": "member_of",
+      "modules": [
+        "core",
+        "rooms"
+      ],
+      "expect": true
+    },
+    {
+      "description": "no declaration means core only",
+      "kind": "informs",
+      "modules": null,
+      "expect": true
+    },
+    {
+      "description": "no declaration says nothing about the rest",
+      "kind": "transacts",
+      "modules": null,
+      "expect": false
+    },
+    {
+      "description": "an unknown module brings nothing",
+      "kind": "transacts",
+      "modules": [
+        "core",
+        "trade"
+      ],
+      "expect": false
+    }
+  ],
   "errors": [
     {
       "name": "RelationRequired",
@@ -1370,6 +1436,10 @@
     {
       "name": "VersionUnsupported",
       "code": -32076
+    },
+    {
+      "name": "KindUnsupported",
+      "code": -32077
     }
   ]
 }
