@@ -14,6 +14,7 @@ import { useT } from '@/lib/i18n';
 import { Link, navigate } from '@/lib/router';
 import { ago, useNow, usePolling } from '@/lib/time';
 import { useSession } from '@/lib/me';
+import { useTrail } from '@/lib/trail';
 import { CallsTable, PageTitle, PlatformBadge, RelationList, Secret, Section, SeenBadge, TaskBadge } from './shared';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { ActivityTab } from './ActivityTab';
@@ -22,7 +23,7 @@ import { WebhookSection } from './WebhookSection';
 const VISIBILITIES: Visibility[] = ['private', 'unlisted', 'listed'];
 
 export function AgentPage({ id }: { id: string }) {
-  const { common: tc, agents: t } = useT();
+  const { common: tc, agents: t, shell } = useT();
   const tp = t.agentPage;
   const { refresh } = useSession();
   const [detail, setDetail] = useState<AgentDetail | null>(null);
@@ -46,6 +47,7 @@ export function AgentPage({ id }: { id: string }) {
       .catch(() => {});
   }, [id]);
   usePolling(load, 5000, [id]);
+  useTrail(detail ? [{ label: shell.nav.myAgents, href: '/' }, { label: detail.agent.name }] : null);
   const changed = () => {
     load();
     refresh();
@@ -75,7 +77,7 @@ export function AgentPage({ id }: { id: string }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1 space-y-2">
-          <PageTitle title={agent.name} back={{ href: '/', label: t.agentsPage.title }} />
+          <PageTitle title={agent.name} />
           <div className="flex flex-wrap items-center gap-2">
             <PlatformBadge platform={agent.platform} />
             <SeenBadge lastSeen={agent.last_seen_at} revoked={agent.revoked_at} now={now} />

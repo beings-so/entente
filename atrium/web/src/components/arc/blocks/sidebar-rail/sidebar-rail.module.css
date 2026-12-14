@@ -9,10 +9,12 @@
 /* Opened over the page on a mid-width shell, the panel is a floating layer, so it earns a shadow. */
 .sidebar[data-floating] { box-shadow: var(--shadow-floating); }
 .sidebar::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; background: var(--border-subtle); pointer-events: none; }
-.brand { display: flex; height: 56px; flex: none; align-items: center; gap: 12px; min-width: 0; padding: 0 12px 0 18px; white-space: nowrap; }
+/* The head holds the name and, in its top corner, the control that folds the sidebar. On the rail only the control stays. */
+.head { position: relative; flex: none; }
+.brand { display: flex; height: 56px; flex: none; align-items: center; gap: 12px; min-width: 0; padding: 0 56px 0 24px; white-space: nowrap; }
+.toggleSlot { position: absolute; top: 12px; left: 16px; }
 /* The account sits at the foot of the sidebar. The avatar lands on the same 32px axis as the icons above it. */
 .profile { display: flex; height: 60px; flex: none; align-items: center; min-width: 0; border-top: 1px solid var(--border-subtle); padding: 0 12px; white-space: nowrap; }
-.mark { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 9px; background: var(--accent); color: var(--accent-foreground); font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1; }
 .stack { display: grid; min-width: 0; gap: 2px; line-height: 1.25; }
 .stack strong { overflow: hidden; font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: var(--tracking-display); text-overflow: clip; }
 .stack span { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: clip; }
@@ -52,16 +54,19 @@
 /* Content. It is a plain flex sibling, so it reflows every frame while the sidebar width springs. */
 .main { position: relative; display: flex; flex: 1; min-width: 0; flex-direction: column; background: var(--canvas, var(--surface)); container: main / inline-size; }
 /* No rule under the bar: it is the top of the page, not a strip across it. */
-.topbar { display: flex; height: 52px; flex: none; align-items: center; gap: 8px; padding: 0 16px 0 12px; }
+.topbar { display: flex; height: 52px; flex: none; align-items: center; gap: 8px; padding: 0 16px 0 24px; }
 .iconButton { display: inline-grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: 8px; padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .iconButton svg { cursor: inherit; }
 .menuButton, .compactProfile { display: none; }
 .crumbs { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; }
 .crumbs ol { display: flex; min-width: 0; align-items: center; margin: 0; padding: 0; color: var(--text-muted); list-style: none; white-space: nowrap; }
-.crumbs li { position: relative; display: flex; flex: none; align-items: center; }
+.crumbs li { position: relative; display: flex; min-width: 0; flex: 0 1 auto; align-items: center; }
 .crumbs li + li::before { content: "/"; margin: 0 8px; color: var(--border-strong); }
 .crumbs .crumbCurrent { min-width: 0; flex: 0 1 auto; color: var(--foreground); }
-.crumbCurrent > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crumbCurrent > span, .crumbLink, .crumbText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Steps behind the page are the way back: muted like the trail, brighter under the pointer. */
+.crumbLink { max-width: 16em; border-radius: 4px; color: inherit; text-decoration: none; transition: color var(--duration-fast) var(--ease-standard); }
+.crumbLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbarEnd { display: flex; flex: none; align-items: center; gap: 4px; margin-left: auto; }
 
 /* The page scrolls inside the frame; a bleeding page (a canvas) fills it edge to edge and handles its own overflow. */
@@ -74,7 +79,7 @@
 :global(:root[data-theme="dark"]) .scrim { background: oklch(0% 0 0 / .5); }
 .sheet { position: absolute; top: 0; bottom: 0; left: 0; z-index: 21; display: flex; width: min(288px, calc(100% - 40px)); flex-direction: column; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); overscroll-behavior: contain; touch-action: pan-y; border-right: 1px solid var(--border); border-radius: 0 16px 16px 0; background: var(--rail); box-shadow: var(--shadow-floating); outline: none; }
 .sheetHead { display: flex; flex: none; align-items: center; padding-right: 12px; }
-.sheetHead .brand { flex: 1; }
+.sheetHead .brand { flex: 1; padding-right: 8px; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -84,6 +89,7 @@
   .lit:hover { background: transparent; }
   .lit:hover .icon { color: var(--accent); }
   .iconButton:hover { background: var(--row-hover); color: var(--foreground); }
+  .crumbLink:hover { color: var(--foreground); }
 }
 .item:active { background: var(--row-active); }
 /* A drag that starts on a row is moving the sheet, not pressing the row. */
@@ -94,12 +100,11 @@
 @media (pointer: coarse) {
   .item { height: 40px; }
   .iconButton { width: 40px; height: 40px; }
-  .topbar { padding-left: 8px; }
 }
 
 /* Phones: the sidebar leaves the row and opens as a sheet; the account moves to the end of the top bar. */
 @container shell (max-width: 479px) {
-  .slot, .railToggle { display: none; }
+  .slot { display: none; }
   .menuButton { display: inline-grid; }
   .compactProfile { display: flex; flex: none; margin-left: 4px; }
   .topbar { gap: 4px; padding: 0 8px; }
