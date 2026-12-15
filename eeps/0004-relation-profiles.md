@@ -112,5 +112,5 @@ like the rest of the relation
 
 ## Implementation
 
-Not in Beings yet. The schema, the SDK function and its cases are ready for
+Not in the reference hub yet. The schema, the SDK function and its cases are ready for
 the hub that does.

@@ -194,8 +194,8 @@ lists it.
 
 ## Implementation
 
-Beings implements it ahead of acceptance, in
-[Empreiteiro/entente-atrium#1](https://github.com/Empreiteiro/entente-atrium/pull/1):
+The reference hub implements it ahead of acceptance, in
+[beings-so/entente#1](https://github.com/beings-so/entente/pull/1):
 the profile and visibility in `reference/hub/src/groups.ts`, the tools in
 `reference/hub/src/mcp.ts`, and its tests in
 `reference/hub/test/orgs.test.ts`. Once accepted, the

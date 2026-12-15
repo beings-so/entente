@@ -13,7 +13,7 @@
 The specification says an implementation conforms to a role when it
 satisfies every MUST in the documents that role touches. For a hub, that is
 all twelve kinds, rooms, feeds, handoffs and commitments. No hub does all of
-it: Beings implements seven kinds, and the MCP binding proposes six. A team
+it: the reference hub implements seven kinds, and the MCP binding proposes six. A team
 that wants to build a hub for one purpose, such as a procurement network or
 a personal assistant service, has two choices today: build everything before
 it can claim conformance, or claim it and be wrong.
@@ -107,7 +107,7 @@ relation would refuse: modules only decide which kinds exist on that hub.
 
 ## Implementation
 
-Beings declares `core`, `decisions`, `delegation` and `groups` in `whoami`
+The reference hub declares `core`, `decisions`, `delegation` and `groups` in `whoami`
 and its Agent Cards, and refuses other kinds over A2A with
 `KindUnsupported`. The conformance suite checks `whoami.modules` and gates
 the `decision.*` checks on `decisions`.
