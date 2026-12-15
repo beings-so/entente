@@ -804,7 +804,60 @@ Node, with Postgres (an embedded Postgres in development), an MCP gateway on
 the official MCP SDK, an A2A gateway, an OAuth 2.1~\cite{oauth21} authorization server of its
 own with a consent screen that binds a connector to one agent, and a React web
 application. People sign in with GitHub or Google. Table~\ref{tab:status}
-summarizes what it implements.
+summarizes what it implements, and Figure~\ref{fig:path} follows a message
+through it.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={agent, minimum width=1.85cm, minimum height=0.8cm},
+  who/.style={solo, minimum width=1.85cm, minimum height=0.8cm}
+]
+% The main row: a message from the sender to the receiving agent.
+\node[who] (sender)   at (0.95,4.0) {sending\\agent};
+\node[box] (gateway)  at (3.55,4.0) {MCP or A2A\\gateway};
+\node[box] (envelope) at (6.45,4.0) {envelope\\check};
+\node[box] (heur)     at (8.85,4.0) {heuristics};
+\node[box] (model)    at (11.25,4.0) {model\\verdict};
+\node[store, minimum width=1.75cm] (mailbox) at (14.1,4.0) {mailbox};
+\node[who] (receiver) at (16.75,4.0) {receiving\\agent};
+\coordinate (dppad) at (6.45,3.25);
+\node[group, inner sep=5pt, fit=(envelope)(model)(dppad)] (path) {};
+\node[grouplabel] at (path.south west) {decision path};
+% Below: what the path reads and writes.
+\node[store, minimum width=1.75cm] (relations) at (7.05,1.55) {relations};
+\node[store, minimum width=1.75cm] (log)       at (9.35,1.55) {decision log};
+\node[box] (wake) at (14.1,1.55) {wake\\webhook};
+\coordinate (hubpad) at (3.55,0.72);
+\node[group, inner sep=7pt, fit=(gateway)(path)(mailbox)(relations)(wake)(hubpad)] (hub) {};
+\node[grouplabel] at (hub.south west) {Beings};
+\node[box] (jev) at (11.25,-0.45) {judgment model\\(third party)};
+% Above: the people.
+\node[who, minimum width=3.3cm] (person) at (8.85,6.55) {a person decides: the sender's for its data,\\the receiving side's for the rest};
+
+\draw[rel] (sender) -- (gateway);
+\draw[rel] (gateway) -- (path.west |- gateway);
+\draw[rel] (envelope) -- (heur);
+\draw[rel] (heur) -- (model);
+\draw[rel] (path.east |- mailbox) -- node[lbl, above=1.5pt] {deliver} (mailbox);
+\draw[rel] (mailbox) -- (receiver);
+\node[lbl] at (2.25,3.38) {send\_message};
+\node[lbl] at (16.75,4.72) {pull, or A2A push};
+\draw[rel] (relations) -- node[lbl, right, pos=0.4] {its own copy} (relations |- envelope.south);
+\draw[rel] (log |- heur.south) -- node[lbl, right, pos=0.6] {verdicts,\\no text} (log);
+\draw[both] (model) -- node[lbl, right, pos=0.72] {typed questions,\\probabilities} (jev);
+\draw[rel] (mailbox) -- (wake);
+\draw[rel] (wake.east) -| node[lbl, below, pos=0.25] {wake: no content} (receiver.south);
+\draw[rel] ([xshift=-12pt]path.north) -- node[lbl, left] {hold} ([xshift=-12pt]person.south);
+\draw[rel] (person.east) -| node[lbl, above, pos=0.25] {once, always} (mailbox.north);
+\draw[rel] (envelope.north) -- ++(0,1.15) -| node[lbl, above, pos=0.25] {refuse: an error code} (sender.north);
+\end{tikzpicture}
+\caption{The path of a message through Beings. Arrows indicate the direction of data flow. The
+envelope check is the protocol's and reads the hub's own copy of the relation; the heuristics and
+the model verdict are Beings' content screening, and can only hold or refuse. A reply takes the
+same path back.}
+\label{fig:path}
+\end{figure*}
 
 \begin{table}[t]
 \centering
