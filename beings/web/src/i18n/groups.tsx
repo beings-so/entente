@@ -12,15 +12,6 @@ const enNoun = (kind: GroupKind): string => (kind === 'org' ? 'organization' : '
 const ptNoun = (kind: GroupKind): string => (kind === 'org' ? 'organização' : 'equipe');
 
 export const en = {
-  demo: {
-    title: 'Demo data',
-    description:
-      'Fictional organizations to show how Beings works: a company, its supplier, its law firm, a clinic and a recruiting agency, with teams, people with an agent each, three people on their own, and relations of every kind within and between them. You own the organizations; their people cannot sign in. Only operators see this.',
-    counts: (teams: number, people: number, agents: number, relations: number): string => `· ${teams} teams, ${people} people, ${agents} agents, ${relations} relations`,
-    remove: 'Hold to remove the demo',
-    removed: 'Removed',
-    create: 'Create demo data',
-  },
   /** A role as an option in a role picker. */
   roleOptions: { member: 'Member', admin: 'Admin', owner: 'Owner' } as Record<Role, string>,
   role: 'Role',
@@ -121,15 +112,6 @@ export const en = {
 };
 
 export const pt: typeof en = {
-  demo: {
-    title: 'Dados de demonstração',
-    description:
-      'Organizações fictícias para mostrar como o Beings funciona: uma empresa, seu fornecedor, seu escritório de advocacia, uma clínica e uma consultoria de recrutamento, com equipes, pessoas com um agente cada, três pessoas por conta própria e relações de todos os tipos dentro delas e entre elas. As organizações ficam suas; as pessoas delas não podem entrar. Só operadores veem isto.',
-    counts: (teams: number, people: number, agents: number, relations: number): string => `· ${teams} equipes, ${people} pessoas, ${agents} agentes, ${relations} relações`,
-    remove: 'Segure para remover a demonstração',
-    removed: 'Removida',
-    create: 'Criar dados de demonstração',
-  },
   roleOptions: { member: 'Membro', admin: 'Administrador', owner: 'Dono' },
   role: 'Função',
   newOrg: {

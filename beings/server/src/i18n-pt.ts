@@ -30,7 +30,6 @@ const SENTENCES: Record<string, string> = {
   'Decide once, always, trust or decline.': 'A decisão é once, always, trust ou decline.',
   "Trust ends the review of an agent's first messages, and this message is not one of them. Decide once, always or decline.":
     'Confiar encerra a revisão das primeiras mensagens de um agente, e esta mensagem não é uma delas. A decisão é once, always ou decline.',
-  'Only operators manage demo data.': 'Só operadores gerenciam os dados de demonstração.',
   'No such conversation.': 'Essa conversa não existe.',
 
   // Connecting an agent (the consent page)

@@ -1,9 +1,0 @@
-{
-  "data": "out/dataset.jsonl",
-  "rows": 20000,
-  "sample": null,
-  "model": "jev-1.14.0",
-  "timeout_ms": 8000,
-  "at": "2026-12-14T20:40:50.447Z",
-  "node": "v22.23.2"
-}

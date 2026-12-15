@@ -23,7 +23,6 @@ import { Sealer } from './secrets.js';
 import { Routines, type RoutineOptions } from './routines.js';
 import { A2aAgents, type A2aOptions } from './a2a.js';
 import { A2aInbound, a2aInboundRouter, type InboundOptions } from './a2a-inbound.js';
-import { Demo } from './demo.js';
 import type { ContentScreener } from './screen.js';
 import { fetchClientMetadata, type MetadataFetcher } from './cimd.js';
 
@@ -64,8 +63,7 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
     a2aInbound.nudge(agentId);
   };
   messages.onCancel = (taskId) => void a2a.cancelled(taskId).catch((err) => console.error('a2a cancel', taskId, err));
-  const demo = new Demo(db, store, groups, relations);
-  return { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth, demo };
+  return { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

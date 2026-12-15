@@ -35,7 +35,6 @@ import { NewAgentDialog } from './AgentsPage';
 import { NewRoutineDialog } from './RoutinePage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
-import { DemoSection } from './DemoSection';
 
 /** What the directory filters by. Each facet keeps what it describes and drops the rest: a platform shows agents only. */
 const FACETS = ['show', 'whose', 'access', 'platform', 'topic'] as const;
@@ -290,14 +289,6 @@ export function DirectoryPage() {
         <EmptyState title={q || active.length ? t.noMatch : t.empty} description={active.length ? f.noMatch : t.emptyDescription} />
       ) : (
         <DirectoryTable rows={rows} onDetails={setDetails} onAsk={(agent, mode) => setAsking({ agent, mode })} />
-      )}
-      {me.operator && (
-        <DemoSection
-          onChange={() => {
-            load();
-            loadGroups();
-          }}
-        />
       )}
       {asking && (
         <AskDialog

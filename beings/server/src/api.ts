@@ -2,7 +2,6 @@ import express, { type NextFunction, type Request, type Response, type Router } 
 import { MAX_TRUST_REVIEW, type Config } from './config.js';
 import { agentMcpUrl } from './oauth.js';
 import type { User } from './accounts.js';
-import type { Demo } from './demo.js';
 import type { Auth } from './auth.js';
 import { PLATFORMS, VISIBILITIES, partyId, type Platform, type Store, type Visibility } from './store.js';
 import { agentKey, personKey, type Parties, type PartyInfo } from './parties.js';
@@ -37,7 +36,6 @@ export interface Hub {
   a2a: A2aAgents;
   a2aInbound: A2aInbound;
   auth: Auth;
-  demo: Demo;
 }
 
 /** Words for probes: the agent proves it read the message by sending the word back. */
@@ -57,7 +55,7 @@ const sayRuns = <T extends { last_error: string | null; runs: { error: string | 
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth, demo } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -441,29 +439,6 @@ export function apiRouter(hub: Hub): Router {
         resolved_at: c.resolved_at,
       })),
     });
-  });
-
-  // ---- demo data (operators) ------------------------------------------------
-
-  function requireOperator(user: User) {
-    if (!auth.isOperator(user)) throw fail('forbidden', 'Only operators manage demo data.', 403);
-  }
-
-  router.get('/api/demo', auth.requireUser, async (_req, res) => {
-    requireOperator(me(res));
-    res.json(await demo.state());
-  });
-
-  /** Creates the demo company, owned by the operator who asks. Asking again changes nothing. */
-  router.post('/api/demo', auth.requireUser, async (_req, res) => {
-    const user = me(res);
-    requireOperator(user);
-    res.json(await demo.create(user));
-  });
-
-  router.delete('/api/demo', auth.requireUser, async (_req, res) => {
-    requireOperator(me(res));
-    res.json(await demo.remove());
   });
 
   router.get('/api/calls', auth.requireUser, async (req, res) => {
