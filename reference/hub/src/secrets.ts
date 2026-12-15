@@ -52,7 +52,7 @@ export class Sealer {
   private readonly key: Buffer;
 
   constructor(material: string) {
-    this.key = createHash('sha256').update(`atrium-webhook-secrets:${material}`).digest();
+    this.key = createHash('sha256').update(`entente-hub-secrets:${material}`).digest();
   }
 
   seal(plain: string): string {

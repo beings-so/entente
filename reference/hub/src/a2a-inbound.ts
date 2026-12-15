@@ -281,7 +281,7 @@ export class A2aInbound {
        on conflict (task_id) do update set version = excluded.version, pushed_at = excluded.pushed_at`,
       [task.id, caller, version, contextId],
     );
-    await this.db.query('insert into a2a_received (caller, message_id, task_id, atrium_message_id) values ($1, $2, $3, $4) on conflict do nothing', [caller, messageId, task.id, message.id]);
+    await this.db.query('insert into a2a_received (caller, message_id, task_id, hub_message_id) values ($1, $2, $3, $4) on conflict do nothing', [caller, messageId, task.id, message.id]);
     if (pc) await this.savePush(task.id, pc, false);
     const fresh = (await this.messages.getTask(task.id)) ?? task;
     return resultOut(version, await this.view(fresh, caller, version, historyLength));
@@ -355,8 +355,8 @@ export class A2aInbound {
     const [link] = await this.db.query<Link>('select * from a2a_inbound where task_id = $1', [task.id]);
     const contextId = link?.context_id ?? task.id;
     const theirs = new Map(
-      (await this.db.query<{ message_id: string; atrium_message_id: string }>('select message_id, atrium_message_id from a2a_received where task_id = $1 and caller = $2', [task.id, caller])).map(
-        (r) => [r.atrium_message_id, r.message_id],
+      (await this.db.query<{ message_id: string; hub_message_id: string }>('select message_id, hub_message_id from a2a_received where task_id = $1 and caller = $2', [task.id, caller])).map(
+        (r) => [r.hub_message_id, r.message_id],
       ),
     );
     const msgs = (await this.messages.messagesOf(task.id)).filter((m) => m.from_party === caller || m.status === 'delivered');

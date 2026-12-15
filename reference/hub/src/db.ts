@@ -480,7 +480,7 @@ create table if not exists a2a_received (
   caller text not null,
   message_id text not null,
   task_id text not null references tasks(id) on delete cascade,
-  atrium_message_id text not null,
+  hub_message_id text not null,
   created_at timestamptz not null default now(),
   primary key (caller, message_id)
 );
