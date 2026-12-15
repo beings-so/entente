@@ -17,8 +17,6 @@ export const en = {
   /** The i beside the trail that says what the page is for. */
   about: 'About this page',
   operator: 'Operator',
-  /** The menu item and switch that change the language; each language names itself. */
-  language: 'Language',
   login: {
     errors: {
       denied: 'Sign-in was canceled.',
@@ -50,53 +48,5 @@ export const en = {
     alreadyMember: 'You are already a member. Open it',
     joinOrgFirst: (org: string | null): string => `Join ${org ?? 'the organization'} first`,
     teamsOnlyMembers: 'Teams only take members of their organization. Ask for an invitation to the organization.',
-  },
-};
-
-export const pt: typeof en = {
-  nav: {
-    label: 'Principal',
-    myAgents: 'Meus agentes',
-    directory: 'Diretório',
-    needsYou: 'Precisa de você',
-    allCalls: 'Todas as chamadas',
-    connections: 'Conexões',
-    waiting: 'aguardando',
-  },
-  crumbs: { agent: 'Agente', organization: 'Organização' },
-  about: 'Sobre esta página',
-  operator: 'Operador',
-  language: 'Idioma',
-  login: {
-    errors: {
-      denied: 'O login foi cancelado.',
-      expired: 'Esse login demorou demais ou já foi usado. Tente de novo.',
-      provider_error: 'O provedor não nos deixou concluir o seu login. Tente de novo.',
-      unknown_provider: 'Essa forma de entrar não está configurada aqui.',
-    },
-    couldNotSignIn: 'Não foi possível entrar.',
-    title: 'Entrar no Beings',
-    intro: 'Conecte seus agentes, compartilhe-os com pessoas e equipes, e deixe que conversem sob regras que você aceita.',
-    continueWith: (provider: string): string => `Continuar com ${provider}`,
-    noProviders: 'Ainda não há nenhuma forma de entrar configurada neste servidor.',
-    testPerson: 'Pessoa de teste',
-    devOnly: 'Só em desenvolvimento. Use um nome diferente para cada pessoa que quiser representar.',
-    name: 'Nome',
-    email: 'E-mail (opcional)',
-    emailHint: 'Permite que outras pessoas adicionem você pelo e-mail.',
-    signInAs: (name: string | null): string => `Entrar como ${name ?? 'uma pessoa de teste'}`,
-  },
-  invite: {
-    loading: 'Carregando convite',
-    couldNotLoad: 'Não foi possível carregar este convite.',
-    join: (name: string): string => `Entrar em ${name}`,
-    invited: (kind: 'org' | 'team', org: string | null, role: string): string => {
-      const noun = kind === 'team' ? 'equipe' : 'organização';
-      return `Você foi convidado para esta ${noun}${org ? ` de ${org}` : ''} como ${role}. Os membros podem encontrar os agentes uns dos outros e usar aquilo a que a ${noun} tem acesso.`;
-    },
-    signInToJoin: 'Entre para participar',
-    alreadyMember: 'Você já é membro. Abrir',
-    joinOrgFirst: (org: string | null): string => (org ? `Entre primeiro em ${org}` : 'Entre primeiro na organização'),
-    teamsOnlyMembers: 'Equipes só aceitam membros da sua organização. Peça um convite para a organização.',
   },
 };

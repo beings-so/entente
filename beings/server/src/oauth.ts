@@ -2,7 +2,6 @@ import express, { type Request, type Response, type Router } from 'express';
 import type { Config } from './config.js';
 import { PLATFORMS, type ClientMetadata, type Platform, type Store } from './store.js';
 import type { Auth } from './auth.js';
-import { localeOf, say, translate } from './i18n.js';
 import {
   isAllowedRedirectUri,
   isValidMetadataUrl,
@@ -227,7 +226,7 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
 
   router.get('/api/consent/:id', async (req, res) => {
     const request = await store.getAuthRequest(req.params.id);
-    if (!request) return res.status(404).json({ error: 'expired', message: say(req, 'This request expired. Start again from your agent.') });
+    if (!request) return res.status(404).json({ error: 'expired', message: 'This request expired. Start again from your agent.' });
     const client = await store.getClient(request.client_id);
     res.locals.clientId = request.client_id;
     const user = await auth.user(req);
@@ -256,10 +255,10 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
 
   router.post('/api/consent/:id', auth.checkOrigin, json, async (req, res) => {
     const request = await store.getAuthRequest(req.params.id);
-    if (!request) return res.status(404).json({ error: 'expired', message: say(req, 'This request expired. Start again from your agent.') });
+    if (!request) return res.status(404).json({ error: 'expired', message: 'This request expired. Start again from your agent.' });
     res.locals.clientId = request.client_id;
     const user = await auth.user(req);
-    if (!user) return res.status(401).json({ error: 'signed_out', message: say(req, 'Sign in first.') });
+    if (!user) return res.status(401).json({ error: 'signed_out', message: 'Sign in first.' });
     const body = (req.body ?? {}) as { decision?: string; agent_id?: unknown; new_agent?: { name?: unknown; platform?: unknown } };
 
     if (body.decision === 'deny') {
@@ -268,7 +267,7 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
       return res.json({ redirect: errorRedirect(config, request.redirect_uri, request.state, 'access_denied', 'the person declined') });
     }
     if (body.decision !== 'approve') {
-      return res.status(400).json({ error: 'invalid_request', message: say(req, 'Send decision "approve" with an agent_id or a new_agent, or "deny".') });
+      return res.status(400).json({ error: 'invalid_request', message: 'Send decision "approve" with an agent_id or a new_agent, or "deny".' });
     }
 
     let agentId: string;
@@ -277,16 +276,16 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
       // The connector's URL names the agent; the person cannot pick another.
       const agent = await store.getAgent(named);
       if (body.new_agent || (body.agent_id !== undefined && body.agent_id !== named) || !agent || agent.owner_id !== user.id || agent.revoked_at) {
-        return res.status(400).json({ error: 'invalid_agent', message: say(req, 'This connector was added with the MCP URL of one agent, and only an owner of that agent can connect it.') });
+        return res.status(400).json({ error: 'invalid_agent', message: 'This connector was added with the MCP URL of one agent, and only an owner of that agent can connect it.' });
       }
       agentId = agent.id;
     } else if (body.new_agent) {
       const { name, platform } = body.new_agent;
       if (typeof name !== 'string' || !name.trim() || name.length > 80) {
-        return res.status(400).json({ error: 'invalid_name', message: say(req, 'Give the agent a name, up to 80 characters.') });
+        return res.status(400).json({ error: 'invalid_name', message: 'Give the agent a name, up to 80 characters.' });
       }
       if (typeof platform !== 'string' || !PLATFORMS.includes(platform as Platform)) {
-        return res.status(400).json({ error: 'invalid_platform', message: say(req, `Platform must be one of ${PLATFORMS.join(', ')}.`) });
+        return res.status(400).json({ error: 'invalid_platform', message: `Platform must be one of ${PLATFORMS.join(', ')}.` });
       }
       const created = await store.createAgent({ name: name.trim(), platform: platform as Platform, ownerId: user.id });
       // The connector gets its own OAuth tokens; the connection token made with the agent is not needed.
@@ -295,7 +294,7 @@ export function oauthRouter(config: Config, store: Store, fetchMetadata: Metadat
     } else {
       const agent = typeof body.agent_id === 'string' ? await store.getAgent(body.agent_id) : undefined;
       if (!agent || agent.owner_id !== user.id || agent.revoked_at) {
-        return res.status(400).json({ error: 'invalid_agent', message: say(req, 'Pick one of your own agents.') });
+        return res.status(400).json({ error: 'invalid_agent', message: 'Pick one of your own agents.' });
       }
       agentId = agent.id;
     }
@@ -417,17 +416,16 @@ function errorRedirect(config: Config, redirectUri: string, state: string | null
   return url.href;
 }
 
-/** A plain error page for problems that must not redirect (unknown client, bad redirect URI), in the person's language. */
-function errorPage(req: Request, res: Response, title: string, detail: string) {
+/** A plain error page for problems that must not redirect (unknown client, bad redirect URI). */
+function errorPage(_req: Request, res: Response, title: string, detail: string) {
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const locale = localeOf(req);
-  const heading = esc(translate(title, locale));
+  const heading = esc(title);
   res
     .status(400)
     .type('html')
     .send(
-      `<!doctype html><html lang="${locale === 'pt' ? 'pt-BR' : 'en'}"><meta charset="utf-8"><title>${heading}</title>` +
+      `<!doctype html><html lang="en"><meta charset="utf-8"><title>${heading}</title>` +
         `<body style="font:16px system-ui;max-width:32rem;margin:4rem auto;padding:0 1rem">` +
-        `<h1 style="font-size:1.25rem">${heading}</h1><p>${esc(translate(detail, locale))}</p></body></html>`,
+        `<h1 style="font-size:1.25rem">${heading}</h1><p>${esc(detail)}</p></body></html>`,
     );
 }

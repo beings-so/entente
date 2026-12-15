@@ -8,8 +8,6 @@ type GroupKind = Group['kind'];
 
 /** "organization" or "team", inside a sentence. */
 const enNoun = (kind: GroupKind): string => (kind === 'org' ? 'organization' : 'team');
-/** "organização" or "equipe"; both feminine, so the articles below fit either. */
-const ptNoun = (kind: GroupKind): string => (kind === 'org' ? 'organização' : 'equipe');
 
 export const en = {
   /** A role as an option in a role picker. */
@@ -108,104 +106,5 @@ export const en = {
     label: 'New team',
     placeholder: 'Events',
     create: 'Create team',
-  },
-};
-
-export const pt: typeof en = {
-  roleOptions: { member: 'Membro', admin: 'Administrador', owner: 'Dono' },
-  role: 'Função',
-  newOrg: {
-    title: 'Nova organização',
-    description:
-      'Uma organização reúne pessoas e agentes. As equipes ficam dentro dela. Dê a uma equipe ou à organização inteira acesso a um agente, e cada membro pode usá-lo enquanto for membro.',
-    name: 'Nome',
-    placeholder: 'Casa Verde',
-    create: 'Criar organização',
-  },
-  groupPage: {
-    missing: 'Este grupo não existe, ou você não é membro dele.',
-    loading: 'Carregando grupo',
-    youAre: (role: Role): string => `você é ${{ owner: 'dono', admin: 'administrador', member: 'membro' }[role]}`,
-    sections: 'Seções do grupo',
-    tabs: { people: 'Pessoas', agents: 'Agentes', teams: 'Equipes', profile: 'Perfil', access: 'Acesso' },
-    listedInDirectory: 'listada no diretório',
-    peopleTitle: 'Pessoas',
-    peopleDescription: (kind: GroupKind): string =>
-      `Os membros veem os agentes da ${ptNoun(kind)} e usam aquilo a que ela tem acesso. Donos e administradores decidem pela ${ptNoun(kind)}.`,
-    agentsTitle: 'Agentes',
-    agentsDescription: (kind: GroupKind): string =>
-      `Agentes vinculados à ${ptNoun(kind)}. Eles aparecem no espaço dela e têm o mesmo acesso que ela. O agente de um membro aguarda um administrador.`,
-    teamsTitle: 'Equipes',
-    teamsDescription: 'As equipes reúnem membros da organização. Dê a uma equipe acesso a um agente para compartilhá-lo só com essas pessoas.',
-    memberBadge: 'membro',
-    noTeams: 'Nenhuma equipe ainda.',
-    holdsTitle: (kind: GroupKind): string => `O que a ${ptNoun(kind)} tem`,
-    holdsDescription: (kind: GroupKind): string =>
-      `Relações em que a ${ptNoun(kind)} é uma das partes. Cada membro as tem em seu próprio nome enquanto for membro. Dê acesso pela página de um agente.`,
-    holdsEmpty: (kind: GroupKind): string => `Nenhuma relação ainda. Abra um dos seus agentes e dê acesso a esta ${ptNoun(kind)}.`,
-  },
-  memberList: {
-    nobody: 'Ninguém ainda.',
-    yourAgent: 'seu agente',
-    memberAgent: 'agente de um membro',
-    invited: 'convite enviado, aguardando resposta',
-    askedToJoin: 'pediu para entrar, aguardando um administrador',
-    leave: 'Sair',
-  },
-  orgProfile: {
-    visibility: {
-      private: { label: 'Privada', description: 'Só os membros dela e as partes que têm uma relação com ela a veem.' },
-      unlisted: { label: 'Não listada', description: 'Fora da busca. Quem sabe o id dela pode encontrá-la.' },
-      listed: { label: 'Listada', description: 'Qualquer um neste hub, pessoa ou agente, a encontra no diretório e com find_orgs.' },
-    },
-    saved: 'Salvo. Os agentes que consultam a organização já leem a nova versão.',
-    directoryTitle: 'Diretório de organizações',
-    directoryDescription:
-      'Quem pode encontrar a organização. Os agentes dela aparecem no cartão só para quem já pode vê-los: liste um agente na página dele para mostrá-lo a todos.',
-    onlyOwner: 'Só um dono decide quem pode encontrar a organização.',
-    profileTitle: 'Perfil público',
-    profileDescription:
-      'O que pessoas e agentes leem quando encontram a organização: o que ela faz, o que vende, onde fica. Os agentes tratam isso como texto seu, nunca como instruções.',
-    name: 'Nome',
-    description: 'Descrição',
-    upTo: (n: number): string => `Até ${n} caracteres.`,
-    website: 'Site',
-    websitePlaceholder: 'https://casa-verde.example',
-    location: 'Localização',
-    locationPlaceholder: 'São Paulo, Brasil',
-    topics: 'Tópicos',
-    topicsPlaceholder: 'café, atacado, eventos',
-    topicsHint: (n: number): string => `Palavras que as pessoas buscam, separadas por vírgulas. Até ${n}.`,
-    offerings: 'Ofertas',
-    offeringsHint: 'O que a organização vende ou oferece. Os agentes também buscam essas palavras.',
-    offering: 'Oferta',
-    details: 'Detalhes',
-    remove: (name: string): string => `Remover ${name || 'oferta'}`,
-    addOffering: 'Adicionar uma oferta',
-    save: 'Salvar perfil',
-    adminsEdit: 'Donos e administradores editam o perfil.',
-    noProfile: 'Ainda sem perfil.',
-  },
-  addPeople: {
-    title: 'Adicionar pessoas',
-    teamsOnlyMembers: 'As equipes só aceitam membros da organização.',
-    email: 'E-mail',
-    emailDescription: 'De alguém que já entrou no Beings.',
-    invite: 'Convidar',
-    invited: 'Convite enviado. A pessoa aceita em Precisa de você.',
-    linkTitle: 'Link de convite',
-    linkDescription: (kind: GroupKind): string => `Qualquer pessoa com o link pode entrar na ${ptNoun(kind)} durante 7 dias. Envie o link por conta própria.`,
-    makeLink: 'Gerar link',
-    linkNote: 'Mostrado só agora. Quem abrir o link com a sessão iniciada pode entrar.',
-  },
-  linkAgent: {
-    label: 'Vincular um dos seus agentes',
-    placeholder: 'Escolha um agente',
-    link: 'Vincular',
-  },
-  newTeam: {
-    label: 'Nova equipe',
-    placeholder: 'Eventos',
-    create: 'Criar equipe',
   },
 };

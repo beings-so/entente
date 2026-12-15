@@ -6,8 +6,11 @@ import * as groups from './groups';
 import * as shared from './shared';
 import * as shell from './shell';
 
-/** Every word in the app, by area. English is the reference; see src/lib/i18n.tsx. */
-const en = {
+/**
+ * Every word in the app, by area, in English. A translation is one more object
+ * of this type; see src/lib/i18n.tsx.
+ */
+export const en = {
   common: common.en,
   shell: shell.en,
   shared: shared.en,
@@ -18,15 +21,3 @@ const en = {
 };
 
 export type Messages = typeof en;
-
-const pt: Messages = {
-  common: common.pt,
-  shell: shell.pt,
-  shared: shared.pt,
-  agents: agents.pt,
-  conversations: conversations.pt,
-  groups: groups.pt,
-  arc: arc.pt,
-};
-
-export const dictionaries = { en, pt };

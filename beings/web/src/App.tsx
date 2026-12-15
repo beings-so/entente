@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, BookUser, Bot, Inbox, Languages, type LucideIcon } from 'lucide-react';
+import { Activity, BookUser, Bot, Inbox, type LucideIcon } from 'lucide-react';
 import { SidebarRail, type Crumb, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
 import type { Messages } from '@/i18n';
 import { api, ApiError, type Me } from '@/lib/api';
-import { LOCALES, useLocale, useT } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { SessionContext } from '@/lib/me';
 import { Link, navigate, Redirect, useLocation } from '@/lib/router';
 import { useTheme } from '@/lib/theme';
@@ -64,9 +64,6 @@ function Shell({ path, search }: { path: string; search: string }) {
   const [toolsPlace, setToolsPlace] = useState<HTMLElement | null>(null);
   const [infoPlace, setInfoPlace] = useState<HTMLElement | null>(null);
   const t = useT().shell;
-  const { locale, setLocale } = useLocale();
-  // Two languages: the menu offers the other one, named in itself.
-  const other = LOCALES.find((l) => l.value !== locale)!;
 
   useEffect(() => {
     api<Me>('/api/me')
@@ -141,10 +138,6 @@ function Shell({ path, search }: { path: string; search: string }) {
                 align="start"
                 theme={theme}
                 onThemeChange={setTheme}
-                // The pages are in the sidebar already, so the menu keeps what belongs to the account.
-                items={[
-                  { label: other.label, icon: <Languages size={16} strokeWidth={1.75} />, onSelect: () => setLocale(other.value) },
-                ]}
                 onSignOut={async () => {
                   await api('/api/auth/logout', { body: {} });
                   navigate('/login');

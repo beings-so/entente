@@ -6,7 +6,6 @@ import { Alert } from '@/components/arc/alert/alert';
 import { Badge } from '@/components/arc/badge/badge';
 import { Skeleton } from '@/components/arc/skeleton/skeleton';
 import { RadioCards } from '@/components/arc/radio-cards/radio-cards';
-import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { api, ApiError, platformLabel, PLATFORMS, type Platform } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { ago } from '@/lib/time';
@@ -171,7 +170,6 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
             </div>
           </form>
         )}
-        <LanguageSwitch className="justify-center border-t pt-4" />
       </div>
     </div>
   );

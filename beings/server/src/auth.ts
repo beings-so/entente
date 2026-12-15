@@ -3,7 +3,6 @@ import { isOperator, type Config, type OAuthApp } from './config.js';
 import { SESSION_SECONDS, type Accounts, type ProviderProfile, type User } from './accounts.js';
 import { newOpaque, pkceChallenge } from './secrets.js';
 import { personKey, slug, type Parties } from './parties.js';
-import { say } from './i18n.js';
 
 /**
  * Sign-in for people: GitHub and Google with OAuth 2 (authorization code,
@@ -156,15 +155,15 @@ export class Auth {
 
   requireUser = async (req: Request, res: Response, next: NextFunction) => {
     const user = await this.user(req);
-    if (!user) return res.status(401).json({ error: 'signed_out', message: say(req, 'Sign in first.') });
+    if (!user) return res.status(401).json({ error: 'signed_out', message: 'Sign in first.' });
     res.locals.user = user;
     next();
   };
 
   requireOperator = async (req: Request, res: Response, next: NextFunction) => {
     const user = await this.user(req);
-    if (!user) return res.status(401).json({ error: 'signed_out', message: say(req, 'Sign in first.') });
-    if (!this.isOperator(user)) return res.status(403).json({ error: 'forbidden', message: say(req, 'Only operators can do this.') });
+    if (!user) return res.status(401).json({ error: 'signed_out', message: 'Sign in first.' });
+    if (!this.isOperator(user)) return res.status(403).json({ error: 'forbidden', message: 'Only operators can do this.' });
     res.locals.user = user;
     next();
   };
@@ -178,7 +177,7 @@ export class Auth {
     const origin = req.headers.origin;
     if (!origin || origin === this.config.publicUrl.origin) return next();
     if (!this.config.production && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return next();
-    res.status(403).json({ error: 'bad_origin', message: say(req, 'This request did not come from Beings.') });
+    res.status(403).json({ error: 'bad_origin', message: 'This request did not come from Beings.' });
   };
 
   private async startSession(res: Response, user: User) {
@@ -242,7 +241,7 @@ export class Auth {
       if (!this.config.devLogin) return res.status(404).json({ error: 'not_found' });
       const { name, email } = (req.body ?? {}) as { name?: unknown; email?: unknown };
       if (typeof name !== 'string' || !name.trim() || name.length > 60) {
-        return res.status(400).json({ error: 'invalid_name', message: say(req, 'Give the test person a name.') });
+        return res.status(400).json({ error: 'invalid_name', message: 'Give the test person a name.' });
       }
       const user = await this.accounts.signIn({
         provider: 'dev',

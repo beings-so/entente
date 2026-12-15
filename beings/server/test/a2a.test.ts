@@ -205,14 +205,6 @@ describe('registering an A2A agent', () => {
     expect((await dana.call(`/api/agents/${sales.agent.id}/endpoint`, { enabled: true }, { method: 'PATCH' })).endpoint.enabled).toBe(true);
   });
 
-  it('speaks Portuguese to a person who does', async () => {
-    const res = await dana.fetch(`/api/agents/${sales.agent.id}/endpoint`, {
-      method: 'PUT',
-      body: JSON.stringify({ card_url: `${agent.base}/nothing-here` }),
-      headers: { 'accept-language': 'pt-BR' },
-    });
-    expect((await res.json()).message).toBe('A URL do card respondeu 404.');
-  });
 });
 
 describe('delivering to an A2A agent', () => {

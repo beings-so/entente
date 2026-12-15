@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/arc/button/button';
 import { Input } from '@/components/arc/input/input';
 import { Alert } from '@/components/arc/alert/alert';
-import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { api, errorText } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { navigate } from '@/lib/router';
@@ -102,7 +101,6 @@ export function LoginPage() {
             </Button>
           </form>
         )}
-        <LanguageSwitch className="justify-center border-t pt-4" />
       </div>
     </div>
   );
