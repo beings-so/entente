@@ -71,7 +71,7 @@ return it.
 {
   "kind": "consults",
   "profile": "commerce.example/supplier-quotes",
-  "from": "agent:purchasing@orion.com",
+  "from": "agent:purchasing@buyer.com",
   "to": "agent:sales@supplier.com",
   "terms": { "may_ask": ["ask", "commerce.example/quote"] }
 }

@@ -37,7 +37,7 @@ PartyId = TypeAliasType(
     "PartyId", Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
 )
 """
-A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
 """
 
 
@@ -219,7 +219,7 @@ class Signature(BaseModel):
     )
     by: Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     kid: str
     jws: str
@@ -238,13 +238,13 @@ class Accountable(BaseModel):
         Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$'),
     ] = None
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     to: Annotated[
         str | None, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')
     ] = None
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
 
 
@@ -261,13 +261,13 @@ class Escalation(BaseModel):
         Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$'),
     ] = None
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     to: Annotated[
         str | None, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')
     ] = None
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
 
 
@@ -345,7 +345,7 @@ class OriginHop(BaseModel):
     )
     party: Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     act: Literal[
         'asked', 'approved', 'delegated', 'authorized', 'sent', 'relayed', 'handed_off'
@@ -827,7 +827,7 @@ class ListRelationsInput(BaseModel):
         Field(alias='with', pattern='^(org|person|agent|hub|room|team):\\S+$'),
     ] = None
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
 
 
@@ -1285,11 +1285,11 @@ class Envelope(BaseModel):
         str, Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$')
     ]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     to: Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     mode: Literal['direct', 'mailbox', 'room', 'feed', 'handoff']
     """
@@ -1787,7 +1787,7 @@ class WhoamiOutput(BaseModel):
     owner: OwnerId | None
     hub: Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     entente: Annotated[str, Field(pattern='^(draft|\\d{4}-\\d{2}-\\d{2}|0\\.1)$')]
     """
@@ -2621,11 +2621,11 @@ class Relation(BaseModel):
         str, Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$')
     ]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     to: Annotated[str, Field(pattern='^(org|person|agent|hub|room|team):\\S+$')]
     """
-    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+    A party id: `<kind>:<name>`, where the name carries the domain or the hub that vouches for it, as in `agent:ana-duet@hub.example`, `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
     """
     scope: dict[str, Any] | None = None
     terms: Terms

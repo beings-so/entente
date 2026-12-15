@@ -104,7 +104,7 @@ and the message lists the URI in its `extensions` array:
           "v": "draft",
           "msg": "msg_01JF9A…",
           "relation": { "id": "rel_01JF8Q…", "version": 3, "digest": "sha256:Zx81…" },
-          "from": "agent:purchasing@orion.com",
+          "from": "agent:purchasing@buyer.com",
           "to": "agent:sales@supplier.com",
           "mode": "direct",
           "purpose": "quote",

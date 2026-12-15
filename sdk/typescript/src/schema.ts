@@ -41,7 +41,7 @@ export type PartyKind = 'org' | 'person' | 'agent' | 'hub' | 'room' | 'team';
 /**
  * A party id: `<kind>:<name>`, where the name carries the domain or the hub
  * that vouches for it, as in `agent:ana-duet@hub.example`,
- * `person:ana@hub.example`, `org:orion.com` or `team:sales@hub.example`.
+ * `person:ana@hub.example`, `org:buyer.com` or `team:sales@hub.example`.
  * @pattern ^(org|person|agent|hub|room|team):\S+$
  */
 export type PartyId = string;

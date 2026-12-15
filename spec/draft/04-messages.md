@@ -20,18 +20,18 @@ arguments. The envelope is metadata about it.
     "version": 3,
     "digest": "sha256:Zx81…"
   },
-  "from": "agent:purchasing@orion.com",
+  "from": "agent:purchasing@buyer.com",
   "to": "agent:sales@supplier.com",
   "mode": "direct",
   "purpose": "quote",
   "scope": { "project": "office-renovation" },
   "context_id": "ctx_01JF…",
   "task_id": null,
-  "on_behalf_of": "person:maria@orion.com",
+  "on_behalf_of": "person:maria@buyer.com",
   "data_classes": ["text", "commerce.example/product_specs"],
   "amount": { "value": 3200, "currency": "BRL" },
   "deadline": "2026-12-18T21:00:00Z",
-  "idempotency_key": "orion-quote-chairs-0007",
+  "idempotency_key": "buyer-quote-chairs-0007",
   "sent_at": "2026-12-15T13:02:11Z",
   "origin": [ "…see 4.2…" ]
 }
@@ -62,30 +62,30 @@ Every request carries the chain of who asked for it, hop by hop:
 ```json
 "origin": [
   {
-    "party": "person:maria@orion.com",
+    "party": "person:maria@buyer.com",
     "act": "asked",
     "at": "2026-12-15T13:01:40Z",
-    "by": "org:orion.com",
+    "by": "org:buyer.com",
     "assurance": "signed",
     "prev": null,
     "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6Im9yaW9uLTIwMjYtMSJ9..aGk…"
   },
   {
-    "party": "agent:assistant@orion.com",
+    "party": "agent:assistant@buyer.com",
     "act": "delegated",
     "at": "2026-12-15T13:01:52Z",
-    "by": "org:orion.com",
+    "by": "org:buyer.com",
     "assurance": "signed",
     "prev": "sha256:k3J2…",
     "sig": "…"
   },
   {
-    "party": "agent:purchasing@orion.com",
+    "party": "agent:purchasing@buyer.com",
     "act": "sent",
     "relation": "rel_01JF8Q…",
     "msg": "msg_01JF9A…",
     "at": "2026-12-15T13:02:11Z",
-    "by": "org:orion.com",
+    "by": "org:buyer.com",
     "assurance": "signed",
     "prev": "sha256:pQ0w…",
     "sig": "…"
@@ -264,7 +264,7 @@ being introduced, a payment provider. A side proves only what is needed:
 
 ```json
 {
-  "claim": { "kind": "transacts", "between": ["org:orion.com", "org:supplier.com"], "allows": "order", "valid_at": "2026-12-20T10:00:00Z" },
+  "claim": { "kind": "transacts", "between": ["org:buyer.com", "org:supplier.com"], "allows": "order", "valid_at": "2026-12-20T10:00:00Z" },
   "audience": "org:bank.example",
   "issued_by": "org:supplier.com",
   "expires": "2026-12-20T11:00:00Z",
@@ -291,7 +291,7 @@ like a relation but for a single deal.
   "amount": { "value": 18400, "currency": "BRL" },
   "terms_ref": "https://supplier.com/quotes/2026-118",
   "offered_by": "org:supplier.com",
-  "accepted_by": "org:orion.com",
+  "accepted_by": "org:buyer.com",
   "valid_until": "2026-12-31T23:59:59Z",
   "state": "accepted",
   "signatures": [ "…", "…" ]
@@ -344,7 +344,7 @@ someone), the protocol says which person to reach: the counterpart's
   "id": "esc_01JFD…",
   "relation": "rel_01JF8Q…",
   "task_id": "tsk_01JF…",
-  "raised_by": "person:maria@orion.com",
+  "raised_by": "person:maria@buyer.com",
   "reason": "No answer for 3 days on an urgent quote.",
   "sig": "…"
 }

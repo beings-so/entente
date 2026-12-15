@@ -141,7 +141,7 @@ the terms it usually has, a name of the company's or the industry's own.
   "version": 1,
   "kind": "consults",
   "profile": "commerce.example/supplier-quotes",
-  "from": "agent:purchasing@orion.com",
+  "from": "agent:purchasing@buyer.com",
   "to": "agent:sales@supplier.com",
   "terms": {
     "may_ask": ["ask", "commerce.example/quote", "commerce.example/order_status"],

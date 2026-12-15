@@ -13,7 +13,7 @@ lifecycle.
   "version": 3,
   "kind": "consults",
   "profile": "commerce.example/supplier-quotes",
-  "from": "agent:purchasing@orion.com",
+  "from": "agent:purchasing@buyer.com",
   "to": "agent:sales@supplier.com",
   "scope": { "project": "office-renovation" },
   "terms": {
@@ -29,11 +29,11 @@ lifecycle.
     "modes": ["direct", "mailbox"]
   },
   "accountable": {
-    "from": "person:maria@orion.com",
+    "from": "person:maria@buyer.com",
     "to": "person:joao@supplier.com"
   },
   "escalation": {
-    "from": "person:maria@orion.com",
+    "from": "person:maria@buyer.com",
     "to": "person:sales-lead@supplier.com"
   },
   "assurance": { "from": "domain", "to": "domain" },
@@ -42,7 +42,7 @@ lifecycle.
   "state": "active",
   "previous": "sha256:3b1f…",
   "signatures": [
-    { "by": "org:orion.com", "kid": "orion-2026-1", "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6Im9yaW9uLTIwMjYtMSJ9..Q2Fp…" },
+    { "by": "org:buyer.com", "kid": "buyer-2026-1", "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6Im9yaW9uLTIwMjYtMSJ9..Q2Fp…" },
     { "by": "org:supplier.com", "kid": "sup-2026-2", "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6InN1cC0yMDI2LTIifQ..bW9k…" }
   ]
 }
@@ -247,9 +247,9 @@ compact form with an empty middle part. The protected header MUST contain:
 ```json
 {
   "alg": "EdDSA",
-  "kid": "orion-2026-1",
+  "kid": "buyer-2026-1",
   "typ": "entente-relation+jws",
-  "entente_party": "org:orion.com",
+  "entente_party": "org:buyer.com",
   "entente_custody": "self",
   "iat": 1765800000
 }

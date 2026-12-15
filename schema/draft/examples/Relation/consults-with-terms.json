@@ -2,7 +2,7 @@
   "id": "rel_01JF8Q3T6Y2M4N7P9R1S3V5X7Z",
   "version": 3,
   "kind": "consults",
-  "from": "agent:purchasing@orion.example",
+  "from": "agent:purchasing@buyer.example",
   "to": "agent:sales@supplier.example",
   "scope": {
     "project": "office-renovation"
@@ -49,7 +49,7 @@
     ]
   },
   "accountable": {
-    "from": "person:maria@orion.example",
+    "from": "person:maria@buyer.example",
     "to": "person:joao@supplier.example"
   },
   "assurance": {
@@ -62,8 +62,8 @@
   "previous": "sha256:3b1f",
   "signatures": [
     {
-      "by": "org:orion.example",
-      "kid": "orion-2026-1",
+      "by": "org:buyer.example",
+      "kid": "buyer-2026-1",
       "jws": "eyJhbGciOiJFZERTQSJ9..Q2Fp"
     },
     {

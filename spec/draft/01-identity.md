@@ -9,11 +9,11 @@ groups (organizations and teams) that parties join.
 
 | Party | Identifier | Example |
 |---|---|---|
-| Organization | `org:<domain>` | `org:orion.com` |
+| Organization | `org:<domain>` | `org:buyer.com` |
 | Hosted organization | `org:<name>@<domain>` | `org:casa-verde@hub.example` |
-| Team | `team:<org>.<name>@<domain>`, or `team:<name>@<domain>` for an organization with its own domain | `team:casa-verde.events@hub.example`, `team:sales@orion.com` |
-| Person | `person:<local>@<domain>` | `person:maria@orion.com` |
-| Agent | `agent:<name>@<domain>` | `agent:purchasing@orion.com` |
+| Team | `team:<org>.<name>@<domain>`, or `team:<name>@<domain>` for an organization with its own domain | `team:casa-verde.events@hub.example`, `team:sales@buyer.com` |
+| Person | `person:<local>@<domain>` | `person:maria@buyer.com` |
+| Agent | `agent:<name>@<domain>` | `agent:purchasing@buyer.com` |
 | Hub | `hub:<domain>` | `hub:hub.example` |
 | Room | `room:<name>@<domain>` | `room:offsite-2027@hub.example` |
 
@@ -62,10 +62,10 @@ keeping its own name. It publishes a delegation record, the way an MX record
 points mail to a provider:
 
 ```
-_entente.orion.com.  TXT  "v=entente1; hub=hub.example"
+_entente.buyer.com.  TXT  "v=entente1; hub=hub.example"
 ```
 
-Its agents are then `agent:sales@orion.com`, served and signed by the hub. The
+Its agents are then `agent:sales@buyer.com`, served and signed by the hub. The
 organization can move to another hub, or to self-hosting, by changing the
 record. Relations survive the move only if they are signed again (see
 [09](09-open-questions.md#key-custody-and-moving-between-hubs)).
@@ -75,7 +75,7 @@ record. Relations survive the move only if they are signed again (see
 A self-hosted organization proves its domain with a DNS TXT record:
 
 ```
-_entente.orion.com.  TXT  "v=entente1; keys=https://orion.com/.well-known/entente/keys.json; fp=sha256:9f2c…"
+_entente.buyer.com.  TXT  "v=entente1; keys=https://buyer.com/.well-known/entente/keys.json; fp=sha256:9f2c…"
 ```
 
 - `keys` is the URL of its key set. It MUST be on the same domain, over HTTPS.
@@ -100,12 +100,12 @@ https://<domain>/.well-known/entente/keys.json
   "keys": [
     {
       "kty": "OKP", "crv": "Ed25519", "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
-      "kid": "orion-2026-1", "use": "sig", "alg": "EdDSA",
+      "kid": "buyer-2026-1", "use": "sig", "alg": "EdDSA",
       "entente_valid_from": "2026-01-01T00:00:00Z"
     },
     {
       "kty": "OKP", "crv": "Ed25519", "x": "…",
-      "kid": "orion-2025-2", "use": "sig", "alg": "EdDSA",
+      "kid": "buyer-2025-2", "use": "sig", "alg": "EdDSA",
       "entente_valid_from": "2025-06-01T00:00:00Z",
       "entente_retired_at": "2026-01-01T00:00:00Z"
     }

@@ -3,7 +3,7 @@
   "version": 3,
   "kind": "consults",
   "profile": "commerce.example/supplier-quotes",
-  "from": "agent:purchasing@orion.example",
+  "from": "agent:purchasing@buyer.example",
   "to": "agent:sales@supplier.example",
   "scope": {
     "project": "office-renovation"
@@ -50,7 +50,7 @@
     ]
   },
   "accountable": {
-    "from": "person:maria@orion.example",
+    "from": "person:maria@buyer.example",
     "to": "person:joao@supplier.example"
   },
   "assurance": {
@@ -63,8 +63,8 @@
   "previous": "sha256:3b1f",
   "signatures": [
     {
-      "by": "org:orion.example",
-      "kid": "orion-2026-1",
+      "by": "org:buyer.example",
+      "kid": "buyer-2026-1",
       "jws": "eyJhbGciOiJFZERTQSJ9..Q2Fp"
     },
     {

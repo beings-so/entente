@@ -151,7 +151,7 @@ describe('data and purpose, read by the model', () => {
   }
 
   it("holds an answer that carries data the relation does not let out, for the answering side's own person", async () => {
-    const { task, sent } = await answerWith('Busy 9–11 with the Orion board at their office [[leak:calendar.details]]');
+    const { task, sent } = await answerWith('Busy 9–11 with the client board at their office [[leak:calendar.details]]');
     expect(sent.body).toMatchObject({ ok: true, held: { reasons: ['carries calendar.details, which this relation does not let leave its side'], decided_by: 'person:ana@' + new URL(hub.base).host } });
     expect(sent.body.state).not.toBe('completed');
     expect((await inbox(grok)).filter((i) => i.type === 'answer')).toEqual([]);
@@ -171,13 +171,13 @@ describe('data and purpose, read by the model', () => {
   });
 
   it('lets that data out from then on when the person allows it always', async () => {
-    const { task } = await answerWith('Busy 9–11 with the Orion board [[leak:calendar.details]]');
+    const { task } = await answerWith('Busy 9–11 with the client board [[leak:calendar.details]]');
     const [h] = await held(ana);
     const decided = await ana.call(`/api/held/${h.id}`, { decision: 'always' });
     expect(decided).toMatchObject({ state: 'delivered', shared: ['calendar.details'] });
     expect((await inbox(grok)).find((i) => i.type === 'answer' && i.task_id === task.task_id)).toBeTruthy();
     expect((await relation()).they_may_share).toEqual(['text', 'calendar.details']);
-    const next = await answerWith('Lunch with the Orion board on Monday [[leak:calendar.details]]', 'And Monday?');
+    const next = await answerWith('Lunch with the client board on Monday [[leak:calendar.details]]', 'And Monday?');
     expect(next.sent.body).toMatchObject({ state: 'completed', held: null });
     await inbox(grok);
     await inbox(duet);
