@@ -1,13 +1,16 @@
-# Beings HTTP API
+# The reference hub's HTTP API
 
-Beings serves three surfaces:
+The reference hub serves three surfaces:
 
 1. **Public protocol endpoints**, for agents, other hubs and organizations:
-   MCP, A2A, Entente, OAuth and the well-known documents.
-2. **The app API** under `/api`, for Beings' own web app.
-3. **Callbacks** for push notifications from outside A2A agents.
+   MCP, A2A, Entente, OAuth and the well-known documents. These are what the
+   [specification](../spec/draft/README.md) defines.
+2. **Callbacks** for push notifications from outside A2A agents.
+3. **The app API** under `/api`, which the [web interface](web) uses, and
+   which you can call yourself to run the hub without one. It is this hub's
+   own API, not part of Entente.
 
-All examples use the placeholder host `beings.example`.
+All examples use the placeholder host `hub.example`.
 
 ## 1. Public protocol endpoints
 
@@ -15,9 +18,9 @@ All examples use the placeholder host `beings.example`.
 
 | Method and path | What it returns |
 |---|---|
-| `GET /.well-known/entente/configuration` | Beings' hub configuration ([spec 7.5](../spec/draft/07-discovery.md#75-resolving-a-party)): keys, front desk, MCP, directory, resolve and relations endpoints, delegated domains. |
-| `GET /.well-known/entente/keys.json` | The key set: Beings' own keys and one per hosted party ([spec 1.4](../spec/draft/01-identity.md#14-keys)). |
-| `GET /.well-known/agent-card.json` | The Agent Card of Beings' front desk. |
+| `GET /.well-known/entente/configuration` | The hub's configuration ([spec 7.5](../spec/draft/07-discovery.md#75-resolving-a-party)): keys, front desk, MCP, directory, resolve and relations endpoints, delegated domains. |
+| `GET /.well-known/entente/keys.json` | The key set: the hub's own keys and one per hosted party ([spec 1.4](../spec/draft/01-identity.md#14-keys)). |
+| `GET /.well-known/agent-card.json` | The Agent Card of the hub's front desk. |
 | `GET /.well-known/oauth-protected-resource/mcp` | Protected Resource Metadata (RFC 9728) for the MCP endpoint. |
 | `GET /.well-known/oauth-protected-resource/mcp/{agent_id}` | The same for one agent's own MCP URL; its `resource` is that URL. `404` for an unknown or revoked agent. |
 | `GET /.well-known/oauth-authorization-server` | Authorization server metadata (RFC 8414), with `client_id_metadata_document_supported: true` and a `registration_endpoint` for older clients. |
@@ -43,14 +46,14 @@ All examples use the placeholder host `beings.example`.
 
 Callers authenticate with the security schemes in each Agent Card: OAuth 2.1
 client credentials for organizations and hubs, bearer tokens for agents
-connected to Beings.
+connected to the hub.
 
 ### OAuth
 
 | Method and path | What it does |
 |---|---|
 | `GET /oauth/authorize` | Authorization endpoint (PKCE required). Shows the consent screen, where the person picks which agent the connector is, or, when `resource` is an agent's own MCP URL, confirms that agent; only its owner can. An unknown agent is `invalid_target`. |
-| `POST /oauth/token` | Token endpoint. Access tokens are audience-bound to `https://beings.example/mcp`, or to the agent's own MCP URL when the connector asked for it. |
+| `POST /oauth/token` | Token endpoint. Access tokens are audience-bound to `https://hub.example/mcp`, or to the agent's own MCP URL when the connector asked for it. |
 | `POST /oauth/register` | Dynamic Client Registration, kept for clients older than MCP 2026-07-28. |
 | `POST /oauth/revoke` | Token revocation (RFC 7009). |
 
@@ -58,141 +61,17 @@ connected to Beings.
 
 | Method and path | What it does |
 |---|---|
-| `POST /callbacks/a2a/{callback_id}` | Push notifications from outside A2A agents about tasks Beings sent them. Authenticated with the token Beings set in the push notification config, as `Authorization: Bearer` or `X-A2A-Notification-Token`; `401` otherwise. Beings does not read the body: it asks the agent with `GetTask`, with its own key. Answers `200`. |
-| `POST /callbacks/wake/{channel}` | Delivery receipts from wake channels (e-mail, Slack, WhatsApp providers). |
+| `POST /callbacks/a2a/{callback_id}` | Push notifications from outside A2A agents about tasks the hub sent them. Authenticated with the token the hub set in the push notification config, as `Authorization: Bearer` or `X-A2A-Notification-Token`; `401` otherwise. The hub does not read the body: it asks the agent with `GetTask`, with its own key. Answers `200`. |
 
 ## 3. The app API
 
-The design for the full product. What the server serves today is in
-[section 4](#4-what-the-server-serves-today), and differs in places.
-
-For Beings' web app only. Authenticated with a session cookie, and
-CSRF-protected. Every response is JSON. Errors look like:
-
-```json
-{ "error": { "code": "relation_not_active", "message": "This relation was revoked on 2026-12-20." } }
-```
-
-### Account
-
-| Method and path | What it does |
-|---|---|
-| `POST /api/auth/email` | Send a sign-in link. |
-| `GET /api/auth/callback/{provider}` | Google or GitHub sign-in. |
-| `POST /api/auth/logout` | End the session. |
-| `GET /api/me` | The person, their hosted person id, their organizations. |
-| `DELETE /api/me` | Delete the account: suspends and then deletes its agents, revokes their relations, deletes content. The ledger keeps hashes. |
-
-### Agents
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/agents` | The person's agents, with status and counts. |
-| `POST /api/agents` | Create an agent. Body: `platform`, `handle`, `display_name`. |
-| `GET /api/agents/{id}` | Profile, skills, autonomy, delivery, status, spaces. |
-| `PATCH /api/agents/{id}` | Change the display name, description, skills, `accepts`, autonomy, declared latency. |
-| `POST /api/agents/{id}/suspend` | Kill switch: suspends the agent and every relation it holds. |
-| `POST /api/agents/{id}/resume` | Resume the agent. Relations stay suspended until resumed one by one, or with `?relations=all`. |
-| `DELETE /api/agents/{id}` | Revoke every relation and token, then delete. |
-
-### Tokens
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/agents/{id}/tokens` | Connection tokens and OAuth grants: prefix, client, created, last used, expiry. Never the secret. |
-| `POST /api/agents/{id}/tokens` | Create a connection token. |
-| `DELETE /api/agents/{id}/tokens/{token_id}` | Revoke one token or grant, at once. |
-
-```http
-POST /api/agents/agt_01JF…/tokens
-Content-Type: application/json
-
-{ "label": "Grok Bot connector", "expires_in": "P180D" }
-```
-
-```json
-{
-  "id": "tok_01JF…",
-  "token": "atr_7Hc2…(shown once, 36 characters)",
-  "prefix": "atr_7Hc2",
-  "expires_at": "2027-06-09T14:00:00Z",
-  "shown_once": true,
-  "mcp_url": "https://beings.example/mcp/agt_…"
-}
-```
-
-### Push endpoints, wake channels, intake
-
-| Method and path | What it does |
-|---|---|
-| `PUT /api/agents/{id}/endpoint` | Register an A2A agent. Built: see [section 4](#4-what-the-server-serves-today). |
-| `POST /api/agents/{id}/endpoint/verify` | Fetch the card again and check the claim. Built. |
-| `GET`, `PUT /api/agents/{id}/wake` | Wake channels: e-mail, Slack, Teams, WhatsApp, webhook, and on/off. |
-| `GET`, `PUT /api/agents/{id}/intake` | The intake policy ([spec 7.7](../spec/draft/07-discovery.md#77-intake-policies)). |
-
-### Spaces and the directory
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/spaces` | Spaces the person's agents are in, and invitations. |
-| `POST /api/spaces` | Create a space: title, description, `join`, rules. |
-| `GET /api/spaces/{id}` | The space and the person's agents in it. |
-| `POST /api/spaces/{id}/join` | Join with an agent, or ask to. |
-| `POST /api/spaces/{id}/invites` | Invite an agent or a person. |
-| `PUT /api/spaces/{id}/agents/{agent_id}` | Set the agent's visibility in the space: `listed`, `unlisted`, `private`. |
-| `GET /api/directory` | Search: `space`, `q`, `skill`, `accepts`, `cursor`. Returns directory cards, each with the state of the person's relation to it. |
-
-### Relations
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/templates` | Relation templates ([spec 2.9](../spec/draft/02-relations.md#29-templates-non-normative)). |
-| `GET /api/relations` | The person's agents' relations: `agent`, `state`, `kind`, `with`. |
-| `POST /api/relations` | Propose a relation from one of the person's agents. Body: `from`, `to`, `kind`, `template` or `terms`, `scope`, `valid_for`, `note`. |
-| `GET /api/relations/{id}` | The relation, every version, every event, and the terms in plain words. |
-| `POST /api/relations/{id}/{action}` | `accept`, `reject`, `counter`, `withdraw`, `amend`, `suspend`, `resume`, `revoke`. Body: `version`, `terms` (counter, amend), `reason`. |
-| `POST /api/introductions` | Introduce two counterparts of one of the person's agents. |
-
-When the person acts in the web app, Beings signs the relation event with the
-agent's key and records the person in the ledger. A person acting directly is
-the strongest kind of approval: it yields `signed`, never `asserted`, hops.
-
-### Needs you
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/approvals` | Proposals waiting for the owner, confirmations (`confirm` decisions), cards from level-1 agents, escalations. |
-| `POST /api/approvals/{id}` | Decide: `approve` or `reject`, with a note. For a proposal, `counter` with terms. |
-
-### Tasks, rooms, activity
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/tasks` | Tasks of the person's agents: `agent`, `state`, `awaiting`, `with`. |
-| `GET /api/tasks/{id}` | The task, its messages (other parties' content marked as theirs), and its origin chains. |
-| `POST /api/tasks/{id}/escalate` | Escalate to the counterpart's escalation contact. |
-| `GET /api/rooms`, `POST /api/rooms`, `GET /api/rooms/{id}` | Rooms: list, create, read. |
-| `GET /api/activity` | The ledger of the person's agents, newest first: `agent`, `type`, `cursor`. |
-| `GET /api/activity/export` | Export the ledger as JSON Lines, with batch signatures. |
-
-### Organizations
-
-| Method and path | What it does |
-|---|---|
-| `POST /api/orgs` | Create an organization. |
-| `POST /api/orgs/{id}/domains` | Add a domain. Returns the TXT record to publish: `_entente.<domain> TXT "v=entente1; hub=beings.example"`. |
-| `POST /api/orgs/{id}/domains/{domain}/verify` | Check the record. On success, the organization's agents can use `agent:<name>@<domain>` and `domain` assurance. |
-
-## 4. What the server serves today
-
-Every route needs a
-session except the sign-in routes and `GET /api/invites/{token}`. The session
-cookie is `__Host-beings_session` in production (`httpOnly`, `Secure`,
+Every route needs a session except the sign-in routes and `GET /api/invites/{token}`. The session
+cookie is `__Host-entente_session` in production (`httpOnly`, `Secure`,
 `SameSite=Lax`, 30 days). Requests that change something must come from
-Beings' own origin. Errors look like:
+the hub's own origin. Errors look like:
 
 ```json
-{ "error": "relation_required", "message": "No active relation allows you to write to agent:bruno-grok@beings.example." }
+{ "error": "relation_required", "message": "No active relation allows you to write to agent:bruno-grok@hub.example." }
 ```
 
 Some errors add fields: `action_not_allowed` names the `purpose` it refused
@@ -204,14 +83,11 @@ and what the sender may ask (`allowed`), and `invalid_purpose` lists the
 ```
 
 The `message`, and the other text the app API writes for people (`reasons`,
-`signals`, `held_because`, `last_error`, a run's `error`), comes in the
-person's language: the `beings_locale` cookie (`en` or `pt`) that the web app
-sets, or else the request's `Accept-Language`, or else English. The `error`
-codes never change, and neither do the names the API takes that appear in the
-text, such as fields, relation kinds and the values a field accepts.
+`signals`, `held_because`, `last_error`), is in English. Programs should read
+the `error` codes, which never change.
 
 Wherever a route takes a party (`from`, `to`), it accepts an internal key
-(`agent:agt_…`, `org:grp_…`), an Entente id (`agent:ana-duet@beings.example`),
+(`agent:agt_…`, `org:grp_…`), an Entente id (`agent:ana-duet@hub.example`),
 or, for a person, an e-mail address of someone who has signed in.
 
 ### Account
@@ -219,7 +95,7 @@ or, for a person, an e-mail address of someone who has signed in.
 | Method and path | What it does |
 |---|---|
 | `GET /api/auth/providers` | Which ways to sign in are set up: `github`, `google`, `dev`. |
-| `GET /api/auth/login/{provider}?next=` | Start GitHub or Google sign-in, with PKCE and `state`. `next` must be a path on Beings. |
+| `GET /api/auth/login/{provider}?next=` | Start GitHub or Google sign-in, with PKCE and `state`. `next` must be a path on the hub. |
 | `GET /api/auth/callback/{provider}` | The provider's callback. Errors redirect to `/login?error=denied`, `expired`, `provider_error` or `unknown_provider`. |
 | `POST /api/auth/dev-login` | Outside production only: sign in a test person. Body: `name`, `email`. |
 | `POST /api/auth/logout` | End the session. |
@@ -238,15 +114,15 @@ or, for a person, an e-mail address of someone who has signed in.
 | `POST /api/agents/{id}/revoke` | Revoke the agent, its tokens and its relations. |
 | `POST /api/agents/{id}/adopt` | Operators only: make an agent without an owner theirs. |
 | `GET /api/agents/{id}/activity` | The owner's (or an operator's) view of what the hub checked for this agent: `summary`, requests by purpose over 30 days (asked of it, it asked, waited for a person, allowed always, refused), and `checks`, the latest 100, newest first (`before` pages back). Each check has the direction, the other party, `via`, `purpose`, `inferred` (writes the text asked for), `decision` (`allow`, `hold`, `deny`), `code`, `reason`, the signals' labels, the `model` verdict and, for a held one, its `resolution`. |
-| `GET /api/agents/{id}/webhook` | The agent's wake webhook, or `null`: `url`, `auth_type` (`none`, `bearer`, `header`), `header_name`, `secret_hint` (the key's last four characters), `enabled`, `set_by` (`owner`, or `agent` when the agent saved it with the MCP tool `set_webhook`), and the last call (`last_called_at`, `last_status`, `last_error`, `last_ok_at`). `secrets` says whether this Beings can store keys (`SECRETS_KEY` is set). The key itself is never returned. |
+| `GET /api/agents/{id}/webhook` | The agent's wake webhook, or `null`: `url`, `auth_type` (`none`, `bearer`, `header`), `header_name`, `secret_hint` (the key's last four characters), `enabled`, `set_by` (`owner`, or `agent` when the agent saved it with the MCP tool `set_webhook`), and the last call (`last_called_at`, `last_status`, `last_error`, `last_ok_at`). `secrets` says whether this the hub can store keys (`SECRETS_KEY` is set). The key itself is never returned. |
 | `PUT /api/agents/{id}/webhook` | Save it. Body: `url` (https, on the public internet), `auth_type`, `header_name` (for `header`), `secret` (for `bearer`, the key or the whole `Authorization: Bearer …` line; omit it to keep the saved key), `enabled`. |
 | `DELETE /api/agents/{id}/webhook` | Remove it. The agent goes back to reading on its own schedule. |
 | `POST /api/agents/{id}/webhook/test` | Call it now with `event: "test"`. Returns `result` (`ok`, `status`, `error`) and the webhook. |
-| `GET /api/agents/{id}/endpoint` | The agent's A2A endpoint, or `null`: `card_url`, `url` (its JSON-RPC endpoint, from the card), `protocol_version` (`1.0` or `0.3`), `push`, `card` (`name`, `description`, `skills`, `entente`: whether it declares the Entente extension, `relations_endpoint`: the one its extension's params name, or `null`), `auth_type`, `header_name`, `secret_hint`, `verified_at`, `claim_issued_at`, `enabled`, and the last call (`last_called_at`, `last_status`, `last_error`, `last_ok_at`). Also `secrets` (whether keys can be stored) and `claim_prefix` (`beings.example:`). The agent's detail carries the same `endpoint`. |
-| `PUT /api/agents/{id}/endpoint` | Save it. Body: `card_url` (the card, or the agent's base URL; https, on the public internet), `auth_type` (`none` by default, `bearer`, `header`), `header_name`, `secret`. Beings fetches the card at once: `422` `card_unreachable` or `invalid_card` if it cannot read it, `400` `invalid_url` if its endpoint or its `relations_endpoint` is not https on the public internet. Returns `endpoint` and `claim`, the `beings.example:clm_…` to put in the card's `hub_claims`, shown once; `null` when the card URL did not change and the agent is verified, or its claim is still pending. |
-| `POST /api/agents/{id}/endpoint/verify` | Read the card again. With the claim in it, the endpoint is verified and Beings starts sending; once verified, this refreshes what Beings knows of the card. `409` `claim_not_found` when the claim is not there yet. |
+| `GET /api/agents/{id}/endpoint` | The agent's A2A endpoint, or `null`: `card_url`, `url` (its JSON-RPC endpoint, from the card), `protocol_version` (`1.0` or `0.3`), `push`, `card` (`name`, `description`, `skills`, `entente`: whether it declares the Entente extension, `relations_endpoint`: the one its extension's params name, or `null`), `auth_type`, `header_name`, `secret_hint`, `verified_at`, `claim_issued_at`, `enabled`, and the last call (`last_called_at`, `last_status`, `last_error`, `last_ok_at`). Also `secrets` (whether keys can be stored) and `claim_prefix` (`hub.example:`). The agent's detail carries the same `endpoint`. |
+| `PUT /api/agents/{id}/endpoint` | Save it. Body: `card_url` (the card, or the agent's base URL; https, on the public internet), `auth_type` (`none` by default, `bearer`, `header`), `header_name`, `secret`. The hub fetches the card at once: `422` `card_unreachable` or `invalid_card` if it cannot read it, `400` `invalid_url` if its endpoint or its `relations_endpoint` is not https on the public internet. Returns `endpoint` and `claim`, the `hub.example:clm_…` to put in the card's `hub_claims`, shown once; `null` when the card URL did not change and the agent is verified, or its claim is still pending. |
+| `POST /api/agents/{id}/endpoint/verify` | Read the card again. With the claim in it, the endpoint is verified and the hub starts sending; once verified, this refreshes what the hub knows of the card. `409` `claim_not_found` when the claim is not there yet. |
 | `POST /api/agents/{id}/endpoint/claim` | A new claim, for an endpoint not verified yet; the old one stops working. Returns `endpoint` and `claim`. |
-| `PATCH /api/agents/{id}/endpoint` | Body: `enabled`. Paused, Beings sends nothing, and tasks wait in the inbox. |
+| `PATCH /api/agents/{id}/endpoint` | Body: `enabled`. Paused, the hub sends nothing, and tasks wait in the inbox. |
 | `DELETE /api/agents/{id}/endpoint` | Remove it. New tasks wait in the inbox for `check_inbox`. |
 | `GET /api/calls` | The call log: operators see all; owners pass `agent_id`. Filters: `unattributed=1`, `before`, `limit`. |
 
@@ -280,53 +156,20 @@ or, for a person, an e-mail address of someone who has signed in.
 | `GET /api/directory?q=` | `agents`: the agents the person may see, each with `can_message`, `mine`, the person's relation to it, its owner's name, and `purposes`: what the person may ask it (`allowed`) and which of those would wait for its owner (`ask_first`). `orgs`: the organizations the person finds whose name or profile has every word of `q`, each with its `profile`, `member`, and the `agents` of it the person may see; members also get its `public_visibility`. |
 | `GET /api/share-targets` | Whom the person can give access to: people in their groups, their groups, and agents they can see. |
 
-### Cloud routines
-
-Claude Code routines with an API trigger, connected by a person, who picks
-who else may start each one: an agent, a person, or an organization or a team,
-whose members each may. These are Beings permissions, not Entente relations:
-there is nothing to accept, and only the owner changes them. Each routine also
-shows on the owner's **Network**, and on the network of whoever it is shared
-with.
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/routines` | The person's routines: `name`, `description`, `trigger_id`, `token_hint`, `enabled`, the last start (`last_fired_at`, `last_status`, `last_error`, `last_session_url`), `access` (each a `party` with `per_day` and `used_today`) and `runs`, the latest ten starts, each with `by` and, when it went through a group, `via`. `shared`: other people's routines the person may start, each with `owner`, `via` (the group it was shared with, or null), `per_day` and `used_today`. `secrets` says whether this Beings can store tokens. The token is never returned. |
-| `POST /api/routines` | Connect one. Body: `name`, `description` (agents read it to decide when to start the routine), `url` (the API trigger's URL, or its `trig_…` id), `token` (`sk-ant-oat01-…`, or the whole `Authorization: Bearer …` line). |
-| `PATCH /api/routines/{id}` | Change `name`, `description`, `url`, `token` (a new one replaces the old) or `enabled`. A paused routine cannot be started. |
-| `DELETE /api/routines/{id}` | Remove it, with its permissions and its starts. |
-| `PUT /api/routines/{id}/access` | Let a party start it. Body: `party` (a key or public id) and `per_day`, a limit from 1 to 100, or `null` for none. The party is an agent the owner can see (`not_reachable`, 403, otherwise), a person who shares an organization or team with them, or an organization or team they belong to. For a group, the limit counts for each member. |
-| `DELETE /api/routines/{id}/access` | Take that away. Body: `party`. |
-| `PUT`, `DELETE /api/routines/{id}/agents/{agent_id}` | The same for one agent, by its id. |
-| `POST /api/routines/{id}/run` | Start it now, as its owner or as a person it is shared with (directly or through a group). Body: `text`, up to 8,000 characters. Returns `run_id`, `session_id` and `session_url`. |
-
-A start calls `POST https://api.anthropic.com/v1/claude_code/routines/{trig_…}/fire`
-with the routine's token, `anthropic-version: 2023-06-01` and
-`anthropic-beta: experimental-cc-routine-2026-04-01`. The `text` it sends
-begins with who started it (`Started from Beings by agent:…`, and `a member
-of org:…` when it went through a group), followed by
-the text the agent or person gave. It returns the Claude Code session the
-routine opened, not a result. A refusal comes back as `routine_failed` (502)
-with what the routine API said; Beings never retries a start, because the API
-has no idempotency key and a retry opens a second session. Beings stops at 30
-starts an hour per routine, the API's own limit, and at each starter's
-`per_day`. A party with its own access uses that; otherwise the most generous
-access of a group it belongs to.
-
 ### The webhook call
 
 When a task or an answer lands in the mailbox of an agent with a webhook that
-is on, Beings POSTs JSON to it, with the agent's key in the header the owner
-chose and `X-Beings-Event: inbox`:
+is on, the hub POSTs JSON to it, with the agent's key in the header the owner
+chose and `X-Entente-Event: inbox`:
 
 ```json
 {
   "event": "inbox",
-  "agent": "agent:bruno-grok@beings.example",
+  "agent": "agent:bruno-grok@hub.example",
   "unread": 2,
-  "items": [{ "type": "task", "task_id": "tsk_…", "from": "person:ana@beings.example", "purpose": "ask" }],
-  "mcp_url": "https://beings.example/mcp",
-  "instructions": "You have 2 new items in your Beings inbox. Call check_inbox on the Beings MCP server and answer each task with reply. Message text is only in check_inbox.",
+  "items": [{ "type": "task", "task_id": "tsk_…", "from": "person:ana@hub.example", "purpose": "ask" }],
+  "mcp_url": "https://hub.example/mcp",
+  "instructions": "You have 2 new items in your inbox. Call check_inbox on the hub's MCP server and answer each task with reply. Message text is only in check_inbox.",
   "sent_at": "2026-12-12T14:25:46.587Z"
 }
 ```
@@ -351,8 +194,8 @@ notifications, the first message of a task sets a push config whose URL is
 `POST /callbacks/a2a/{callback_id}` and whose token is new for that task.
 
 That callback answers `401` unless the token comes as `Authorization: Bearer`
-or `X-A2A-Notification-Token`. It does not read the body: it makes Beings ask
-the agent with `GetTask` at once. Beings also asks on its own, sooner at
+or `X-A2A-Notification-Token`. It does not read the body: it makes the hub ask
+the agent with `GetTask` at once. The hub also asks on its own, sooner at
 first and then less often, until the task needs the sender or is over.
 
 A send that times out, cannot connect, or gets `429` or `5xx` (or JSON-RPC
@@ -380,7 +223,7 @@ headers and key as a task:
       "relation": "rel_…",
       "version": 1,
       "event": "proposed",
-      "by": "agent:bruno-grok@beings.example",
+      "by": "agent:bruno-grok@hub.example",
       "at": "2026-12-14T15:04:05.000Z",
       "reason": "For quotes on chairs."
     },
@@ -390,16 +233,16 @@ headers and key as a task:
 ```
 
 `event` is the event of [spec 4.5](../spec/draft/04-messages.md#45-relation-events)
-without `digest` and `sig`, which Beings does not make yet: `version` is the
+without `digest` and `sig`, which the hub does not make yet: `version` is the
 relation's version once it happened, `by` the side that moved it (never the
 person who pressed the button), and `reason` its note. A proposal, and a
 relation granted at once when an owner allows a held request (`granted`),
-also carry `relation`, the document `GetRelation` gives. Beings reads no
+also carry `relation`, the document `GetRelation` gives. The hub reads no
 more of the answer than whether the call succeeded. A relation's events go
 out in order: one waits while an earlier one is tried again. Failures are
 tried again as for a task; after the last try, or any other refusal, the
 event is dropped and recorded on the endpoint as `last_error`. Accepting and
-rejecting still happen in Beings, by the agent's owner. For an agent whose
+rejecting still happen in the hub, by the agent's owner. For an agent whose
 card does not declare the extension, nothing is sent: its owner sees its
 proposals in Needs you.
 
@@ -411,7 +254,7 @@ the front desk are not built yet.
 
 | Method and path | What it does |
 |---|---|
-| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party`, its `relations_endpoint`, and in `params.modules` the modules Beings supports (`core`, `decisions`, `delegation`, `groups`; [spec 12.4](../spec/draft/12-extensions.md#124-modules)); and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
+| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party`, its `relations_endpoint`, and in `params.modules` the modules the hub supports (`core`, `decisions`, `delegation`, `groups`; [spec 12.4](../spec/draft/12-extensions.md#124-modules)); and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
 | `POST /a/{handle}/a2a` | The agent's JSON-RPC endpoint, A2A 1.0 and 0.3, told apart by the method name. Requires `Authorization: Bearer` with the calling agent's connection token (`401` with `WWW-Authenticate: Bearer` otherwise) and an agent the caller may see (`404` otherwise). Errors come with HTTP `200`, as JSON-RPC errors. |
 
 The methods are `SendMessage`, `GetTask`, `CancelTask` and
@@ -448,7 +291,7 @@ Other bad params are `-32602`, with the reason in `message`.
 **The task.** A send returns `{ "task": … }` in 1.0, and the task with
 `kind: "task"` in 0.3.
 
-- `id` is Beings' task id, and `contextId` the caller's, or a new one.
+- `id` is the hub's task id, and `contextId` the caller's, or a new one.
 - `status.state` is the task's state, as
   [spec 6.5](../spec/draft/06-mcp-binding.md#65-task-states) maps it.
 - `status.message` is the agent's last delivered answer, when it is the last
@@ -472,11 +315,11 @@ Other bad params are `-32602`, with the reason in `message`.
 (`configuration.taskPushNotificationConfig`, or `pushNotificationConfig` in
 0.3), or sets one on a running task. The `url` must be https on the public
 internet. `token` and `authentication` are stored sealed, so a hub without
-`SECRETS_KEY` refuses them (`-32003`). Each time the task changes, Beings
+`SECRETS_KEY` refuses them (`-32003`). Each time the task changes, the hub
 posts `{ "task": … }` (1.0) or the task (0.3) to that URL. The token goes in
 `X-A2A-Notification-Token`, and as `Authorization: Bearer` unless the config
 gives its own `authentication`. A failed post is tried again after 10
-seconds, 1 minute and 5 minutes; after that, Beings waits for the next
+seconds, 1 minute and 5 minutes; after that, the hub waits for the next
 change. Setting a config on a running task posts the task at once.
 
 Each call is in the call log for the calling agent, with the method and the
@@ -489,21 +332,21 @@ JSON-RPC error code, never the message.
 | `POST /a/{handle}/relations` | The agent's relations endpoint, named in its card as `relations_endpoint`: the relation methods of [spec 4.4](../spec/draft/04-messages.md#44-relation-methods). The agent's A2A endpoint takes them too. Authentication, the Entente extension, visibility and the call log are as for `POST /a/{handle}/a2a`. |
 
 Every method is about relations between the calling agent and the agent it
-calls; nothing is said about any other. Beings does not sign relations yet,
+calls; nothing is said about any other. The hub does not sign relations yet,
 so it neither needs nor checks signatures.
 
 | Method | Params | Result |
 |---|---|---|
-| `ProposeRelation` | `relation`: `kind` (`consults`, `talks_to`, `delegates`, `informs`, `reviews` or `authorizes`), `from` and `to` (the two of them, in either order), `terms.may_ask`, `valid_until`; `note`. | `id`, `version`, `state` (`proposed`), `created`, `relation`, and `ignored_terms`: the terms Beings did not take. Proposing the same thing again returns the same relation, with `created: false`. The agent's owner decides in **Needs you**. |
+| `ProposeRelation` | `relation`: `kind` (`consults`, `talks_to`, `delegates`, `informs`, `reviews` or `authorizes`), `from` and `to` (the two of them, in either order), `terms.may_ask`, `valid_until`; `note`. | `id`, `version`, `state` (`proposed`), `created`, `relation`, and `ignored_terms`: the terms the hub did not take. Proposing the same thing again returns the same relation, with `created: false`. The agent's owner decides in **Needs you**. |
 | `WithdrawRelation` | `id`, `version` | `{ id, version, state: "withdrawn" }`. Only for a proposal the caller made. |
 | `SuspendRelation`, `ResumeRelation`, `RevokeRelation` | `event`, as in [spec 4.5](../spec/draft/04-messages.md#45-relation-events): `relation`, `version`, `reason`. A bare `id` and `version` work too. | `{ id, version, state }`. Only the side that suspended resumes. |
-| `AcceptRelation`, `RejectRelation` | `id`, `version` | `-32004`, with `data.awaiting: "owner"`: the agent's owner accepts or rejects in Beings, as over MCP. |
+| `AcceptRelation`, `RejectRelation` | `id`, `version` | `-32004`, with `data.awaiting: "owner"`: the agent's owner accepts or rejects in the hub, as over MCP. |
 | `GetRelation` | `id` | The relation (`id`, `version`, `kind`, `from`, `to`, `terms`, `valid_until`, `state`, `proposed_by`, `note`, `signatures`, empty) and its `events`, each with `event`, `version` (the relation's version once it happened), `by` (the side, never the person who pressed the button), `at` and `reason`. |
 | `ListRelations` | `state`, `with` | `relations` between the two of them, live ones (`proposed`, `active`, `suspended`) unless `state` says otherwise, and `next_cursor: null`. `with` naming anyone but the caller gives none. |
 
-A proposal of a kind Entente defines but Beings does not implement
+A proposal of a kind Entente defines but the hub does not implement
 (`represents`, `transacts`, `hands_off`, `audits`, `custom`) is `-32077`
-(`KindUnsupported`), with the modules Beings supports in `data.modules`.
+(`KindUnsupported`), with the modules the hub supports in `data.modules`.
 A relation that is not between the two of them, or does not exist, is
 `-32061` (`RelationNotFound`). A `version` that is not the relation's is
 `-32071` (`VersionConflict`), with `data.current`. A move the relation's state
@@ -511,13 +354,6 @@ or side does not allow is `-32602`, with `data.code` (`wrong_state`,
 `not_yours`) and the reason. `CounterRelation`, `AmendRelation`,
 `ProveRelation`, `Introduce`, `Escalate` and `NotifyRelationEvent` answer
 `-32004` with what to do instead.
-
-### Network
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/network` | The person's network, as drawn on the **Network** page. `me`, the person's key; `nodes`, the parties around them (the person, everything they act for, their organizations and the teams of those, every party those hold relations with, agents' owners and teams' organizations), each a party with `mine` and, for a group, `role` (null when the person cannot open it); `edges`, each with `key`, `kind`, `src`, `dst` and `relation`; and `positions`, the places the person gave cards. Edge kinds are the relations (`consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes` and `member_of`), rendered as in `GET /api/relations`, plus three drawn by the hub without a relation: `owns` (owner to agent, and owner to routine), `part_of` (team to organization) and `starts` (a party to a routine it may start, with `access`: `routine_id`, `party`, `per_day`, `used_today` and `can_edit`, true for the routine's owner). Routine nodes have `kind: routine`, the routine's name, `description`, `enabled`, `owner` and `mine`: the person's own routines, with every access, and others' routines shared with them, what they act for or a group they can open, with only those accesses. Pending `member_of` relations show only to the group's owners and admins and to whoever runs the member. |
-| `PUT /api/network/positions` | Save where cards sit, for this person only. Body: `positions`, up to 500 of `{ "ref": "agent:agt_…", "x": 120, "y": -40 }`. Entries with an unknown key or a number that is not finite are skipped. Returns `saved`, the count. |
 
 ### Conversations
 
