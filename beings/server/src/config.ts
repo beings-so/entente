@@ -31,12 +31,6 @@ export interface Config {
   /** E-mail addresses of operators, who see every call and adopt agents without an owner. */
   operatorEmails: string[];
   /**
-   * Reading message content with Jev, TypeSafe's judgment model (spec 08,
-   * 8.2). On when TYPESAFE_API_KEY is set; SCREEN_MODEL picks the model, and
-   * SCREEN_MODEL=off turns it off. Without a model, the screener's default is used.
-   */
-  screen?: { model?: string; timeoutMs?: number };
-  /**
    * How many messages an agent sends under each new relation before its own
    * person stops reviewing them, unless the person set another number for
    * that agent. TRUST_REVIEW, 3 by default; 0 turns it off.
@@ -47,13 +41,6 @@ export interface Config {
    * Outside production a fixed development key stands in.
    */
   secretsKey?: string;
-}
-
-function screenConfig(env: NodeJS.ProcessEnv): Config['screen'] {
-  const model = env.SCREEN_MODEL?.trim();
-  if (model === 'off' || (!model && !env.TYPESAFE_API_KEY)) return undefined;
-  const timeoutMs = Number(env.SCREEN_TIMEOUT_MS);
-  return { model: model || undefined, timeoutMs: timeoutMs > 0 ? timeoutMs : undefined };
 }
 
 export const MAX_TRUST_REVIEW = 20;
@@ -96,7 +83,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
-    screen: screenConfig(env),
     trustReview: trustReview(env.TRUST_REVIEW),
     secretsKey: env.SECRETS_KEY || (production ? undefined : 'beings-development-only'),
   };

@@ -71,7 +71,7 @@ function sentencesIn(file: string, anchors: RegExp): string[] {
 
 const SRC = path.resolve(import.meta.dirname, '../src');
 const ANCHORS = /\b(?:new RelationError|fail|invalid|termsError|errorPage|say)\(|\b(?:message|reason|error):\s|\b(?:const )?(?:reason|error) =\s/g;
-/** Files whose words reach people. mcp.ts and jev-screen.ts write only for agents and models. */
+/** Files whose words reach people. mcp.ts writes only for agents. */
 const FILES = ['a2a.ts', 'api.ts', 'auth.ts', 'credentials.ts', 'groups.ts', 'messages.ts', 'net.ts', 'oauth.ts', 'purposes.ts', 'relations.ts', 'webhooks.ts'].map((f) => path.join(SRC, f));
 /** The Entente SDK's own refusals of relation terms, which the app API passes on. */
 const SDK_RULES = path.resolve(import.meta.dirname, '../../../protocol/sdk/typescript/src/rules.ts');
