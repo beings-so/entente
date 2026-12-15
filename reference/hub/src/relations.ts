@@ -22,7 +22,7 @@ import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
 import type { Module } from '@entente/sdk';
 
 /**
- * Entente relations (spec 02), as Beings keeps them.
+ * Entente relations (spec 02), as the hub keeps them.
  *
  * - `consults`: `from` may ask `to`. `talks_to`: both may ask each other.
  * - `member_of`: a person or an agent belongs to an organization or a team,
@@ -36,7 +36,7 @@ import type { Module } from '@entente/sdk';
 export { PROPOSABLE_KINDS };
 export type ProposableKind = (typeof PROPOSABLE_KINDS)[number];
 /**
- * The modules of Entente Beings supports as a whole (spec 12, 12.4). Not
+ * The modules of Entente the hub supports as a whole (spec 12, 12.4). Not
  * representation, rooms, commerce, handoff, audit, custom or profiles yet.
  */
 export const MODULES = ['core', 'decisions', 'delegation', 'groups'] as const satisfies readonly Module[];
@@ -94,7 +94,7 @@ export interface Relation {
   to_trusted_at: Date | null;
 }
 
-/** One transition of a relation (spec 04, 4.5), as Beings records it. */
+/** One transition of a relation (spec 04, 4.5), as the hub records it. */
 export interface RelationEvent {
   seq: string;
   relation_id: string;
@@ -105,7 +105,7 @@ export interface RelationEvent {
   actor: string;
   note: string | null;
   at: Date;
-  /** The relation's version once it happened; null for events from before Beings kept it. */
+  /** The relation's version once it happened; null for events from before the hub kept it. */
   version: number | null;
 }
 
@@ -261,7 +261,7 @@ export class Relations {
         throw new RelationError('invalid_parties', 'A relation between two groups is not defined in Entente 0.1.');
       }
       // Decisions and delegated work come from agents: a person decides in Needs you, and only agents get tasks.
-      // Checked before groups: the spec lets an organization authorize (2.10), Beings does not yet.
+      // Checked before groups: the spec lets an organization authorize (2.10), the hub does not yet.
       if ((kind === 'authorizes' || kind === 'reviews') && (a.kind !== 'agent' || b.kind !== 'agent')) {
         throw new RelationError('invalid_parties', `${kind} is between two agents. A person already decides on their agents' requests in Needs you.`);
       }
@@ -270,7 +270,7 @@ export class Relations {
       }
       if (kind === 'delegates' && b.kind !== 'agent') throw new RelationError('invalid_parties', 'delegates hands tasks to an agent.');
     } else {
-      throw new RelationError('invalid_kind', `Beings supports ${PROPOSABLE_KINDS.join(', ')} for now.`);
+      throw new RelationError('invalid_kind', `The hub supports ${PROPOSABLE_KINDS.join(', ')} for now.`);
     }
 
     const proposer = input.side === 'from' ? from : to;
@@ -384,7 +384,7 @@ export class Relations {
       case 'reject':
         if (r.state !== 'proposed') throw new RelationError('wrong_state', `The relation is ${r.state}, not proposed.`, 409);
         if (!(await this.controls(actor, other))) throw new RelationError('not_yours', 'Only the side being asked can answer.', 403);
-        if (actor.type === 'agent') throw new RelationError('pending_owner', 'Your owner decides on proposals in Beings.', 202);
+        if (actor.type === 'agent') throw new RelationError('pending_owner', 'Your owner decides on proposals in the hub.', 202);
         next = action === 'accept' ? 'active' : 'rejected';
         break;
       case 'withdraw':

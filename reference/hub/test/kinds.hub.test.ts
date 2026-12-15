@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * The kinds beyond consults and talks_to, through a whole hub (spec 02 2.2,
@@ -10,7 +10,7 @@ import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent,
  * it (reviews), keeps it posted (informs) and delegates to it (delegates).
  * Grok then writes to Carla's Muse on Duet's behalf.
  */
-let beings: Awaited<ReturnType<typeof startBeings>>;
+let hub: Awaited<ReturnType<typeof startHub>>;
 let base: string;
 let ana: Session, bruno: Session, carla: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent, carlaMuse: CreatedAgent;
@@ -29,8 +29,8 @@ async function relate(from: Client, to: CreatedAgent, kind: string, accepter: Se
 }
 
 beforeAll(async () => {
-  beings = await startBeings();
-  base = beings.base;
+  hub = await startHub();
+  base = hub.base;
   ana = await signInAs(base, 'Ana', 'ana@example.test');
   bruno = await signInAs(base, 'Bruno', 'bruno@example.test');
   carla = await signInAs(base, 'Carla', 'carla@example.test');
@@ -47,7 +47,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok, muse].map((c) => c?.close()));
-  await beings.close();
+  await hub.close();
 });
 
 describe('authorizes', () => {
@@ -203,7 +203,7 @@ describe('who may hold the decision kinds', () => {
     expect(refused.error).toBe('invalid_parties');
   });
 
-  it('refuses an organization that authorizes as a Beings limit, not as a group rule', async () => {
+  it('refuses an organization that authorizes as a limit of this hub, not as a group rule', async () => {
     const { group } = await ana.call('/api/orgs', { name: 'Deciding Org' }, { status: 201 });
     const refused = await ana.call('/api/relations', { from: group.key, to: anaDuet.agent.key, kind: 'authorizes' }, { status: 400 });
     expect(refused.error).toBe('invalid_parties');

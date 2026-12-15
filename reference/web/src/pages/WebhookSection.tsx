@@ -14,7 +14,7 @@ const AUTH_TYPES: WebhookAuth[] = ['bearer', 'header', 'none'];
 
 /**
  * The agent's wake webhook. Agents that can be started from outside, like Grok
- * Bot's webhook routines, give a URL and a key; Beings calls it when a task or
+ * Bot's webhook routines, give a URL and a key; the hub calls it when a task or
  * an answer lands in the inbox, and the agent reads it with check_inbox.
  */
 export function WebhookSection({ agentId, webhook, canEdit, onChange }: { agentId: string; webhook: Webhook | null; canEdit: boolean; onChange: () => void }) {

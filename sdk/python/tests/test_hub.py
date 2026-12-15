@@ -1,4 +1,4 @@
-"""The client against a whole hub: a throwaway Beings hub, or the hub in ENTENTE_FIXTURES.
+"""The client against a whole hub: a throwaway reference hub, or the hub in ENTENTE_FIXTURES.
 
 The fixtures give agents a, b, c and d: a talks_to b (may_ask ["*"]),
 b authorizes a, c informs a, and d is private.

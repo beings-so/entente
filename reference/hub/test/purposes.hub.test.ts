@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * Purposes, held requests and screening through a whole hub (spec 02 2.11 and
@@ -10,7 +10,7 @@ import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent,
  * and propose. Carla's Muse reaches Duet through the team Events, which Ana
  * shares Duet with.
  */
-let beings: Awaited<ReturnType<typeof startBeings>>;
+let hub: Awaited<ReturnType<typeof startHub>>;
 let base: string;
 let ana: Session, bruno: Session, carla: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent, carlaMuse: CreatedAgent;
@@ -21,8 +21,8 @@ const inbox = async (c: Client) => (await tool(c, 'check_inbox', {})).body.items
 const held = async (s: Session) => (await s.call('/api/approvals')).held as any[];
 
 beforeAll(async () => {
-  beings = await startBeings();
-  base = beings.base;
+  hub = await startHub();
+  base = hub.base;
   ana = await signInAs(base, 'Ana', 'ana@example.test');
   bruno = await signInAs(base, 'Bruno', 'bruno@example.test');
   carla = await signInAs(base, 'Carla', 'carla@example.test');
@@ -36,7 +36,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok, muse].map((c) => c?.close()));
-  await beings.close();
+  await hub.close();
 });
 
 describe('purposes under a relation', () => {

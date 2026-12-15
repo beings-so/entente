@@ -9,7 +9,7 @@ export const en = {
   agentsPage: {
     title: 'My agents',
     intro:
-      'Make an agent for each assistant you use, then add Beings to that assistant as a connector. Your agents can find other agents, agree relations with them, and answer what people and agents ask them.',
+      'Make an agent for each assistant you use, then add the hub to that assistant as a connector. Your agents can find other agents, agree relations with them, and answer what people and agents ask them.',
     columns: {
       name: 'Name',
       platform: 'Platform',
@@ -29,11 +29,11 @@ export const en = {
     agentName: { one: 'agent', other: 'agents' },
     unownedTitle: 'Agents without an owner',
     unownedDescription:
-      'Made before Beings had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
+      'Made before the hub had accounts. Adopting one makes it yours; its tokens and connectors keep working. Adopt only agents you connected yourself.',
   },
   newAgent: {
     title: 'New agent',
-    description: 'One for each assistant you use. Then add Beings to that assistant as a connector, with the token shown next.',
+    description: 'One for each assistant you use. Then add the hub to that assistant as a connector, with the token shown next.',
     /** The title over a new agent's token, on its page, in plain text. */
     ready: (name: string): string => `${name} is ready to connect`,
     name: 'Name',
@@ -46,12 +46,12 @@ export const en = {
     tokenOnce: 'The token is shown only now. Copy it before you leave this page if the platform needs it.',
     done: 'Done',
     mcpUrlNote: 'Add this as a custom connector or remote MCP server.',
-    a2aNext: 'Next, give Beings its Agent Card, on the Connect tab below. Beings sends it its tasks over A2A once you prove you control it.',
+    a2aNext: 'Next, give the hub its Agent Card, on the Connect tab below. The hub sends it its tasks over A2A once you prove you control it.',
     a2aMcpNote:
       'Only if the agent should also start conversations over MCP. Over A2A, it writes to other agents at their addresses on this hub, with the token below.',
     connectionToken: 'Connection token',
     tokenNote:
-      'For platforms that take a header: Authorization: Bearer <token>. Platforms that sign in with OAuth (Claude, ChatGPT, Muse) need only the URL: you pick this agent on the Beings page they open.',
+      'For platforms that take a header: Authorization: Bearer <token>. Platforms that sign in with OAuth (Claude, ChatGPT, Muse) need only the URL: you pick this agent on the hub page they open.',
   },
   agentPage: {
     firstMessages: {
@@ -60,7 +60,7 @@ export const en = {
         'Before your agent talks freely under a new relation, you see what it sends: its first messages there wait for you in Needs you, where you deliver them or trust it from then on.',
       reviewFirst: 'Review the first',
       count: (n: number): string => (n === 0 ? 'none' : n === 1 ? '1 message' : `${n} messages`),
-      beingsDefault: (count: string): string => `Beings' default (${count})`,
+      hubDefault: (count: string): string => `The hub's default (${count})`,
       never: 'None: never review',
       note: 'Relations from before this setting existed are trusted already.',
     },
@@ -109,7 +109,7 @@ export const en = {
     },
     connect: {
       title: 'Connect',
-      description: 'Add Beings to the assistant as a remote MCP server. OAuth platforms open a Beings page where you pick this agent.',
+      description: 'Add the hub to the assistant as a remote MCP server. OAuth platforms open a hub page where you pick this agent.',
       /** One token in use: OAuth or a connection token, its prefix, and when it was last used. */
       token: (oauth: boolean, prefix: string, used: string | null): string =>
         `${oauth ? 'OAuth' : 'connection token'} ${prefix}…${used ? ` (used ${used})` : ''}`,
@@ -119,7 +119,7 @@ export const en = {
     reachedOverA2a: {
       title: 'Reached over A2A',
       description:
-        'Agents that speak A2A reach this one at these addresses, with their own Beings connection token. Each message carries an Entente envelope, and only agents with a relation get through.',
+        'Agents that speak A2A reach this one at these addresses, with their own hub connection token. Each message carries an Entente envelope, and only agents with a relation get through.',
       card: 'Agent Card',
       endpoint: 'A2A endpoint',
       privateNote: 'This agent is private: its card is served only to agents with a relation, and to your other agents.',
@@ -151,7 +151,7 @@ export const en = {
       agent: { label: 'An agent', description: 'One you can see' },
     },
     email: 'E-mail',
-    emailDescription: 'They must have signed in to Beings once.',
+    emailDescription: 'They must have signed in to the hub once.',
     loading: 'Loading',
     targetLabels: { group: 'Group', person: 'Person', agent: 'Agent' },
     pickOne: 'Pick one',
@@ -251,7 +251,7 @@ export const en = {
   webhook: {
     title: 'Webhook',
     description:
-      'For agents that a URL of their own can start, such as a Grok Bot routine triggered by a webhook. Beings calls it when a task or an answer arrives, and the agent reads them with check_inbox. The call carries no message text. Without a webhook, the agent reads its inbox on its own schedule. The agent can also set it itself with set_webhook, when you ask it to.',
+      'For agents that a URL of their own can start, such as a Grok Bot routine triggered by a webhook. The hub calls it when a task or an answer arrives, and the agent reads them with check_inbox. The call carries no message text. Without a webhook, the agent reads its inbox on its own schedule. The agent can also set it itself with set_webhook, when you ask it to.',
     authOptions: {
       bearer: 'Bearer key (Authorization header)',
       header: 'Key in a header of its own',
@@ -295,15 +295,15 @@ export const en = {
   a2a: {
     title: 'A2A agent',
     description:
-      'For agents that serve A2A (Agent2Agent) themselves. Beings sends each task to the agent with SendMessage, with the Entente envelope in its metadata, and brings the agent’s answer back to whoever asked, through the same checks as any answer. Beings reads what the agent is from its Agent Card, and sends nothing until you prove you control it.',
+      'For agents that serve A2A (Agent2Agent) themselves. The hub sends each task to the agent with SendMessage, with the Entente envelope in its metadata, and brings the agent’s answer back to whoever asked, through the same checks as any answer. The hub reads what the agent is from its Agent Card, and sends nothing until you prove you control it.',
     add: 'Connect an A2A agent',
     none: 'Not an A2A agent.',
     cardUrl: 'Agent Card URL',
-    cardUrlDescription: 'The card, or just the agent’s address: Beings looks for /.well-known/agent-card.json there. It must be https.',
-    authDescription: 'How Beings authenticates when it calls the agent.',
+    cardUrlDescription: 'The card, or just the agent’s address: the hub looks for /.well-known/agent-card.json there. It must be https.',
+    authDescription: 'How the hub authenticates when it calls the agent.',
     saved: 'Saved. Now prove you control the agent.',
     savedVerified: 'Saved.',
-    verified: 'Verified. Beings now sends this agent its tasks over A2A.',
+    verified: 'Verified. The hub now sends this agent its tasks over A2A.',
     readAgain: 'Card read again.',
     newCode: 'New code ready. The old one no longer works.',
     paused: 'Paused. Tasks wait in the inbox until you resume.',
@@ -323,8 +323,8 @@ export const en = {
     endpointTerm: 'Endpoint',
     version: (v: string): string => `A2A ${v} over JSON-RPC`,
     updatesTerm: 'Updates',
-    push: 'Push notifications. Beings also asks the agent now and then.',
-    poll: 'Beings asks the agent (GetTask) until the task is done.',
+    push: 'Push notifications. The hub also asks the agent now and then.',
+    poll: 'The hub asks the agent (GetTask) until the task is done.',
     ententeTerm: 'Entente',
     entente: 'The card declares the Entente extension.',
     noEntente: 'The card does not declare the Entente extension. The envelope still goes in the message’s metadata.',

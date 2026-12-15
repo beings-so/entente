@@ -4,19 +4,19 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Ajv } from 'ajv';
 import addFormats from 'ajv-formats';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startBeings, structured, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, structured, type CreatedAgent, type Session } from './helpers.js';
 
 /**
- * Beings against the Entente schema (schema/draft): every tool result
+ * The hub against the Entente schema (schema/draft): every tool result
  * of a whole scenario, success or refusal, must validate as the schema says
- * that tool answers. A failure here means Beings or the schema is wrong.
+ * that tool answers. A failure here means the hub or the schema is wrong.
  */
 const schema = JSON.parse(readFileSync(createRequire(import.meta.url).resolve('@entente/schema/draft/schema.json'), 'utf8'));
 const ajv = new Ajv({ strict: false, allErrors: true });
 addFormats.default(ajv);
 ajv.addSchema(schema, 'entente');
 
-let beings: Awaited<ReturnType<typeof startBeings>>;
+let hub: Awaited<ReturnType<typeof startHub>>;
 let ana: Session, bruno: Session, carla: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent, carlaMuse: CreatedAgent;
 let duet: Client, grok: Client, muse: Client;
@@ -44,27 +44,27 @@ async function relate(from: Client, to: CreatedAgent, kind: string, accepter: Se
 }
 
 beforeAll(async () => {
-  beings = await startBeings();
-  ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
-  bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
-  carla = await signInAs(beings.base, 'Carla', 'carla@example.test');
+  hub = await startHub();
+  ana = await signInAs(hub.base, 'Ana', 'ana@example.test');
+  bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
+  carla = await signInAs(hub.base, 'Carla', 'carla@example.test');
   anaDuet = await createAgent(ana, 'Ana Duet', 'duet');
   brunoGrok = await createAgent(bruno, 'Bruno Grok', 'grok');
   carlaMuse = await createAgent(carla, 'Carla Muse', 'muse');
   for (const [s, a] of [[ana, anaDuet], [bruno, brunoGrok], [carla, carlaMuse]] as const) {
     await s.call(`/api/agents/${a.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
   }
-  duet = await mcpClient(beings.base, anaDuet.connection_token);
-  grok = await mcpClient(beings.base, brunoGrok.connection_token);
-  muse = await mcpClient(beings.base, carlaMuse.connection_token, 'beings-test', anaDuet.mcp_url.replace(anaDuet.agent.id, carlaMuse.agent.id));
+  duet = await mcpClient(hub.base, anaDuet.connection_token);
+  grok = await mcpClient(hub.base, brunoGrok.connection_token);
+  muse = await mcpClient(hub.base, carlaMuse.connection_token, 'entente-test', anaDuet.mcp_url.replace(anaDuet.agent.id, carlaMuse.agent.id));
 });
 
 afterAll(async () => {
   await Promise.all([duet, grok, muse].map((c) => c?.close()));
-  await beings.close();
+  await hub.close();
 });
 
-describe('Beings answers as the Entente schema says', () => {
+describe('The hub answers as the Entente schema says', () => {
   it('whoami, find_agents and get_agent', async () => {
     const me = await call(duet, 'whoami');
     expect(me.body.entente).toBe('draft');
@@ -129,7 +129,7 @@ describe('Beings answers as the Entente schema says', () => {
     await call(duet, 'test_webhook');
   });
 
-  it('covered every tool and every mailbox item Beings sends', () => {
+  it('covered every tool and every mailbox item the hub sends', () => {
     for (const name of ['whoami', 'find_agents', 'get_agent', 'list_relations', 'propose_relation', 'update_relation', 'send_message', 'check_inbox', 'reply', 'get_task', 'cancel_task', 'get_webhook', 'remove_webhook']) {
       expect(seen, name).toContain(name);
     }

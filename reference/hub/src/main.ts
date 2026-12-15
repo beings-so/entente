@@ -8,7 +8,7 @@ const db = await openDb({ databaseUrl: config.databaseUrl, dataDir: config.dataD
 const { app, close } = createApp(config, db);
 
 const server = app.listen(config.port, () => {
-  console.log(`Beings on ${config.publicUrl.origin} (port ${config.port})`);
+  console.log(`Entente reference hub on ${config.publicUrl.origin} (port ${config.port})`);
   console.log(`MCP endpoint: ${config.mcpUrl.href}`);
   const providers = [config.github && 'GitHub', config.google && 'Google', config.devLogin && 'test persons'].filter(Boolean);
   console.log(`Sign-in: ${providers.join(', ') || 'none configured'}`);

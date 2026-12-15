@@ -1,5 +1,5 @@
 """A hub to test against: the fixtures in ENTENTE_FIXTURES, or a throwaway
-Beings started from this repository (pnpm --filter @entente/reference-hub
+reference hub started from this repository (pnpm --filter @entente/reference-hub
 conformance:hub). Tests that need it are skipped when neither is there."""
 
 import json

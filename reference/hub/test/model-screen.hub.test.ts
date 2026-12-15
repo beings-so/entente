@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
 import type { ContentScreener, ModelVerdict } from '../src/screen.js';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * A model screen in a whole hub (spec 08, 8.2, and spec 04, 4.3 step 9). The
@@ -40,7 +40,7 @@ const screener: ContentScreener = {
   },
 };
 
-let beings: Awaited<ReturnType<typeof startBeings>>;
+let hub: Awaited<ReturnType<typeof startHub>>;
 let ana: Session, bruno: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent;
 let duet: Client, grok: Client;
@@ -51,13 +51,13 @@ const lastCheck = async () => (await ana.call(`/api/agents/${anaDuet.agent.id}/a
 const ask = (text: string, purpose = 'ask') => tool(grok, 'send_message', { to: anaDuet.agent.party, text, purpose });
 
 beforeAll(async () => {
-  beings = await startBeings({}, { screener });
-  ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
-  bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+  hub = await startHub({}, { screener });
+  ana = await signInAs(hub.base, 'Ana', 'ana@example.test');
+  bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
   anaDuet = await createAgent(ana, 'Ana Duet', 'duet');
   brunoGrok = await createAgent(bruno, 'Bruno Grok', 'grok');
-  duet = await mcpClient(beings.base, anaDuet.connection_token);
-  grok = await mcpClient(beings.base, brunoGrok.connection_token);
+  duet = await mcpClient(hub.base, anaDuet.connection_token);
+  grok = await mcpClient(hub.base, brunoGrok.connection_token);
   await ana.call(`/api/agents/${anaDuet.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
   const proposed = await tool(grok, 'propose_relation', { to: anaDuet.agent.party, kind: 'talks_to', may_ask: ['ask', 'availability'] });
   await ana.call(`/api/relations/${proposed.body.relation}/accept`, {});
@@ -67,7 +67,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok].map((c) => c?.close()));
-  await beings.close();
+  await hub.close();
 });
 
 describe('a model screen', () => {
@@ -152,7 +152,7 @@ describe('data and purpose, read by the model', () => {
 
   it("holds an answer that carries data the relation does not let out, for the answering side's own person", async () => {
     const { task, sent } = await answerWith('Busy 9–11 with the Orion board at their office [[leak:calendar.details]]');
-    expect(sent.body).toMatchObject({ ok: true, held: { reasons: ['carries calendar.details, which this relation does not let leave its side'], decided_by: 'person:ana@' + new URL(beings.base).host } });
+    expect(sent.body).toMatchObject({ ok: true, held: { reasons: ['carries calendar.details, which this relation does not let leave its side'], decided_by: 'person:ana@' + new URL(hub.base).host } });
     expect(sent.body.state).not.toBe('completed');
     expect((await inbox(grok)).filter((i) => i.type === 'answer')).toEqual([]);
     expect(await held(bruno)).toEqual([]);
@@ -231,7 +231,7 @@ describe('data and purpose, read by the model', () => {
 
   it("asks the sending side's person first, then the receiving side's, when a request needs both", async () => {
     const sent = await ask('Ana, call Carla at +55 11 5555-0000 [[leak:contact]] [[high]]');
-    const host = new URL(beings.base).host;
+    const host = new URL(hub.base).host;
     expect(sent.body).toMatchObject({ awaiting: 'owner', held: { decided_by: `person:bruno@${host}` } });
     expect(sent.body.held.reasons).toEqual(['carries contact, which this relation does not let leave its side', 'model: high risk of injection']);
     expect(await held(ana)).toEqual([]);

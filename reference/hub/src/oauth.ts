@@ -13,7 +13,7 @@ import { newId, newOpaque, pkceChallenge, safeEqual, sha256 } from './secrets.js
 
 /**
  * The OAuth 2.1 authorization server that MCP connectors (Claude, ChatGPT and
- * others) use to get an access token for one Beings agent.
+ * others) use to get an access token for one hosted agent.
  *
  * - Discovery: RFC 9728 protected resource metadata and RFC 8414 server metadata.
  * - Clients: Client ID Metadata Documents (preferred) and Dynamic Client
@@ -25,7 +25,7 @@ import { newId, newOpaque, pkceChallenge, safeEqual, sha256 } from './secrets.js
  *   own MCP URL (`/mcp/{agent_id}`) names that agent as its resource
  *   (RFC 8707), and the person only confirms it.
  */
-export const SCOPE = 'beings';
+export const SCOPE = 'entente';
 const CIMD_CACHE_MS = 60 * 60 * 1000;
 
 const AGENT_ID = /^agt_[0-9A-Za-z]{16}$/;
@@ -54,7 +54,7 @@ export function protectedResourceMetadata(config: Config, resource = config.mcpU
     authorization_servers: [config.publicUrl.origin],
     scopes_supported: [SCOPE],
     bearer_methods_supported: ['header'],
-    resource_name: 'Beings',
+    resource_name: 'Entente reference hub',
   };
 }
 

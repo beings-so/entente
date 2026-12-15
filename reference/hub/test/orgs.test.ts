@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
  * The organization directory: an organization's public profile, who can find
@@ -10,7 +10,7 @@ import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent,
  * on the hub, and Back Office, which stays private. Bruno is an admin of the
  * organization. Dana is an outsider whose agent looks for a coffee supplier.
  */
-let beings: Awaited<ReturnType<typeof startBeings>>;
+let hub: Awaited<ReturnType<typeof startHub>>;
 let ana: Session, bruno: Session, dana: Session;
 let org: { id: string; key: string; party: string };
 let sales: CreatedAgent, backOffice: CreatedAgent, danaBot: CreatedAgent;
@@ -28,10 +28,10 @@ const PROFILE = {
 };
 
 beforeAll(async () => {
-  beings = await startBeings();
-  ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
-  bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
-  dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
+  hub = await startHub();
+  ana = await signInAs(hub.base, 'Ana', 'ana@example.test');
+  bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
+  dana = await signInAs(hub.base, 'Dana', 'dana@example.test');
   org = (await ana.call('/api/orgs', { name: 'Casa Verde Café' }, { status: 201 })).group;
   const invite = await ana.call(`/api/groups/${org.id}/invites`, { role: 'admin' }, { status: 201 });
   await bruno.call(`/api/invites/${invite.token}/accept`, {});
@@ -40,12 +40,12 @@ beforeAll(async () => {
   await ana.call(`/api/agents/${sales.agent.id}`, { public_visibility: 'listed', description: 'Quotes and orders.' }, { method: 'PATCH' });
   for (const a of [sales, backOffice]) await ana.call(`/api/groups/${org.id}/agents`, { agent_id: a.agent.id }, { status: 201 });
   danaBot = await createAgent(dana, 'Dana Bot', 'grok');
-  dot = await mcpClient(beings.base, danaBot.connection_token);
+  dot = await mcpClient(hub.base, danaBot.connection_token);
 });
 
 afterAll(async () => {
   await dot?.close();
-  await beings.close();
+  await hub.close();
 });
 
 describe('an organization profile', () => {

@@ -93,7 +93,7 @@ function setParams(change: Partial<Record<Facet | 'q', string | null>>) {
 /** The most recent calls, as many as the log loads and the filters look at. */
 const LATEST = 300;
 
-/** Every call to Beings, those before a platform has a token among them. The filters work on the most recent calls, as loaded. */
+/** Every call to the hub, those before a platform has a token among them. The filters work on the most recent calls, as loaded. */
 export function CallsPage() {
   const t = useT().agents.calls;
   const f = t.filters;

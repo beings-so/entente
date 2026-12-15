@@ -89,7 +89,7 @@ export const en = {
     title: 'Add people',
     teamsOnlyMembers: 'Teams only take members of the organization.',
     email: 'E-mail',
-    emailDescription: 'Of someone who has signed in to Beings.',
+    emailDescription: 'Of someone who has signed in to the hub.',
     invite: 'Invite',
     invited: 'Invited. They accept in Needs you.',
     linkTitle: 'Invitation link',

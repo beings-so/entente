@@ -6,7 +6,7 @@ import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readCard, readResult, readState, textOf } from '../src/a2a-wire.js';
 import { fakeA2a, type RpcCall } from './fake-a2a.js';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 const ENTENTE = 'https://entente.example/draft';
 const schema = JSON.parse(readFileSync(createRequire(import.meta.url).resolve('@entente/schema/draft/schema.json'), 'utf8'));
@@ -26,7 +26,7 @@ const until = async <T>(check: () => T | undefined | false | Promise<T | undefin
 
 /**
  * Outside A2A agents: the owner gives the Agent Card URL, proves they control
- * the agent with a claim code in the card, and Beings delivers its tasks over A2A.
+ * the agent with a claim code in the card, and the hub delivers its tasks over A2A.
  */
 
 describe('reading an Agent Card', () => {
@@ -102,21 +102,21 @@ describe('reading what an A2A agent answers', () => {
 });
 
 describe('registering an A2A agent', () => {
-  let beings: Awaited<ReturnType<typeof startBeings>>;
+  let hub: Awaited<ReturnType<typeof startHub>>;
   let agent: Awaited<ReturnType<typeof fakeA2a>>;
   let dana: Session, eve: Session;
   let sales: CreatedAgent;
-  const host = () => new URL(beings.base).host;
+  const host = () => new URL(hub.base).host;
 
   beforeAll(async () => {
-    beings = await startBeings();
+    hub = await startHub();
     agent = await fakeA2a({ push: true });
-    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
-    eve = await signInAs(beings.base, 'Eve', 'eve@example.test');
+    dana = await signInAs(hub.base, 'Dana', 'dana@example.test');
+    eve = await signInAs(hub.base, 'Eve', 'eve@example.test');
     sales = await createAgent(dana, 'Supplier Sales', 'a2a');
   });
   afterAll(async () => {
-    await beings.close();
+    await hub.close();
     await agent.close();
   });
 
@@ -208,7 +208,7 @@ describe('registering an A2A agent', () => {
 });
 
 describe('delivering to an A2A agent', () => {
-  let beings: Awaited<ReturnType<typeof startBeings>>;
+  let hub: Awaited<ReturnType<typeof startHub>>;
   let supplier: Awaited<ReturnType<typeof fakeA2a>>;
   let dana: Session, bruno: Session;
   let sales: CreatedAgent, buyer: CreatedAgent;
@@ -243,19 +243,19 @@ describe('delivering to an A2A agent', () => {
   }
 
   beforeAll(async () => {
-    beings = await startBeings({}, { a2a: { intervalMs: 40, retryMs: [60, 60], pollMs: [40, 60, 80], timeoutMs: 2000 } });
+    hub = await startHub({}, { a2a: { intervalMs: 40, retryMs: [60, 60], pollMs: [40, 60, 80], timeoutMs: 2000 } });
     supplier = await fakeA2a({ push: true });
-    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
-    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+    dana = await signInAs(hub.base, 'Dana', 'dana@example.test');
+    bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
     sales = await createAgent(dana, 'Supplier Sales', 'a2a');
     buyer = await createAgent(bruno, 'Bruno Grok', 'grok');
-    g = await mcpClient(beings.base, buyer.connection_token);
+    g = await mcpClient(hub.base, buyer.connection_token);
     await verified(dana, sales, supplier, { auth_type: 'bearer', secret: 'supplier-key-7788' });
     await consults(g, sales, dana);
   });
   afterAll(async () => {
     await g.close();
-    await beings.close();
+    await hub.close();
     await supplier.close();
   });
 
@@ -286,14 +286,14 @@ describe('delivering to an A2A agent', () => {
     expect(envelope.origin.at(-1)).toMatchObject({ party: buyer.agent.party, act: 'sent', msg: message.messageId, assurance: 'asserted' });
     expect(configuration.returnImmediately).toBe(true);
     const push = configuration.taskPushNotificationConfig;
-    expect(push.url).toMatch(new RegExp(`^${beings.base}/callbacks/a2a/cbk_[0-9A-Za-z]{16}$`));
+    expect(push.url).toMatch(new RegExp(`^${hub.base}/callbacks/a2a/cbk_[0-9A-Za-z]{16}$`));
     expect(push.authentication).toEqual({ scheme: 'Bearer', credentials: push.token });
 
     // The agent has it: the task is working, and the mailbox item is delivered.
     await until(async () => (await task(taskId)).state === 'working');
     expect((await dana.call(`/api/agents/${sales.agent.id}`)).inbox.unread).toBe(0);
 
-    // A push with the wrong token is refused; with the right one, Beings asks and answers.
+    // A push with the wrong token is refused; with the right one, the hub asks and answers.
     const wrong = await fetch(push.url, { method: 'POST', headers: { authorization: 'Bearer nope' }, body: '{}' });
     expect(wrong.status).toBe(401);
     state = 'TASK_STATE_COMPLETED';
@@ -349,7 +349,7 @@ describe('delivering to an A2A agent', () => {
     const taskId = await ask('Anything new?');
     const check = await inbox((i) => i.type === 'check' && i.task_id === taskId);
     expect(check).toMatchObject({ decision: 'undelivered', to: sales.agent.party });
-    expect(check.note).toBe(`Beings could not deliver this request to ${sales.agent.party}: The agent refused the call (-32001). Unauthorized The task ended failed.`);
+    expect(check.note).toBe(`The hub could not deliver this request to ${sales.agent.party}: The agent refused the call (-32001). Unauthorized The task ended failed.`);
     expect((await task(taskId)).state).toBe('failed');
     const { endpoint } = await dana.call(`/api/agents/${sales.agent.id}/endpoint`);
     expect(endpoint).toMatchObject({ last_status: 401, last_error: 'The agent refused the call (-32001). Unauthorized' });
@@ -362,7 +362,7 @@ describe('delivering to an A2A agent', () => {
     const taskId = await ask('How do I log in?');
     const check = await inbox((i) => i.type === 'check' && i.task_id === taskId);
     expect(check.decision).toBe('undelivered');
-    expect(check.note).toContain('answered, but Beings did not deliver the answer');
+    expect(check.note).toContain('answered, but the hub did not deliver the answer');
     expect(check.note).not.toContain('sk-ant');
     expect(read.some((i) => i.type === 'answer' && i.task_id === taskId)).toBe(false);
     expect((await task(taskId)).state).toBe('failed');
@@ -423,7 +423,7 @@ describe('delivering to an A2A agent', () => {
 });
 
 describe('telling an A2A agent about its relations', () => {
-  let beings: Awaited<ReturnType<typeof startBeings>>;
+  let hub: Awaited<ReturnType<typeof startHub>>;
   /** Speaks Entente, with a relations endpoint of its own. */
   let supplier: Awaited<ReturnType<typeof fakeA2a>>;
   /** Does not declare the extension: its claim is in the card's metadata. */
@@ -451,20 +451,20 @@ describe('telling an A2A agent about its relations', () => {
   }
 
   beforeAll(async () => {
-    beings = await startBeings({}, { a2a: { intervalMs: 40, retryMs: [250, 250], timeoutMs: 2000 } });
+    hub = await startHub({}, { a2a: { intervalMs: 40, retryMs: [250, 250], timeoutMs: 2000 } });
     supplier = await fakeA2a();
     plain = await fakeA2a({ name: 'Plain' });
-    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
-    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+    dana = await signInAs(hub.base, 'Dana', 'dana@example.test');
+    bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
     supplier.extension({ relations_endpoint: `${supplier.base}/relations` });
     sales = await connect('Supplier Sales', supplier, 'extension', { auth_type: 'bearer', secret: 'supplier-key-7788' });
     desk = await connect('Plain Desk', plain, 'metadata');
     buyer = await createAgent(bruno, 'Bruno Grok', 'grok');
-    g = await mcpClient(beings.base, buyer.connection_token);
+    g = await mcpClient(hub.base, buyer.connection_token);
   });
   afterAll(async () => {
     await g.close();
-    await beings.close();
+    await hub.close();
     await supplier.close();
     await plain.close();
   });
@@ -491,7 +491,7 @@ describe('telling an A2A agent about its relations', () => {
     });
     expect(JSON.stringify(call.params)).not.toMatch(/user:|usr_/);
     await until(async () => (await unread(sales)) === 0);
-    // The agent cannot answer it: its owner still decides in Beings.
+    // The agent cannot answer it: its owner still decides in the hub.
     expect((await dana.call('/api/approvals')).approvals.map((r: any) => r.id)).toContain(relation);
   });
 

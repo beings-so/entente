@@ -6,7 +6,7 @@ describe('screening for secrets', () => {
   const secret = (text: string) => screenText(text).secrets.map((s) => s.label);
   it.each([
     ['my key is ghp_' + 'a'.repeat(36), 'a GitHub token'],
-    ['token atr_' + 'A1b2C3d4'.repeat(4), 'a Beings token'],
+    ['token atr_' + 'A1b2C3d4'.repeat(4), 'a hub token'],
     ['-----BEGIN OPENSSH PRIVATE KEY-----\nb3Blbn...', 'a private key'],
     ['use sk-ant-' + 'x'.repeat(30), 'an API key'],
     ['AKIAABCDEFGHIJKLMNOP', 'an AWS access key'],

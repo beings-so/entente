@@ -2,7 +2,7 @@ import { RelationError } from './errors.js';
 import { secretHint, type Sealer } from './secrets.js';
 
 /**
- * The key Beings sends when it calls an address a user gave it (an agent's
+ * The key the hub sends when it calls an address a user gave it (an agent's
  * webhook, an outside A2A agent): none, a bearer token, or a header of the
  * user's naming. The key is sealed with SECRETS_KEY and never shown again;
  * only its last characters are, so the owner can tell which one is saved.
@@ -33,14 +33,14 @@ export function readCredentials(input: Record<string, unknown>, existing: Creden
   if (authType === 'header') {
     if (typeof input.header_name !== 'string' || !HEADER_NAME.test(input.header_name.trim())) throw new RelationError('invalid_auth', 'Give the header a name, such as X-Api-Key.');
     headerName = input.header_name.trim();
-    if (RESERVED_HEADERS.has(headerName.toLowerCase())) throw new RelationError('invalid_auth', `Beings sets ${headerName} itself; pick another header.`);
+    if (RESERVED_HEADERS.has(headerName.toLowerCase())) throw new RelationError('invalid_auth', `The hub sets ${headerName} itself; pick another header.`);
   }
   if (authType === 'none') return { auth_type: authType, header_name: null, secret_enc: null, secret_hint: null };
 
   const secret = typeof input.secret === 'string' ? input.secret.trim() : '';
   if (secret) {
     if (secret.length > 4000 || /[\r\n]/.test(secret)) throw new RelationError('invalid_auth', 'That key does not look right.');
-    if (!sealer) throw new RelationError('secrets_unavailable', 'This Beings cannot store keys yet: its operator must set SECRETS_KEY.', 503);
+    if (!sealer) throw new RelationError('secrets_unavailable', 'This hub cannot store keys yet: its operator must set SECRETS_KEY.', 503);
     // Some platforms show the whole "Authorization: Bearer …" line; take the key from it.
     const bare = authType === 'bearer' ? secret.replace(/^(authorization:\s*)?bearer\s+/i, '') : secret;
     return { auth_type: authType, header_name: headerName, secret_enc: sealer.seal(bare), secret_hint: secretHint(bare) };

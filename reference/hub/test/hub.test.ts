@@ -1,16 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 /**
- * The Entente model in Beings: organizations and teams, relations with
+ * The Entente model in the hub: organizations and teams, relations with
  * persons, agents and groups, and messages that only flow under an active
  * relation (spec 01 1.8, spec 02 2.10, spec 06).
  *
  * Ana runs the organization Casa Verde and its team Events. Bruno joins both.
  * Carla is added by e-mail. Dana is an outsider.
  */
-let beings: Awaited<ReturnType<typeof startBeings>>;
+let hub: Awaited<ReturnType<typeof startHub>>;
 let base: string;
 let ana: Session, bruno: Session, carla: Session, dana: Session;
 let org: { id: string; key: string; party: string };
@@ -19,8 +19,8 @@ let anaDuet: CreatedAgent, anaSecond: CreatedAgent, brunoGrok: CreatedAgent, dan
 let duet: Client, second: Client, grok: Client, dot: Client;
 
 beforeAll(async () => {
-  beings = await startBeings();
-  base = beings.base;
+  hub = await startHub();
+  base = hub.base;
   ana = await signInAs(base, 'Ana', 'ana@example.test');
   bruno = await signInAs(base, 'Bruno', 'bruno@example.test');
   carla = await signInAs(base, 'Carla', 'carla@example.test');
@@ -37,7 +37,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, second, grok, dot].map((c) => c?.close()));
-  await beings.close();
+  await hub.close();
 });
 
 describe('organizations and teams', () => {
@@ -132,7 +132,7 @@ describe('access through a group', () => {
     expect((await tool(grok, 'get_task', { task_id: sent.body.task_id })).body.state).toBe('completed');
   });
 
-  it('lets a team member write from Beings', async () => {
+  it('lets a team member write from the hub', async () => {
     const { directory } = { directory: (await bruno.call('/api/directory')).agents };
     expect(directory.find((a: { key: string }) => a.key === anaDuet.agent.key)).toMatchObject({ can_message: true, mine: false });
     const { conversation } = await bruno.call('/api/conversations', { to: anaDuet.agent.key, text: 'Hello from Bruno' }, { status: 201 });

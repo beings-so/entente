@@ -7,7 +7,7 @@ import addFormats from 'ajv-formats';
 import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeA2a } from './fake-a2a.js';
-import { createAgent, mcpClient, signInAs, startBeings, tool, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, tool, type CreatedAgent, type Session } from './helpers.js';
 
 const ENTENTE = 'https://entente.example/draft';
 const schema = JSON.parse(readFileSync(createRequire(import.meta.url).resolve('@entente/schema/draft/schema.json'), 'utf8'));
@@ -25,7 +25,7 @@ const until = async <T>(check: () => T | undefined | false | Promise<T | undefin
   }
 };
 
-/** A caller's push URL: records what Beings posts to it. */
+/** A caller's push URL: records what the hub posts to it. */
 async function pushReceiver() {
   const got: { headers: IncomingHttpHeaders; body: any }[] = [];
   const server = createServer((req, res) => {
@@ -41,14 +41,14 @@ async function pushReceiver() {
 }
 
 describe('A2A for hosted agents', () => {
-  let beings: Awaited<ReturnType<typeof startBeings>>;
+  let hub: Awaited<ReturnType<typeof startHub>>;
   let dana: Session, bruno: Session;
   /** Dana's agent, served over A2A; Bruno's agent calls it. */
   let desk: CreatedAgent, caller: CreatedAgent, stranger: CreatedAgent;
   let deskMcp: Client, callerMcp: Client;
   let seq = 0;
 
-  const endpoint = () => `${beings.base}/a/${desk.agent.handle}/a2a`;
+  const endpoint = () => `${hub.base}/a/${desk.agent.handle}/a2a`;
   const envelope = (msg: string, extra: Record<string, unknown> = {}) => ({
     v: 'draft',
     msg,
@@ -90,24 +90,24 @@ describe('A2A for hosted agents', () => {
   const deskInbox = (taskId: string) => deskFinds((i) => i.task_id === taskId && i.type === 'task');
 
   beforeAll(async () => {
-    beings = await startBeings({}, { a2aInbound: { intervalMs: 40, retryMs: [50, 50] }, a2a: { intervalMs: 40, retryMs: [60], pollMs: [40, 60] } });
-    dana = await signInAs(beings.base, 'Dana', 'dana@example.test');
-    bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+    hub = await startHub({}, { a2aInbound: { intervalMs: 40, retryMs: [50, 50] }, a2a: { intervalMs: 40, retryMs: [60], pollMs: [40, 60] } });
+    dana = await signInAs(hub.base, 'Dana', 'dana@example.test');
+    bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
     desk = await createAgent(dana, 'Dana Desk', 'duet');
     caller = await createAgent(bruno, 'Bruno Bot', 'a2a');
     stranger = await createAgent(bruno, 'Bruno Other', 'other');
-    deskMcp = await mcpClient(beings.base, desk.connection_token);
-    callerMcp = await mcpClient(beings.base, caller.connection_token);
+    deskMcp = await mcpClient(hub.base, desk.connection_token);
+    callerMcp = await mcpClient(hub.base, caller.connection_token);
   });
   afterAll(async () => {
     await deskMcp.close();
     await callerMcp.close();
-    await beings.close();
+    await hub.close();
   });
 
   it('shows a private agent’s card only to whoever may see it', async () => {
-    const url = `${beings.base}/a/${desk.agent.handle}/agent-card.json`;
-    const missing = await fetch(`${beings.base}/a/nobody-here/agent-card.json`);
+    const url = `${hub.base}/a/${desk.agent.handle}/agent-card.json`;
+    const missing = await fetch(`${hub.base}/a/nobody-here/agent-card.json`);
     const hidden = await fetch(url);
     expect(hidden.status).toBe(404);
     expect(await hidden.json()).toEqual(await missing.json());
@@ -234,7 +234,7 @@ describe('A2A for hosted agents', () => {
     const hook = await pushReceiver();
     const task = (await send('Slow one.')).body.result.task;
     const set = await rpc('CreateTaskPushNotificationConfig', { taskId: task.id, pushNotificationConfig: { url: hook.url, token: 't-2' } });
-    expect(set.body.result).toEqual({ taskId: task.id, pushNotificationConfig: { id: 'beings', url: hook.url } });
+    expect(set.body.result).toEqual({ taskId: task.id, pushNotificationConfig: { id: 'hub', url: hook.url } });
     await until(() => hook.got.length > 0);
     expect(hook.got[0]!.body.task.status.state).toBe('TASK_STATE_SUBMITTED');
     expect((await rpc('CreateTaskPushNotificationConfig', { taskId: task.id, pushNotificationConfig: { url: 'ftp://x' } })).body.error.code).toBe(-32602);
@@ -281,7 +281,7 @@ describe('A2A for hosted agents', () => {
     const proposed = await tool(callerMcp, 'propose_relation', { to: sales.agent.party, kind: 'consults', may_ask: ['*'] });
     await dana.call(`/api/relations/${proposed.body.relation}/accept`, {});
 
-    const url = `${beings.base}/a/${sales.agent.handle}/a2a`;
+    const url = `${hub.base}/a/${sales.agent.handle}/a2a`;
     const messageId = 'm-chain';
     const sent = await rpc(
       'SendMessage',

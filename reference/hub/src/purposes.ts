@@ -7,8 +7,8 @@ import { RelationError } from './errors.js';
  * for the receiving side's person (spec 02, 2.12).
  *
  * The rules themselves come from the Entente SDK, the same ones any other
- * implementation uses. This module adds what is Beings' own: errors in
- * Beings' form, limits as people enter them, and default terms.
+ * implementation uses. This module adds what is the hub's own: errors in
+ * The hub's form, limits as people enter them, and default terms.
  */
 import {
   DATA_CLASSES,
@@ -70,7 +70,7 @@ export interface Limit {
   per_day?: number;
 }
 
-/** Relation terms (spec 02, 2.3), the parts Beings reads. */
+/** Relation terms (spec 02, 2.3), the parts the hub reads. */
 export interface Terms {
   role?: 'owner' | 'admin' | 'member';
   may_ask?: string[];

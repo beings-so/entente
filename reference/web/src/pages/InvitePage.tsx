@@ -47,7 +47,7 @@ export function InvitePage({ token }: { token: string }) {
     <div className="flex min-h-screen items-center justify-center px-6">
       <div className="panel w-full max-w-md space-y-5 p-8">
         <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
-          Beings
+          The hub
         </span>
         {!preview && !error && <Skeleton lines={3} label={ti.loading} />}
         {error && <Alert tone="warning" title={error} />}

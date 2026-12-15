@@ -72,7 +72,7 @@ export const fetchClientMetadata: MetadataFetcher = (url) =>
       url,
       {
         timeout: 5000,
-        headers: { accept: 'application/json', 'user-agent': 'beings-probe' },
+        headers: { accept: 'application/json', 'user-agent': 'entente-hub-probe' },
         lookup: publicLookup as never,
       },
       (res) => {

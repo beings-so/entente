@@ -1,5 +1,5 @@
 /**
- * What Beings reads and writes on the wire when it talks to an outside A2A
+ * What the hub reads and writes on the wire when it talks to an outside A2A
  * agent (spec 05). Pure functions: no network, no database. A2A 1.0 and 0.3
  * differ in names, so everything that goes out is written for the agent's
  * version, and everything that comes in is read in either form.
@@ -16,7 +16,7 @@ export interface Skill {
   description: string | null;
 }
 
-/** What Beings keeps of an Agent Card. */
+/** What the hub keeps of an Agent Card. */
 export interface CardInfo {
   name: string;
   description: string | null;
@@ -38,7 +38,7 @@ const record = (x: unknown): Record<string, unknown> | undefined => (x && typeof
 const text = (x: unknown, max = 500): string | null => (typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : null);
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
 
-/** 0.x versions are read as 0.3, which is what Beings speaks to them. */
+/** 0.x versions are read as 0.3, which is what the hub speaks to them. */
 const versionOf = (given: unknown, fallback: A2aVersion): A2aVersion => {
   const v = typeof given === 'string' ? given.trim() : '';
   if (!v) return fallback;
@@ -49,7 +49,7 @@ const isJsonRpc = (binding: unknown) => typeof binding === 'string' && binding.t
 
 /**
  * Reads an Agent Card. Returns the reason, for the owner, when it is not one
- * Beings can use: Beings speaks A2A over JSON-RPC.
+ * The hub can use: the hub speaks A2A over JSON-RPC.
  */
 export function readCard(input: unknown): CardInfo | string {
   const card = record(input);
@@ -62,7 +62,7 @@ export function readCard(input: unknown): CardInfo | string {
   if (Array.isArray(card.supportedInterfaces)) {
     // A2A 1.0: the first JSON-RPC interface.
     const found = card.supportedInterfaces.map(record).find((i) => i && isJsonRpc(i.protocolBinding) && typeof i.url === 'string');
-    if (!found) return 'The card offers no JSON-RPC interface. Beings speaks A2A over JSON-RPC.';
+    if (!found) return 'The card offers no JSON-RPC interface. The hub speaks A2A over JSON-RPC.';
     url = found.url as string;
     version = versionOf(found.protocolVersion, '1.0');
   } else if (typeof card.url === 'string') {
@@ -70,7 +70,7 @@ export function readCard(input: unknown): CardInfo | string {
     if (!card.preferredTransport || isJsonRpc(card.preferredTransport)) url = card.url;
     else {
       const other = Array.isArray(card.additionalInterfaces) ? card.additionalInterfaces.map(record).find((i) => i && isJsonRpc(i.transport) && typeof i.url === 'string') : undefined;
-      if (!other) return 'The card offers no JSON-RPC interface. Beings speaks A2A over JSON-RPC.';
+      if (!other) return 'The card offers no JSON-RPC interface. The hub speaks A2A over JSON-RPC.';
       url = other.url as string;
     }
     version = versionOf(card.protocolVersion, '0.3');
@@ -109,7 +109,7 @@ export function cardAddress(url: URL): URL {
 
 // ---- calls ----------------------------------------------------------------------
 
-/** The JSON-RPC methods Beings calls, by version. */
+/** The JSON-RPC methods the hub calls, by version. */
 export const METHODS = {
   '1.0': { send: 'SendMessage', get: 'GetTask', cancel: 'CancelTask' },
   '0.3': { send: 'message/send', get: 'tasks/get', cancel: 'tasks/cancel' },
@@ -138,7 +138,7 @@ export interface Outgoing {
 }
 
 /**
- * The params of a send. Beings asks for the task back at once, without
+ * The params of a send. The hub asks for the task back at once, without
  * waiting for it to finish: answers come later, by push or by GetTask.
  */
 export function sendParams(version: A2aVersion, out: Outgoing): Record<string, unknown> {
@@ -275,7 +275,7 @@ export function ententeOf(...sources: Record<string, unknown>[]): { decision: st
 
 // ---- serving -------------------------------------------------------------------------
 
-/** The methods Beings serves for its hosted agents, by their name in either version. */
+/** The methods the hub serves for its hosted agents, by their name in either version. */
 export const SERVED: Readonly<Record<string, { version: A2aVersion; op: 'send' | 'get' | 'cancel' | 'push' | 'stream' }>> = {
   SendMessage: { version: '1.0', op: 'send' },
   GetTask: { version: '1.0', op: 'get' },
@@ -350,7 +350,7 @@ export function messageOut(version: A2aVersion, m: MessageOut): Record<string, u
 export interface TaskOut {
   id: string;
   contextId: string;
-  /** Beings' task state: submitted, working, input_required, completed, failed, canceled or rejected. */
+  /** The hub's task state: submitted, working, input_required, completed, failed, canceled or rejected. */
   state: string;
   /** The agent's latest words, when they are the latest of the task. */
   status: MessageOut | null;
@@ -380,9 +380,9 @@ export function resultOut(version: A2aVersion, task: Record<string, unknown>): R
 
 export interface PushConfig {
   url: string;
-  /** What the caller checks Beings' notifications by. */
+  /** What the caller checks the hub's notifications by. */
   token: string | null;
-  /** How Beings authenticates to the caller's push URL. */
+  /** How the hub authenticates to the caller's push URL. */
   scheme: string | null;
   credentials: string | null;
   id: string | null;
@@ -408,7 +408,7 @@ export function readPushConfig(input: unknown): PushConfig | null {
  * bearer when the caller gave no authentication of its own.
  */
 export function pushOut(version: A2aVersion, task: Record<string, unknown>, secret: { token?: string | null; scheme?: string | null; credentials?: string | null }) {
-  const headers: Record<string, string> = { 'content-type': 'application/json', 'user-agent': 'Beings-A2A/1' };
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'user-agent': 'Entente-Hub-A2A/1' };
   if (secret.token) headers['x-a2a-notification-token'] = secret.token;
   if (secret.credentials) headers.authorization = `${secret.scheme ?? 'Bearer'} ${secret.credentials}`;
   else if (secret.token) headers.authorization = `Bearer ${secret.token}`;

@@ -28,19 +28,19 @@ import {
 
 /**
  * Outside A2A agents (spec 05; connecting-agents.md, 3.7). An agent that
- * serves an A2A endpoint is a push agent: Beings sends it each task over A2A
+ * serves an A2A endpoint is a push agent: the hub sends it each task over A2A
  * instead of keeping it for check_inbox.
  *
- * The owner gives the agent's Agent Card URL and the key Beings calls it
- * with. Before anything is sent, they prove they control the agent: Beings
+ * The owner gives the agent's Agent Card URL and the key the hub calls it
+ * with. Before anything is sent, they prove they control the agent: the hub
  * gives a one-time code, the owner puts `<hub host>:<code>` in the card's
  * `hub_claims` (in the Entente extension's params, or in the card's
- * `metadata`), and Beings reads the card again.
+ * `metadata`), and the hub reads the card again.
  *
  * Delivery: the mailbox is the queue. A task for a verified agent is sent
  * with SendMessage, its Entente envelope in the message's metadata, and the
  * item counts as delivered once the agent took it; failed sends are tried
- * again, then the task ends undelivered. Beings asks for the agent's task
+ * again, then the task ends undelivered. The hub asks for the agent's task
  * back at once and follows it: by push notification when the card offers
  * them, and by GetTask on a widening schedule. When the agent's task needs
  * input, finishes, fails or is rejected, its words become the answer, through
@@ -92,13 +92,13 @@ export interface A2aOptions {
   /** Where agents post push notifications: this hub's public URL. */
   publicUrl: URL;
   timeoutMs?: number;
-  /** How often Beings looks for work: tasks to send, agents' tasks to ask about. */
+  /** How often the hub looks for work: tasks to send, agents' tasks to ask about. */
   intervalMs?: number;
   /** Waits before each new try of a send that failed for a reason that may pass. */
   retryMs?: number[];
   /** Waits between GetTask calls on one task; the last repeats. */
   pollMs?: number[];
-  /** How long Beings follows an agent's task before it gives up on it (spec 03, 3.4: 72 hours). */
+  /** How long the hub follows an agent's task before it gives up on it (spec 03, 3.4: 72 hours). */
   deadlineMs?: number;
 }
 
@@ -226,14 +226,14 @@ export class A2aAgents {
     return `${this.host}:${code}`;
   }
 
-  /** Fetches and reads the card. Throws, with the reason for the owner, when it is not one Beings can use. */
+  /** Fetches and reads the card. Throws, with the reason for the owner, when it is not one the hub can use. */
   private async fetchCard(cardUrl: URL): Promise<CardInfo> {
     let status: number;
     let body: string;
     try {
       ({ status, body } = await request(cardUrl, {
         method: 'GET',
-        headers: { accept: 'application/json', 'user-agent': 'Beings-A2A/1' },
+        headers: { accept: 'application/json', 'user-agent': 'Entente-Hub-A2A/1' },
         allowPrivate: this.options.allowPrivate,
         timeoutMs: this.timeoutMs,
         maxBytes: 256_000,
@@ -310,7 +310,7 @@ export class A2aAgents {
 
   /**
    * Reads the card again. While a claim waits, it must carry it; once the
-   * agent is verified, this brings what Beings knows of the card up to date.
+   * agent is verified, this brings what the hub knows of the card up to date.
    */
   async verify(agentId: string): Promise<EndpointView> {
     const row = await this.row(agentId);
@@ -360,7 +360,7 @@ export class A2aAgents {
 
   async remove(agentId: string): Promise<boolean> {
     const rows = await this.db.query('delete from agent_endpoints where agent_id = $1 returning agent_id', [agentId]);
-    // Its tasks stay where they are; Beings stops asking about them.
+    // Its tasks stay where they are; the hub stops asking about them.
     await this.db.query('update a2a_tasks set next_poll_at = null where agent_id = $1', [agentId]);
     return rows.length > 0;
   }
@@ -537,7 +537,7 @@ export class A2aAgents {
    * Tells an agent that speaks Entente of a proposal or a relation event:
    * NotifyRelationEvent at its relations endpoint. A call that fails for a
    * reason that may pass is tried again like a task; after that, or any other
-   * refusal, it is given up on, and its owner still decides in Beings. True
+   * refusal, it is given up on, and its owner still decides in the hub. True
    * when it is done with.
    */
   private async notifyOne(item: Item): Promise<boolean> {
@@ -578,7 +578,7 @@ export class A2aAgents {
 
   // ---- following the agent's task --------------------------------------------------
 
-  /** When to ask about a task next: sooner at first, then less often. With push, Beings asks less. */
+  /** When to ask about a task next: sooner at first, then less often. With push, the hub asks less. */
   private nextPoll(polls: number, push: boolean): Date {
     const i = Math.min(polls + (push ? 3 : 0), this.pollMs.length - 1);
     return new Date(Date.now() + this.pollMs[i]!);
@@ -594,7 +594,7 @@ export class A2aAgents {
     );
     const reply = REPLY_FOR[remote.state];
     if (!reply) {
-      // Submitted, working, or a state Beings does not know: the agent has it; ask again later.
+      // Submitted, working, or a state the hub does not know: the agent has it; ask again later.
       await this.messages.picked(taskId);
       await this.db.query('update a2a_tasks set polls = polls + 1, next_poll_at = $2 where task_id = $1', [taskId, this.nextPoll(link.polls, push)]);
       return;
@@ -689,7 +689,7 @@ export class A2aAgents {
   }
 
   /**
-   * A push notification from the agent (POST /callbacks/a2a/<id>). Beings does
+   * A push notification from the agent (POST /callbacks/a2a/<id>). The hub does
    * not take the state from the body: it asks the agent with GetTask, with
    * its own key. False when the id or the token is wrong.
    */
@@ -722,7 +722,7 @@ export class A2aAgents {
     let outcome: CallOutcome;
     let status: number | null = null;
     try {
-      const headers = { ...callHeaders(endpoint.protocol_version), 'user-agent': 'Beings-A2A/1', ...credentialHeaders(endpoint, this.sealer) };
+      const headers = { ...callHeaders(endpoint.protocol_version), 'user-agent': 'Entente-Hub-A2A/1', ...credentialHeaders(endpoint, this.sealer) };
       const body = JSON.stringify({ jsonrpc: '2.0', id: newId('rpc'), method, params });
       const reply = await request(new URL(url), { method: 'POST', headers, body, allowPrivate: this.options.allowPrivate, timeoutMs: this.timeoutMs, maxBytes: 2_000_000 });
       status = reply.status;

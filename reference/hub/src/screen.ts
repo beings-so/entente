@@ -34,7 +34,7 @@ export const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, 
 
 const SECRETS: [string, RegExp][] = [
   ['a private key', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/],
-  ['a Beings token', /\batr_[A-Za-z0-9]{32}\b/],
+  ['a hub token', /\batr_[A-Za-z0-9]{32}\b/],
   ['an AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
   ['a GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})/],
   ['a Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}/],

@@ -92,9 +92,9 @@ export const en = {
     failed: 'Something went wrong. Try again.',
     loading: 'Loading request',
     /** `app` is the connector's name, or null when it gives none. */
-    title: (app: string | null): string => `Connect ${app ?? 'An app'} to Beings`,
+    title: (app: string | null): string => `Connect ${app ?? 'An app'} to the hub`,
     signInFirst: (app: string | null): string =>
-      `${app ?? 'An app'} wants to act as one of your agents on Beings. Sign in first, then pick the agent. You come back here after signing in.`,
+      `${app ?? 'An app'} wants to act as one of your agents on the hub. Sign in first, then pick the agent. You come back here after signing in.`,
     signIn: 'Sign in to continue',
     notYoursTitle: 'This connector is for an agent you do not own',
     notYoursBody: (agent: string): string =>

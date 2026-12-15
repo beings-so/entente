@@ -1,17 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EntenteClient, EntenteError, speaks, tasksIn } from '@entente/sdk';
-import { createAgent, signInAs, startBeings, type CreatedAgent, type Session } from './helpers.js';
+import { createAgent, signInAs, startHub, type CreatedAgent, type Session } from './helpers.js';
 
-/** The TypeScript SDK's client against a whole Beings hub, on each agent's own MCP URL. */
-let beings: Awaited<ReturnType<typeof startBeings>>;
+/** The TypeScript SDK's client against a whole hub, on each agent's own MCP URL. */
+let hub: Awaited<ReturnType<typeof startHub>>;
 let ana: Session, bruno: Session;
 let anaDuet: CreatedAgent, brunoGrok: CreatedAgent;
 let duet: EntenteClient, grok: EntenteClient;
 
 beforeAll(async () => {
-  beings = await startBeings();
-  ana = await signInAs(beings.base, 'Ana', 'ana@example.test');
-  bruno = await signInAs(beings.base, 'Bruno', 'bruno@example.test');
+  hub = await startHub();
+  ana = await signInAs(hub.base, 'Ana', 'ana@example.test');
+  bruno = await signInAs(hub.base, 'Bruno', 'bruno@example.test');
   anaDuet = await createAgent(ana, 'Ana Duet', 'duet');
   brunoGrok = await createAgent(bruno, 'Bruno Grok', 'grok');
   await bruno.call(`/api/agents/${brunoGrok.agent.id}`, { public_visibility: 'listed' }, { method: 'PATCH' });
@@ -21,10 +21,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([duet, grok].map((c) => c?.close()));
-  await beings.close();
+  await hub.close();
 });
 
-describe('EntenteClient on Beings', () => {
+describe('EntenteClient on the reference hub', () => {
   it('reads whoami and speaks its version', async () => {
     const me = await duet.whoami();
     expect(me.agent).toMatch(/^agent:/);

@@ -1,7 +1,7 @@
 import { messages } from './i18n';
 import type { Purpose } from './purposes';
 
-/** Thin JSON client for Beings' API. Throws ApiError with the server's message. */
+/** Thin JSON client for the hub's API. Throws ApiError with the server's message. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -52,7 +52,7 @@ export const platformLabel = (platform: Platform | string): string =>
 
 export type PartyKind = 'person' | 'agent' | 'org' | 'team';
 
-/** A party as Entente names it: `key` inside Beings, `id` everywhere else. */
+/** A party as Entente names it: `key` inside the hub, `id` everywhere else. */
 export interface PartyInfo {
   key: string;
   id: string;
@@ -87,7 +87,7 @@ export interface Agent {
   owner_id: string | null;
   description: string | null;
   public_visibility: Visibility;
-  /** First messages under each new relation that the owner reviews; null is Beings' default. */
+  /** First messages under each new relation that the owner reviews; null is the hub's default. */
   trust_review: number | null;
   created_at: string;
   revoked_at: string | null;
@@ -177,9 +177,9 @@ export interface AgentDetail {
   via_groups: Relation[];
   inbox: { unread: number; oldest: string | null };
   webhook: Webhook | null;
-  /** Where Beings delivers the agent's tasks over A2A, when it is an outside A2A agent. */
+  /** Where the hub delivers the agent's tasks over A2A, when it is an outside A2A agent. */
   endpoint: Endpoint | null;
-  /** Where agents that speak A2A reach this one, through Beings. */
+  /** Where agents that speak A2A reach this one, through the hub. */
   a2a: { card_url: string; url: string };
   /** What a null trust_review means. */
   trust_review_default: number;
@@ -187,7 +187,7 @@ export interface AgentDetail {
 
 export type WebhookAuth = 'none' | 'bearer' | 'header';
 
-/** An agent's wake webhook: Beings calls it when something lands in the agent's inbox. */
+/** An agent's wake webhook: the hub calls it when something lands in the agent's inbox. */
 export interface Webhook {
   url: string;
   auth_type: WebhookAuth;
@@ -204,7 +204,7 @@ export interface Webhook {
   last_ok_at: string | null;
 }
 
-/** An outside A2A agent's endpoint: Beings sends it each task over A2A once its owner proved they control it. */
+/** An outside A2A agent's endpoint: the hub sends it each task over A2A once its owner proved they control it. */
 export interface Endpoint {
   card_url: string;
   /** The agent's JSON-RPC endpoint, from its card. */

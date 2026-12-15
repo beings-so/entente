@@ -1,20 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createHash, randomBytes } from 'node:crypto';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { createAgent, mcpClient, signInAs, startBeings, structured, tool, type Session } from './helpers.js';
+import { createAgent, mcpClient, signInAs, startHub, structured, tool, type Session } from './helpers.js';
 
 /**
  * Connecting an agent, end to end over real HTTP: a person signs in and
  * creates an agent, the agent connects with a connection token or with
  * OAuth, reads its inbox and answers, and every step shows up in the call log.
  */
-const CIMD_URL = 'https://client.example/beings-test.json';
-let beings: Awaited<ReturnType<typeof startBeings>>;
+const CIMD_URL = 'https://client.example/entente-test.json';
+let hub: Awaited<ReturnType<typeof startHub>>;
 let base: string;
 let ana: Session;
 
 beforeAll(async () => {
-  beings = await startBeings(
+  hub = await startHub(
     { OPERATOR_EMAILS: 'op@example.test' },
     {
       fetchMetadata: async (url) => {
@@ -23,11 +23,11 @@ beforeAll(async () => {
       },
     },
   );
-  base = beings.base;
+  base = hub.base;
   ana = await signInAs(base, 'Ana');
 });
 
-afterAll(() => beings.close());
+afterAll(() => hub.close());
 
 describe('agents', () => {
   it('refuses without a session', async () => {
@@ -179,7 +179,7 @@ describe('OAuth for connectors', () => {
 
   async function authorize(clientId: string, redirectUri: string, resource = `${base}/mcp`) {
     const url = new URL(`${base}/oauth/authorize`);
-    for (const [k, v] of Object.entries({ response_type: 'code', client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state: 'xyz', resource, scope: 'beings' })) {
+    for (const [k, v] of Object.entries({ response_type: 'code', client_id: clientId, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state: 'xyz', resource, scope: 'entente' })) {
       url.searchParams.set(k, v);
     }
     const res = await fetch(url, { redirect: 'manual' });
@@ -309,7 +309,7 @@ describe('OAuth for connectors', () => {
     const exchanged = await token({ grant_type: 'authorization_code', code, client_id: clientId, code_verifier: verifier, resource: mcp_url });
     expect(exchanged.status).toBe(200);
     const { access_token } = (await exchanged.json()) as { access_token: string };
-    const mcp = await mcpClient(base, access_token, 'beings-test', mcp_url);
+    const mcp = await mcpClient(base, access_token, 'entente-test', mcp_url);
     expect((await tool(mcp, 'whoami')).body.display_name).toBe('Ana Pineapple');
     await mcp.close();
 

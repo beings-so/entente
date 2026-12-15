@@ -117,14 +117,14 @@ function Shell({ path, search }: { path: string; search: string }) {
     ...(me.operator ? [{ id: 'operator', heading: t.operator, items: entries(OPERATOR) }] : []),
   ];
   const current = [...YOURS, ...CONNECTIONS, ...(me.operator ? OPERATOR : [])].find((item) => item.match(path));
-  const crumbs: Crumb[] = [{ label: 'Beings', href: '/' }, ...(pageTrail?.path === path ? pageTrail.crumbs : crumbsFor(path, current, t))];
+  const crumbs: Crumb[] = [{ label: 'Entente', href: '/' }, ...(pageTrail?.path === path ? pageTrail.crumbs : crumbsFor(path, current, t))];
 
   return (
     <SessionContext.Provider value={{ me, waiting, refresh }}>
       <TrailProvider value={setPageTrail}>
         <ArcProvider link={Link}>
           <SidebarRail
-            brand={{ name: 'Beings', detail: 'Entente 0.1' }}
+            brand={{ name: 'Entente', detail: 'Reference hub' }}
             sections={sections}
             active={current?.id ?? ''}
             crumbs={crumbs}

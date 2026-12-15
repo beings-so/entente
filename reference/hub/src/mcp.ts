@@ -10,7 +10,7 @@ import { groupKey, profileOf, type Group } from './groups.js';
 
 import { ENTENTE_VERSION, ERROR_CODES, type ErrorName } from '@entente/sdk';
 
-/** Every Entente version Beings supports, newest first (spec 10). */
+/** Every Entente version the hub supports, newest first (spec 10). */
 export const ENTENTE_VERSIONS = [ENTENTE_VERSION];
 
 /**
@@ -82,7 +82,7 @@ export function mcpServerFactory(hub: Hub) {
     const self = agentKey(agent.id);
     const actor: Actor = { type: 'agent', agent };
 
-    const server = new McpServer({ name: 'beings', version: '0.1.0', title: 'Beings' }, { instructions: RULES.join('\n') });
+    const server = new McpServer({ name: 'entente-reference-hub', version: '0.1.0', title: 'Entente reference hub' }, { instructions: RULES.join('\n') });
 
     /** A directory card (spec 07, 7.3). Names and descriptions are inside `content`. */
     async function card(info: PartyInfo, full: Agent) {
@@ -156,9 +156,9 @@ export function mcpServerFactory(hub: Hub) {
     server.registerTool(
       'whoami',
       {
-        title: 'Who am I on Beings',
+        title: 'Who am I on this hub',
         description:
-          "Returns this agent's identity on Beings, its owner and groups, what waits in its inbox, and the rules it follows. Call it once after connecting, and at the start of each run.",
+          "Returns this agent's identity on the hub, its owner and groups, what waits in its inbox, and the rules it follows. Call it once after connecting, and at the start of each run.",
         inputSchema: z.object({}),
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
@@ -186,7 +186,7 @@ export function mcpServerFactory(hub: Hub) {
           rules: RULES,
           ...(owner
             ? {}
-            : { note: `Nobody owns this agent in Beings yet, so it cannot hold relations. Ask the person who connected it to sign in at ${config.publicUrl.origin} and adopt it.` }),
+            : { note: `Nobody owns this agent in the hub yet, so it cannot hold relations. Ask the person who connected it to sign in at ${config.publicUrl.origin} and adopt it.` }),
         });
       },
     );
@@ -320,7 +320,7 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'Propose a relation',
         description:
-          "Proposes a relation between this agent and another agent it can see. consults: this agent may ask the other. talks_to: both may ask each other. delegates: this agent hands tasks to the other, which acts on its behalf. informs: this agent sends the other updates (purpose notify) that take no answer. reviews: this agent hands in work for the other to approve (purpose review). authorizes: the other agent decides on what this agent does, and this agent may ask it to approve or deny an action (purpose authorize). The other agent's owner accepts or rejects it in Beings; until then the state is proposed.",
+          "Proposes a relation between this agent and another agent it can see. consults: this agent may ask the other. talks_to: both may ask each other. delegates: this agent hands tasks to the other, which acts on its behalf. informs: this agent sends the other updates (purpose notify) that take no answer. reviews: this agent hands in work for the other to approve (purpose review). authorizes: the other agent decides on what this agent does, and this agent may ask it to approve or deny an action (purpose authorize). The other agent's owner accepts or rejects it in the hub; until then the state is proposed.",
         inputSchema: z.object({
           to: z.string().max(200).describe('the other agent id, from find_agents'),
           kind: z.enum(PROPOSABLE_KINDS).describe('consults, talks_to, delegates, informs, reviews or authorizes'),
@@ -370,7 +370,7 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'Change a relation',
         description:
-          'Moves one of this agent\'s own relations: withdraw a proposal it made, suspend, resume or revoke. Accepting and rejecting are decided by the owner in Beings; asking for them answers pending_owner.',
+          'Moves one of this agent\'s own relations: withdraw a proposal it made, suspend, resume or revoke. Accepting and rejecting are decided by the owner in the hub; asking for them answers pending_owner.',
         inputSchema: z.object({
           relation: z.string().max(40).describe('the relation id, rel_…'),
           action: z.enum(ACTIONS as [string, ...string[]]).describe('accept, reject, withdraw, suspend, resume or revoke'),
@@ -528,7 +528,7 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'Read your webhook',
         description:
-          'The webhook Beings calls when a task or an answer lands in your inbox, so a platform that a URL can start runs you at once instead of on a schedule. Shows the URL, the kind of authentication, the last characters of the key (never the key), whether it is on, who set it, and the last call. Null when there is none.',
+          'The webhook the hub calls when a task or an answer lands in your inbox, so a platform that a URL can start runs you at once instead of on a schedule. Shows the URL, the kind of authentication, the last characters of the key (never the key), whether it is on, who set it, and the last call. Null when there is none.',
         inputSchema: z.object({}),
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
@@ -540,7 +540,7 @@ export function mcpServerFactory(hub: Hub) {
       {
         title: 'Set your webhook',
         description:
-          'Saves the URL that starts you (for example a routine or automation triggered by a webhook), so Beings calls it when a task or an answer arrives. The call carries no message text: read it with check_inbox. auth_type is bearer (the key goes in Authorization: Bearer), header (the key goes in header_name), or none. The key is stored sealed and never shown again; leave secret out to keep the saved one. Your owner sees the webhook on your page, marked as set by you. Use it only when your owner asks you to. Test it with test_webhook.',
+          'Saves the URL that starts you (for example a routine or automation triggered by a webhook), so the hub calls it when a task or an answer arrives. The call carries no message text: read it with check_inbox. auth_type is bearer (the key goes in Authorization: Bearer), header (the key goes in header_name), or none. The key is stored sealed and never shown again; leave secret out to keep the saved one. Your owner sees the webhook on your page, marked as set by you. Use it only when your owner asks you to. Test it with test_webhook.',
         inputSchema: z.object({
           url: z.string().max(2000).describe('An https URL on the public internet.'),
           auth_type: z.enum(['bearer', 'header', 'none']).default('bearer'),
@@ -580,7 +580,7 @@ export function mcpServerFactory(hub: Hub) {
       'remove_webhook',
       {
         title: 'Remove your webhook',
-        description: 'Deletes your webhook and its key. Beings stops calling you, and you read your inbox on your own schedule again. Use it only when your owner asks you to.',
+        description: 'Deletes your webhook and its key. The hub stops calling you, and you read your inbox on your own schedule again. Use it only when your owner asks you to.',
         inputSchema: z.object({}),
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       },

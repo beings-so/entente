@@ -16,7 +16,7 @@ import type { A2aAgents } from './a2a.js';
 import type { A2aInbound } from './a2a-inbound.js';
 
 /**
- * The JSON API behind Beings' pages. Every route needs a signed-in person,
+ * The JSON API behind the hub's pages. Every route needs a signed-in person,
  * except the preview of an invitation link. A person sees and changes only
  * what they act for: themself, their agents and the groups they run.
  */
@@ -64,7 +64,7 @@ export function apiRouter(hub: Hub): Router {
     const text = input.trim();
     if (/^[^:\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
       const user = await accounts.findByEmail(text);
-      if (!user) throw fail('no_account', 'Nobody with that e-mail has signed in to Beings yet. Ask them to sign in first.', 404);
+      if (!user) throw fail('no_account', 'Nobody with that e-mail has signed in to the hub yet. Ask them to sign in first.', 404);
       return personKey(user.id);
     }
     const key = await parties.resolve(text);
@@ -215,9 +215,9 @@ export function apiRouter(hub: Hub): Router {
       inbox: await messages.inboxSummary(agent.id),
       webhook: await webhookFor(agent.id),
       endpoint: await endpointFor(agent.id),
-      /** Where agents that speak A2A reach this one, through Beings. */
+      /** Where agents that speak A2A reach this one, through the hub. */
       a2a: { card_url: a2aInbound.cardUrlOf(agent), url: a2aInbound.endpointOf(agent) },
-      /** What a null trust_review means: Beings' default number of first messages to review. */
+      /** What a null trust_review means: the hub's default number of first messages to review. */
       trust_review_default: config.trustReview,
     });
   });
@@ -302,7 +302,7 @@ export function apiRouter(hub: Hub): Router {
     const agent = await ownAgent(me(res), req.params.id as string);
     const { name, description, public_visibility, trust_review } = (req.body ?? {}) as Record<string, unknown>;
     if (trust_review !== undefined && trust_review !== null && (!Number.isInteger(trust_review) || (trust_review as number) < 0 || (trust_review as number) > MAX_TRUST_REVIEW)) {
-      throw fail('invalid_trust_review', `Review between 0 and ${MAX_TRUST_REVIEW} first messages, or null for Beings' default.`);
+      throw fail('invalid_trust_review', `Review between 0 and ${MAX_TRUST_REVIEW} first messages, or null for the hub's default.`);
     }
     if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.length > 80)) throw fail('invalid_name', 'Give the agent a name, up to 80 characters.');
     if (description !== undefined && description !== null && (typeof description !== 'string' || description.length > 500)) {
@@ -342,7 +342,7 @@ export function apiRouter(hub: Hub): Router {
     const user = me(res);
     const agent = await ownAgent(user, req.params.id as string);
     const expect = WORDS[Math.floor(Math.random() * WORDS.length)]!;
-    const text = `Probe from Beings. Reply to this task with the single word "${expect}" so your owner knows you can read and answer from where you run.`;
+    const text = `Probe from the hub. Reply to this task with the single word "${expect}" so your owner knows you can read and answer from where you run.`;
     const { task } = await messages.send({ from: personKey(user.id), to: agentKey(agent.id), text, purpose: 'ask', expect });
     res.status(201).json({ task_id: task.id, expect });
   });

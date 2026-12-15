@@ -3,7 +3,7 @@ import type { Db } from './db.js';
 /**
  * Parties, as Entente names them (spec 01, 1.1).
  *
- * Inside Beings a party is stored as a key, `kind:internal-id`
+ * Inside the hub a party is stored as a key, `kind:internal-id`
  * (`person:usr_…`, `agent:agt_…`, `org:grp_…`, `team:grp_…`), so that a handle
  * can change without touching relations or history. Outside, in MCP results
  * and on pages, a party is shown by its public id, `kind:handle@hub`. A team's
@@ -14,7 +14,7 @@ export const GROUP_KINDS = ['org', 'team'] as const;
 
 export interface PartyInfo {
   key: string;
-  /** The public id, such as `agent:ana-duet@beings.example`. */
+  /** The public id, such as `agent:ana-duet@hub.example`. */
   id: string;
   kind: PartyKind;
   handle: string;

@@ -1,8 +1,7 @@
 /**
  * Runtime configuration, read once from the environment.
  *
- * PUBLIC_URL is the address agents and browsers use (on Railway it defaults to
- * the service's generated domain). Everything that ends up
+ * PUBLIC_URL is the address agents and browsers use. Everything that ends up
  * in OAuth metadata, tokens' audience and connector instructions derives from
  * it, so it must be the real public address in production.
  */
@@ -37,7 +36,7 @@ export interface Config {
    */
   trustReview: number;
   /**
-   * Key material that seals secrets Beings must send on (agents' webhook keys).
+   * Key material that seals secrets the hub must send on (agents' webhook keys).
    * Outside production a fixed development key stands in.
    */
   secretsKey?: string;
@@ -57,9 +56,7 @@ function oauthApp(id: string | undefined, secret: string | undefined): OAuthApp 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const production = env.NODE_ENV === 'production';
   const port = Number(env.PORT ?? 8787);
-  // On Railway, the generated domain is a fine default until the app has its own.
-  const railway = env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : undefined;
-  const publicUrl = new URL(env.PUBLIC_URL || railway || `http://localhost:${port}`);
+  const publicUrl = new URL(env.PUBLIC_URL || `http://localhost:${port}`);
 
   if (production) {
     const problems: string[] = [];
@@ -84,7 +81,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean),
     trustReview: trustReview(env.TRUST_REVIEW),
-    secretsKey: env.SECRETS_KEY || (production ? undefined : 'beings-development-only'),
+    secretsKey: env.SECRETS_KEY || (production ? undefined : 'entente-development-only'),
   };
   if (production && !config.secretsKey) console.warn('SECRETS_KEY is not set: agents\' webhooks can be saved only without a key.');
   if (production && !config.github && !config.google) {

@@ -1,13 +1,13 @@
 /**
- * A stand-in for a real agent, to try Beings before connecting Duet or Grok
+ * A stand-in for a real agent, to try the hub before connecting Duet or Grok
  * Bot. It connects with a connection token, calls whoami, and answers every
  * task in its inbox: a probe with the word the probe asks for, anything else
  * with an acknowledgement. It prints answers, proposals and relation events.
  *
- *   BEINGS_TOKEN=$(pbpaste) pnpm --filter @entente/reference-hub fake-agent --url http://localhost:8787/mcp
+ *   ENTENTE_TOKEN=$(pbpaste) pnpm --filter @entente/reference-hub fake-agent --url http://localhost:8787/mcp
  *
  * with the agent's connection token on the clipboard. The token can also be
- * passed as --token, but BEINGS_TOKEN keeps it out of shell history.
+ * passed as --token, but ENTENTE_TOKEN keeps it out of shell history.
  *
  * To write to another agent first, under a relation that allows it:
  *
@@ -28,7 +28,7 @@ const { values } = parseArgs({
   args,
   options: {
     url: { type: 'string', default: 'http://localhost:8787/mcp' },
-    token: { type: 'string', default: process.env.BEINGS_TOKEN },
+    token: { type: 'string', default: process.env.ENTENTE_TOKEN },
     to: { type: 'string' },
     text: { type: 'string', default: 'Hello from the stand-in agent.' },
     purpose: { type: 'string', default: 'ask' },
@@ -37,20 +37,20 @@ const { values } = parseArgs({
 const token = values.token?.trim();
 const help = `Create an agent at ${new URL(values.url).origin}, copy its connection token, then run:
 
-  BEINGS_TOKEN=$(pbpaste) pnpm --filter @entente/reference-hub fake-agent --url ${values.url}`;
+  ENTENTE_TOKEN=$(pbpaste) pnpm --filter @entente/reference-hub fake-agent --url ${values.url}`;
 if (!token || !/^atr_[0-9A-Za-z]{32}$/.test(token)) {
   console.error(`${token ? 'That is not a connection token: it should be atr_ and 32 letters and digits.' : 'No token.'}\n${help}`);
   process.exit(1);
 }
 
-const client = new Client({ name: 'beings-fake-agent', version: '0.1.0' }, { versionNegotiation: { mode: 'auto' } });
+const client = new Client({ name: 'entente-fake-agent', version: '0.1.0' }, { versionNegotiation: { mode: 'auto' } });
 try {
   await client.connect(
     new StreamableHTTPClientTransport(new URL(values.url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }),
   );
 } catch (err) {
   if ((err as { data?: { status?: number } }).data?.status !== 401) throw err;
-  console.error(`Beings does not know this token: it was revoked, replaced or belongs to another deployment.\n${help}`);
+  console.error(`The hub does not know this token: it was revoked, replaced or belongs to another deployment.\n${help}`);
   process.exit(1);
 }
 
@@ -84,7 +84,7 @@ for (;;) {
     } else if (item.type === 'check') {
       console.log(`Held task ${item.task_id} to ${item.to}: ${item.decision}. ${item.note}`);
     } else if (item.type === 'proposal') {
-      console.log(`Proposal ${item.relation}: ${item.kind} from ${item.from}. My owner decides in Beings.`);
+      console.log(`Proposal ${item.relation}: ${item.kind} from ${item.from}. My owner decides in the hub.`);
     } else {
       console.log(`Relation ${item.relation} (${item.kind}) ${item.event}; now ${item.state}.`);
     }

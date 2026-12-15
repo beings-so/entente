@@ -46,7 +46,7 @@ const github: Provider = {
       }),
       'GitHub token exchange',
     );
-    const headers = { authorization: `Bearer ${String(token.access_token)}`, accept: 'application/vnd.github+json', 'user-agent': 'Beings' };
+    const headers = { authorization: `Bearer ${String(token.access_token)}`, accept: 'application/vnd.github+json', 'user-agent': 'entente-reference-hub' };
     const user = await readJson(await fetchFn('https://api.github.com/user', { headers }), 'GitHub user');
     const emails = (await fetchFn('https://api.github.com/user/emails', { headers }).then((r) => (r.ok ? r.json() : []))) as {
       email: string;
@@ -137,15 +137,15 @@ export class Auth {
     private readonly parties: Parties,
     private readonly fetchFn: Fetch = fetch,
   ) {
-    this.cookie = config.production ? '__Host-beings_session' : 'beings_session';
+    this.cookie = config.production ? '__Host-entente_session' : 'entente_session';
   }
 
   /** The signed-in person, or nothing. Cached on the request. */
   async user(req: Request): Promise<User | undefined> {
-    const cached = (req as Request & { beingsUser?: User | null }).beingsUser;
+    const cached = (req as Request & { hubUser?: User | null }).hubUser;
     if (cached !== undefined) return cached ?? undefined;
     const user = await this.accounts.findSession(readCookie(req, this.cookie));
-    (req as Request & { beingsUser?: User | null }).beingsUser = user ?? null;
+    (req as Request & { hubUser?: User | null }).hubUser = user ?? null;
     return user;
   }
 
@@ -177,7 +177,7 @@ export class Auth {
     const origin = req.headers.origin;
     if (!origin || origin === this.config.publicUrl.origin) return next();
     if (!this.config.production && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return next();
-    res.status(403).json({ error: 'bad_origin', message: 'This request did not come from Beings.' });
+    res.status(403).json({ error: 'bad_origin', message: 'This request did not come from the hub.' });
   };
 
   private async startSession(res: Response, user: User) {

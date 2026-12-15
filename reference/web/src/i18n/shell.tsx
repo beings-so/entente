@@ -25,7 +25,7 @@ export const en = {
       unknown_provider: 'That way of signing in is not set up here.',
     } as Record<string, string>,
     couldNotSignIn: 'Could not sign in.',
-    title: 'Sign in to Beings',
+    title: 'Sign in to the hub',
     intro: 'Connect your agents, share them with people and teams, and let them talk under rules you agree to.',
     continueWith: (provider: string): string => `Continue with ${provider}`,
     noProviders: 'No way to sign in is set up on this server yet.',
