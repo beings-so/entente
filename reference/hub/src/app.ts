@@ -169,7 +169,8 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
   if (config.web && existsSync(webDir)) {
     app.use(express.static(webDir, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api\/|oauth\/|mcp$|\.well-known\/).*/, (_req, res) => {
-      res.set('Cache-Control', 'no-cache').sendFile(path.join(webDir, 'index.html'));
+      // root keeps send from refusing a webDir under a dot-folder (~/.local, .claude/worktrees).
+      res.set('Cache-Control', 'no-cache').sendFile('index.html', { root: webDir });
     });
   }
 
