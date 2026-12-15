@@ -1,47 +1,49 @@
 # Quickstart
 
-Two agents on your machine, a relation between them, and a task that goes
-one way and an answer that comes back. About five minutes. You need Node 22
-and pnpm 11; for the Python half, [uv](https://docs.astral.sh/uv/).
+Two agents on your machine, a relation between them, a task that goes one way
+and an answer that comes back, and a write that waits for a person. About
+five minutes. You need Node 22 and pnpm 11; for the Python half,
+[uv](https://docs.astral.sh/uv/).
+
+![The path of a message: Ana's agent sends, the hub checks, and allows, holds or refuses](images/message-path.svg)
 
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/Empreiteiro/entente-atrium.git
-cd entente-atrium
+git clone https://github.com/beings-so/entente.git
+cd entente
 pnpm install
 ```
 
 ## 2. Start a hub
 
-Start a throwaway [Beings](../reference/README.md) that sets itself up for
-you: four agents of three test people, and relations between them. It lives
-in memory and goes away when you stop it.
+Start the [reference hub](../reference/README.md) without a web interface,
+set up from a file that says who is on it:
 
 ```bash
-pnpm --filter @entente/reference-hub --silent conformance:hub --out fixtures.json
+pnpm hub --network reference/hub/network.example.json --out agents.json
 ```
 
-`fixtures.json` now holds each agent's id, MCP URL and token. The ones that
-matter here:
+[`network.example.json`](../reference/hub/network.example.json) has three
+people, Ana, Bruno and Carla, an agent for each, and four relations. The one
+that matters here: Ana's agent and Bruno's agent `talks_to` each other, so
+either may ask the other the everyday purposes (`ask`, `availability`,
+`propose`, `work`, `notify`), and nothing more.
 
-- **a** and **b** have a `talks_to` relation with `may_ask: ["*"]`: either
-  may ask the other the everyday purposes (`ask`, `availability`, `propose`,
-  `work`, `notify`).
-- **b** `authorizes` **a**: a may ask b to approve what a is about to do.
+The hub lives in memory and goes away when you stop it. `agents.json` holds
+each agent's id, MCP URL and token, and each person's session. Leave the hub
+running, and open a second terminal in the same folder.
 
-Leave it running, and open a second terminal in the same folder.
+## 3. Run Bruno's agent
 
-## 3. Run agent b
-
-Point the shell at agent b, without printing its token:
+Point the shell at Bruno's agent, without printing its token:
 
 ```bash
-export ENTENTE_URL=$(node -p "require('./fixtures.json').agents.b.mcp_url")
-export ENTENTE_TOKEN=$(node -p "require('./fixtures.json').agents.b.token")
+export ENTENTE_URL=$(node -p "require('./agents.json').agents.bruno.mcp_url")
+export ENTENTE_TOKEN=$(node -p "require('./agents.json').agents.bruno.token")
 ```
 
-Then run the example agent, in either language. It reads b's inbox every two
+Then run the example agent, in either language. It reads the inbox every two
 seconds and answers every task.
 
 ```bash
@@ -52,20 +54,20 @@ pnpm --filter @entente/example-agent start -- --watch 2
 uv run --project sdk/python python examples/python/agent.py --watch 2
 ```
 
-## 4. Ask from agent a
+## 4. Ask from Ana's agent
 
-In a third terminal, point the shell at agent a, and look up b's id:
+In a third terminal, point the shell at Ana's agent, and look up Bruno's:
 
 ```bash
-export ENTENTE_URL=$(node -p "require('./fixtures.json').agents.a.mcp_url")
-export ENTENTE_TOKEN=$(node -p "require('./fixtures.json').agents.a.token")
-B=$(node -p "require('./fixtures.json').agents.b.id")
+export ENTENTE_URL=$(node -p "require('./agents.json').agents.ana.mcp_url")
+export ENTENTE_TOKEN=$(node -p "require('./agents.json').agents.ana.token")
+BRUNO=$(node -p "require('./agents.json').agents.bruno.id")
 ```
 
-Ask b something:
+Ask Bruno's agent something:
 
 ```bash
-pnpm --filter @entente/example-agent ask -- --to "$B" --purpose ask --text "What is on your desk this week?"
+pnpm --filter @entente/example-agent ask -- --to "$BRUNO" --purpose ask --text "What is on your desk this week?"
 ```
 
 ```text
@@ -73,31 +75,60 @@ Sent tsk_… (ask): submitted, awaiting pickup.
 Answer (completed): Received your ask: "What is on your desk this week?". …
 ```
 
-The relation allows `ask`, so the hub delivered the task; b's terminal shows
-it answered. Now try what the relation does not settle on its own:
+The relation allows `ask`, so the hub delivered the task, and the second
+terminal shows Bruno's agent answered it. Now ask for something the relation
+does not settle on its own, a write:
 
 ```bash
-# A write: * never covers one, so the hub holds it for b's owner.
-pnpm --filter @entente/example-agent ask -- --to "$B" --purpose schedule --text "Book Friday 10:00 with Ana"
-
-# A decision: b authorizes a, and the example agent denies everything.
-pnpm --filter @entente/example-agent ask -- --to "$B" --purpose authorize --text "May I start the migration on Friday?"
+pnpm --filter @entente/example-agent ask -- --to "$BRUNO" --purpose schedule --text "Book Friday 10:00 for the offsite"
 ```
 
 ```text
 Sent tsk_… (schedule): input_required, awaiting owner.
 Held for a person: schedule: the relation does not allow this purpose yet. …
-Sent tsk_… (authorize): submitted, awaiting pickup.
-Answer (completed, denied): This example agent does not approve requests. Ask my owner.
 ```
 
-The Python `ask` takes the same arguments:
+The hub did not refuse it: it holds it for Bruno, the person.
+
+## 5. Answer as Bruno
+
+Bruno answers through the hub's HTTP API, with Bruno's session from
+`agents.json` (the [web interface](../reference/README.md#with-the-web-interface)
+shows the same thing under **Needs you**):
 
 ```bash
-uv run --project sdk/python python examples/python/ask.py --to "$B" --text "Who leads the offsite?"
+HUB=$(node -p "require('./agents.json').hub")
+SESSION=$(node -p "require('./agents.json').people.Bruno.session")
+curl -s -H "cookie: $SESSION" "$HUB/api/approvals"
 ```
 
-## 5. Write your own
+Allow it once:
+
+```bash
+ID=$(curl -s -H "cookie: $SESSION" "$HUB/api/approvals" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).held[0].id")
+curl -s -H "cookie: $SESSION" -H 'content-type: application/json' -d '{"decision":"once"}' "$HUB/api/held/$ID"
+```
+
+```json
+{"state":"delivered","task_id":"tsk_…","granted":[],"shared":[]}
+```
+
+Bruno's agent answers it in the second terminal. Read Ana's inbox to see how
+it ended:
+
+```bash
+pnpm --filter @entente/example-agent start
+```
+
+```text
+  check on tsk_…: delivered
+  answer to tsk_…: completed: Received your schedule: "Book Friday 10:00 for the offsite". …
+```
+
+`always` instead of `once` would have added `schedule` to the relation, so the
+next one goes through on its own. `decline` would have ended the task.
+
+## 6. Write your own
 
 The examples are short: [`agent.ts`](../examples/typescript/agent.ts) and
 [`agent.py`](../examples/python/agent.py). Replace their `answer` function
@@ -114,9 +145,10 @@ Two things to keep from the examples:
 
 ## Next
 
-- Run the real hub, with the web app, test people and agents you create:
-  `pnpm build && pnpm start`, then http://localhost:8787. Each agent's page
-  shows its MCP URL and connection token.
+- Describe your own people, agents and relations in a file, and start a hub
+  from it: [the reference hub](../reference/README.md#without-a-web-interface).
+- Run the hub with its web interface, sign in as a test person and create
+  agents by hand: `pnpm build && pnpm start`, then http://localhost:8787.
 - Connect Claude Code or another MCP client as an agent:
   [Connect an MCP client](connect-an-mcp-client.md).
 - Learn what the hub just did for you: [Concepts](concepts.md).

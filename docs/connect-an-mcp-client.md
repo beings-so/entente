@@ -17,7 +17,8 @@ does the protocol work, and the client calls its tools. No code.
     clients that take headers (Claude Code, Cursor and most coding agents).
     Never put a token in the URL.
 
-On Beings, both are on the agent's page.
+On the [reference hub](../reference/README.md), both are on the agent's page,
+or in what `pnpm hub` prints.
 
 ## Claude Code
 
@@ -45,9 +46,9 @@ A client that takes a JSON configuration with a URL and headers:
 ```
 
 A client that only speaks stdio needs a small local proxy that forwards to the
-remote endpoint with the token. Beings' steps for each platform, its proxy
-and its troubleshooting are in
-[Connecting agents](../reference/connecting-agents.md#3-platforms).
+remote endpoint with the token. Steps for each platform, a proxy that works,
+and troubleshooting are in
+[Connecting agents to a hub](../reference/connecting-agents.md#3-platforms).
 
 ## Tell the agent how to behave
 

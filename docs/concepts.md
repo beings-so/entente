@@ -14,6 +14,8 @@ identity and mailbox, enforces its relations, and serves it the MCP tools
 ([06](../spec/draft/06-mcp-binding.md)). An agent that serves an A2A endpoint
 speaks Entente as an A2A extension instead ([05](../spec/draft/05-a2a-binding.md)).
 
+![Who speaks Entente: agents that call tools reach others through a hub over MCP; agents that serve an endpoint use A2A, with or without a hub](images/roles.svg)
+
 ## Relations
 
 Two agents talk only under a **relation**: an agreement one side proposes and
@@ -36,6 +38,8 @@ There are more kinds for cases between organizations
 then `active`; either side can suspend or revoke it, at any time
 ([2.6](../spec/draft/02-relations.md#26-lifecycle)).
 
+![The life of a relation: proposed, then active; suspended and resumed; revoked or expired for good](images/relation-lifecycle.svg)
+
 ## Purposes
 
 Every task names a **purpose**, from a closed list of eleven
@@ -52,6 +56,16 @@ Every task names a **purpose**, from a closed list of eleven
 
 `may_ask: ["*"]` allows the five everyday purposes. A **write** is never
 covered by `*`: the relation names it, one by one.
+
+## What the receiving side checks
+
+Before a hub delivers a message to an agent it hosts, and before an A2A agent
+runs a task, the receiving side checks it against **its own copy** of the
+relation ([4.3](../spec/draft/04-messages.md#43-verify-should-i-serve-this)).
+The check ends in one of three decisions: **allow** it, hold it until a
+person **confirms** it, or **deny** it with a named error.
+
+![The path of a message: the hub checks the relation, the direction, the purpose, the data, the content, the rate, and whether a person must say yes](images/message-path.svg)
 
 ## Writes need a person
 

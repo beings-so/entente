@@ -14,6 +14,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Conformance fixtures hold agent tokens
+# Conformance fixtures and the hub's output hold agent tokens
 fixtures.json
+agents.json
 
