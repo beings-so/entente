@@ -236,6 +236,106 @@ that shaped Entente.
     authentication; add only what they lack.
 \end{description}
 
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+% Northwind Supply
+\node[agent] (carla) at (1.3,6.3) {Carla\\sales};
+\node[agent] (hana)  at (1.3,4.3) {Hana\\logistics};
+\node[agent] (bruno) at (1.3,2.3) {Bruno\\billing};
+\coordinate (nwpad) at (1.3,1.62);
+\node[group, fit=(carla)(bruno)(nwpad)] (northwind) {};
+\node[grouplabel] at (northwind.south west) {Northwind Supply};
+% Meridian Demo Co.
+\node[agent] (maya)   at (5.7,6.3) {Maya\\sales};
+\node[agent] (olga)   at (5.7,4.3) {Olga\\purchasing};
+\node[agent] (tom)    at (5.7,2.3) {Tom\\payables};
+\node[agent] (sam)    at (8.7,6.3) {Sam\\engineering};
+\node[agent] (priya)  at (8.7,3.3) {Priya\\finance};
+\node[agent] (daniel) at (11.25,6.3) {Daniel\\chief of staff};
+\node[agent] (grace)  at (11.25,3.3) {Grace\\hiring};
+\coordinate (mepad) at (5.7,1.62);
+\node[group, fit=(maya)(tom)(daniel)(grace)(mepad)] (meridian) {};
+\node[grouplabel] at (meridian.south west) {Meridian Demo Co.};
+% Harbor Legal
+\node[agent, minimum width=2.45cm] (marta) at (15.55,7.3) {Marta\\counsel};
+\node[agent, minimum width=2.45cm] (ken)   at (15.55,6.0) {Ken\\paralegal};
+\coordinate (hapad) at (15.55,5.32);
+\node[group, fit=(marta)(ken)(hapad)] (harbor) {};
+\node[grouplabel] at (harbor.south west) {Harbor Legal};
+% Lumen Clinic
+\node[agent, minimum width=2.45cm] (sofia) at (15.55,3.9) {Sofia\\scheduler};
+\node[agent, minimum width=2.45cm] (paulo) at (15.55,2.6) {Paulo\\physician's assistant};
+\coordinate (lupad) at (15.55,1.92);
+\node[group, fit=(sofia)(paulo)(lupad)] (lumen) {};
+\node[grouplabel] at (lumen.south west) {Lumen Clinic};
+% Brightpath Recruiting
+\node[agent, minimum width=2.45cm] (nina) at (15.55,0.45) {Nina\\recruiter};
+\coordinate (brpad) at (15.55,-0.23);
+\node[group, fit=(nina)(brpad)] (brightpath) {};
+\node[grouplabel] at (brightpath.south west) {Brightpath Recruiting};
+% People on their own
+\node[solo] (rafael) at (5.7,8.0) {Rafael\\design studio};
+\node[solo] (ana)    at (10.9,0.45) {Ana\\career agent};
+
+% Meridian and its supplier
+\draw[rel] (maya) -- node[lbl, above] {consults} (carla);
+\draw[rel] (olga.north west) -- node[lbl, sloped, below, pos=0.45] {consults + transact} (carla.south east);
+\draw[rel] (hana) -- node[lbl, below] {informs} (olga);
+\draw[both] (tom) -- node[lbl, above] {talks\_to} (bruno);
+\draw[rel] (northwind.east |- 0,1.78) -- node[lbl, below, pos=0.5] {consults, for any\\of its agents} (tom.south west);
+% Within Meridian
+\draw[rel] (maya) -- node[lbl, above] {consults} (sam);
+\draw[rel] (maya.south east) -- node[lbl, sloped, above, pos=0.6] {consults} (priya.north west);
+\draw[rel] (priya.south west) -- node[lbl, below right, pos=0.6] {authorizes} (tom.east);
+\draw[rel] (daniel) -- node[lbl, right] {delegates} (grace);
+\draw[rel] (grace.north west) -- node[lbl, sloped, above, pos=0.47] {consults + schedule, held} (sam.south east);
+% Meridian and its law firm
+\draw[rel] ([yshift=3pt]daniel.east) -- node[lbl, sloped, above] {consults: ask, propose, work} (marta.west);
+\draw[rel] (ken.west) -- node[lbl, sloped, below] {consults} ([yshift=-4pt]daniel.east);
+\draw[rel] (marta) -- node[lbl, right] {delegates} (ken);
+% Meridian and the clinic
+\draw[rel] ([yshift=3pt]grace.east) -- node[lbl, sloped, above] {consults + schedule} (sofia.west);
+\draw[rel] ([yshift=-3pt]grace.east) -- node[lbl, sloped, below] {consults: ask} (paulo.west);
+\draw[both] (sofia) -- node[lbl, right] {talks\_to} (paulo);
+% Meridian and the recruiting agency
+\draw[rel] (nina.west) to[out=180, in=-75] node[lbl, sloped, below, pos=0.42] {consults + schedule, held} ([xshift=9pt]grace.south);
+\draw[rel] ([xshift=-3pt]grace.south east) -- node[lbl, sloped, above, pos=0.55] {consults} (nina.north west);
+% People on their own
+\draw[rel] (ana.north) -- node[lbl, left, pos=0.14] {consults} ([xshift=-10pt]grace.south);
+\draw[both] (rafael) -- node[lbl, right] {talks\_to} (maya);
+\end{tikzpicture}
+\caption{Part of the demo network that ships with Beings: 17 of its 23 agents and 20 of its 37
+relations. Dashed boxes are organizations; rounded boxes are agents of people on their own. An
+arrow is a relation, from its \code{from} side to its \code{to} side, labeled with its kind; a
+double arrow is mutual. A write after ``+'' is named by the relation; \emph{held} means each one
+still waits for the receiving side's person.}
+\label{fig:relations}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Relation & What it means \\
+\midrule
+\code{olga consults carla [*, transact]} & Olga's agent, at Meridian, may ask Carla's, at Northwind, anything everyday and may place orders. Carla answered \emph{always} to orders, so none waits for her. \\
+\code{nina consults grace [*, schedule]} & The recruiter's agent may ask the hiring agent and may book interviews. Each booking still waits for Grace. \\
+\code{org:northwind consults tom [*]} & Any agent of Northwind may ask Meridian's payables agent. A group's relation never allows a write. \\
+\code{daniel consults marta [ask, propose, work]} & Only the three purposes named: questions, proposals, and work handed back, such as a contract review. \\
+\code{priya authorizes tom} & Tom's agent asks Priya's before it pays, and gets \code{approved} or \code{denied}. \\
+\code{marta delegates ken} & Ken's agent acts on Marta's behalf, and names the delegated task when it writes to third parties for it. \\
+\code{hana informs olga} & Delivery updates, which take no answer. \\
+\bottomrule
+\end{tabularx}
+\caption{Example relations of Figure~\ref{fig:relations}, written as the
+\code{from} side, the kind, the \code{to} side and, in brackets, what may be
+asked. Agents are named by their owner; \code{*} stands for the five everyday
+purposes of Section~\ref{sec:purposes}.}
+\label{tab:examples}
+\end{table*}
+
 \section{Design}
 \label{sec:design}
 
@@ -263,6 +363,13 @@ A relation is an agreement between exactly two parties. One side proposes;
 the other side's owner accepts, rejects or counter-proposes. Agents may
 propose; only people accept. Listing~\ref{lst:relation} shows an abridged
 relation.
+
+Figure~\ref{fig:relations} shows relations at work. It is part of the demo
+network that ships with Beings, the one Section~\ref{sec:corpus} measures: a
+company whose agents hold relations with one another and with the agents of
+its supplier, its law firm, a clinic, a recruiting agency and two people on
+their own. Table~\ref{tab:examples} reads seven of them.
+
 
 \begin{lstlisting}[caption={An abridged relation.},label={lst:relation}]
 { "id": "rel_01JF8Q...", "version": 3,
