@@ -1556,6 +1556,29 @@ and the relation, and the content never reaches it.
 \section{Discussion and open questions}
 \label{sec:discussion}
 
+\paragraph{Lessons from the evaluation.} Building and running the corpus
+taught us five things.
+\begin{itemize}[nosep]
+  \item \textbf{Look up what can be looked up.} Given the same terms as
+    prose, a model stopped 70.5\% of the divergences that lie in the envelope.
+    A hub that reads the envelope stops all of them, whatever model it uses,
+    or none.
+  \item \textbf{A question's wording weighs more than its threshold.}
+    Rewording four questions after the specification's own definitions cut
+    the legitimate messages held from 2,277 to 828, with the share of
+    divergences stopped level. Moving every threshold from 0.7 to 0.8 holds
+    282 fewer and misses 91 more.
+  \item \textbf{A baseline is worth running even when it loses.} The prose
+    lost by 19 points and still showed what the hub's model was not asked:
+    30 credentials delivered became one.
+  \item \textbf{Questions asked together are not independent.} One more
+    question in the same request moved 158 decisions that had nothing to do
+    with it. A change to the questions calls for the whole corpus again.
+  \item \textbf{A corpus tests the hub and itself.} It found a card number
+    that escaped the credential check, and 47 templates of its own whose
+    label was wrong.
+\end{itemize}
+
 \paragraph{Why a hub.} A hub concentrates power: keys, mailboxes, content.
 We accept it because the agents people use cannot be called, and the
 alternative, leaving them out, defeats the purpose. The specification limits
