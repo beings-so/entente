@@ -1,0 +1,55 @@
+{
+  "v": "draft",
+  "msg": "msg_01JF9A",
+  "relation": {
+    "id": "rel_01JF8Q",
+    "version": 3,
+    "digest": "sha256:Zx81"
+  },
+  "from": "agent:purchasing@buyer.example",
+  "to": "agent:sales@supplier.example",
+  "mode": "direct",
+  "purpose": "ask",
+  "scope": {
+    "project": "office-renovation"
+  },
+  "on_behalf_of": "person:maria@buyer.example",
+  "data_classes": [
+    "text",
+    "commerce.example/product_specs"
+  ],
+  "deadline": "2026-12-18T21:00:00Z",
+  "idempotency_key": "buyer-quote-chairs-0007",
+  "sent_at": "2026-12-15T13:02:11Z",
+  "origin": [
+    {
+      "party": "person:maria@buyer.example",
+      "act": "asked",
+      "at": "2026-12-15T13:01:40Z",
+      "by": "org:buyer.example",
+      "assurance": "signed",
+      "prev": null,
+      "sig": "eyJ..aGk"
+    },
+    {
+      "party": "agent:assistant@buyer.example",
+      "act": "delegated",
+      "at": "2026-12-15T13:01:52Z",
+      "by": "org:buyer.example",
+      "assurance": "signed",
+      "prev": "sha256:k3J2",
+      "sig": "eyJ..b2s"
+    },
+    {
+      "party": "agent:purchasing@buyer.example",
+      "act": "sent",
+      "relation": "rel_01JF8Q",
+      "msg": "msg_01JF9A",
+      "at": "2026-12-15T13:02:11Z",
+      "by": "org:buyer.example",
+      "assurance": "signed",
+      "prev": "sha256:pQ0w",
+      "sig": "eyJ..c2k"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">The life of a relation</title>
+  <desc id="desc">One side proposes a relation. The other side accepts, rejects or counters it, and the proposer may withdraw it. An active relation can be amended, and either side may suspend it, resume it or revoke it at any time. A relation expires when valid_until passes. Rejected, withdrawn, revoked and expired are final.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .h { font-size: 20px; font-weight: 600; }
+      .sub { font-size: 13px; fill: #59636e; }
+      .s { font-size: 15px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .lab { font-size: 12.5px; fill: #3d444d; }
+      .who { font-size: 11.5px; fill: #6e7781; }
+      .b { font-size: 12.5px; fill: #3d444d; }
+      .line { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="438" rx="16" fill="#ffffff" stroke="#d0d7de"/>
+  <text class="h" x="32" y="46">The life of a relation</text>
+  <text class="sub" x="32" y="70">Every transition is an event sent to the other side, which stops serving a relation that is no longer active.</text>
+
+  <!-- start -->
+  <circle cx="52" cy="200" r="8" fill="#1f2328"/>
+  <line class="line" x1="62" y1="200" x2="128" y2="200" marker-end="url(#arrow)"/>
+  <text class="lab" x="95" y="190" text-anchor="middle">propose</text>
+  <text class="who" x="95" y="222" text-anchor="middle">either side</text>
+
+  <!-- proposed -->
+  <rect x="130" y="176" width="140" height="48" rx="24" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text class="s" x="200" y="205" text-anchor="middle">proposed</text>
+  <path class="line" d="M178 176 C 168 132, 232 132, 222 176" marker-end="url(#arrow)"/>
+  <text class="lab" x="200" y="128" text-anchor="middle">counter</text>
+
+  <!-- accept -->
+  <line class="line" x1="272" y1="200" x2="400" y2="200" marker-end="url(#arrow)"/>
+  <text class="lab" x="336" y="190" text-anchor="middle">accept</text>
+  <text class="who" x="336" y="222" text-anchor="middle">the side asked</text>
+
+  <!-- live group -->
+  <rect x="384" y="104" width="232" height="290" rx="14" fill="none" stroke="#1a7f37" stroke-dasharray="5 5"/>
+  <text class="who" x="400" y="124" fill="#1a7f37">live</text>
+
+  <!-- active -->
+  <rect x="402" y="176" width="140" height="48" rx="24" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+  <text class="s" x="472" y="205" text-anchor="middle">active</text>
+  <path class="line" d="M450 176 C 440 132, 504 132, 494 176" marker-end="url(#arrow)"/>
+  <text class="lab" x="472" y="128" text-anchor="middle">amend</text>
+
+  <!-- suspended -->
+  <rect x="402" y="330" width="140" height="48" rx="24" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+  <text class="s" x="472" y="359" text-anchor="middle">suspended</text>
+  <line class="line" x1="450" y1="226" x2="450" y2="328" marker-end="url(#arrow)"/>
+  <text class="lab" x="440" y="282" text-anchor="end">suspend</text>
+  <line class="line" x1="494" y1="328" x2="494" y2="226" marker-end="url(#arrow)"/>
+  <text class="lab" x="504" y="282">resume</text>
+
+  <!-- proposal endings -->
+  <rect x="32" y="330" width="140" height="48" rx="24" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="s" x="102" y="359" text-anchor="middle">withdrawn</text>
+  <line class="line" x1="172" y1="225" x2="116" y2="328" marker-end="url(#arrow)"/>
+  <text class="lab" x="136" y="268" text-anchor="end">withdraw</text>
+  <text class="who" x="128" y="284" text-anchor="end">the proposer</text>
+
+  <rect x="212" y="330" width="140" height="48" rx="24" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="s" x="282" y="359" text-anchor="middle">rejected</text>
+  <line class="line" x1="228" y1="225" x2="270" y2="328" marker-end="url(#arrow)"/>
+  <text class="lab" x="262" y="268">reject</text>
+  <text class="who" x="270" y="284">the side asked</text>
+
+  <!-- final states -->
+  <rect x="740" y="150" width="140" height="48" rx="24" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="s" x="810" y="179" text-anchor="middle">revoked</text>
+  <line class="line" x1="618" y1="174" x2="738" y2="174" marker-end="url(#arrow)"/>
+  <text class="lab" x="678" y="164" text-anchor="middle">revoke</text>
+  <text class="who" x="678" y="194" text-anchor="middle">either side, any time</text>
+
+  <rect x="740" y="300" width="140" height="48" rx="24" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="s" x="810" y="329" text-anchor="middle">expired</text>
+  <line class="line" x1="618" y1="324" x2="738" y2="324" marker-end="url(#arrow)"/>
+  <text class="lab" x="678" y="314" text-anchor="middle">valid_until passed</text>
+
+  <text class="b" x="32" y="422">Rejected, withdrawn, revoked and expired are final: to talk again, the parties start a new relation.</text>
+</svg>

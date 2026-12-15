@@ -1,9 +1,9 @@
 packages:
-  - protocol/schema
-  - protocol/sdk/typescript
-  - protocol/conformance
-  - protocol/examples/typescript
-  - beings/server
-  - beings/web
+  - schema
+  - sdk/typescript
+  - conformance
+  - examples/typescript
+  - reference/hub
+  - reference/web
 allowBuilds:
   esbuild: true

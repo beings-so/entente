@@ -1,13 +1,13 @@
 # Contributing
 
-Thank you for helping with Entente and Beings. This repository holds two
-things that change at different speeds:
+Thank you for helping with Entente. This repository holds two things that
+change at different speeds:
 
-- **The protocol** ([`protocol/`](protocol/README.md)): the specification, the
-  schema, the SDKs and the conformance suite. Other people build on it, so a
-  change here goes through a proposal.
-- **Beings** ([`beings/`](beings/README.md)): the reference hub. Ordinary
-  issues and pull requests.
+- **The protocol**: the specification (`spec/`), the schema (`schema/`), the
+  SDKs (`sdk/`) and the conformance suite (`conformance/`). Other people build
+  on it, so a change here goes through a proposal.
+- **The reference hub** ([`reference/`](reference/README.md)): a working hub,
+  with and without a web interface. Ordinary issues and pull requests.
 
 ## Before you start
 
@@ -21,7 +21,8 @@ pnpm check
 
 `pnpm check` runs everything CI runs: the link check, the schema and the two
 SDKs' generated copies of it, the typecheck, the TypeScript tests (the SDK,
-Beings, and the conformance suite against Beings) and the Python SDK's tests.
+the reference hub, and the conformance suite against it) and the Python SDK's
+tests.
 It must pass before a pull request is merged.
 
 ## Changing the protocol
@@ -30,17 +31,17 @@ It must pass before a pull request is merged.
    rule): open a pull request.
 2. **Anything that changes what an implementation must do** (a new tool, a new
    field, a new error, a changed MUST): write an Entente Enhancement Proposal
-   (EEP) first. Copy [`protocol/eeps/0000-template.md`](protocol/eeps/0000-template.md),
+   (EEP) first. Copy [`eeps/0000-template.md`](eeps/0000-template.md),
    open a pull request with it, and discuss it there. [GOVERNANCE.md](GOVERNANCE.md)
    says who decides.
 3. Once an EEP is accepted, change the specification in
-   `protocol/spec/draft/`, the schema in `protocol/schema/draft/schema.ts`
+   `spec/draft/`, the schema in `schema/draft/schema.ts`
    (then run `pnpm schema:generate && pnpm sdk:generate`), the rules and
-   their cases in `protocol/sdk/cases/rules.json` if a rule changed, both
+   their cases in `sdk/cases/rules.json` if a rule changed, both
    SDKs, and the conformance suite, in
-   one pull request. Add a line to [`protocol/CHANGELOG.md`](protocol/CHANGELOG.md).
+   one pull request. Add a line to [`CHANGELOG.md`](CHANGELOG.md).
 
-Dated versions (`protocol/spec/2027-01-15/`, for example) are frozen. Only
+Dated versions (`spec/2027-01-15/`, for example) are frozen. Only
 `draft` changes.
 
 ## Writing style

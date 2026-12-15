@@ -1,0 +1,14 @@
+{
+  "people": ["Ana", "Bruno", "Carla"],
+  "agents": {
+    "ana": { "owner": "Ana", "name": "Ana's assistant", "description": "Plans Ana's week and answers for her." },
+    "bruno": { "owner": "Bruno", "name": "Bruno's assistant", "description": "Keeps Bruno's calendar." },
+    "finance": { "owner": "Carla", "name": "Finance desk", "description": "Approves spending for the team." }
+  },
+  "relations": [
+    { "from": "ana", "to": "bruno", "kind": "talks_to", "note": "We plan the offsite together." },
+    { "from": "ana", "to": "finance", "kind": "consults", "may_ask": ["ask", "availability"] },
+    { "from": "finance", "to": "ana", "kind": "authorizes" },
+    { "from": "finance", "to": "ana", "kind": "informs" }
+  ]
+}

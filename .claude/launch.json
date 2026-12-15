@@ -2,15 +2,15 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "beings",
+      "name": "reference-hub",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@beings/server", "dev"],
+      "runtimeArgs": ["--filter", "@entente/reference-hub", "dev"],
       "port": 8787
     },
     {
-      "name": "beings-web",
+      "name": "reference-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@beings/web", "dev"],
+      "runtimeArgs": ["--filter", "@entente/reference-web", "dev"],
       "port": 5173
     }
   ]
