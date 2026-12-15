@@ -16,3 +16,14 @@ __pycache__/
 
 # Conformance fixtures hold agent tokens
 fixtures.json
+
+# Evaluation working files; eval:report --publish writes what is committed to eval/results
+beings/server/eval/out/
+
+# The technical report's build output; launch/arxiv/README.md says how to build it
+launch/arxiv/*.pdf
+launch/arxiv/*.aux
+launch/arxiv/*.log
+launch/arxiv/*.out
+launch/arxiv/*.fls
+launch/arxiv/*.fdb_latexmk

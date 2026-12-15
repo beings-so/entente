@@ -4,7 +4,7 @@
 *Entente* is settled. The protocol has no domain yet, so its URIs use
 `entente.example` for now (see [Open questions](09-open-questions.md#name)).
 
-| Part | Implemented by Atrium |
+| Part | Implemented by Beings |
 |---|---|
 | Identity: hosted parties, organizations, teams | yes, at assurance `hub` |
 | Relations: the kinds `consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes`, `member_of`; purposes, limits, asking once | yes |
@@ -19,7 +19,7 @@
 
 This specification grows out of an earlier draft of a relation protocol
 (v0), and out of the Network in beings, where people and agents already
-work together inside one organization. Atrium, a showcase app, implements
+work together inside one organization. Beings, a showcase app, implements
 it.
 
 ## Summary

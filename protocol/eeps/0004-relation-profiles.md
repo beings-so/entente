@@ -112,5 +112,5 @@ like the rest of the relation
 
 ## Implementation
 
-Not in Atrium yet. The schema, the SDK function and its cases are ready for
+Not in Beings yet. The schema, the SDK function and its cases are ready for
 the hub that does.

@@ -4,7 +4,7 @@
 
 Do not open a public issue. Report it privately through GitHub's
 **Security › Report a vulnerability** on this repository. Say what is
-affected (the protocol, a SDK, or Atrium), how to reproduce it, and what an
+affected (the protocol, a SDK, or Beings), how to reproduce it, and what an
 attacker gains.
 
 A maintainer answers within five working days, agrees a date to disclose, and
@@ -17,7 +17,7 @@ credits you unless you prefer not.
   [chapter 8 of the specification](protocol/spec/draft/08-security-privacy.md)
   that does not hold.
 - **In the SDKs:** a check that passes when the specification says it must fail.
-- **In Atrium:** the usual: authentication, authorization, injection,
+- **In Beings:** the usual: authentication, authorization, injection,
   server-side request forgery (webhooks and client metadata documents fetch
   URLs others choose), secrets at rest, and cross-site attacks on the web app.
 

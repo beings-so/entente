@@ -3,7 +3,7 @@ packages:
   - protocol/sdk/typescript
   - protocol/conformance
   - protocol/examples/typescript
-  - atrium/server
-  - atrium/web
+  - beings/server
+  - beings/web
 allowBuilds:
   esbuild: true

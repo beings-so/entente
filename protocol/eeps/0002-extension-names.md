@@ -93,5 +93,5 @@ is a statement the sender answers for).
 
 ## Implementation
 
-The SDKs accept the names, so Atrium does too. The shared rule cases test
+The SDKs accept the names, so Beings does too. The shared rule cases test
 the pattern in both SDKs.

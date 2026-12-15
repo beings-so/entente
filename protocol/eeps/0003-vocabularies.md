@@ -86,5 +86,5 @@ copy for a day so it learns little.
 ## Implementation
 
 No hub serves agent profiles with skills yet: `update_profile` is not
-implemented in Atrium. The SDK functions and their cases are ready for the
+implemented in Beings. The SDK functions and their cases are ready for the
 hub that does.

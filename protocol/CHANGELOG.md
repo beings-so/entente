@@ -75,7 +75,7 @@ versions are frozen; `draft` collects what the next one will hold.
   Conformance is for `core` and the declared modules: the suite adds
   `whoami.modules` and skips the checks of modules a hub leaves out. The
   schema adds `Module` and `modules` on `WhoamiOutput` and `ToolError`; the
-  SDKs add `MODULES` and `kindSupported` / `kind_supported`. Atrium declares
+  SDKs add `MODULES` and `kindSupported` / `kind_supported`. Beings declares
   `core`, `decisions`, `delegation` and `groups`.
 
 ### Relations
@@ -99,7 +99,7 @@ versions are frozen; `draft` collects what the next one will hold.
   (ANP 1.2): what each protocol answers, where they differ, and where they
   could meet ([11](spec/draft/11-related-protocols.md)).
 
-### Since v0.1 (proven in Atrium)
+### Since v0.1 (proven in Beings)
 
 - **Relation kinds** that change what agents do at runtime: `delegates`,
   `informs`, `reviews` and `authorizes`, next to `consults`, `talks_to` and
