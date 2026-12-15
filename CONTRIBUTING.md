@@ -1,13 +1,13 @@
 # Contributing
 
-Thank you for helping with Entente and Beings. This repository holds two
-things that change at different speeds:
+Thank you for helping with Entente. This repository holds two things that
+change at different speeds:
 
-- **The protocol** ([the repository root](README.md)): the specification, the
-  schema, the SDKs and the conformance suite. Other people build on it, so a
-  change here goes through a proposal.
-- **Beings** ([`beings/`](beings/README.md)): the reference hub. Ordinary
-  issues and pull requests.
+- **The protocol**: the specification (`spec/`), the schema (`schema/`), the
+  SDKs (`sdk/`) and the conformance suite (`conformance/`). Other people build
+  on it, so a change here goes through a proposal.
+- **The reference hub** ([`reference/`](reference/README.md)): a working hub,
+  with and without a web interface. Ordinary issues and pull requests.
 
 ## Before you start
 

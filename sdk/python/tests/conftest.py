@@ -1,5 +1,5 @@
 """A hub to test against: the fixtures in ENTENTE_FIXTURES, or a throwaway
-Beings started from this repository (pnpm --filter @beings/server
+Beings started from this repository (pnpm --filter @entente/reference-hub
 conformance:hub). Tests that need it are skipped when neither is there."""
 
 import json
@@ -21,11 +21,11 @@ def hub_fixtures():
     if given:
         yield json.loads(Path(given).read_text())
         return
-    if not shutil.which("pnpm") or not (REPO / "beings" / "server" / "scripts" / "conformance-hub.ts").exists():
+    if not shutil.which("pnpm") or not (REPO / "reference" / "hub" / "scripts" / "conformance-hub.ts").exists():
         pytest.skip("No hub: set ENTENTE_FIXTURES, or run from a clone of the repository with pnpm installed.")
     out = Path(tempfile.mkdtemp()) / "fixtures.json"
     proc = subprocess.Popen(
-        ["pnpm", "--filter", "@beings/server", "--silent", "conformance:hub", "--out", str(out)],
+        ["pnpm", "--filter", "@entente/reference-hub", "--silent", "conformance:hub", "--out", str(out)],
         cwd=REPO,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,

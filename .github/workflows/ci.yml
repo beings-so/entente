@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   node:
-    name: Schema, TypeScript SDK, conformance and Beings
+    name: Schema, TypeScript SDK, conformance and the reference hub
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
         run: pnpm --filter @entente/sdk check-schema
       - name: Typecheck
         run: pnpm typecheck
-      - name: Tests (SDK rules and client, Beings, conformance against Beings)
+      - name: Tests (SDK rules and client, the reference hub, conformance against it)
         run: pnpm test
       - name: Build
         run: pnpm build && pnpm --filter @entente/conformance build
@@ -48,7 +48,7 @@ jobs:
         python: ['3.10', '3.13']
     steps:
       - uses: actions/checkout@v4
-      # The integration tests start a throwaway Beings hub from this repository.
+      # The integration tests start a throwaway reference hub from this repository.
       - uses: pnpm/action-setup@v4
         with:
           version: 11.13.1
@@ -65,6 +65,6 @@ jobs:
         if: matrix.python == '3.13'
         working-directory: sdk/python
         run: uv run python scripts/generate_models.py --check
-      - name: Tests (rules, models, client, and a whole Beings hub)
+      - name: Tests (rules, models, client, and a whole reference hub)
         working-directory: sdk/python
         run: uv run pytest

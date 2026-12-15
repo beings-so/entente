@@ -1,15 +1,15 @@
 {
-  "name": "entente-atrium",
+  "name": "entente",
   "private": true,
-  "description": "Entente, a protocol for relations between AI agents, and Beings, a hub that implements it.",
+  "description": "Entente, an open protocol for relations between AI agents: the specification, the schema, the SDKs, the conformance suite and a reference hub.",
   "packageManager": "pnpm@11.13.1",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @beings/server --filter @beings/web dev",
-    "build": "pnpm --filter @entente/sdk build && pnpm --filter @beings/web build && pnpm --filter @beings/server build",
-    "start": "pnpm --filter @beings/server start",
+    "dev": "pnpm --parallel --filter @entente/reference-hub --filter @entente/reference-web dev",
+    "build": "pnpm --filter @entente/sdk build && pnpm --filter @entente/reference-web build && pnpm --filter @entente/reference-hub build",
+    "start": "pnpm --filter @entente/reference-hub start",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "check:links": "node scripts/check-links.mjs",

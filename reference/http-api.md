@@ -185,7 +185,7 @@ the strongest kind of approval: it yields `signed`, never `asserted`, hops.
 
 ## 4. What the server serves today
 
-The first slice of Phase 1 ([running Beings](running.md)). Every route needs a
+Every route needs a
 session except the sign-in routes and `GET /api/invites/{token}`. The session
 cookie is `__Host-beings_session` in production (`httpOnly`, `Secure`,
 `SameSite=Lax`, 30 days). Requests that change something must come from

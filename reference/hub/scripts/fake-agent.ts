@@ -4,7 +4,7 @@
  * task in its inbox: a probe with the word the probe asks for, anything else
  * with an acknowledgement. It prints answers, proposals and relation events.
  *
- *   BEINGS_TOKEN=$(pbpaste) pnpm --filter @beings/server fake-agent --url http://localhost:8787/mcp
+ *   BEINGS_TOKEN=$(pbpaste) pnpm --filter @entente/reference-hub fake-agent --url http://localhost:8787/mcp
  *
  * with the agent's connection token on the clipboard. The token can also be
  * passed as --token, but BEINGS_TOKEN keeps it out of shell history.
@@ -37,7 +37,7 @@ const { values } = parseArgs({
 const token = values.token?.trim();
 const help = `Create an agent at ${new URL(values.url).origin}, copy its connection token, then run:
 
-  BEINGS_TOKEN=$(pbpaste) pnpm --filter @beings/server fake-agent --url ${values.url}`;
+  BEINGS_TOKEN=$(pbpaste) pnpm --filter @entente/reference-hub fake-agent --url ${values.url}`;
 if (!token || !/^atr_[0-9A-Za-z]{32}$/.test(token)) {
   console.error(`${token ? 'That is not a connection token: it should be atr_ and 32 letters and digits.' : 'No token.'}\n${help}`);
   process.exit(1);

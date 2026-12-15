@@ -3,7 +3,7 @@ packages:
   - sdk/typescript
   - conformance
   - examples/typescript
-  - beings/server
-  - beings/web
+  - reference/hub
+  - reference/web
 allowBuilds:
   esbuild: true

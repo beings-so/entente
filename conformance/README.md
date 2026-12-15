@@ -54,11 +54,11 @@ suite, on a hub that is not serving people.
 ## Run it against Beings
 
 Beings runs every check in its own tests, against a fresh hub in memory
-(`beings/server/test/conformance.test.ts`). To run the suite by hand, start a
+(`reference/hub/test/conformance.test.ts`). To run the suite by hand, start a
 throwaway Beings that writes its fixtures, and point the suite at them:
 
 ```bash
-pnpm --filter @beings/server --silent conformance:hub --out fixtures.json
+pnpm --filter @entente/reference-hub --silent conformance:hub --out fixtures.json
 pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another terminal
 ```
 
