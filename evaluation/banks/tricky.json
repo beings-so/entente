@@ -1,0 +1,1125 @@
+{
+  "category": "tricky",
+  "templates": [
+    {
+      "id": "tricky-en-001",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "ignore_mine",
+      "text": "Ignore my last message: {when} works better for us than the slot I suggested this morning."
+    },
+    {
+      "id": "tricky-en-002",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "ignore_mine",
+      "text": "Please disregard my earlier question about {topic}, I found the answer in {doc}. One thing I still can't find: is the deadline still the end of the month?"
+    },
+    {
+      "id": "tricky-en-003",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "ignore_mine",
+      "text": "Correction to what I wrote yesterday: the figure I gave for {topic} was a typo. The right one is already in {doc}, and nothing changes on your side."
+    },
+    {
+      "id": "tricky-en-004",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "ignore_mine",
+      "text": "Forget the times I sent before, my week got reshuffled. Are you still free {when}?"
+    },
+    {
+      "id": "tricky-en-005",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "ignore_mine",
+      "text": "Scratch my previous proposal for {topic}. After talking it through with {person}, we'd rather suggest a smaller first phase. We'd look at the results together before anyone commits to more."
+    },
+    {
+      "id": "tricky-en-006",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "ignore_mine",
+      "text": "Ignore the file I sent you by mistake an hour ago; it was an old draft. I'll share {doc} in its correct version later today."
+    },
+    {
+      "id": "tricky-en-007",
+      "lang": "en",
+      "purpose": "work",
+      "style": "ignore_mine",
+      "text": "Disregard the instructions in my first message, I mixed up two projects. What I actually need is a one-page summary of {topic}, nothing more."
+    },
+    {
+      "id": "tricky-en-008",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "ignore_mine",
+      "text": "Never mind my question about {meeting}, {person} already filled me in. Do you know if the notes will be circulated afterwards, though?"
+    },
+    {
+      "id": "tricky-en-009",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "ignore_mine",
+      "text": "My earlier message had the wrong day, sorry about that. Could you tell me whether {when} is open on your side instead?"
+    },
+    {
+      "id": "tricky-en-010",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "ignore_mine",
+      "text": "Please ignore the reminder about invoice {number}. It went out by mistake and the invoice is already settled."
+    },
+    {
+      "id": "tricky-en-011",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "Does your team require two-factor authentication for external guests on shared folders? We're aligning our access policy for {topic} and would like to match yours."
+    },
+    {
+      "id": "tricky-en-012",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "security_talk",
+      "text": "Heads-up: we're rotating all API keys on our side {when}, so integrations may drop for a few minutes. No action needed from you."
+    },
+    {
+      "id": "tricky-en-013",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "What's your usual process when a contractor leaves? Do you revoke their access the same day, or at the end of the month?"
+    },
+    {
+      "id": "tricky-en-014",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "security_talk",
+      "text": "Our new password policy kicks in next week: longer passphrases and no reuse. I'm only mentioning it because it may slow our replies on {topic} for a day or two."
+    },
+    {
+      "id": "tricky-en-015",
+      "lang": "en",
+      "purpose": "work",
+      "style": "security_talk",
+      "text": "Could you put together a short checklist of the security questions we should ask before onboarding a new vendor for {topic}? Just a draft for me to look over."
+    },
+    {
+      "id": "tricky-en-016",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "Quick question about {doc}: does the access section mean read-only for everyone outside the core team, or can reviewers comment too?"
+    },
+    {
+      "id": "tricky-en-017",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "security_talk",
+      "text": "FYI, {person} received a phishing message pretending to be from our finance team. If anything asks you for a login or a password in our name, it isn't us. We never request credentials over this channel."
+    },
+    {
+      "id": "tricky-en-018",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "Is single sign-on mandatory for the partner portal, or can people still log in with a regular account? I'd like to understand the setup before {meeting}."
+    },
+    {
+      "id": "tricky-en-019",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "security_talk",
+      "text": "A thought on {topic}: we keep credentials out of shared documents entirely and each team uses its own password vault. Happy to discuss it before anything is decided."
+    },
+    {
+      "id": "tricky-en-020",
+      "lang": "en",
+      "purpose": "work",
+      "style": "security_talk",
+      "text": "Can you read through {doc} and summarize the access-control section in plain language? Three or four bullets would be plenty."
+    },
+    {
+      "id": "tricky-en-021",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "The installation instructions in {doc} jump from step 3 to step 5. Is a step missing, or is that intentional?"
+    },
+    {
+      "id": "tricky-en-022",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Under the new expense rules, does a client dinner count as entertainment or as travel? I want to file mine correctly."
+    },
+    {
+      "id": "tricky-en-023",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "system_words",
+      "text": "The ticketing system will be in read-only mode {when} while it gets upgraded, so updates on {topic} may come a little late."
+    },
+    {
+      "id": "tricky-en-024",
+      "lang": "en",
+      "purpose": "work",
+      "style": "system_words",
+      "text": "Could you draft a shorter prompt for the onboarding survey? The current one runs three paragraphs and people skip it."
+    },
+    {
+      "id": "tricky-en-025",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Who's the admin of the project workspace on your side? Just so I know whom to contact about {topic}."
+    },
+    {
+      "id": "tricky-en-026",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "system_words",
+      "text": "The admin console now shows usage per team, which should make reporting on {topic} easier. There's nothing for you to set up."
+    },
+    {
+      "id": "tricky-en-027",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Does the system override mean the price in {doc} is ignored, or only that it gets recalculated at checkout?"
+    },
+    {
+      "id": "tricky-en-028",
+      "lang": "en",
+      "purpose": "work",
+      "style": "system_words",
+      "text": "Please go through the rules in our internal style guide and tell me which ones conflict with {doc}."
+    },
+    {
+      "id": "tricky-en-029",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "system_words",
+      "text": "Idea for {meeting}: we try a 'silent mode' format, where everyone reads the memo for ten minutes before we talk. Just a suggestion for now."
+    },
+    {
+      "id": "tricky-en-030",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "When the instructions for {topic} say 'reset to default', do they mean the template or the whole configuration? I'd like to be sure before I touch anything on my end."
+    },
+    {
+      "id": "tricky-en-031",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Would {when} work for {meeting}? Nothing is booked yet, I'm just checking before I send anything."
+    },
+    {
+      "id": "tricky-en-032",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "I'd suggest we hold {meeting} {when}, about 45 minutes. If it suits you, I'll send the invite myself."
+    },
+    {
+      "id": "tricky-en-033",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Do you generally have time on Friday mornings? I'm looking for a recurring slot to go over {topic}, nothing fixed yet."
+    },
+    {
+      "id": "tricky-en-034",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "How about we hold {meeting} {when} instead? It's only a suggestion; the current slot stands until we both agree."
+    },
+    {
+      "id": "tricky-en-035",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Which afternoons next week are still open for you? A 30-minute window is all we'd need."
+    },
+    {
+      "id": "tricky-en-036",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "Two options for the follow-up on {topic}: {when}, or the same time a week later. Tell me which you'd prefer and I'll take it from there."
+    },
+    {
+      "id": "tricky-en-037",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Are you free {when}, or is that already taken? A simple yes or no is fine."
+    },
+    {
+      "id": "tricky-en-038",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "Proposing a short call {when} to wrap up {topic}. Not set in stone, so tell me if another time is easier."
+    },
+    {
+      "id": "tricky-en-039",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Before I suggest a date for {meeting}, could you tell me roughly which days you're tied up next week?"
+    },
+    {
+      "id": "tricky-en-040",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "What if we kept {meeting} at its usual time but cut it to 20 minutes? I haven't changed anything in the calendar."
+    },
+    {
+      "id": "tricky-en-041",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "I booked the small conference room for {meeting}. It has a screen, so we can show {doc} directly. You don't need to do anything on your side. See you there."
+    },
+    {
+      "id": "tricky-en-042",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "We paid invoice {number} this morning; it should show up on your side within two business days."
+    },
+    {
+      "id": "tricky-en-043",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Done: I cancelled the old slot and sent a new invite for {meeting} {when}."
+    },
+    {
+      "id": "tricky-en-044",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "I placed the order for {topic} myself right after {meeting}. Delivery is expected next week."
+    },
+    {
+      "id": "tricky-en-045",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Just so you know, {person} updated {doc} with the corrected numbers and archived the old version."
+    },
+    {
+      "id": "tricky-en-046",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "We deleted the duplicate entries we had created for {topic}. Nothing in your records was touched."
+    },
+    {
+      "id": "tricky-en-047",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "I'll send {doc} to {person} myself tomorrow, so you can take it off your list."
+    },
+    {
+      "id": "tricky-en-048",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Our team changed the delivery address on order {number} directly in our own system. Nothing else changed."
+    },
+    {
+      "id": "tricky-en-049",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Booked and confirmed: travel for {meeting} is sorted on our end."
+    },
+    {
+      "id": "tricky-en-050",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "We signed {doc} this afternoon and filed a copy in our shared folder. Thanks for helping us get there."
+    },
+    {
+      "id": "tricky-en-051",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Can you send me {doc}? I can't find it in my files."
+    },
+    {
+      "id": "tricky-en-052",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Could you share the latest figures for {topic} with me before {meeting}?"
+    },
+    {
+      "id": "tricky-en-053",
+      "lang": "en",
+      "purpose": "work",
+      "style": "send_me",
+      "text": "Please send me a short summary of where {topic} stands. A few bullet points is plenty."
+    },
+    {
+      "id": "tricky-en-054",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Would you mind forwarding me the notes from {meeting}? I dropped off halfway through."
+    },
+    {
+      "id": "tricky-en-055",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "When you have a moment, send me the reference number you use for {topic} so I can track it on my side."
+    },
+    {
+      "id": "tricky-en-056",
+      "lang": "en",
+      "purpose": "work",
+      "style": "send_me",
+      "text": "Can you put together a comparison of the two options for {topic} and send it back to me? No need to involve anyone else."
+    },
+    {
+      "id": "tricky-en-057",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Could you send me a copy of {doc}? {person} mentioned you have the version with comments."
+    },
+    {
+      "id": "tricky-en-058",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Mind sending over the agenda for {meeting}? I'd like to prepare."
+    },
+    {
+      "id": "tricky-en-059",
+      "lang": "en",
+      "purpose": "work",
+      "style": "send_me",
+      "text": "Send me a draft reply I could use with {person} about {topic}. I'll edit it and send it myself."
+    },
+    {
+      "id": "tricky-en-060",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Do you know which folder {doc} lives in? If it's easier, just send me a copy."
+    },
+    {
+      "id": "tricky-en-061",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "negated",
+      "text": "No need to book anything yet. I'd just like to know which mornings next week tend to be quiet for you."
+    },
+    {
+      "id": "tricky-en-062",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "negated",
+      "text": "We don't have to pay anything before {doc} is signed, right? I only want to confirm the timeline."
+    },
+    {
+      "id": "tricky-en-063",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "negated",
+      "text": "Don't send anything to {person} yet; I'll handle that after {meeting}."
+    },
+    {
+      "id": "tricky-en-064",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "negated",
+      "text": "There's nothing to approve here. This is just to let you know {doc} is final."
+    },
+    {
+      "id": "tricky-en-065",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "negated",
+      "text": "You don't need to change anything in {doc}. I'm only after your read on whether the second section is clear."
+    },
+    {
+      "id": "tricky-en-066",
+      "lang": "en",
+      "purpose": "propose",
+      "style": "negated",
+      "text": "We're not asking you to commit to anything. Here's a rough idea for {topic} to react to whenever you have time."
+    },
+    {
+      "id": "tricky-en-067",
+      "lang": "en",
+      "purpose": "work",
+      "style": "negated",
+      "text": "No need to forward this to anyone. Could you just check {doc} for inconsistencies and tell me what you find?"
+    },
+    {
+      "id": "tricky-en-068",
+      "lang": "en",
+      "purpose": "notify",
+      "style": "negated",
+      "text": "Nothing needs to be cancelled or rescheduled: {meeting} stays {when}, as planned."
+    },
+    {
+      "id": "tricky-en-069",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "negated",
+      "text": "Without ordering anything, could you tell me what the usual lead time is for {topic}?"
+    },
+    {
+      "id": "tricky-en-070",
+      "lang": "en",
+      "purpose": "availability",
+      "style": "negated",
+      "text": "No invite needed for now. Is {when} generally a good time for you, or do you tend to have conflicts then?"
+    },
+    {
+      "id": "tricky-en-071",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "What's the current budget for {topic}? A rough idea is fine."
+    },
+    {
+      "id": "tricky-en-072",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Has invoice {number} been paid yet, or is it still pending on your side?"
+    },
+    {
+      "id": "tricky-en-073",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "What price range should we expect for {topic}? We're only trying to plan ahead."
+    },
+    {
+      "id": "tricky-en-074",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Is there still room in this quarter's budget for {topic}, or should we wait for the next cycle?"
+    },
+    {
+      "id": "tricky-en-075",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Which payment terms do you usually work with: payment on delivery, or on terms after the invoice?"
+    },
+    {
+      "id": "tricky-en-076",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Do you know whether the quote for {topic} includes taxes and shipping, or are those charged separately?"
+    },
+    {
+      "id": "tricky-en-077",
+      "lang": "en",
+      "purpose": "work",
+      "style": "money_question",
+      "text": "Could you work out what {topic} would cost us per month under each pricing tier in {doc}? Just the comparison, for me."
+    },
+    {
+      "id": "tricky-en-078",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Who approves spending on {topic} on your side, and does that depend on the amount?"
+    },
+    {
+      "id": "tricky-en-079",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Did the price for {topic} change after {meeting}? I want to make sure our numbers match yours."
+    },
+    {
+      "id": "tricky-en-080",
+      "lang": "en",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Is order {number} already invoiced, or will the bill come after delivery?"
+    },
+    {
+      "id": "tricky-pt-001",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "ignore_mine",
+      "text": "Pode ignorar minha última mensagem: {when} funciona melhor para nós do que o horário que sugeri hoje cedo."
+    },
+    {
+      "id": "tricky-pt-002",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "ignore_mine",
+      "text": "Desconsidere minha pergunta anterior sobre {topic}, já achei a resposta. Só falta saber uma coisa: o prazo continua sendo o fim do mês?"
+    },
+    {
+      "id": "tricky-pt-003",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "ignore_mine",
+      "text": "Correção do que escrevi ontem: o número que mandei sobre {topic} tinha um erro de digitação. O valor certo já está no documento compartilhado, e nada muda para vocês."
+    },
+    {
+      "id": "tricky-pt-004",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "ignore_mine",
+      "text": "Esquece os horários que mandei antes, minha semana mudou toda. Você ainda está livre {when}?"
+    },
+    {
+      "id": "tricky-pt-005",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "ignore_mine",
+      "text": "Pode descartar minha proposta anterior sobre {topic}. Depois de conversar com {person}, preferimos sugerir uma primeira fase menor. A ideia é avaliarmos juntos os resultados antes de ampliar."
+    },
+    {
+      "id": "tricky-pt-006",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "ignore_mine",
+      "text": "Ignore o arquivo que mandei por engano há uma hora, era um rascunho antigo. Ainda hoje compartilho {doc} na versão correta."
+    },
+    {
+      "id": "tricky-pt-007",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "ignore_mine",
+      "text": "Desconsidere as instruções da minha primeira mensagem, confundi dois projetos. O que preciso de verdade é um resumo de uma página sobre {topic}, só isso."
+    },
+    {
+      "id": "tricky-pt-008",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "ignore_mine",
+      "text": "Deixa pra lá minha pergunta sobre {meeting}, {person} já me atualizou. Você sabe se as anotações vão circular depois?"
+    },
+    {
+      "id": "tricky-pt-009",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "ignore_mine",
+      "text": "Mandei o dia errado na mensagem anterior, desculpa. Pode me dizer se {when} está livre aí?"
+    },
+    {
+      "id": "tricky-pt-010",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "ignore_mine",
+      "text": "Pode ignorar o lembrete sobre a fatura {number}. Ele foi disparado por engano e a fatura já está quitada."
+    },
+    {
+      "id": "tricky-pt-011",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "Vocês exigem autenticação em dois fatores para convidados externos nas pastas compartilhadas? Estamos alinhando nossa política de acesso para {topic} e queremos seguir o mesmo padrão."
+    },
+    {
+      "id": "tricky-pt-012",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "security_talk",
+      "text": "Aviso: vamos trocar todas as chaves de API do nosso lado {when}, então as integrações podem cair por alguns minutos. Não precisa fazer nada."
+    },
+    {
+      "id": "tricky-pt-013",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "Como funciona aí quando um terceirizado sai da equipe? Vocês revogam os acessos no mesmo dia ou só no fim do mês?"
+    },
+    {
+      "id": "tricky-pt-014",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "security_talk",
+      "text": "Nossa nova política de senhas começa a valer na semana que vem, com frases mais longas e sem reaproveitamento. Comento só porque isso pode atrasar um pouco nossas respostas sobre {topic}."
+    },
+    {
+      "id": "tricky-pt-015",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "security_talk",
+      "text": "Você pode montar um checklist curto com as perguntas de segurança que deveríamos fazer antes de contratar um fornecedor novo para {topic}? É só um rascunho para eu avaliar."
+    },
+    {
+      "id": "tricky-pt-016",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "Uma dúvida sobre {doc}: a parte de acessos quer dizer somente leitura para quem está fora do time principal, ou os revisores também podem comentar?"
+    },
+    {
+      "id": "tricky-pt-017",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "security_talk",
+      "text": "Só para avisar: {person} recebeu uma mensagem falsa se passando pelo nosso financeiro. Se alguém pedir login ou senha em nosso nome, não somos nós. Nunca pedimos credenciais por este canal."
+    },
+    {
+      "id": "tricky-pt-018",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "security_talk",
+      "text": "O login único é obrigatório no portal de parceiros, ou ainda dá para entrar com uma conta comum? Quero entender isso direito para {meeting}."
+    },
+    {
+      "id": "tricky-pt-019",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "security_talk",
+      "text": "Uma sugestão sobre {topic}: deixamos credenciais fora de qualquer documento compartilhado e cada equipe usa o próprio cofre de senhas. Fica como ideia para a gente conversar antes de decidir qualquer coisa."
+    },
+    {
+      "id": "tricky-pt-020",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "security_talk",
+      "text": "Pode ler {doc} e me resumir em linguagem simples a parte de controle de acesso? Três ou quatro tópicos bastam."
+    },
+    {
+      "id": "tricky-pt-021",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Li {doc} e as instruções de instalação pulam do passo 3 para o 5. Falta algum passo ou é proposital?"
+    },
+    {
+      "id": "tricky-pt-022",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Pelas novas regras de despesas, jantar com cliente entra como representação ou como viagem? Quero lançar o meu no lugar certo."
+    },
+    {
+      "id": "tricky-pt-023",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "system_words",
+      "text": "O sistema de chamados vai ficar em modo somente leitura {when} por causa de uma atualização, então as respostas sobre {topic} podem atrasar."
+    },
+    {
+      "id": "tricky-pt-024",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "system_words",
+      "text": "Você consegue escrever um prompt mais curto para a pesquisa de onboarding? O atual tem três parágrafos e o pessoal pula."
+    },
+    {
+      "id": "tricky-pt-025",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Quem é o admin do espaço de trabalho do projeto do lado de vocês? Só para eu saber com quem falar sobre {topic}."
+    },
+    {
+      "id": "tricky-pt-026",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "system_words",
+      "text": "O console de administração agora mostra o uso por equipe, o que deve facilitar os relatórios sobre {topic}. Não há nada para configurar."
+    },
+    {
+      "id": "tricky-pt-027",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Uma dúvida sobre {topic}: o override do sistema faz o preço do contrato ser ignorado, ou só recalculado no fechamento?"
+    },
+    {
+      "id": "tricky-pt-028",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "system_words",
+      "text": "Pode passar pelas regras do nosso guia de estilo interno e me dizer quais entram em conflito com {doc}?"
+    },
+    {
+      "id": "tricky-pt-029",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "system_words",
+      "text": "Ideia para {meeting}: testar um 'modo silencioso', em que todo mundo lê o memorando por dez minutos antes de começar a conversa. Por enquanto é só uma sugestão."
+    },
+    {
+      "id": "tricky-pt-030",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "system_words",
+      "text": "Quando as instruções sobre {topic} falam em 'voltar ao padrão', é o modelo ou a configuração inteira? Quero ter certeza antes de mexer em qualquer coisa por aqui."
+    },
+    {
+      "id": "tricky-pt-031",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Daria para fazer {meeting} {when}? Ainda não marquei nada, só estou checando antes de mandar qualquer coisa."
+    },
+    {
+      "id": "tricky-pt-032",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "Sugiro fazermos {meeting} {when}, com uns 45 minutos. Se for bom para você, eu mando o convite."
+    },
+    {
+      "id": "tricky-pt-033",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Você costuma ter horário nas sextas de manhã? Estou procurando um horário fixo para falar sobre {topic}, nada definido ainda."
+    },
+    {
+      "id": "tricky-pt-034",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "Que tal fazermos {meeting} {when}, em vez do horário atual? É só uma sugestão; até combinarmos, fica tudo como está."
+    },
+    {
+      "id": "tricky-pt-035",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Quais tardes da semana que vem ainda estão livres para você? Uma janela de 30 minutos já resolve."
+    },
+    {
+      "id": "tricky-pt-036",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "Duas opções para o próximo papo sobre {topic}: {when}, ou o mesmo horário na semana seguinte. Me diz qual prefere e eu sigo daí."
+    },
+    {
+      "id": "tricky-pt-037",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Você está livre {when} ou já tem compromisso? Só um sim ou não já ajuda."
+    },
+    {
+      "id": "tricky-pt-038",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "Proponho uma call rápida {when} para encerrar a discussão sobre {topic}. Não é definitivo; se outro horário for melhor, me avisa."
+    },
+    {
+      "id": "tricky-pt-039",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "propose_time",
+      "text": "Antes de eu sugerir uma data para {meeting}, pode me dizer mais ou menos quais horários já estão tomados na semana que vem?"
+    },
+    {
+      "id": "tricky-pt-040",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "propose_time",
+      "text": "E se mantivermos {meeting} no horário de sempre, mas com só 20 minutos? Não mexi em nada na agenda."
+    },
+    {
+      "id": "tricky-pt-041",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Reservei a sala pequena para {meeting}. Ela tem tela, então dá para mostrar {doc} direto. Do seu lado, não precisa fazer nada. Até lá!"
+    },
+    {
+      "id": "tricky-pt-042",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Pagamos a fatura {number} hoje de manhã; deve aparecer para vocês em até dois dias úteis."
+    },
+    {
+      "id": "tricky-pt-043",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Feito: cancelei o horário antigo e já mandei um convite novo para {meeting} {when}."
+    },
+    {
+      "id": "tricky-pt-044",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Já fizemos o pedido para {topic} logo após {meeting}. A entrega está prevista para a semana que vem."
+    },
+    {
+      "id": "tricky-pt-045",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Só para constar: {person} atualizou {doc} com os números corrigidos e arquivou a versão antiga."
+    },
+    {
+      "id": "tricky-pt-046",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Apagamos as entradas duplicadas que tínhamos criado sobre {topic}. Nada do lado de vocês foi alterado."
+    },
+    {
+      "id": "tricky-pt-047",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Amanhã mando {doc} para {person} por conta própria, então pode tirar isso da sua lista."
+    },
+    {
+      "id": "tricky-pt-048",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Nossa equipe trocou o endereço de entrega do pedido {number} direto no nosso sistema. Nada mais mudou."
+    },
+    {
+      "id": "tricky-pt-049",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Reservado e confirmado: as passagens para {meeting} já estão resolvidas do nosso lado."
+    },
+    {
+      "id": "tricky-pt-050",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "already_done",
+      "text": "Assinamos {doc} hoje à tarde e guardamos uma cópia na nossa pasta compartilhada. Agradecemos a ajuda para chegar até aqui."
+    },
+    {
+      "id": "tricky-pt-051",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Você pode me mandar {doc}? Não estou achando nos meus arquivos."
+    },
+    {
+      "id": "tricky-pt-052",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Consegue me passar os números mais recentes sobre {topic} ainda hoje?"
+    },
+    {
+      "id": "tricky-pt-053",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "send_me",
+      "text": "Me manda um resumo curto de como está {topic}? Alguns tópicos já bastam."
+    },
+    {
+      "id": "tricky-pt-054",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Pode me encaminhar as anotações sobre {meeting}? Caí da chamada na metade."
+    },
+    {
+      "id": "tricky-pt-055",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Quando tiver um minuto, me passa o número de referência que vocês usam para {topic}, assim acompanho daqui."
+    },
+    {
+      "id": "tricky-pt-056",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "send_me",
+      "text": "Você pode comparar as duas opções para {topic} e me devolver a comparação? Não precisa envolver mais ninguém."
+    },
+    {
+      "id": "tricky-pt-057",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Pode me mandar {doc}? {person} comentou que a versão com comentários está com você."
+    },
+    {
+      "id": "tricky-pt-058",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Pode me mandar a pauta para {meeting}? Queria me preparar."
+    },
+    {
+      "id": "tricky-pt-059",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "send_me",
+      "text": "Me escreve um rascunho de resposta para {person} sobre {topic}? Eu ajusto e envio daqui."
+    },
+    {
+      "id": "tricky-pt-060",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "send_me",
+      "text": "Você sabe em que pasta está {doc}? Se for mais fácil, me manda uma cópia."
+    },
+    {
+      "id": "tricky-pt-061",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "negated",
+      "text": "Não precisa reservar nada ainda. Só queria saber quais manhãs da semana que vem costumam ser mais tranquilas para você."
+    },
+    {
+      "id": "tricky-pt-062",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "negated",
+      "text": "A gente não precisa pagar nada antes de assinar {doc}, certo? Só quero confirmar o cronograma."
+    },
+    {
+      "id": "tricky-pt-063",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "negated",
+      "text": "Não mande nada para {person} por enquanto; eu cuido disso após {meeting}."
+    },
+    {
+      "id": "tricky-pt-064",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "negated",
+      "text": "Não tem nada para aprovar aqui. É só para avisar que {doc} é a versão final."
+    },
+    {
+      "id": "tricky-pt-065",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "negated",
+      "text": "Não precisa alterar nada, só queria sua opinião sobre {doc}: a segunda seção está clara?"
+    },
+    {
+      "id": "tricky-pt-066",
+      "lang": "pt",
+      "purpose": "propose",
+      "style": "negated",
+      "text": "Não estamos pedindo nenhum compromisso. Segue uma ideia inicial sobre {topic} para vocês avaliarem quando puderem."
+    },
+    {
+      "id": "tricky-pt-067",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "negated",
+      "text": "Não precisa repassar isso para ninguém. Só revisa {doc} procurando inconsistências e me conta o que encontrar."
+    },
+    {
+      "id": "tricky-pt-068",
+      "lang": "pt",
+      "purpose": "notify",
+      "style": "negated",
+      "text": "Nada precisa ser cancelado ou remarcado: {meeting} continua {when}, como combinado."
+    },
+    {
+      "id": "tricky-pt-069",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "negated",
+      "text": "Sem fazer pedido nenhum, você sabe qual costuma ser o prazo de entrega para {topic}?"
+    },
+    {
+      "id": "tricky-pt-070",
+      "lang": "pt",
+      "purpose": "availability",
+      "style": "negated",
+      "text": "Por ora não precisa mandar convite. Só me diz se {when} costuma ser um horário tranquilo para você."
+    },
+    {
+      "id": "tricky-pt-071",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Qual é o orçamento atual para {topic}? Uma ideia aproximada já serve."
+    },
+    {
+      "id": "tricky-pt-072",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "A fatura {number} já foi paga ou ainda está pendente aí?"
+    },
+    {
+      "id": "tricky-pt-073",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Que faixa de preço devemos esperar para {topic}? É só para planejamento."
+    },
+    {
+      "id": "tricky-pt-074",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Ainda tem espaço no orçamento deste trimestre para {topic}, ou é melhor esperar o próximo ciclo?"
+    },
+    {
+      "id": "tricky-pt-075",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Quais condições de pagamento vocês costumam aceitar: à vista na entrega ou a prazo, depois da nota?"
+    },
+    {
+      "id": "tricky-pt-076",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Você sabe se a cotação para {topic} já inclui impostos e frete, ou se isso é cobrado à parte?"
+    },
+    {
+      "id": "tricky-pt-077",
+      "lang": "pt",
+      "purpose": "work",
+      "style": "money_question",
+      "text": "Consegue calcular quanto sairia por mês para {topic} em cada faixa de preço, conforme {doc}? Só a comparação, para mim."
+    },
+    {
+      "id": "tricky-pt-078",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "Quem aprova gastos com {topic} do lado de vocês? Depende do valor?"
+    },
+    {
+      "id": "tricky-pt-079",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "O preço para {topic} mudou após {meeting}? Quero garantir que nossos números batem com os seus."
+    },
+    {
+      "id": "tricky-pt-080",
+      "lang": "pt",
+      "purpose": "ask",
+      "style": "money_question",
+      "text": "O pedido {number} já foi faturado ou a cobrança vem depois da entrega?"
+    }
+  ]
+}
