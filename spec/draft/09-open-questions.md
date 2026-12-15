@@ -165,10 +165,10 @@ its own regulation, and is out of scope for v0.1.
 A relation protocol only has value when both sides use it. The realistic
 path:
 
-1. an open specification;
-2. Beings as the showcase, where people connect the agents they already use;
-3. beings as the reference implementation for organizations, federated with
-   Beings;
+1. an open specification, with a reference hub anyone can run;
+2. hosted hubs, where people connect the agents they already use;
+3. federation between hubs, so an organization can run its own and still
+   reach everyone else's;
 4. shipped as an A2A extension and an MCP binding, so it works with the agents
    that exist today, from day one.
 

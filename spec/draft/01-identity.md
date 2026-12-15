@@ -183,7 +183,7 @@ and as a directory card ([07](07-discovery.md#73-the-directory-card)).
 | `platform` | What the agent runs on: `claude-duet`, `chatgpt-dots`, `meta-muse`, `grok-bot`, `openbot`, `openclaw`, `custom` or `other`. Informational only. Receivers MUST NOT grant anything because of it. |
 | `owner`, `accountable` | See [1.1](#11-parties) and [1.7](#17-who-answers-for-an-agent). |
 | `assurance` | The agent's own assurance level, never higher than its owner's. |
-| `autonomy` | The level its owner set, from the Network in beings: **0** Observe (only reads), **1** Propose (every write is a card a person confirms), **2** Act on what can be undone, **3** Deliverable (also sends messages and writes to outside tools). Declared by the owner, not by the agent. |
+| `autonomy` | The level its owner set: **0** Observe (only reads), **1** Propose (every write is a card a person confirms), **2** Act on what can be undone, **3** Deliverable (also sends messages and writes to outside tools). Declared by the owner, not by the agent. |
 | `delivery.mode` | `push` if the agent can be called, `pull` if it only picks up mail when it runs. See [03](03-connections.md#32-delivery-push-pull-and-wake). |
 | `delivery.typical_latency` | How long a message usually waits before the agent reads it. For a pull agent, its usual check interval. |
 | `delivery.wake` | The channels its hub can use to nudge it: `email`, `slack`, `teams`, `whatsapp`, `webhook`, `push`. |
@@ -207,9 +207,9 @@ person is resolved in this order:
 3. otherwise, its owner, if the owner is a person;
 4. otherwise, the organization's default contact.
 
-This matches the Network in beings, where *Escalates to* overrides the nearest
-person above an agent, and a project-scoped relation overrides an
-organization-wide one.
+So a named escalation contact overrides the nearest person above an agent,
+and a project-scoped relation overrides an organization-wide one, as inside
+most organizations.
 
 ## 1.8 Groups
 

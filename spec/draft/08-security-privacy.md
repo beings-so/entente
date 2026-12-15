@@ -140,8 +140,8 @@ they cannot be edited unnoticed.
   nothing else.
 - A party can export its ledger.
 
-This extends the order ledger in beings (`agent_actions`: who ordered, which
-agent, from where) to requests that cross organizations.
+This extends the ledger an organization keeps of its own agents (who ordered,
+which agent, from where) to requests that cross organizations.
 
 ## 8.7 Privacy
 

@@ -79,8 +79,9 @@ through. A relation never allows more than its kind, whatever its terms or
 its [profile](12-extensions.md#123-relation-profiles) say.
 
 The v0 draft had six kinds. v0.1 keeps them and adds six. The new ones come
-from the Network in beings (*reviews*, *member of*) and from cases that cross
-organizations, like commerce, audits and handing a conversation over.
+from teams where people and agents already work together (*reviews*,
+*member of*) and from cases that cross organizations, like commerce, audits
+and handing a conversation over.
 
 `may_ask` lists purposes only for `consults`, `talks_to` and `delegates`.
 The kinds that carry one fixed purpose (`informs`, `reviews`, `authorizes`)
@@ -184,8 +185,8 @@ missing field means the most restrictive default, shown in the table.
 
 The default is `{ "for": [every write the relation names] }`: every write needs
 a person unless the relation says otherwise. `needs_human` is a **minimum**.
-Each side may ask for a person more often under its own rules, as the Network
-in beings does with deletes, payments and messages to customers.
+Each side may ask for a person more often under its own rules, for example
+for deletes, payments and messages to customers.
 
 ### Data classes
 
