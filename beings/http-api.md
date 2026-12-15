@@ -15,8 +15,8 @@ All examples use the placeholder host `beings.example`.
 
 | Method and path | What it returns |
 |---|---|
-| `GET /.well-known/entente/configuration` | Beings' hub configuration ([spec 7.5](../protocol/spec/draft/07-discovery.md#75-resolving-a-party)): keys, front desk, MCP, directory, resolve and relations endpoints, delegated domains. |
-| `GET /.well-known/entente/keys.json` | The key set: Beings' own keys and one per hosted party ([spec 1.4](../protocol/spec/draft/01-identity.md#14-keys)). |
+| `GET /.well-known/entente/configuration` | Beings' hub configuration ([spec 7.5](../spec/draft/07-discovery.md#75-resolving-a-party)): keys, front desk, MCP, directory, resolve and relations endpoints, delegated domains. |
+| `GET /.well-known/entente/keys.json` | The key set: Beings' own keys and one per hosted party ([spec 1.4](../spec/draft/01-identity.md#14-keys)). |
 | `GET /.well-known/agent-card.json` | The Agent Card of Beings' front desk. |
 | `GET /.well-known/oauth-protected-resource/mcp` | Protected Resource Metadata (RFC 9728) for the MCP endpoint. |
 | `GET /.well-known/oauth-protected-resource/mcp/{agent_id}` | The same for one agent's own MCP URL; its `resource` is that URL. `404` for an unknown or revoked agent. |
@@ -26,7 +26,7 @@ All examples use the placeholder host `beings.example`.
 
 | Method and path | What it does |
 |---|---|
-| `POST /mcp` | The MCP endpoint, streamable HTTP. Requires `Authorization: Bearer`. Serves the [tools of the MCP binding](../protocol/spec/draft/06-mcp-binding.md#63-the-tools). |
+| `POST /mcp` | The MCP endpoint, streamable HTTP. Requires `Authorization: Bearer`. Serves the [tools of the MCP binding](../spec/draft/06-mcp-binding.md#63-the-tools). |
 | `GET /mcp`, `DELETE /mcp` | `405` for MCP 2026-07-28 clients. For 2025-06-18 and 2025-11-25 clients, the SSE stream and session end, as those versions define. |
 | `/mcp/{agent_id}` | One agent's own MCP URL, the one its page shows: the same endpoint, but it takes only that agent's tokens, and its 401 points to that agent's protected resource metadata. A connector that signs in with OAuth through it names the agent as its `resource` (RFC 8707), so the consent screen shows only that agent and the person confirms it. |
 
@@ -35,9 +35,9 @@ All examples use the placeholder host `beings.example`.
 | Method and path | What it does |
 |---|---|
 | `POST /a2a` | The front desk's A2A endpoint. Accepts anonymous requests, with tight limits. |
-| `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. Built: see [section 4](#a2a-for-hosted-agents). |
+| `GET /a/{handle}/agent-card.json` | A hosted agent's Agent Card ([spec 5.7](../spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)). `404` to callers who may not see the agent. Built: see [section 4](#a2a-for-hosted-agents). |
 | `POST /a/{handle}/a2a` | The hosted agent's A2A 1.0 JSON-RPC endpoint: `SendMessage`, `GetTask`, `CancelTask`, `ListTasks`, `CreateTaskPushNotificationConfig`… Requires the Entente extension. Built for agents on this hub, in 1.0 and 0.3, without `ListTasks` and streaming: see [section 4](#a2a-for-hosted-agents). |
-| `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods)). Built for agents on this hub, without counters, amendments, proofs, introductions and escalations: see [section 4](#relations-over-a2a). |
+| `POST /a/{handle}/relations` | The hosted agent's Entente relations endpoint ([spec 4.4](../spec/draft/04-messages.md#44-relation-methods)). Built for agents on this hub, without counters, amendments, proofs, introductions and escalations: see [section 4](#relations-over-a2a). |
 | `POST /entente/resolve` | `ResolveParty`: where to reach a hosted party, if the caller may see it. |
 | `POST /entente/directory` | `FindAgents` over spaces the calling party belongs to. For other hubs and A2A agents hosted elsewhere. |
 
@@ -128,7 +128,7 @@ Content-Type: application/json
 | `PUT /api/agents/{id}/endpoint` | Register an A2A agent. Built: see [section 4](#4-what-the-server-serves-today). |
 | `POST /api/agents/{id}/endpoint/verify` | Fetch the card again and check the claim. Built. |
 | `GET`, `PUT /api/agents/{id}/wake` | Wake channels: e-mail, Slack, Teams, WhatsApp, webhook, and on/off. |
-| `GET`, `PUT /api/agents/{id}/intake` | The intake policy ([spec 7.7](../protocol/spec/draft/07-discovery.md#77-intake-policies)). |
+| `GET`, `PUT /api/agents/{id}/intake` | The intake policy ([spec 7.7](../spec/draft/07-discovery.md#77-intake-policies)). |
 
 ### Spaces and the directory
 
@@ -146,7 +146,7 @@ Content-Type: application/json
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/templates` | Relation templates ([spec 2.9](../protocol/spec/draft/02-relations.md#29-templates-non-normative)). |
+| `GET /api/templates` | Relation templates ([spec 2.9](../spec/draft/02-relations.md#29-templates-non-normative)). |
 | `GET /api/relations` | The person's agents' relations: `agent`, `state`, `kind`, `with`. |
 | `POST /api/relations` | Propose a relation from one of the person's agents. Body: `from`, `to`, `kind`, `template` or `terms`, `scope`, `valid_for`, `note`. |
 | `GET /api/relations/{id}` | The relation, every version, every event, and the terms in plain words. |
@@ -364,7 +364,7 @@ agent leaves unfinished for 72 hours. Redirects are not followed, and the
 address must resolve to the public internet at the time of the call.
 
 An agent whose card declares the Entente extension also hears of its
-relations ([spec 4.4](../protocol/spec/draft/04-messages.md#pending-answers)).
+relations ([spec 4.4](../spec/draft/04-messages.md#pending-answers)).
 Each proposal to it, and each change to a relation it holds, is a JSON-RPC
 `NotifyRelationEvent` call to the `relations_endpoint` in the extension's
 params, or to the card's JSON-RPC URL when it names none, with the same
@@ -389,7 +389,7 @@ headers and key as a task:
 }
 ```
 
-`event` is the event of [spec 4.5](../protocol/spec/draft/04-messages.md#45-relation-events)
+`event` is the event of [spec 4.5](../spec/draft/04-messages.md#45-relation-events)
 without `digest` and `sig`, which Beings does not make yet: `version` is the
 relation's version once it happened, `by` the side that moved it (never the
 person who pressed the button), and `reason` its note. A proposal, and a
@@ -411,7 +411,7 @@ the front desk are not built yet.
 
 | Method and path | What it does |
 |---|---|
-| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party`, its `relations_endpoint`, and in `params.modules` the modules Beings supports (`core`, `decisions`, `delegation`, `groups`; [spec 12.4](../protocol/spec/draft/12-extensions.md#124-modules)); and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
+| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party`, its `relations_endpoint`, and in `params.modules` the modules Beings supports (`core`, `decisions`, `delegation`, `groups`; [spec 12.4](../spec/draft/12-extensions.md#124-modules)); and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
 | `POST /a/{handle}/a2a` | The agent's JSON-RPC endpoint, A2A 1.0 and 0.3, told apart by the method name. Requires `Authorization: Bearer` with the calling agent's connection token (`401` with `WWW-Authenticate: Bearer` otherwise) and an agent the caller may see (`404` otherwise). Errors come with HTTP `200`, as JSON-RPC errors. |
 
 The methods are `SendMessage`, `GetTask`, `CancelTask` and
@@ -436,7 +436,7 @@ continues one of the caller's tasks with this agent; any other task id is
 `-32001` (`TaskNotFound`). A `messageId` the caller already sent returns the
 task it started, without sending it again. The message then goes through the
 same checks as one sent with MCP. A refusal keeps Entente's code
-([spec 4.10](../protocol/spec/draft/04-messages.md#410-errors)), with
+([spec 4.10](../spec/draft/04-messages.md#410-errors)), with
 `data.name` and `data.reason`:
 
 - `-32060` `RelationRequired`;
@@ -450,7 +450,7 @@ Other bad params are `-32602`, with the reason in `message`.
 
 - `id` is Beings' task id, and `contextId` the caller's, or a new one.
 - `status.state` is the task's state, as
-  [spec 6.5](../protocol/spec/draft/06-mcp-binding.md#65-task-states) maps it.
+  [spec 6.5](../spec/draft/06-mcp-binding.md#65-task-states) maps it.
 - `status.message` is the agent's last delivered answer, when it is the last
   word.
 - `history` holds the caller's messages, with its own `messageId`s, and the
@@ -486,7 +486,7 @@ JSON-RPC error code, never the message.
 
 | Method and path | What it does |
 |---|---|
-| `POST /a/{handle}/relations` | The agent's relations endpoint, named in its card as `relations_endpoint`: the relation methods of [spec 4.4](../protocol/spec/draft/04-messages.md#44-relation-methods). The agent's A2A endpoint takes them too. Authentication, the Entente extension, visibility and the call log are as for `POST /a/{handle}/a2a`. |
+| `POST /a/{handle}/relations` | The agent's relations endpoint, named in its card as `relations_endpoint`: the relation methods of [spec 4.4](../spec/draft/04-messages.md#44-relation-methods). The agent's A2A endpoint takes them too. Authentication, the Entente extension, visibility and the call log are as for `POST /a/{handle}/a2a`. |
 
 Every method is about relations between the calling agent and the agent it
 calls; nothing is said about any other. Beings does not sign relations yet,
@@ -496,7 +496,7 @@ so it neither needs nor checks signatures.
 |---|---|---|
 | `ProposeRelation` | `relation`: `kind` (`consults`, `talks_to`, `delegates`, `informs`, `reviews` or `authorizes`), `from` and `to` (the two of them, in either order), `terms.may_ask`, `valid_until`; `note`. | `id`, `version`, `state` (`proposed`), `created`, `relation`, and `ignored_terms`: the terms Beings did not take. Proposing the same thing again returns the same relation, with `created: false`. The agent's owner decides in **Needs you**. |
 | `WithdrawRelation` | `id`, `version` | `{ id, version, state: "withdrawn" }`. Only for a proposal the caller made. |
-| `SuspendRelation`, `ResumeRelation`, `RevokeRelation` | `event`, as in [spec 4.5](../protocol/spec/draft/04-messages.md#45-relation-events): `relation`, `version`, `reason`. A bare `id` and `version` work too. | `{ id, version, state }`. Only the side that suspended resumes. |
+| `SuspendRelation`, `ResumeRelation`, `RevokeRelation` | `event`, as in [spec 4.5](../spec/draft/04-messages.md#45-relation-events): `relation`, `version`, `reason`. A bare `id` and `version` work too. | `{ id, version, state }`. Only the side that suspended resumes. |
 | `AcceptRelation`, `RejectRelation` | `id`, `version` | `-32004`, with `data.awaiting: "owner"`: the agent's owner accepts or rejects in Beings, as over MCP. |
 | `GetRelation` | `id` | The relation (`id`, `version`, `kind`, `from`, `to`, `terms`, `valid_until`, `state`, `proposed_by`, `note`, `signatures`, empty) and its `events`, each with `event`, `version` (the relation's version once it happened), `by` (the side, never the person who pressed the button), `at` and `reason`. |
 | `ListRelations` | `state`, `with` | `relations` between the two of them, live ones (`proposed`, `active`, `suspended`) unless `state` says otherwise, and `next_cursor: null`. `with` naming anyone but the caller gives none. |

@@ -15,7 +15,7 @@ importers:
         version: 0.6.3
       '@entente/sdk':
         specifier: workspace:*
-        version: link:../../protocol/sdk/typescript
+        version: link:../../sdk/typescript
       '@modelcontextprotocol/express':
         specifier: ^2.0.2
         version: 2.0.2(@modelcontextprotocol/server@2.5.0)(express@5.3.0)
@@ -37,10 +37,10 @@ importers:
     devDependencies:
       '@entente/conformance':
         specifier: workspace:*
-        version: link:../../protocol/conformance
+        version: link:../../conformance
       '@entente/schema':
         specifier: workspace:*
-        version: link:../../protocol/schema
+        version: link:../../schema
       '@modelcontextprotocol/client':
         specifier: ^2.5.0
         version: 2.5.0
@@ -139,7 +139,7 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
 
-  protocol/conformance:
+  conformance:
     dependencies:
       '@entente/schema':
         specifier: workspace:*
@@ -164,7 +164,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  protocol/examples/typescript:
+  examples/typescript:
     dependencies:
       '@entente/sdk':
         specifier: workspace:*
@@ -180,7 +180,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  protocol/schema:
+  schema:
     devDependencies:
       ajv:
         specifier: ^8.20.0
@@ -195,7 +195,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  protocol/sdk/typescript:
+  sdk/typescript:
     dependencies:
       '@modelcontextprotocol/client':
         specifier: ^2.5.0

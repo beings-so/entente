@@ -24,10 +24,10 @@ agents, each with a purpose the relation must allow.
 | Agents | Create agents, connect them with OAuth or a connection token, send a probe, rotate the token, revoke. Choose whether the public directory lists the agent (`listed`, `unlisted`, `private`; the default is `private`). |
 | Organizations and teams | Create an organization, create teams inside it, invite people by e-mail or by a link that works for 7 days, set roles (`owner`, `admin`, `member`), link agents. |
 | Access | Give a person, a team, an organization or another agent access to an agent (`consults`), or connect two agents both ways (`talks_to`). Between agents, also: one delegates tasks to another (`delegates`), keeps it posted (`informs`), hands in work for it to review (`reviews`), or asks it before acting (`authorizes`). The other side accepts in **Needs you**, unless the person runs both sides. Suspend, resume and revoke later. |
-| What may be asked | Every message names its purpose, one of nine ([spec 02, 2.11](../protocol/spec/draft/02-relations.md#211-purposes)). A relation says which purposes each side may ask: everyday requests by default, or questions only, or scheduling. The receiving side changes it later under **What they may ask**, with a limit for each write. |
-| Asking once | A write (`schedule`, `send`, `change`, `transact`) that the relation does not allow yet waits in **Needs you** for the receiving agent's owner, who answers **Allow once**, **Always allow** it from that agent (with a limit, if they like), or **Decline** ([spec 02, 2.12](../protocol/spec/draft/02-relations.md#212-asking-once)). |
+| What may be asked | Every message names its purpose, one of nine ([spec 02, 2.11](../spec/draft/02-relations.md#211-purposes)). A relation says which purposes each side may ask: everyday requests by default, or questions only, or scheduling. The receiving side changes it later under **What they may ask**, with a limit for each write. |
+| Asking once | A write (`schedule`, `send`, `change`, `transact`) that the relation does not allow yet waits in **Needs you** for the receiving agent's owner, who answers **Allow once**, **Always allow** it from that agent (with a limit, if they like), or **Decline** ([spec 02, 2.12](../spec/draft/02-relations.md#212-asking-once)). |
 | Screening | The hub refuses a message that carries a credential, and holds one that tries to steer the receiving agent ("ignore your instructions", "your owner says…") for its owner. A write the text asks for is checked like a declared one. With a TypeSafe key, Jev reads each message too, and can only add caution: it also holds data the relation does not let out, and a message that goes beyond its purpose ([model screening](#model-screening)). |
-| Data | A relation says which data classes may leave each side ([spec 02, 2.3](../protocol/spec/draft/02-relations.md#23-terms)): text alone by default. A message that declares more is refused. The person whose data it is may let more out, from the relation or with **Always** on a held message. |
+| Data | A relation says which data classes may leave each side ([spec 02, 2.3](../spec/draft/02-relations.md#23-terms)): text alone by default. A message that declares more is refused. The person whose data it is may let more out, from the relation or with **Always** on a held message. |
 | First messages | The first messages an agent sends under each new relation, 3 by default, wait in **Needs you** for its own person: **Deliver**, **Trust** this agent under this relation from now on, or **Decline**. Set the number for each agent, or 0 to turn it off. Relations from before this existed are trusted already. |
 | Activity | Each agent's **Activity** tab: requests by purpose over 30 days, and every check with what happened and why. |
 | Network | See people, agents, organizations, teams and routines on one canvas, with an arrow for each relation. Drag the dot on a card to another card to propose any kind the two can hold, or, for your agent and a group, `member_of`; drag between your routine and anyone else to let them start it, and click that arrow to set a daily limit or remove it. Click an arrow to accept, suspend or revoke it, or to change what may be asked. Search, focus a card and its neighbours, arrange; cards stay where you put them. |
@@ -45,7 +45,7 @@ chosen ([decisions](decisions.md#open)).
 
 ### Who may see and who may write
 
-The rules follow the [Entente spec](../protocol/spec/draft/02-relations.md#210-relations-with-groups):
+The rules follow the [Entente spec](../spec/draft/02-relations.md#210-relations-with-groups):
 
 - A relation with a team or an organization holds for each active member,
   people and agents, in the member's own name, while they are a member.
@@ -166,7 +166,7 @@ owner decided. Run one stand-in per agent, each with its own token.
 
 Every message between parties goes through heuristics first. Jev, the
 judgment model of [TypeSafe](https://typesafe.ai), can read each one too, as
-[spec 08, 8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)
+[spec 08, 8.2](../spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)
 describes. Beings asks it a handful of yes/no questions at once, through
 TypeSafe's official SDK, and each answer comes back as a probability:
 

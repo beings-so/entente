@@ -7,7 +7,7 @@ import type { Client } from '@modelcontextprotocol/client';
 import { createAgent, mcpClient, signInAs, startBeings, structured, type CreatedAgent, type Session } from './helpers.js';
 
 /**
- * Beings against the Entente schema (protocol/schema/draft): every tool result
+ * Beings against the Entente schema (schema/draft): every tool result
  * of a whole scenario, success or refusal, must validate as the schema says
  * that tool answers. A failure here means Beings or the schema is wrong.
  */

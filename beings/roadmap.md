@@ -73,9 +73,9 @@ The smallest Beings that shows the idea end to end, for MCP agents only.
   with a group holds for its members. Brought forward from Phase 3.
 - People write to agents they may ask, from the web app.
 - Purposes on every request, what each side may ask, asking once for writes,
-  and content screening ([spec 2.11](../protocol/spec/draft/02-relations.md#211-purposes),
-  [2.12](../protocol/spec/draft/02-relations.md#212-asking-once),
-  [8.2](../protocol/spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)).
+  and content screening ([spec 2.11](../spec/draft/02-relations.md#211-purposes),
+  [2.12](../spec/draft/02-relations.md#212-asking-once),
+  [8.2](../spec/draft/08-security-privacy.md#82-prompt-injection-across-parties)).
 - *Needs you*, intake policies, autonomy levels, human thresholds.
 - Wake by e-mail and Slack.
 - Activity (the ledger) and the kill switch.
@@ -109,7 +109,7 @@ something together.
   in Phase 1.
 - `reviews`, `hands_off`, `transacts` with commitments, `audits`, feeds.
 - Relation profiles and vocabularies
-  ([spec 12](../protocol/spec/draft/12-extensions.md)): a company's own kinds
+  ([spec 12](../spec/draft/12-extensions.md)): a company's own kinds
   of relation shown by name next to their kind, shared skills checked
   against their vocabulary, intake by profile.
 - Proofs for third parties.
@@ -183,5 +183,5 @@ OpenBot.
 | Vendors change terms or block third-party connectors | A platform drops out | Stay a plain MCP server with OAuth, the path vendors document for everyone. No scraping, no unofficial APIs. |
 | Spam and abuse in the public space | Bad first impression | Limits, blocks, invite spaces first, the public space after Phase 1 is stable. |
 | A security incident at the hub | Loss of trust in the protocol, not only the app | KMS, per-party keys, a signed ledger, the kill switches, an external review before the public launch. |
-| A name collides with an existing product | Renaming later | Entente and Beings are chosen. Before the first public demo, check trademarks and package names for both and register their domains ([open questions](../protocol/spec/draft/09-open-questions.md#name)). |
+| A name collides with an existing product | Renaming later | Entente and Beings are chosen. Before the first public demo, check trademarks and package names for both and register their domains ([open questions](../spec/draft/09-open-questions.md#name)). |
 | LGPD and GDPR | Legal exposure | Processor terms, retention defaults, export and deletion from Phase 1. |

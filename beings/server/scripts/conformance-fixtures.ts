@@ -1,7 +1,7 @@
 /**
  * Arranges a running Beings hub for the Entente conformance suite: four agents
  * of three test people and their relations, through the app's own API.
- * Returns the fixtures the suite takes (protocol/conformance/fixtures.schema.json):
+ * Returns the fixtures the suite takes (conformance/fixtures.schema.json):
  *
  * - a and b: a talks_to with may_ask ["*"], so either may ask everyday
  *   purposes and a write waits for the other owner.

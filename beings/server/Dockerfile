@@ -13,11 +13,11 @@ RUN npm install -g pnpm@11.13.1
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY beings/server/package.json beings/server/
 COPY beings/web/package.json beings/web/
-COPY protocol/schema/package.json protocol/schema/
-COPY protocol/sdk/typescript/package.json protocol/sdk/typescript/
-COPY protocol/conformance/package.json protocol/conformance/
+COPY schema/package.json schema/
+COPY sdk/typescript/package.json sdk/typescript/
+COPY conformance/package.json conformance/
 RUN pnpm install --frozen-lockfile
-COPY protocol/sdk/typescript protocol/sdk/typescript
+COPY sdk/typescript sdk/typescript
 COPY beings/server beings/server
 COPY beings/web beings/web
 RUN pnpm build
@@ -29,11 +29,11 @@ RUN npm install -g pnpm@11.13.1
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY beings/server/package.json beings/server/
 COPY beings/web/package.json beings/web/
-COPY protocol/schema/package.json protocol/schema/
-COPY protocol/sdk/typescript/package.json protocol/sdk/typescript/
-COPY protocol/conformance/package.json protocol/conformance/
+COPY schema/package.json schema/
+COPY sdk/typescript/package.json sdk/typescript/
+COPY conformance/package.json conformance/
 RUN pnpm install --frozen-lockfile --prod --filter "@beings/server..."
-COPY --from=build /repo/protocol/sdk/typescript/dist protocol/sdk/typescript/dist
+COPY --from=build /repo/sdk/typescript/dist sdk/typescript/dist
 COPY --from=build /repo/beings/server/dist beings/server/dist
 COPY --from=build /repo/beings/web/dist beings/web/dist
 WORKDIR /repo/beings/server

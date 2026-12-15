@@ -1,8 +1,8 @@
 packages:
-  - protocol/schema
-  - protocol/sdk/typescript
-  - protocol/conformance
-  - protocol/examples/typescript
+  - schema
+  - sdk/typescript
+  - conformance
+  - examples/typescript
   - beings/server
   - beings/web
 allowBuilds:

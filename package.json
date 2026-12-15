@@ -16,9 +16,9 @@
     "schema:generate": "pnpm --filter @entente/schema generate",
     "schema:check": "pnpm --filter @entente/schema check && pnpm --filter @entente/schema test",
     "conformance": "pnpm --filter @entente/conformance --silent cli",
-    "sdk:generate": "pnpm --filter @entente/sdk sync-schema && cd protocol/sdk/python && uv run python scripts/generate_models.py",
-    "sdk:check": "pnpm --filter @entente/sdk check-schema && cd protocol/sdk/python && uv run python scripts/generate_models.py --check",
-    "test:python": "cd protocol/sdk/python && uv run pytest",
+    "sdk:generate": "pnpm --filter @entente/sdk sync-schema && cd sdk/python && uv run python scripts/generate_models.py",
+    "sdk:check": "pnpm --filter @entente/sdk check-schema && cd sdk/python && uv run python scripts/generate_models.py --check",
+    "test:python": "cd sdk/python && uv run pytest",
     "check": "pnpm check:links && pnpm schema:check && pnpm sdk:check && pnpm typecheck && pnpm test && pnpm test:python"
   },
   "license": "MIT"
