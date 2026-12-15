@@ -40,15 +40,6 @@ describe('demo data', () => {
     expect(await count("select count(*) as n from relations where kind <> 'member_of' and (from_trusted_at is null or to_trusted_at is null)")).toBe(0);
     expect(await count("select count(*) as n from agents where trust_review = 0 and last_seen_at is not null and description is not null")).toBe(23);
 
-    // Its members see how the demo's agents are connected, not only their own relations.
-    const net = await op.call('/api/network');
-    expect(net.nodes.length).toBeGreaterThan(12);
-    const kinds = net.edges.map((e: { kind: string }) => e.kind);
-    for (const kind of ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes']) expect(kinds).toContain(kind);
-    expect(kinds.filter((k: string) => k !== 'member_of' && k !== 'owns' && k !== 'part_of')).toHaveLength(37);
-    // Someone outside it sees none of it.
-    expect((await someone.call('/api/network')).edges).toEqual([]);
-
     // Asking again changes nothing.
     expect(await op.call('/api/demo', {})).toEqual(made);
     expect(await count('select count(*) as n from users')).toBe(25);

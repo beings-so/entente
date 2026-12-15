@@ -12,7 +12,6 @@ import { MAX_TEXT, type Held, type Messages, type Task } from './messages.js';
 import { LISTING_KINDS, askList, dataAllowed, expand, isPurpose, parseLimit, PURPOSES, type Side } from './purposes.js';
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
-import type { Network } from './network.js';
 import type { Webhooks } from './webhooks.js';
 import type { Routines } from './routines.js';
 import type { A2aAgents } from './a2a.js';
@@ -33,7 +32,6 @@ export interface Hub {
   groups: Groups;
   messages: Messages;
   checks: Checks;
-  network: Network;
   webhooks: Webhooks;
   routines: Routines;
   a2a: A2aAgents;
@@ -59,7 +57,7 @@ const sayRuns = <T extends { last_error: string | null; runs: { error: string | 
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, a2aInbound, auth, demo } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth, demo } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -773,26 +771,6 @@ export function apiRouter(hub: Hub): Router {
       groups: myGroups.map((g) => ({ ...renderGroup(g.group), role: g.role })),
       agents: [...agentIds].map((id) => info.get(agentKey(id))).filter(Boolean) as PartyInfo[],
     });
-  });
-
-  // ---- network -----------------------------------------------------------------
-
-  /** One person's network: the parties around them and the relations between them. */
-  router.get('/api/network', auth.requireUser, async (_req, res) => {
-    const user = me(res);
-    const view = await network.of(user);
-    const rendered = new Map((await renderRelations(view.edges.flatMap((e) => (e.relation ? [e.relation] : [])), user)).map((r) => [r.id, r]));
-    res.json({
-      me: view.me,
-      nodes: view.nodes,
-      edges: view.edges.map(({ relation, ...e }) => ({ ...e, relation: relation ? (rendered.get(relation.id) ?? null) : null })),
-      positions: view.positions,
-    });
-  });
-
-  /** Where the person put the cards on their network. */
-  router.put('/api/network/positions', auth.requireUser, async (req, res) => {
-    res.json({ saved: await network.savePositions(me(res).id, (req.body ?? {}).positions) });
   });
 
   // ---- conversations -----------------------------------------------------------

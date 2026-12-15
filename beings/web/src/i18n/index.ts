@@ -3,7 +3,6 @@ import * as arc from './arc';
 import * as common from './common';
 import * as conversations from './conversations';
 import * as groups from './groups';
-import * as network from './network';
 import * as routines from './routines';
 import * as shared from './shared';
 import * as shell from './shell';
@@ -14,7 +13,6 @@ const en = {
   shell: shell.en,
   shared: shared.en,
   agents: agents.en,
-  network: network.en,
   conversations: conversations.en,
   groups: groups.en,
   routines: routines.en,
@@ -28,7 +26,6 @@ const pt: Messages = {
   shell: shell.pt,
   shared: shared.pt,
   agents: agents.pt,
-  network: network.pt,
   conversations: conversations.pt,
   groups: groups.pt,
   routines: routines.pt,

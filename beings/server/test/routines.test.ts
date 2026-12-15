@@ -200,20 +200,5 @@ describe('cloud routines', () => {
       await dana.call(`/api/routines/${shared.id}/access`, { party: dk, per_day: 50 }, { method: 'PUT', status: 404 });
     });
 
-    it('draws the routine, its owner and who may start it', async () => {
-      const net = await bruno.call('/api/network');
-      const node = net.nodes.find((n: any) => n.key === `routine:${shared.id}`);
-      expect(node).toMatchObject({ kind: 'routine', name: 'Launch brief', mine: true, enabled: true });
-      const edges = net.edges.filter((e: any) => e.dst === node.key);
-      expect(edges.map((e: any) => e.kind).sort()).toEqual(['owns', 'starts', 'starts']);
-      expect(edges.find((e: any) => e.src === org.key).access).toMatchObject({ per_day: 1, used_today: 1, can_edit: true });
-
-      const theirs = await dana.call('/api/network');
-      const seen = theirs.nodes.find((n: any) => n.key === `routine:${shared.id}`);
-      expect(seen).toMatchObject({ mine: false });
-      expect(theirs.edges.filter((e: any) => e.dst === seen.key && e.kind === 'starts').every((e: any) => e.access.can_edit === false)).toBe(true);
-      await bruno.call('/api/network/positions', { positions: [{ ref: node.key, x: 40, y: 80 }] }, { method: 'PUT' });
-      expect((await bruno.call('/api/network')).positions).toContainEqual({ ref: node.key, x: 40, y: 80 });
-    });
   });
 });

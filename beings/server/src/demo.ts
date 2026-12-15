@@ -181,7 +181,6 @@ export class Demo {
     await q('delete from relations where id = any($1)', [relIds]);
 
     await q('delete from routine_access where party = any($1)', [keys]);
-    await q('delete from network_positions where party = any($1) or user_id = any($2)', [keys, userIds]);
     for (const table of ['tokens', 'oauth_codes', 'inbox_items', 'replies', 'agent_webhooks', 'routine_grants', 'calls']) {
       await q(`delete from ${table} where agent_id = any($1)`, [agentIds]);
     }

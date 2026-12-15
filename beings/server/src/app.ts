@@ -18,7 +18,6 @@ import { Messages } from './messages.js';
 import { callLog } from './calllog.js';
 import { mcpServerFactory } from './mcp.js';
 import { Checks } from './checks.js';
-import { Network } from './network.js';
 import { Webhooks, type WebhookOptions } from './webhooks.js';
 import { Sealer } from './secrets.js';
 import { Routines, type RoutineOptions } from './routines.js';
@@ -56,7 +55,6 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const auth = new Auth(config, accounts, parties, options.fetch);
   const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
   const routines = new Routines(db, parties, relations, { sealer, ...options.routines });
-  const network = new Network(db, relations, groups, parties, routines);
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   const a2a = new A2aAgents(db, parties, messages, relations, { allowPrivate: !config.production, sealer, publicUrl: config.publicUrl, ...options.a2a });
   const a2aInbound = new A2aInbound(db, store, parties, relations, messages, config.publicUrl, { allowPrivate: !config.production, sealer, ...options.a2aInbound });
@@ -67,7 +65,7 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   };
   messages.onCancel = (taskId) => void a2a.cancelled(taskId).catch((err) => console.error('a2a cancel', taskId, err));
   const demo = new Demo(db, store, groups, relations);
-  return { config, store, accounts, parties, relations, groups, messages, checks, network, webhooks, routines, a2a, a2aInbound, auth, demo };
+  return { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth, demo };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

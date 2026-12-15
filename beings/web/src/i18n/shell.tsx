@@ -4,7 +4,6 @@ export const en = {
   nav: {
     label: 'Main',
     myAgents: 'My agents',
-    network: 'Network',
     directory: 'Directory',
     needsYou: 'Needs you',
     allCalls: 'All calls',
@@ -58,7 +57,6 @@ export const pt: typeof en = {
   nav: {
     label: 'Principal',
     myAgents: 'Meus agentes',
-    network: 'Rede',
     directory: 'Diretório',
     needsYou: 'Precisa de você',
     allCalls: 'Todas as chamadas',

@@ -140,38 +140,6 @@ export interface Relation {
   can: Action[];
 }
 
-/** A party, or a routine, on a person's network canvas. */
-export interface NetNode extends Omit<PartyInfo, 'kind'> {
-  kind: PartyInfo['kind'] | 'routine';
-  /** Routines: what it does, and whether it is paused. */
-  description?: string | null;
-  enabled?: boolean;
-  /** The person acts for it: themself, their agents, the groups they run. */
-  mine: boolean;
-  /** Groups: the person's role; null when they cannot open the group. */
-  role?: Role | null;
-}
-
-export type NetEdgeKind = RelationKind | 'owns' | 'part_of' | 'starts';
-
-export interface NetEdge {
-  key: string;
-  kind: NetEdgeKind;
-  src: string;
-  dst: string;
-  /** The relation behind the arrow; `owns`, `part_of` and `starts` have none. */
-  relation: Relation | null;
-  /** For `starts`: the source may start the routine, at most `per_day` a day each when set. */
-  access?: { routine_id: string; party: string; per_day: number | null; used_today: number; can_edit: boolean };
-}
-
-export interface NetworkData {
-  me: string;
-  nodes: NetNode[];
-  edges: NetEdge[];
-  positions: { ref: string; x: number; y: number }[];
-}
-
 export interface Limit {
   until?: string;
   per_day?: number;

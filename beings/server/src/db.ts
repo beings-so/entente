@@ -374,16 +374,6 @@ create table if not exists demo_parties (
 );
 create index if not exists checks_relation on checks(relation_id, created_at);
 
--- Where each party sits on one person's network canvas. Each person sees a
--- different network, so the places are theirs alone.
-create table if not exists network_positions (
-  user_id text not null references users(id) on delete cascade,
-  party text not null,
-  x real not null,
-  y real not null,
-  primary key (user_id, party)
-);
-
 -- An agent's wake webhook: a URL of its own that starts a run (spec 01,
 -- delivery.wake). The key is sealed with SECRETS_KEY; the call carries no text.
 create table if not exists agent_webhooks (

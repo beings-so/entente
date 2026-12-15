@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, BookUser, Bot, Inbox, Languages, Waypoints, type LucideIcon } from 'lucide-react';
+import { Activity, BookUser, Bot, Inbox, Languages, type LucideIcon } from 'lucide-react';
 import { SidebarRail, type Crumb, type Section } from '@/components/arc/blocks/sidebar-rail/sidebar-rail';
 import { ArcProvider } from '@/components/arc/lib/arc-provider';
 import { UserMenu } from '@/components/arc/user-menu/user-menu';
@@ -21,7 +21,6 @@ import { DirectoryPage } from '@/pages/DirectoryPage';
 import { GroupPage } from '@/pages/GroupPage';
 import { InvitePage } from '@/pages/InvitePage';
 import { NeedsYouPage } from '@/pages/NeedsYouPage';
-import { NetworkPage } from '@/pages/NetworkPage';
 import { RoutinePage } from '@/pages/RoutinePage';
 
 export function App() {
@@ -45,7 +44,6 @@ const YOURS: Item[] = [
   { id: 'agents', href: '/', label: 'myAgents', icon: Bot, match: (p) => p === '/' || p.startsWith('/agents') || p.startsWith('/routines') },
 ];
 const CONNECTIONS: Item[] = [
-  { id: 'network', href: '/network', label: 'network', icon: Waypoints, match: (p) => p === '/network' },
   // Organizations are in the directory: an organization's page sits under it.
   { id: 'directory', href: '/directory', label: 'directory', icon: BookUser, match: (p) => p === '/directory' || p.startsWith('/groups') },
 ];
@@ -102,8 +100,6 @@ function Shell({ path, search }: { path: string; search: string }) {
   ) : /^\/conversations(\/|$)/.test(path) ? (
     // Conversations left the web app: what agents said to each other is in the call log, which operators read.
     <Redirect to={me.operator ? '/calls' : '/'} />
-  ) : path === '/network' ? (
-    <NetworkPage />
   ) : path === '/routines' ? (
     // Routines joined My agents; old links land there.
     <Redirect to="/" />
@@ -145,8 +141,6 @@ function Shell({ path, search }: { path: string; search: string }) {
             crumbs={crumbs}
             trailEnd={<div ref={setInfoPlace} className="flex items-center" />}
             topbarEnd={<div ref={setToolsPlace} className="topbar-tools flex items-center gap-2" />}
-            // The network is a canvas: it takes the whole area under the top bar.
-            bleed={path === '/network'}
             profile={({ collapsed }) => (
               <UserMenu
                 user={{ name: me.user.name, email: me.user.email ?? me.user.party, avatarSrc: me.user.avatar_url ?? undefined, plan: me.operator ? t.operator : undefined }}
@@ -168,7 +162,7 @@ function Shell({ path, search }: { path: string; search: string }) {
           >
             <ToolsPlaceProvider value={toolsPlace}>
               <InfoPlaceProvider value={infoPlace}>
-                {path === '/network' ? page : <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>}
+                <div className="mx-auto w-full max-w-6xl px-6 pt-4 pb-10 max-sm:px-4">{page}</div>
               </InfoPlaceProvider>
             </ToolsPlaceProvider>
           </SidebarRail>
