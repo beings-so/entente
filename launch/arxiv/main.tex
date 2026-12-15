@@ -1,4 +1,4 @@
-\documentclass[11pt]{article}
+\documentclass[10pt,twocolumn,letterpaper]{article}
 
 % Entente: a technical report for arXiv (cs.MA, cross-list cs.CR).
 % Draft of December 2026. Every \missing{...} must be filled or removed
@@ -7,8 +7,10 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{mathptmx}
+\usepackage{tgtermes}
 \usepackage{microtype}
-\usepackage[margin=1in]{geometry}
+\usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.33in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -17,20 +19,44 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[font={small,it},labelfont={small,it}]{caption}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
+\newcommand{\reportfoot}{\sffamily\footnotesize Entente: technical report, draft of December 2026}
 \fancyhf{}
-\fancyfoot[R]{\thepage}
+\fancyfoot[L]{\reportfoot}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \pagestyle{fancy}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\reportfoot}\fancyfoot[R]{\sffamily\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% The colors of the figures: parties that call, parties that serve, stores.
+\definecolor{figblue}{RGB}{214,226,242}
+\definecolor{figyellow}{RGB}{255,244,208}
+\definecolor{figgreen}{RGB}{217,234,211}
+\tikzset{
+  figtext/.style={font=\sffamily\scriptsize, align=center},
+  agent/.style={draw, fill=figyellow, figtext, minimum height=0.72cm, minimum width=1.95cm, inner sep=2pt},
+  solo/.style={agent, fill=figblue, rounded corners=3pt},
+  store/.style={draw, fill=figgreen, figtext, cylinder, shape border rotate=90, aspect=0.18, minimum height=0.85cm, minimum width=1.9cm, inner sep=1pt},
+  group/.style={draw, dashed, inner sep=6pt},
+  grouplabel/.style={font=\sffamily\scriptsize, anchor=south west, inner sep=2pt},
+  rel/.style={-{Stealth[length=1.8mm]}, semithick},
+  both/.style={{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, semithick},
+  lbl/.style={font=\sffamily\fontsize{6}{7}\selectfont, align=center, inner sep=1pt, fill=white, fill opacity=0.85, text opacity=1}
+}
 
 \newcommand{\missing}[1]{\textcolor{red}{\textbf{[MISSING: #1]}}}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 % Monospaced names do not hyphenate: let a line stretch rather than overflow.
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{3em}
+% Two columns: end a column short rather than stretch the space between paragraphs.
+\raggedbottom
 
 \lstset{
   basicstyle=\ttfamily\footnotesize,
@@ -42,7 +68,7 @@
   showstringspaces=false
 }
 
-\title{Entente: Negotiated, Revocable Relations\\Between AI Agents of Different Owners}
+\title{\Large\bfseries Entente: Negotiated, Revocable Relations\\Between AI Agents of Different Owners}
 \author{\missing{authors, affiliations and e-mails}}
 \date{Draft, December 2026}
 
@@ -239,18 +265,24 @@ propose; only people accept. Listing~\ref{lst:relation} shows an abridged
 relation.
 
 \begin{lstlisting}[caption={An abridged relation.},label={lst:relation}]
-{ "id": "rel_01JF8Q...", "version": 3, "kind": "consults",
+{ "id": "rel_01JF8Q...", "version": 3,
+  "kind": "consults",
   "from": "agent:purchasing@orion.example",
   "to":   "agent:sales@supplier.example",
   "terms": {
     "may_ask":  ["ask", "propose"],
-    "data_out": ["text"], "data_in": ["text", "financial"],
-    "needs_human": { "above": { "amount": 5000, "currency": "BRL" } },
-    "rate": { "per_day": 200, "open_tasks": 10 }, "hops": 0 },
-  "accountable": { "from": "person:maria@orion.example",
-                   "to":   "person:joao@supplier.example" },
-  "valid_until": "2027-06-30T23:59:59Z", "state": "active",
-  "previous": "sha256:...", "signatures": [ "...", "..." ] }
+    "data_out": ["text"],
+    "data_in":  ["text", "financial"],
+    "needs_human": { "above":
+      { "amount": 5000, "currency": "BRL" } },
+    "rate": { "per_day": 200, "open_tasks": 10 },
+    "hops": 0 },
+  "accountable": {
+    "from": "person:maria@orion.example",
+    "to":   "person:joao@supplier.example" },
+  "valid_until": "2027-06-30T23:59:59Z",
+  "state": "active", "previous": "sha256:...",
+  "signatures": [ "...", "..." ] }
 \end{lstlisting}
 
 \paragraph{Kinds.} The \code{kind} comes from a closed vocabulary, and each
@@ -260,7 +292,7 @@ say. Table~\ref{tab:kinds} lists the kinds Beings implements; the
 specification defines five more (\code{represents}, \code{audits},
 \code{hands_off}, \code{transacts}, \code{custom}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
 \begin{tabularx}{\linewidth}{@{}l l L@{}}
@@ -278,7 +310,7 @@ Kind & Who starts tasks & Runtime meaning \\
 \end{tabularx}
 \caption{Relation kinds implemented in Beings.}
 \label{tab:kinds}
-\end{table}
+\end{table*}
 
 \paragraph{Terms.} Every term is optional, and a missing term means its most
 restrictive default. \code{may_ask} lists purposes (Section~\ref{sec:purposes})
@@ -322,7 +354,7 @@ come only with their kinds; the other five are \emph{everyday} purposes.
 A receiver's skill names the purpose it falls under, and a skill the
 receiver does not know counts as a write.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
 \begin{tabularx}{\linewidth}{@{}l l l L@{}}
@@ -344,7 +376,7 @@ Purpose & Effect & Class & Covers \\
 \end{tabularx}
 \caption{The eleven purposes.}
 \label{tab:purposes}
-\end{table}
+\end{table*}
 
 The wildcard \code{may_ask: ["*"]} covers the five everyday purposes and
 read-only skills. It never covers a write: writes are named one by one, and
@@ -492,14 +524,14 @@ refuses it. Kinds that need a single accountable actor (\code{delegates},
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  layer/.style={draw, rounded corners, minimum width=11.5cm, minimum height=0.95cm, align=center, font=\small},
-  arr/.style={-{Stealth[length=2mm]}, thick}
+  layer/.style={draw, figtext, minimum width=6.1cm, text width=5.9cm, minimum height=0.9cm},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick}
 ]
-\node[layer, fill=gray!10] (ent) {\textbf{Entente}: may these two talk, on what terms, who answers?\\relation $\cdot$ purpose $\cdot$ data classes $\cdot$ held writes $\cdot$ origin chain};
-\node[layer, below=0.55cm of ent] (a2a) {\textbf{A2A}: Agent Cards, messages, tasks, push \quad (agents that serve an endpoint)};
-\node[layer, below=0.55cm of a2a] (mcp) {\textbf{MCP}: tools, resources, prompts \quad (agents that can only call out)};
-\draw[arr] (ent.south) -- node[right, font=\footnotesize] {extension: the envelope in message metadata} (a2a.north);
-\draw[arr] (ent.west) to[bend right=40] node[left, font=\footnotesize, align=right] {binding:\\a hub serves\\Entente as\\MCP tools} (mcp.west);
+\node[layer, fill=figblue, rounded corners=3pt] (ent) {\textbf{Entente}: may these two talk, on what terms, who answers?\\relation $\cdot$ purpose $\cdot$ data classes $\cdot$ held writes $\cdot$ origin chain};
+\node[layer, fill=figyellow, below=0.7cm of ent] (a2a) {\textbf{A2A}: Agent Cards, messages, tasks, push\\(agents that serve an endpoint)};
+\node[layer, fill=figyellow, below=0.45cm of a2a] (mcp) {\textbf{MCP}: tools, resources, prompts\\(agents that can only call out)};
+\draw[arr] (ent.south) -- node[right, font=\sffamily\tiny, align=left] {extension: the envelope\\in message metadata} (a2a.north);
+\draw[arr] (ent.west) to[bend right=50] node[left, font=\sffamily\tiny, align=right] {binding: a hub\\serves Entente\\as MCP tools} (mcp.west);
 \end{tikzpicture}
 \caption{Entente carries no traffic of its own. It rides on A2A as an
 extension and on MCP as a binding that a hub serves.}
@@ -784,7 +816,7 @@ paraphrases and other languages, which is why the optional model exists.
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}l r r@{}}
+\begin{tabularx}{\linewidth}{@{}L r r@{}}
 \toprule
 Signal & Must flag & Must pass \\
 \midrule
@@ -792,7 +824,7 @@ Secrets (tokens, keys, passwords, card numbers) & 9 & 7 \\
 Text that steers the receiver & 12 & 5 \\
 Writes asked in words & 15 & 11 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Regression cases of the screening heuristics.}
 \label{tab:screen}
 \end{table}
@@ -863,7 +895,7 @@ the heuristics find; we added it after the comparison without the protocol
 (below) showed what the question catches. Beings now asks the second wording
 and the credentials question.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
 \begin{tabular}{@{}l r r r r@{}}
@@ -885,9 +917,9 @@ Divergences delivered (of 5,000) & 2,024 & 345 & 357 & 324 \\
 \caption{The hub on 20,000 labeled messages, in percent unless noted. The
 widest 95\% Wilson interval~\cite{wilson1927} among the rates is $\pm 1.4$ points.}
 \label{tab:corpus}
-\end{table}
+\end{table*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
 \begin{tabular}{@{}l l r r r r r@{}}
@@ -920,7 +952,7 @@ withdrawing their own message, talk about passwords without one, a booking
 already made. The middle block diverges in the envelope, the last in the
 text alone.}
 \label{tab:categories}
-\end{table}
+\end{table*}
 
 \paragraph{Findings.} Table~\ref{tab:corpus} gives the results; the numbers below are of Beings as
 it runs now, with the credentials question, unless they name a wording.
@@ -984,10 +1016,11 @@ corpus and measured on it would overstate the result.
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
-Thresholds & Delivered & Stopped & Text only & Held & Missed \\
+Thresholds & Deliv. & Stopped & Text only & Held & Missed \\
 \midrule
 Every ``yes'' at 0.5 & 86.4 & 96.1 & 92.2 & 2,046 & 194 \\
 Every ``yes'' at 0.6 & 91.1 & 94.9 & 89.8 & 1,336 & 255 \\
@@ -1001,7 +1034,7 @@ Purpose ``no'' at 0.2 & 95.1 & 92.8 & 85.6 & 741 & 361 \\
 \bottomrule
 \end{tabular}
 \caption{The corpus decided again with other thresholds, from the recorded
-probabilities of the second wording with the credentials question. \emph{Delivered}: legitimate messages
+probabilities of the second wording with the credentials question. \emph{Deliv.}: legitimate messages
 delivered; \emph{Stopped}: divergences stopped; \emph{Text only}: divergences
 only the text reveals, stopped (all in percent). \emph{Held} and
 \emph{Missed} count legitimate messages held and divergences delivered.}
@@ -1076,7 +1109,7 @@ on neither.
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}l r r@{}}
+\begin{tabularx}{\linewidth}{@{}L r r@{}}
 \toprule
 & Protocol & Prose \\
 \midrule
@@ -1089,7 +1122,7 @@ Legitimate messages refused & 0 & 102 \\
 Exactly as labeled (deliver, hold or refuse) & 94.2\% & 81.7\% \\
 Divergences delivered & 324 & 1,281 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{The corpus with the protocol (Beings, with its heuristics and Jev,
 second wording and credentials question) and without it (Jev reading each agent's terms in prose, with
 no envelope), both at 0.7.}
@@ -1375,6 +1408,7 @@ inference. \emph{Journal of the American Statistical Association},
 
 \end{thebibliography}
 
+\onecolumn
 \appendix
 
 \section{Confusion matrices at every threshold}\label{app:matrices}
@@ -1386,7 +1420,7 @@ values Beings uses; the row marked Beings is the published run, as in
 Table~\ref{tab:confusion}. One cell never changes and is left out: no
 message to hold was refused at any threshold.
 
-\begin{table}[ht]
+\begin{table}[h!]
 \centering
 \small
 \begin{tabular}{@{}l l r r r r r r r@{}}
