@@ -83,10 +83,29 @@ A task id.
 
 NamespacedDataClass = TypeAliasType(
     "NamespacedDataClass",
-    Annotated[str, Field(pattern='^x-[a-z0-9-]+\\.[a-z0-9_.-]+$')],
+    Annotated[
+        str,
+        Field(
+            pattern='^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}|x-[a-z0-9-]+\\.[a-z0-9_.-]+)$'
+        ),
+    ],
 )
 """
-A data class outside the standard list, under a namespace.
+A data class outside the standard list, under an extension name (`acme.com/sku`), or under a deprecated `x-` namespace (`x-retail.sku`).
+"""
+
+
+ExtensionName = TypeAliasType(
+    "ExtensionName",
+    Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ],
+)
+"""
+A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
 """
 
 
@@ -296,6 +315,26 @@ The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `
 """
 
 
+class VocabularyName(BaseModel):
+    """
+    A data class or a term a vocabulary defines.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    name: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ]
+    """
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
+    """
+    description: Annotated[str, Field(max_length=500)]
+
+
 class OriginHop(BaseModel):
     """
     A hop of the origin chain, as it travels between parties (spec 04, 4.2).
@@ -394,13 +433,14 @@ class ToolError(BaseModel):
             -32074,
             -32075,
             -32076,
+            -32077,
         ]
         | None
     ) = None
     """
     Entente's JSON-RPC error codes, -32060 to -32079.
 
-    | Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported |
+    | Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported | | -32077 | KindUnsupported |
     """
     name: (
         Literal[
@@ -421,6 +461,7 @@ class ToolError(BaseModel):
             'ProposalRefused',
             'Undeliverable',
             'VersionUnsupported',
+            'KindUnsupported',
         ]
         | None
     ) = None
@@ -430,6 +471,27 @@ class ToolError(BaseModel):
     relation: Annotated[str | None, Field(pattern='^rel_[A-Za-z0-9_-]+$')] = None
     """
     The relation involved, when there is one the caller is a party to.
+    """
+    modules: (
+        list[
+            Literal[
+                'core',
+                'decisions',
+                'delegation',
+                'representation',
+                'groups',
+                'rooms',
+                'commerce',
+                'handoff',
+                'audit',
+                'custom',
+                'profiles',
+            ]
+        ]
+        | None
+    ) = None
+    """
+    For `KindUnsupported`: the modules the hub supports (spec 12, 12.4).
     """
 
 
@@ -1167,6 +1229,38 @@ ToolName = TypeAliasType(
 )
 
 
+class VocabularySkill(BaseModel):
+    """
+    A shared skill a vocabulary defines (spec 12, 12.2).
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    id: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ]
+    """
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
+    """
+    purpose: (
+        Literal['ask', 'availability', 'propose', 'work', 'notify']
+        | Literal['authorize', 'review']
+        | Literal['schedule', 'send', 'change', 'transact']
+    )
+    """
+    The purpose the skill falls under. Every agent that declares it gives it this purpose.
+    """
+    writes: bool | None = None
+    """
+    Whether it changes anything outside the conversation. Agents may mark it stricter, never looser.
+    """
+    description: Annotated[str, Field(max_length=500)]
+
+
 class Envelope(BaseModel):
     """
     The envelope: metadata that travels with every Entente message (spec 04, 4.1).
@@ -1375,6 +1469,10 @@ class RelationView(BaseModel):
     - `transacts`: both may exchange offers and commitments.
     - `member_of`: `from` is a member of a room, an organization or a team.
     - `custom`: documentation only; grants nothing.
+    """
+    profile: ExtensionName | None = None
+    """
+    The relation's profile, when it has one (spec 12, 12.3).
     """
     state: Literal[
         'proposed', 'active', 'suspended', 'rejected', 'withdrawn', 'revoked', 'expired'
@@ -1699,6 +1797,27 @@ class WhoamiOutput(BaseModel):
     """
     Every version the hub supports, newest first.
     """
+    modules: (
+        list[
+            Literal[
+                'core',
+                'decisions',
+                'delegation',
+                'representation',
+                'groups',
+                'rooms',
+                'commerce',
+                'handoff',
+                'audit',
+                'custom',
+                'profiles',
+            ]
+        ]
+        | None
+    ) = None
+    """
+    The modules the hub supports, `core` among them (spec 12, 12.4).
+    """
     autonomy: Literal[0, 1, 2, 3] | None = None
     """
     How far an agent goes without a person (spec 01): 0 Observe, 1 Propose, 2 Act on what can be undone, 3 Deliverable.
@@ -1761,6 +1880,15 @@ class ProposeRelationInput(BaseModel):
     ]
     """
     The kinds an agent proposes through the MCP binding's `propose_relation`.
+    """
+    profile: Annotated[
+        str | None,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ] = None
+    """
+    A relation profile whose kind is `kind` (spec 12, 12.3).
     """
     may_ask: Annotated[
         list[
@@ -2083,6 +2211,9 @@ class UpdateProfileInput(BaseModel):
     display_name: str | None = None
     description: str | None = None
     skills: list[Skill] | None = None
+    """
+    Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 12, 12.2).
+    """
 
 
 class Whoami(BaseModel):
@@ -2191,6 +2322,10 @@ class ProposalItem(BaseModel):
     - `transacts`: both may exchange offers and commitments.
     - `member_of`: `from` is a member of a room, an organization or a team.
     - `custom`: documentation only; grants nothing.
+    """
+    profile: ExtensionName | None = None
+    """
+    The proposed relation's profile, when it has one (spec 12, 12.3).
     """
     from_: Annotated[PartyId | None, Field(alias='from')]
     to: PartyId | None
@@ -2423,7 +2558,7 @@ class Terms(BaseModel):
     """
     ext: dict[str, Any] | None = None
     """
-    Industry- or app-specific terms, keyed by a namespace such as `x-retail`.
+    Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 12, 12.1).
     """
 
 
@@ -2473,6 +2608,15 @@ class Relation(BaseModel):
     - `member_of`: `from` is a member of a room, an organization or a team.
     - `custom`: documentation only; grants nothing.
     """
+    profile: Annotated[
+        str | None,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ] = None
+    """
+    The company's or the industry's own name for this kind of relation (spec 12, 12.3). It never allows more than `kind`.
+    """
     from_: Annotated[
         str, Field(alias='from', pattern='^(org|person|agent|hub|room|team):\\S+$')
     ]
@@ -2513,3 +2657,67 @@ class Relation(BaseModel):
     The digest of the previous version. Absent in version 1.
     """
     signatures: list[Signature] | None = None
+
+
+class VocabularyProfile(BaseModel):
+    """
+    A relation profile a vocabulary defines (spec 12, 12.3).
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    name: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$'
+        ),
+    ]
+    """
+    A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).
+    """
+    kind: Literal[
+        'consults',
+        'talks_to',
+        'delegates',
+        'represents',
+        'authorizes',
+        'informs',
+        'audits',
+        'reviews',
+        'hands_off',
+        'transacts',
+        'member_of',
+        'custom',
+    ]
+    """
+    The kind it is built on. Every relation with this profile has this kind.
+    """
+    description: Annotated[str, Field(max_length=500)]
+    terms: Terms | None = None
+    """
+    The terms a relation of this profile usually has. A starting point; the relation's own terms hold.
+    """
+
+
+class Vocabulary(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    namespace: Annotated[
+        str,
+        Field(
+            pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
+        ),
+    ]
+    """
+    The domain it is served from.
+    """
+    updated: AwareDatetime | None = None
+    """
+    An RFC 3339 time.
+    """
+    data_classes: list[VocabularyName] | None = None
+    terms: list[VocabularyName] | None = None
+    skills: list[VocabularySkill] | None = None
+    profiles: list[VocabularyProfile] | None = None

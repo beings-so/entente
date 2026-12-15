@@ -23,6 +23,7 @@ ERROR_CODES: Mapping[str, int] = {
     "ProposalRefused": -32074,
     "Undeliverable": -32075,
     "VersionUnsupported": -32076,
+    "KindUnsupported": -32077,
 }
 """Entente's error codes by name."""
 

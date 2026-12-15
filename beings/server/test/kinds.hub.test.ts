@@ -202,4 +202,11 @@ describe('who may hold the decision kinds', () => {
     const refused = await ana.call('/api/relations', { from: `person:${user.id}`, to: brunoGrok.agent.key, kind: 'authorizes' }, { status: 400 });
     expect(refused.error).toBe('invalid_parties');
   });
+
+  it('refuses an organization that authorizes as a Beings limit, not as a group rule', async () => {
+    const { group } = await ana.call('/api/orgs', { name: 'Deciding Org' }, { status: 201 });
+    const refused = await ana.call('/api/relations', { from: group.key, to: anaDuet.agent.key, kind: 'authorizes' }, { status: 400 });
+    expect(refused.error).toBe('invalid_parties');
+    expect(refused.message).toContain('between two agents');
+  });
 });

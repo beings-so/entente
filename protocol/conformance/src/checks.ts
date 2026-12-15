@@ -1,4 +1,4 @@
-import { ENTENTE_VERSION, EntenteError } from '@entente/sdk';
+import { ENTENTE_VERSION, EntenteError, MODULES, type Module } from '@entente/sdk';
 import { Failure, Skip, must, mustValidate, refusal, waitFor, type Context } from './context.js';
 
 /**
@@ -9,6 +9,8 @@ export interface Check {
   id: string;
   title: string;
   spec: string;
+  /** The module the check belongs to, when it is not `core`. Skipped when the hub declares modules without it. */
+  module?: Module;
   run(ctx: Context): Promise<void>;
 }
 
@@ -64,6 +66,19 @@ export const checks: Check[] = [
       must(versions.includes(me.entente), `entente_versions ${JSON.stringify(versions)} does not include entente ${me.entente}.`);
       const expected = ctx.fixtures.entente ?? ENTENTE_VERSION;
       must(versions.includes(expected), `The hub does not announce ${expected}: ${JSON.stringify(versions)}.`);
+    },
+  },
+  {
+    id: 'whoami.modules',
+    title: 'whoami declares the modules the hub supports, core among them',
+    spec: '12-extensions.md#124-modules',
+    async run(ctx) {
+      const modules = await ctx.modules();
+      if (!modules) throw new Skip('The hub declares no modules, so it is known to support core only.');
+      must(modules.includes('core'), `The modules ${JSON.stringify(modules)} do not include core.`);
+      must(new Set(modules).size === modules.length, `The modules ${JSON.stringify(modules)} repeat.`);
+      const unknown = modules.filter((m) => !(m in MODULES));
+      must(!unknown.length, `The hub declares modules this version does not define: ${unknown.join(', ')}.`);
     },
   },
   {
@@ -192,6 +207,7 @@ export const checks: Check[] = [
     id: 'decision.required',
     title: 'An authorize closes only with approved or denied',
     spec: '04-messages.md#411-decisions',
+    module: 'decisions',
     async run(ctx) {
       // b authorizes a: a asks b to authorize what a is about to do.
       const a = await ctx.agent('a');
@@ -214,6 +230,7 @@ export const checks: Check[] = [
     id: 'decision.only-decision-purposes',
     title: 'Only authorize and review tasks take a decision',
     spec: '04-messages.md#411-decisions',
+    module: 'decisions',
     async run(ctx) {
       const a = await ctx.agent('a');
       const b = await ctx.agent('b');

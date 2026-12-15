@@ -744,7 +744,7 @@
   ],
   "parseDataList": [
     {
-      "description": "sorts in the specification's order, namespaced classes last",
+      "description": "sorts in the specification's order, extension names last",
       "input": [
         "x-retail.sku",
         "financial",
@@ -754,6 +754,17 @@
         "text",
         "financial",
         "x-retail.sku"
+      ]
+    },
+    {
+      "description": "accepts an extension name under a domain",
+      "input": [
+        "acme.com/sku",
+        "text"
+      ],
+      "expect": [
+        "text",
+        "acme.com/sku"
       ]
     },
     {
@@ -785,9 +796,23 @@
       "error": true
     },
     {
-      "description": "refuses a namespace without a name",
+      "description": "refuses a deprecated x- namespace without a name",
       "input": [
         "x-retail"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses a domain without a name",
+      "input": [
+        "acme.com/"
+      ],
+      "error": true
+    },
+    {
+      "description": "refuses a name whose namespace is not a domain",
+      "input": [
+        "acme/sku"
       ],
       "error": true
     }
@@ -948,6 +973,401 @@
       "ok": true
     }
   ],
+  "isExtensionName": [
+    {
+      "description": "a name under a domain",
+      "input": "commerce.example/quote",
+      "expect": true
+    },
+    {
+      "description": "a name with dots, digits and dashes",
+      "input": "acme.co.uk/v2.retail-sku",
+      "expect": true
+    },
+    {
+      "description": "a standard data class",
+      "input": "calendar.free_busy",
+      "expect": false
+    },
+    {
+      "description": "a deprecated x- name",
+      "input": "x-retail.sku",
+      "expect": false
+    },
+    {
+      "description": "a namespace that is not a domain",
+      "input": "acme/sku",
+      "expect": false
+    },
+    {
+      "description": "upper case",
+      "input": "Acme.com/sku",
+      "expect": false
+    },
+    {
+      "description": "a domain without a name",
+      "input": "acme.com/",
+      "expect": false
+    },
+    {
+      "description": "a name longer than 64 characters",
+      "input": "acme.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": false
+    }
+  ],
+  "sharedSkillProblem": [
+    {
+      "description": "a shared skill that matches its vocabulary",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "propose",
+        "writes": false
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "a stricter writes is allowed",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "propose",
+        "writes": true
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "the agent's own skill is not checked",
+      "skill": {
+        "id": "quote",
+        "purpose": "change"
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "nothing to check without the vocabulary",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "ask"
+      },
+      "vocabulary": null,
+      "ok": true
+    },
+    {
+      "description": "another purpose than its vocabulary's",
+      "skill": {
+        "id": "commerce.example/quote",
+        "purpose": "ask",
+        "writes": false
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "read-only where the vocabulary writes",
+      "skill": {
+        "id": "commerce.example/place_order",
+        "purpose": "transact",
+        "writes": false
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a skill its vocabulary does not define",
+      "skill": {
+        "id": "commerce.example/refund",
+        "purpose": "transact",
+        "writes": true
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a vocabulary of another domain",
+      "skill": {
+        "id": "retail.example/quote",
+        "purpose": "propose"
+      },
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "skills": [
+          {
+            "id": "commerce.example/quote",
+            "purpose": "propose",
+            "writes": false,
+            "description": "Prices for a list of products."
+          },
+          {
+            "id": "commerce.example/place_order",
+            "purpose": "transact",
+            "writes": true,
+            "description": "Places an order."
+          }
+        ]
+      },
+      "ok": false
+    }
+  ],
+  "profileProblem": [
+    {
+      "description": "no profile",
+      "kind": "talks_to",
+      "profile": null,
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "a profile of its kind",
+      "kind": "consults",
+      "profile": "commerce.example/supplier-quotes",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "description": "a profile without its vocabulary at hand",
+      "kind": "talks_to",
+      "profile": "commerce.example/supplier-quotes",
+      "vocabulary": null,
+      "ok": true
+    },
+    {
+      "description": "a profile of another kind",
+      "kind": "talks_to",
+      "profile": "commerce.example/supplier-quotes",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a profile its vocabulary does not define",
+      "kind": "consults",
+      "profile": "commerce.example/buyer",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "description": "a profile that is not an extension name",
+      "kind": "consults",
+      "profile": "Supplier",
+      "vocabulary": null,
+      "ok": false
+    },
+    {
+      "description": "a vocabulary of another domain",
+      "kind": "consults",
+      "profile": "retail.example/supplier-quotes",
+      "vocabulary": {
+        "namespace": "commerce.example",
+        "profiles": [
+          {
+            "name": "commerce.example/supplier-quotes",
+            "kind": "consults",
+            "description": "Quotes and order status."
+          }
+        ]
+      },
+      "ok": false
+    }
+  ],
+  "kindSupported": [
+    {
+      "description": "a core kind, by a hub that declares core",
+      "kind": "consults",
+      "modules": [
+        "core"
+      ],
+      "expect": true
+    },
+    {
+      "description": "a decision kind needs the decisions module",
+      "kind": "authorizes",
+      "modules": [
+        "core"
+      ],
+      "expect": false
+    },
+    {
+      "description": "a decision kind, by a hub that declares decisions",
+      "kind": "reviews",
+      "modules": [
+        "core",
+        "decisions"
+      ],
+      "expect": true
+    },
+    {
+      "description": "member_of comes with groups",
+      "kind": "member_of",
+      "modules": [
+        "core",
+        "groups"
+      ],
+      "expect": true
+    },
+    {
+      "description": "member_of comes with rooms too",
+      "kind": "member_of",
+      "modules": [
+        "core",
+        "rooms"
+      ],
+      "expect": true
+    },
+    {
+      "description": "no declaration means core only",
+      "kind": "informs",
+      "modules": null,
+      "expect": true
+    },
+    {
+      "description": "no declaration says nothing about the rest",
+      "kind": "transacts",
+      "modules": null,
+      "expect": false
+    },
+    {
+      "description": "an unknown module brings nothing",
+      "kind": "transacts",
+      "modules": [
+        "core",
+        "trade"
+      ],
+      "expect": false
+    }
+  ],
   "errors": [
     {
       "name": "RelationRequired",
@@ -1016,6 +1436,10 @@
     {
       "name": "VersionUnsupported",
       "code": -32076
+    },
+    {
+      "name": "KindUnsupported",
+      "code": -32077
     }
   ]
 }

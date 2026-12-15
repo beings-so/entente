@@ -10,7 +10,7 @@
  * Python SDK runs. A hub uses them to enforce relations; an agent uses them
  * to know, before it asks, what will happen.
  */
-import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, WritePurpose } from './schema.js';
+import type { DataClass, Decision, DecisionPurpose, Effect, ListablePurpose, Module, ProposableKind, Purpose, RelationKind, ReplyState, Side, Terms, Vocabulary, WritePurpose } from './schema.js';
 
 /** Every purpose, in the specification's order. */
 export const PURPOSES = ['ask', 'availability', 'propose', 'work', 'notify', 'authorize', 'review', 'schedule', 'send', 'change', 'transact'] as const satisfies readonly Purpose[];
@@ -70,6 +70,31 @@ export const RELATION_KINDS = [
   'member_of',
   'custom',
 ] as const satisfies readonly RelationKind[];
+
+/** The modules of Entente and the kinds each brings (spec 12, 12.4). `member_of` comes with groups and with rooms. */
+export const MODULES: Readonly<Record<Module, readonly RelationKind[]>> = {
+  core: ['consults', 'talks_to', 'informs'],
+  decisions: ['authorizes', 'reviews'],
+  delegation: ['delegates'],
+  representation: ['represents'],
+  groups: ['member_of'],
+  rooms: ['member_of'],
+  commerce: ['transacts'],
+  handoff: ['hands_off'],
+  audit: ['audits'],
+  custom: ['custom'],
+  profiles: [],
+};
+
+/**
+ * Whether a party that declares `modules` supports `kind` (spec 12, 12.4).
+ * A party that declares none is known to support `core` only. Unknown module
+ * names are ignored.
+ */
+export function kindSupported(kind: string, modules: readonly string[] | null | undefined): boolean {
+  const declared = modules?.length ? modules : ['core'];
+  return declared.some((m) => (MODULES[m as Module] as readonly string[] | undefined)?.includes(kind) ?? false);
+}
 
 /** The kinds an agent proposes through the MCP binding. */
 export const PROPOSABLE_KINDS = ['consults', 'talks_to', 'delegates', 'informs', 'reviews', 'authorizes'] as const satisfies readonly ProposableKind[];
@@ -218,20 +243,63 @@ export const DATA_CLASSES = [
 /** What a message carries when it declares nothing: its plain text. */
 export const DEFAULT_DATA: readonly DataClass[] = ['text'];
 
-const NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
+/** `<domain>/<name>`: a name outside the standard vocabularies (spec 12, 12.1). */
+export const EXTENSION_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+\/[a-z0-9][a-z0-9_.-]{0,63}$/;
+/** The deprecated `x-<namespace>.<name>` form, still accepted (spec 12, 12.1). */
+const LEGACY_NAMESPACED = /^x-[a-z0-9-]+\.[a-z0-9_.-]+$/;
+
+/** Whether a string is an extension name, `acme.com/sku`. */
+export const isExtensionName = (x: unknown): x is string => typeof x === 'string' && EXTENSION_NAME.test(x);
 
 /**
- * A standard data class, or a namespaced one such as `x-retail.sku`. Not a
- * type guard: a namespaced class is any string to the type system.
+ * Checks a skill an agent declares against the vocabulary of its domain
+ * (spec 12, 12.2): a shared skill takes the purpose its vocabulary gives it,
+ * and may be marked stricter, never looser. Returns null when it is fine, or
+ * the reason it is not. A skill without a domain is the agent's own, and
+ * without the vocabulary there is nothing to check.
+ */
+export function sharedSkillProblem(skill: { id: string; purpose: string; writes?: boolean }, vocabulary: Vocabulary | null | undefined): string | null {
+  if (!isExtensionName(skill.id) || !vocabulary) return null;
+  const domain = skill.id.slice(0, skill.id.indexOf('/'));
+  if (vocabulary.namespace !== domain) return `${skill.id} is defined by ${domain}, not by ${vocabulary.namespace}.`;
+  const shared = vocabulary.skills?.find((s) => s.id === skill.id);
+  if (!shared) return `${domain} does not define ${skill.id}.`;
+  if (shared.purpose !== skill.purpose) return `${skill.id} falls under ${shared.purpose} in its vocabulary, not ${skill.purpose}.`;
+  if (shared.writes && !skill.writes) return `${skill.id} writes in its vocabulary, so it cannot be marked read-only.`;
+  return null;
+}
+
+/**
+ * Checks a relation's profile against its vocabulary (spec 12, 12.3): a
+ * relation's kind is the kind its profile has there. Returns null when it is
+ * fine, or the reason it is not. A relation without a profile, or a profile
+ * whose vocabulary is not at hand, has nothing to check beyond its name.
+ */
+export function profileProblem(kind: string, profile: string | null | undefined, vocabulary: Vocabulary | null | undefined): string | null {
+  if (profile == null) return null;
+  if (!isExtensionName(profile)) return `The profile ${String(profile).slice(0, 70)} is not an extension name (domain/name).`;
+  if (!vocabulary) return null;
+  const domain = profile.slice(0, profile.indexOf('/'));
+  if (vocabulary.namespace !== domain) return `${profile} is defined by ${domain}, not by ${vocabulary.namespace}.`;
+  const defined = vocabulary.profiles?.find((x) => x.name === profile);
+  if (!defined) return `${domain} does not define ${profile}.`;
+  if (defined.kind !== kind) return `${profile} is a ${defined.kind} relation, not ${kind}.`;
+  return null;
+}
+
+/**
+ * A standard data class, one under an extension name such as `acme.com/sku`,
+ * or one under a deprecated `x-` namespace. Not a type guard: a class outside
+ * the standard list is any string to the type system.
  */
 export const isDataClass = (x: unknown): boolean =>
-  typeof x === 'string' && ((DATA_CLASSES as readonly string[]).includes(x) || NAMESPACED.test(x));
+  typeof x === 'string' && ((DATA_CLASSES as readonly string[]).includes(x) || EXTENSION_NAME.test(x) || LEGACY_NAMESPACED.test(x));
 
 /**
  * Reads a list of data classes as a caller gave it (an array, or a
- * comma-separated string): known or namespaced classes, at least one, never
- * `credentials`. Returns it without repeats, in the specification's order,
- * namespaced classes last.
+ * comma-separated string): standard classes or extension names, at least
+ * one, never `credentials`. Returns it without repeats, in the
+ * specification's order, extension names last.
  */
 export function parseDataList(input: unknown, field = 'data_classes'): DataClass[] {
   const list = typeof input === 'string' ? input.split(',').map((s) => s.trim()) : input;
@@ -239,7 +307,7 @@ export function parseDataList(input: unknown, field = 'data_classes'): DataClass
   const out = [...new Set(list.map((x) => String(x).trim()))].filter(Boolean);
   if (!out.length) throw new TermsError(`${field} names at least one data class.`);
   for (const c of out) {
-    if (!isDataClass(c)) throw new TermsError(`Unknown data class "${c.slice(0, 40)}" in ${field}. Use ${DATA_CLASSES.slice(0, -1).join(', ')}, or x-namespace.name.`);
+    if (!isDataClass(c)) throw new TermsError(`Unknown data class "${c.slice(0, 40)}" in ${field}. Use ${DATA_CLASSES.slice(0, -1).join(', ')}, or domain/name.`);
     if (c === 'credentials') throw new TermsError(`credentials never travel between parties, so ${field} cannot name it.`);
   }
   const rank = (c: string) => ((DATA_CLASSES as readonly string[]).includes(c) ? DATA_CLASSES.indexOf(c as (typeof DATA_CLASSES)[number]) : DATA_CLASSES.length);

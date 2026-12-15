@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from entente.errors import ERROR_CODES
-from entente.rules import TermsError, ask_list, data_allowed, data_problem, decision_problem, expand, judge, parse_ask_list, parse_data_list
+from entente.rules import TermsError, ask_list, data_allowed, data_problem, decision_problem, expand, is_extension_name, judge, kind_supported, parse_ask_list, parse_data_list, profile_problem, shared_skill_problem
 
 CASES = json.loads((Path(__file__).resolve().parents[2] / "cases" / "rules.json").read_text())
 
@@ -70,6 +70,26 @@ def test_parse_data_list(case):
             parse_data_list(case["input"])
     else:
         assert parse_data_list(case["input"]) == case["expect"]
+
+
+@pytest.mark.parametrize("case", CASES["isExtensionName"], ids=ids(CASES["isExtensionName"]))
+def test_is_extension_name(case):
+    assert is_extension_name(case["input"]) is case["expect"]
+
+
+@pytest.mark.parametrize("case", CASES["sharedSkillProblem"], ids=ids(CASES["sharedSkillProblem"]))
+def test_shared_skill_problem(case):
+    assert (shared_skill_problem(case["skill"], case["vocabulary"]) is None) is case["ok"]
+
+
+@pytest.mark.parametrize("case", CASES["profileProblem"], ids=ids(CASES["profileProblem"]))
+def test_profile_problem(case):
+    assert (profile_problem(case["kind"], case["profile"], case["vocabulary"]) is None) is case["ok"]
+
+
+@pytest.mark.parametrize("case", CASES["kindSupported"], ids=ids(CASES["kindSupported"]))
+def test_kind_supported(case):
+    assert kind_supported(case["kind"], case["modules"]) is case["expect"]
 
 
 @pytest.mark.parametrize("case", CASES["dataAllowed"], ids=ids(CASES["dataAllowed"]))

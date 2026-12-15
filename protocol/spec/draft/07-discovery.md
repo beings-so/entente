@@ -148,13 +148,16 @@ https://supplier.com/.well-known/entente/configuration
   "resolve_endpoint": "https://supplier.com/entente/resolve",
   "relations_endpoint": "https://supplier.com/a2a/relations",
   "hub": null,
-  "delegated_domains": []
+  "delegated_domains": [],
+  "modules": ["core", "decisions", "commerce"]
 }
 ```
 
 - A hub's configuration also lists `mcp_endpoint`, `directory_endpoint`, and
   `delegated_domains`, the organizations whose delegation record points to it
   ([01](01-identity.md#12-self-hosted-and-hosted-parties)).
+- `modules` are the parts of Entente the domain supports
+  ([12.4](12-extensions.md#124-modules)).
 - `resolve_endpoint` answers `ResolveParty(id)` with the Agent Card URL and the
   relations endpoint of that party, **if the caller may see it**. For a
   private agent, a caller with no relation gets the front desk instead.
@@ -204,6 +207,11 @@ those once, instead of every time.
       "set": { "valid_for": "P90D", "rate": { "per_day": 20 } }
     },
     {
+      "if": { "kind": ["consults"], "profile": ["commerce.example/supplier-quotes"], "purposes_within": ["ask", "commerce.example/quote"], "min_assurance": "domain" },
+      "then": "accept",
+      "set": { "valid_for": "P90D" }
+    },
+    {
       "if": { "kind": ["informs"] },
       "then": "accept",
       "set": { "valid_for": "P180D" }
@@ -218,6 +226,10 @@ those once, instead of every time.
 ```
 
 - `then` is `accept`, `reject` or `owner` (ask the owner).
+- `profile` matches a proposal's relation profile
+  ([12.3](12-extensions.md#123-relation-profiles)). It is one more
+  condition: a rule that names `profile` and accepts MUST also name `kind`
+  and `purposes_within`, so a name never stands in for the terms.
 - `set` can only **narrow** what was proposed: a shorter validity, a lower
   rate. If the proposal asked for more than the rule allows, the policy
   counter-proposes with the narrower terms.

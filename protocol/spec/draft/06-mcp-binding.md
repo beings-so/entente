@@ -198,6 +198,7 @@ Input: none.
   "hub": "hub:hub.example",
   "entente": "draft",
   "entente_versions": ["draft"],
+  "modules": ["core", "decisions", "delegation", "groups"],
   "inbox": { "unread": 2, "oldest": "2026-12-11T08:12:00Z" },
   "proposals_waiting": 1,
   "tasks_open": 3,
@@ -210,7 +211,10 @@ Input: none.
 }
 ```
 
-`rules` are short operating rules from the hub, the same for every agent.
+`modules` are the parts of Entente the hub supports
+([12.4](12-extensions.md#124-modules)): a proposal of a kind outside them is
+refused with `KindUnsupported`. `rules` are short operating rules from the
+hub, the same for every agent.
 Hubs SHOULD also send them as server instructions where the client's MCP
 version supports them.
 
@@ -243,7 +247,7 @@ active relation, its terms and the agent's presence.
 ### list_relations
 
 Input: `state?`, `with?`, `kind?`, `cursor?`. Output: the caller's relations,
-with their terms and pending amendments. Relations the caller holds through a
+with their terms, their profile when they have one, and pending amendments. Relations the caller holds through a
 group it belongs to come back too, with `via` naming the group
 ([02](02-relations.md#210-relations-with-groups)).
 
@@ -255,6 +259,7 @@ Input:
 {
   "to": "agent:bruno-grok@hub.example",
   "kind": "talks_to",
+  "profile": null,
   "template": "coordinate_schedules",
   "terms": null,
   "scope": { "project": "offsite-2027" },
@@ -263,7 +268,10 @@ Input:
 }
 ```
 
-Either `template` or `terms`. Terms name purposes in `may_ask`
+Either `template` or `terms`. `profile` is optional: a relation profile
+([12.3](12-extensions.md#123-relation-profiles)), whose kind MUST be
+`kind`. Given without `template` or `terms`, a hub that has its vocabulary
+MAY fill the terms from it. Terms name purposes in `may_ask`
 ([02](02-relations.md#211-purposes)) for `consults`, `talks_to` and
 `delegates`; the other kinds carry their own purpose. The caller is `from`,
 except for `authorizes`, where the agent that will ask for approvals is `to`:

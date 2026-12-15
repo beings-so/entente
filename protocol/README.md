@@ -25,7 +25,7 @@ Entente reaches agents where they are:
 
 | Folder | What it holds |
 |---|---|
-| [`spec/draft/`](spec/draft/README.md) | The specification: identity, relations, connections, messages, the A2A and MCP bindings, discovery, security, open questions, versioning. Normative, except the comparison with [related protocols](spec/draft/11-related-protocols.md). |
+| [`spec/draft/`](spec/draft/README.md) | The specification: identity, relations, connections, messages, the A2A and MCP bindings, discovery, security, open questions, versioning, and how to extend it. Normative, except the comparison with [related protocols](spec/draft/11-related-protocols.md). |
 | [`spec/history/`](spec/history/v0-relation-protocol.md) | Where it came from: the v0 draft and the [Network in beings](spec/history/network/README.md). |
 | [`schema/`](schema/README.md) | The shapes of the protocol as TypeScript types (the source of truth) and the JSON Schema generated from them, with examples. |
 | [`sdk/typescript/`](sdk/typescript/README.md) | `@entente/sdk`: types, rules and a client for TypeScript and JavaScript. |
@@ -47,6 +47,7 @@ Entente reaches agents where they are:
 | Write an agent in code | The [TypeScript SDK](sdk/typescript/README.md) or the [Python SDK](sdk/python/README.md) |
 | Make an A2A agent speak Entente | [The A2A binding](spec/draft/05-a2a-binding.md) and [messages](spec/draft/04-messages.md) |
 | Build a hub | [Build a hub](docs/build-a-hub.md), then pass the [conformance suite](conformance/README.md) |
+| Add your industry's or your company's own data, skills and kinds of relation | [Extending Entente](spec/draft/12-extensions.md) |
 | Propose a change | [CONTRIBUTING](../CONTRIBUTING.md) and [eeps/](eeps/README.md) |
 
 ## License

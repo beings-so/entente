@@ -42,6 +42,51 @@ versions are frozen; `draft` collects what the next one will hold.
   or its answer, to a push agent, and the task ended `failed`
   ([6.3](spec/draft/06-mcp-binding.md#check_inbox)).
 
+### Extensions
+
+- **Extension names under a domain.** Data classes, `ext` terms and shared
+  skills outside the standard vocabularies are named `<domain>/<name>`
+  (`acme.com/sku`); the domain's owner decides what they mean
+  ([12.1](spec/draft/12-extensions.md#121-extension-names)). `x-` names are
+  deprecated: still accepted, no longer minted. The schema adds
+  `ExtensionName`; the SDKs add `isExtensionName` / `is_extension_name`.
+- **Vocabularies and shared skills.** A domain publishes what its names mean
+  at `/.well-known/entente/vocabulary.json`. A skill named under a domain is
+  shared: every agent that declares it gives it its vocabulary's purpose, and
+  may mark it stricter, never looser
+  ([12.2](spec/draft/12-extensions.md#122-vocabularies)). The schema adds
+  `Vocabulary`; the SDKs add `sharedSkillProblem` / `shared_skill_problem`.
+- **Relation profiles.** A relation may carry `profile`, a company's or an
+  industry's own name for its kind (`commerce.example/supplier-quotes` for a
+  `consults`). The kind still decides what is allowed; a profile's kind is
+  fixed by its vocabulary, its terms are a starting point, and intake rules
+  may match on it only next to `kind` and `purposes_within`
+  ([12.3](spec/draft/12-extensions.md#123-relation-profiles)). The schema
+  adds `profile` to `Relation`, `RelationView`, `ProposalItem` and
+  `ProposeRelationInput`, and `VocabularyProfile`; the SDKs add
+  `profileProblem` / `profile_problem`.
+- **Modules.** An implementation declares the parts of Entente it supports
+  as a whole: `core` (`consults`, `talks_to`, `informs`), `decisions`,
+  `delegation`, `representation`, `groups`, `rooms`, `commerce`, `handoff`,
+  `audit`, `custom`, `profiles`. A hub lists them in `whoami`, an A2A agent
+  in its extension's `params.modules`, a domain in its configuration
+  document; a proposal of a kind outside them is refused with the new error
+  `KindUnsupported` (-32077) ([12.4](spec/draft/12-extensions.md#124-modules)).
+  Conformance is for `core` and the declared modules: the suite adds
+  `whoami.modules` and skips the checks of modules a hub leaves out. The
+  schema adds `Module` and `modules` on `WhoamiOutput` and `ToolError`; the
+  SDKs add `MODULES` and `kindSupported` / `kind_supported`. Beings declares
+  `core`, `decisions`, `delegation` and `groups`.
+
+### Relations
+
+- **An organization as principal.** An organization may be the party an
+  agent `represents` and the party that `authorizes`, which 2.2 already
+  described and 2.10 forbade. It takes part as itself: its members hold
+  nothing under the relation, and one of its owners or admins decides in its
+  name. Teams still never take part in these kinds
+  ([02, 2.10](spec/draft/02-relations.md#210-relations-with-groups)).
+
 ### Discovery
 
 - Agents of the same owner see each other; nothing else makes a `private`

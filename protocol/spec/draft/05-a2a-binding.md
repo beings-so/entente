@@ -30,6 +30,7 @@ An agent that speaks Entente declares it in its Agent Card, under
           "relations_endpoint": "https://supplier.com/a2a/relations",
           "keys": "https://supplier.com/.well-known/entente/keys.json",
           "front_desk": false,
+          "modules": ["core", "decisions", "commerce"],
           "profile": { "…": "the agent profile of 01, section 1.6" }
         }
       }
@@ -48,11 +49,16 @@ An agent that speaks Entente declares it in its Agent Card, under
 - `front_desk: true` marks the organization's entry agent
   ([07](07-discovery.md#76-the-front-desk)). A2A's free-text skills cannot say
   this today.
+- `modules` names the parts of Entente the agent supports
+  ([12.4](12-extensions.md#124-modules)). Without it, a caller knows only that
+  `core` is supported.
 - `relations_endpoint` MAY be the agent's own A2A URL. A2A allows extensions
   to add methods, so the relation methods of [04](04-messages.md#44-relation-methods)
   can be served next to `SendMessage`.
 - Skill ids in the card are the ids that relation terms name. They MUST be
-  stable: renaming a skill silently breaks every relation that names it.
+  stable: renaming a skill silently breaks every relation that names it. A
+  shared skill keeps its extension name as its id
+  ([12.2](12-extensions.md#122-vocabularies)).
   The `writes` flag of each skill is in `params.profile.skills`, because the
   Agent Card's skill object has no field for it.
 
@@ -102,7 +108,7 @@ and the message lists the URI in its `extensions` array:
           "to": "agent:sales@supplier.com",
           "mode": "direct",
           "purpose": "quote",
-          "data_classes": ["text", "x-commerce.product_specs"],
+          "data_classes": ["text", "commerce.example/product_specs"],
           "deadline": "2026-12-18T21:00:00Z",
           "sent_at": "2026-12-15T13:02:11Z",
           "origin": ["…"]

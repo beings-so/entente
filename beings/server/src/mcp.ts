@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Hub } from './api.js';
 import type { Agent } from './store.js';
 import { agentKey, isGroupKey, personKey, type PartyInfo } from './parties.js';
-import { ACTIONS, MAX_DAYS, PROPOSABLE_KINDS, RelationError, type Actor, type Relation } from './relations.js';
+import { ACTIONS, MAX_DAYS, MODULES, PROPOSABLE_KINDS, RelationError, type Actor, type Relation } from './relations.js';
 import { REPLY_STATES } from './messages.js';
 import { PURPOSES, PURPOSE_HINTS, askList, dataAllowed, expand } from './purposes.js';
 import { ROUTINE_TEXT_MAX } from './routines.js';
@@ -176,6 +176,7 @@ export function mcpServerFactory(hub: Hub) {
           hub: `hub:${host}`,
           entente: ENTENTE_VERSION,
           entente_versions: ENTENTE_VERSIONS,
+          modules: MODULES,
           inbox: await messages.inboxSummary(agent.id),
           proposals_waiting: waiting.length,
           tasks_open: await messages.openTasks(agent.id),

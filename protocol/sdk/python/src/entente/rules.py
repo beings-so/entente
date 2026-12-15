@@ -141,6 +141,31 @@ def _terms(terms: Any) -> Mapping[str, Any]:
     return terms
 
 
+MODULES: Mapping[str, tuple[str, ...]] = {
+    "core": ("consults", "talks_to", "informs"),
+    "decisions": ("authorizes", "reviews"),
+    "delegation": ("delegates",),
+    "representation": ("represents",),
+    "groups": ("member_of",),
+    "rooms": ("member_of",),
+    "commerce": ("transacts",),
+    "handoff": ("hands_off",),
+    "audit": ("audits",),
+    "custom": ("custom",),
+    "profiles": (),
+}
+"""The modules of Entente and the kinds each brings (spec 12, 12.4).
+``member_of`` comes with groups and with rooms."""
+
+
+def kind_supported(kind: str, modules: Sequence[str] | None) -> bool:
+    """Whether a party that declares ``modules`` supports ``kind`` (spec 12,
+    12.4). A party that declares none is known to support ``core`` only.
+    Unknown module names are ignored."""
+    declared = list(modules) if modules else ["core"]
+    return any(kind in MODULES.get(m, ()) for m in declared)
+
+
 def ask_list(kind: str, terms: Any, side: Side) -> list[str]:
     """What ``side`` may ask the other side under a relation of ``kind``, as
     listed (with ``*``), before limits."""
@@ -253,19 +278,77 @@ DATA_CLASSES: tuple[str, ...] = (
 DEFAULT_DATA: tuple[str, ...] = ("text",)
 """What a message carries when it declares nothing: its plain text."""
 
-_NAMESPACED = re.compile(r"^x-[a-z0-9-]+\.[a-z0-9_.-]+$")
+EXTENSION_NAME = re.compile(r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$")
+"""``<domain>/<name>``: a name outside the standard vocabularies (spec 12, 12.1)."""
+
+_LEGACY_NAMESPACED = re.compile(r"^x-[a-z0-9-]+\.[a-z0-9_.-]+$")
+
+
+def is_extension_name(x: object) -> bool:
+    """Whether a string is an extension name, ``acme.com/sku``."""
+    return isinstance(x, str) and bool(EXTENSION_NAME.match(x))
+
+
+def shared_skill_problem(skill: Any, vocabulary: Any) -> str | None:
+    """Checks a skill an agent declares against the vocabulary of its domain
+    (spec 12, 12.2): a shared skill takes the purpose its vocabulary gives
+    it, and may be marked stricter, never looser. Returns None when it is
+    fine, or the reason it is not. A skill without a domain is the agent's
+    own, and without the vocabulary there is nothing to check."""
+    sk = _terms(skill)
+    if not is_extension_name(sk.get("id")) or not vocabulary:
+        return None
+    vocab = _terms(vocabulary)
+    skill_id = sk["id"]
+    domain = skill_id.split("/", 1)[0]
+    if vocab.get("namespace") != domain:
+        return f"{skill_id} is defined by {domain}, not by {vocab.get('namespace')}."
+    shared = next((s for s in vocab.get("skills") or [] if _terms(s).get("id") == skill_id), None)
+    if shared is None:
+        return f"{domain} does not define {skill_id}."
+    shared = _terms(shared)
+    if shared.get("purpose") != sk.get("purpose"):
+        return f"{skill_id} falls under {shared.get('purpose')} in its vocabulary, not {sk.get('purpose')}."
+    if shared.get("writes") and not sk.get("writes"):
+        return f"{skill_id} writes in its vocabulary, so it cannot be marked read-only."
+    return None
+
+
+def profile_problem(kind: str, profile: str | None, vocabulary: Any) -> str | None:
+    """Checks a relation's profile against its vocabulary (spec 12, 12.3): a
+    relation's kind is the kind its profile has there. Returns None when it
+    is fine, or the reason it is not. A relation without a profile, or a
+    profile whose vocabulary is not at hand, has nothing to check beyond its
+    name."""
+    if profile is None:
+        return None
+    if not is_extension_name(profile):
+        return f"The profile {profile[:70]} is not an extension name (domain/name)."
+    if not vocabulary:
+        return None
+    vocab = _terms(vocabulary)
+    domain = profile.split("/", 1)[0]
+    if vocab.get("namespace") != domain:
+        return f"{profile} is defined by {domain}, not by {vocab.get('namespace')}."
+    defined = next((_terms(x) for x in vocab.get("profiles") or [] if _terms(x).get("name") == profile), None)
+    if defined is None:
+        return f"{domain} does not define {profile}."
+    if defined.get("kind") != kind:
+        return f"{profile} is a {defined.get('kind')} relation, not {kind}."
+    return None
 
 
 def is_data_class(x: object) -> bool:
-    """A standard data class, or a namespaced one such as ``x-retail.sku``."""
-    return isinstance(x, str) and (x in DATA_CLASSES or bool(_NAMESPACED.match(x)))
+    """A standard data class, one under an extension name such as
+    ``acme.com/sku``, or one under a deprecated ``x-`` namespace."""
+    return isinstance(x, str) and (x in DATA_CLASSES or is_extension_name(x) or bool(_LEGACY_NAMESPACED.match(x)))
 
 
 def parse_data_list(value: object, field: str = "data_classes") -> list[str]:
     """Reads a list of data classes as a caller gave it (a list, or a
-    comma-separated string): known or namespaced classes, at least one, never
-    ``credentials``. Returns it without repeats, in the specification's order,
-    namespaced classes last."""
+    comma-separated string): standard classes or extension names, at least
+    one, never ``credentials``. Returns it without repeats, in the
+    specification's order, extension names last."""
     items = [s.strip() for s in value.split(",")] if isinstance(value, str) else value
     if not isinstance(items, (list, tuple)):
         raise TermsError(f"{field} is a list of data classes.")
@@ -275,7 +358,7 @@ def parse_data_list(value: object, field: str = "data_classes") -> list[str]:
     for c in out:
         if not is_data_class(c):
             known = ", ".join(DATA_CLASSES[:-1])
-            raise TermsError(f'Unknown data class "{c[:40]}" in {field}. Use {known}, or x-namespace.name.')
+            raise TermsError(f'Unknown data class "{c[:40]}" in {field}. Use {known}, or domain/name.')
         if c == "credentials":
             raise TermsError(f"credentials never travel between parties, so {field} cannot name it.")
     return sorted(out, key=lambda c: DATA_CLASSES.index(c) if c in DATA_CLASSES else len(DATA_CLASSES))

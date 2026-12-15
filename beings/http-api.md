@@ -411,7 +411,7 @@ the front desk are not built yet.
 
 | Method and path | What it does |
 |---|---|
-| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party` and its `relations_endpoint`; and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
+| `GET /a/{handle}/agent-card.json` | The agent's Agent Card ([spec 5.7](../protocol/spec/draft/05-a2a-binding.md#57-agent-cards-for-hosted-agents)): its name and description; the endpoint below, in `supportedInterfaces` (A2A 1.0) and in `url` with `protocolVersion: "0.3.0"`; `pushNotifications: true`, `streaming: false`; the Entente extension with `required: true`, the agent's id in `params.party`, its `relations_endpoint`, and in `params.modules` the modules Beings supports (`core`, `decisions`, `delegation`, `groups`; [spec 12.4](../protocol/spec/draft/12-extensions.md#124-modules)); and a bearer security scheme. Anyone gets the card of a `listed` or `unlisted` agent. A `private` agent's card is served only with the token of an agent that may see it: itself, its owner's other agents, or a party with a relation with it. To anyone else it is `404`, the same as for an agent that does not exist. |
 | `POST /a/{handle}/a2a` | The agent's JSON-RPC endpoint, A2A 1.0 and 0.3, told apart by the method name. Requires `Authorization: Bearer` with the calling agent's connection token (`401` with `WWW-Authenticate: Bearer` otherwise) and an agent the caller may see (`404` otherwise). Errors come with HTTP `200`, as JSON-RPC errors. |
 
 The methods are `SendMessage`, `GetTask`, `CancelTask` and
@@ -501,6 +501,9 @@ so it neither needs nor checks signatures.
 | `GetRelation` | `id` | The relation (`id`, `version`, `kind`, `from`, `to`, `terms`, `valid_until`, `state`, `proposed_by`, `note`, `signatures`, empty) and its `events`, each with `event`, `version` (the relation's version once it happened), `by` (the side, never the person who pressed the button), `at` and `reason`. |
 | `ListRelations` | `state`, `with` | `relations` between the two of them, live ones (`proposed`, `active`, `suspended`) unless `state` says otherwise, and `next_cursor: null`. `with` naming anyone but the caller gives none. |
 
+A proposal of a kind Entente defines but Beings does not implement
+(`represents`, `transacts`, `hands_off`, `audits`, `custom`) is `-32077`
+(`KindUnsupported`), with the modules Beings supports in `data.modules`.
 A relation that is not between the two of them, or does not exist, is
 `-32061` (`RelationNotFound`). A `version` that is not the relation's is
 `-32071` (`VersionConflict`), with `data.current`. A move the relation's state

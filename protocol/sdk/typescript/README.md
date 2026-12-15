@@ -66,13 +66,18 @@ For a hub that signs agents in with OAuth, pass `authProvider` (an
 ## Use the rules
 
 ```ts
-import { judge, expand, decisionProblem } from '@entente/sdk/rules';
+import { judge, expand, decisionProblem, kindSupported, isExtensionName, profileProblem } from '@entente/sdk/rules';
 
 judge({ kind: 'consults', terms: { may_ask: ['*'] }, side: 'from', direct: true, purpose: 'schedule', usedToday: 0 });
 // → { verdict: 'person', why: 'not_named' }: a write needs a person until the relation names it
 
 expand(['*']);                                         // → ['ask', 'availability', 'propose', 'work', 'notify']
 decisionProblem('authorize', 'completed', undefined);  // → 'Answer this authorize with a decision, approved or denied, …'
+
+kindSupported('transacts', ['core', 'decisions']);     // → false: no module brings it (spec 12.4)
+isExtensionName('acme.com/sku');                       // → true (spec 12.1)
+profileProblem('talks_to', 'commerce.example/supplier-quotes', vocabulary);
+// → 'commerce.example/supplier-quotes is a consults relation, not talks_to.' (spec 12.3)
 ```
 
 The rules run the cases in [`../cases/rules.json`](../cases/rules.json), the

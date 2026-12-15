@@ -222,12 +222,17 @@
           "$ref": "#/definitions/NamespacedDataClass"
         }
       ],
-      "description": "A standard data class (spec 02, 2.3), or a namespaced one such as `x-retail.sku`. `credentials` is never allowed."
+      "description": "A standard data class (spec 02, 2.3), or one under an extension name such as `acme.com/sku` (spec 12, 12.1). `credentials` is never allowed."
     },
     "NamespacedDataClass": {
       "type": "string",
-      "description": "A data class outside the standard list, under a namespace.",
-      "pattern": "^x-[a-z0-9-]+\\.[a-z0-9_.-]+$"
+      "description": "A data class outside the standard list, under an extension name (`acme.com/sku`), or under a deprecated `x-` namespace (`x-retail.sku`).",
+      "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}|x-[a-z0-9-]+\\.[a-z0-9_.-]+)$"
+    },
+    "ExtensionName": {
+      "type": "string",
+      "description": "A name outside Entente's standard vocabularies: `<domain>/<name>`, where the domain's owner decides what it means (spec 12, 12.1).",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[a-z0-9][a-z0-9_.-]{0,63}$"
     },
     "Amount": {
       "type": "object",
@@ -424,7 +429,7 @@
         "ext": {
           "type": "object",
           "additionalProperties": {},
-          "description": "Industry- or app-specific terms, keyed by a namespace such as `x-retail`."
+          "description": "Industry- or app-specific terms, keyed by an extension name such as `acme.com/retail` (spec 12, 12.1)."
         }
       },
       "description": "What a relation allows (spec 02, 2.3). Every field is optional; a missing field means the most restrictive default."
@@ -525,6 +530,10 @@
         },
         "kind": {
           "$ref": "#/definitions/RelationKind"
+        },
+        "profile": {
+          "$ref": "#/definitions/ExtensionName",
+          "description": "The company's or the industry's own name for this kind of relation (spec 12, 12.3). It never allows more than `kind`."
         },
         "from": {
           "$ref": "#/definitions/PartyId"
@@ -666,6 +675,132 @@
         "changes_requested"
       ],
       "description": "The answer to an `authorize` (`approved`, `denied`) or a `review` (`approved`, `changes_requested`)."
+    },
+    "Module": {
+      "type": "string",
+      "enum": [
+        "core",
+        "decisions",
+        "delegation",
+        "representation",
+        "groups",
+        "rooms",
+        "commerce",
+        "handoff",
+        "audit",
+        "custom",
+        "profiles"
+      ],
+      "description": "A part of Entente an implementation supports as a whole, and declares (spec 12, 12.4). `core` is always supported."
+    },
+    "VocabularyName": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/ExtensionName"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "description": "A data class or a term a vocabulary defines."
+    },
+    "VocabularySkill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/ExtensionName"
+        },
+        "purpose": {
+          "$ref": "#/definitions/Purpose",
+          "description": "The purpose the skill falls under. Every agent that declares it gives it this purpose."
+        },
+        "writes": {
+          "type": "boolean",
+          "description": "Whether it changes anything outside the conversation. Agents may mark it stricter, never looser."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "purpose",
+        "description"
+      ],
+      "description": "A shared skill a vocabulary defines (spec 12, 12.2)."
+    },
+    "VocabularyProfile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/ExtensionName"
+        },
+        "kind": {
+          "$ref": "#/definitions/RelationKind",
+          "description": "The kind it is built on. Every relation with this profile has this kind."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "terms": {
+          "$ref": "#/definitions/Terms",
+          "description": "The terms a relation of this profile usually has. A starting point; the relation's own terms hold."
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "description"
+      ],
+      "description": "A relation profile a vocabulary defines (spec 12, 12.3)."
+    },
+    "Vocabulary": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "description": "The domain it is served from.",
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+        },
+        "updated": {
+          "$ref": "#/definitions/Timestamp"
+        },
+        "data_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularyName"
+          }
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularyName"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularySkill"
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VocabularyProfile"
+          }
+        }
+      },
+      "required": [
+        "namespace"
+      ]
     },
     "OriginAct": {
       "type": "string",
@@ -898,9 +1033,10 @@
         -32073,
         -32074,
         -32075,
-        -32076
+        -32076,
+        -32077
       ],
-      "description": "Entente's JSON-RPC error codes, -32060 to -32079.\n\n| Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported |"
+      "description": "Entente's JSON-RPC error codes, -32060 to -32079.\n\n| Code | Name | |---|---| | -32060 | RelationRequired | | -32061 | RelationNotFound | | -32062 | RelationNotActive | | -32063 | ActionNotAllowed | | -32064 | DataClassNotAllowed | | -32065 | OutsideHours | | -32066 | RateLimited | | -32067 | OriginInvalid | | -32068 | SignatureInvalid | | -32069 | HopLimitExceeded | | -32070 | AssuranceTooLow | | -32071 | VersionConflict | | -32072 | IntroductionInvalid | | -32073 | ModeNotAllowed | | -32074 | ProposalRefused | | -32075 | Undeliverable | | -32076 | VersionUnsupported | | -32077 | KindUnsupported |"
     },
     "ErrorName": {
       "type": "string",
@@ -921,7 +1057,8 @@
         "ModeNotAllowed",
         "ProposalRefused",
         "Undeliverable",
-        "VersionUnsupported"
+        "VersionUnsupported",
+        "KindUnsupported"
       ],
       "description": "The names of Entente's error codes, in the order of their codes."
     },
@@ -943,6 +1080,13 @@
         "relation": {
           "$ref": "#/definitions/RelationId",
           "description": "The relation involved, when there is one the caller is a party to."
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Module"
+          },
+          "description": "For `KindUnsupported`: the modules the hub supports (spec 12, 12.4)."
         }
       },
       "required": [
@@ -1111,6 +1255,17 @@
         },
         "kind": {
           "$ref": "#/definitions/RelationKind"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExtensionName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The relation's profile, when it has one (spec 12, 12.3)."
         },
         "state": {
           "$ref": "#/definitions/RelationState"
@@ -1820,6 +1975,17 @@
         "kind": {
           "$ref": "#/definitions/RelationKind"
         },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExtensionName"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The proposed relation's profile, when it has one (spec 12, 12.3)."
+        },
         "from": {
           "anyOf": [
             {
@@ -2057,6 +2223,13 @@
           },
           "description": "Every version the hub supports, newest first."
         },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Module"
+          },
+          "description": "The modules the hub supports, `core` among them (spec 12, 12.4)."
+        },
         "autonomy": {
           "$ref": "#/definitions/AutonomyLevel"
         },
@@ -2269,6 +2442,10 @@
         },
         "kind": {
           "$ref": "#/definitions/ProposableKind"
+        },
+        "profile": {
+          "$ref": "#/definitions/ExtensionName",
+          "description": "A relation profile whose kind is `kind` (spec 12, 12.3)."
         },
         "may_ask": {
           "type": "array",
@@ -3241,7 +3418,8 @@
               "id",
               "purpose"
             ]
-          }
+          },
+          "description": "Skills; an id under a domain is a shared skill and takes its vocabulary's purpose (spec 12, 12.2)."
         }
       }
     },

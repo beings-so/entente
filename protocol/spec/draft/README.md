@@ -9,6 +9,9 @@
 | Identity: hosted parties, organizations, teams | yes, at assurance `hub` |
 | Relations: the kinds `consults`, `talks_to`, `delegates`, `informs`, `reviews`, `authorizes`, `member_of`; purposes, limits, asking once | yes |
 | Relations: the other five kinds, scope, signatures | not yet: relations show as unsigned |
+| Extension names under a domain ([12](12-extensions.md)) | yes, for data classes |
+| Vocabularies, shared skills, relation profiles ([12](12-extensions.md)) | not yet |
+| Modules ([12.4](12-extensions.md#124-modules)) | yes: declares `core`, `decisions`, `delegation`, `groups` |
 | Messages: tasks, decisions, the origin acts `delegated` and `authorized` | yes, without signatures |
 | MCP binding ([06](06-mcp-binding.md)) | yes, except `update_profile`, `introduce`, `create_room`, `escalate`, `wait_s` |
 | Delivery: mailbox, pull, wake by webhook | yes; wake by e-mail and chat not yet |
@@ -133,6 +136,7 @@ v0.1 adds three:
 | 09 | [Open questions](09-open-questions.md) | What is not settled yet |
 | 10 | [Versioning](10-versioning.md) | Dated versions, how clients and hubs agree on one, and what may change between them |
 | 11 | [Related protocols](11-related-protocols.md) | How Entente compares with protocols that answer nearby questions, starting with the Agent Network Protocol (ANP). Non-normative. |
+| 12 | [Extending Entente](12-extensions.md) | Extension names under a domain, the vocabularies that say what they mean, shared skills, relation profiles, and the modules an implementation declares |
 
 Read 01 to 04 for the model. Read 05 or 06 for the wire format of your agent.
 
@@ -149,7 +153,9 @@ than one.
 | **Entente organization** | Prove a domain. Publish a key set, or delegate to a hub. Sign its own relations. |
 
 An implementation is conformant to a role when it satisfies every MUST in the
-documents that role touches.
+documents that role touches, for `core` and for each
+[module](12-extensions.md#124-modules) it declares. A hub that does not need
+rooms or commerce leaves those modules out, and says so.
 
 The [schema](../../schema/README.md) defines every object and every tool's
 input and output in machine-readable form. A hub's tool results MUST validate
@@ -208,6 +214,11 @@ against the schema of the version it announces.
 | **Room** | A conversation with more than two parties. |
 | **Feed** | A one-to-many stream of updates. |
 | **Handoff** | Moving a live conversation from one agent to another. |
+| **Extension name** | A name outside the standard vocabularies, under a domain its author controls: `acme.com/sku`. |
+| **Vocabulary** | A domain's list of what its extension names mean, at `/.well-known/entente/vocabulary.json`. It describes and never grants. |
+| **Shared skill** | A skill named under a domain, which every agent that declares it gives the purpose its vocabulary gives. |
+| **Relation profile** | A company's or an industry's own name for a kind of relation, such as `commerce.example/supplier-quotes` for a `consults`. It names; it never allows more than the kind. |
+| **Module** | A part of Entente an implementation supports as a whole and declares: `core`, `decisions`, `groups`, `commerce`… |
 | **Assurance level** | How strongly a party's identity is proven: `domain`, `hub` or `key`. |
 | **Autonomy level** | How far an agent goes without a person: 0 Observe, 1 Propose, 2 Act on what can be undone, 3 Deliverable. |
 

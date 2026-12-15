@@ -101,6 +101,7 @@ describe('Relations over A2A', () => {
     expect(await refused(undefined)).toMatchObject({ code: -32602 });
     expect(await refused(proposal({ from: other.agent.party }))).toMatchObject({ code: -32602 });
     expect(await refused(proposal({ kind: 'owns' }))).toMatchObject({ code: -32602, data: { kinds: expect.arrayContaining(['consults']) } });
+    expect(await refused(proposal({ kind: 'transacts' }))).toMatchObject({ code: -32077, data: { name: 'KindUnsupported', modules: ['core', 'decisions', 'delegation', 'groups'] } });
     expect(await refused(proposal({ version: 2 }))).toMatchObject({ code: -32602 });
     expect(await refused(proposal({ valid_until: '2020-01-01T00:00:00Z' }))).toMatchObject({ code: -32602 });
     expect(await refused(proposal({ kind: 'talks_to', terms: { may_ask: ['dance'] } }))).toMatchObject({ code: -32602 });

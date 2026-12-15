@@ -296,7 +296,7 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^Authentication is one of (.+)\.$/, (list) => `A autenticação é uma destas: ${list}.`],
   [/^Unknown action\. Use one of (.+)\.$/, (list) => `Ação desconhecida. Use uma destas: ${list}.`],
   [/^Beings supports (.+) for now\.$/, (list) => `Por enquanto, o Beings aceita ${list}.`],
-  [/^Unknown data class "(.*)" in ([\w.]+)\. Use (.+), or x-namespace\.name\.$/s, (given, field, list) => `Classe de dados desconhecida "${given}" em ${field}. Use ${list} ou x-namespace.nome.`],
+  [/^Unknown data class "(.*)" in ([\w.]+)\. Use (.+), or domain\/name\.$/s, (given, field, list) => `Classe de dados desconhecida "${given}" em ${field}. Use ${list} ou domínio/nome.`],
   [/^Unknown data class "(.*)"\.$/s, (given) => `Classe de dados desconhecida: "${given}".`],
   [/^([\w.]+) is a list of data classes\.$/, (field) => `${field} é uma lista de classes de dados.`],
   [/^([\w.]+) names at least one data class\.$/, (field) => `${field} precisa citar pelo menos uma classe de dados.`],

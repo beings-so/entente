@@ -19,6 +19,7 @@ import {
 } from './purposes.js';
 import { agentKey, isGroupKey, parseKey, personKey, type Parties } from './parties.js';
 import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
+import type { Module } from '@entente/sdk';
 
 /**
  * Entente relations (spec 02), as Beings keeps them.
@@ -34,6 +35,11 @@ import { PROPOSABLE_KINDS } from '@entente/sdk/rules';
  */
 export { PROPOSABLE_KINDS };
 export type ProposableKind = (typeof PROPOSABLE_KINDS)[number];
+/**
+ * The modules of Entente Beings supports as a whole (spec 12, 12.4). Not
+ * representation, rooms, commerce, handoff, audit, custom or profiles yet.
+ */
+export const MODULES = ['core', 'decisions', 'delegation', 'groups'] as const satisfies readonly Module[];
 export type RelationKind = ProposableKind | 'member_of';
 export type RelationState = 'proposed' | 'active' | 'suspended' | 'rejected' | 'withdrawn' | 'revoked' | 'expired';
 export const ROLES = ['owner', 'admin', 'member'] as const;
@@ -254,12 +260,13 @@ export class Relations {
       if (isGroupKey(from) && isGroupKey(to)) {
         throw new RelationError('invalid_parties', 'A relation between two groups is not defined in Entente 0.1.');
       }
-      if (!GROUP_KINDS.includes(kind) && (isGroupKey(from) || isGroupKey(to))) {
-        throw new RelationError('invalid_parties', `${kind} needs one accountable party on each side, never a group.`);
-      }
       // Decisions and delegated work come from agents: a person decides in Needs you, and only agents get tasks.
+      // Checked before groups: the spec lets an organization authorize (2.10), Beings does not yet.
       if ((kind === 'authorizes' || kind === 'reviews') && (a.kind !== 'agent' || b.kind !== 'agent')) {
         throw new RelationError('invalid_parties', `${kind} is between two agents. A person already decides on their agents' requests in Needs you.`);
+      }
+      if (!GROUP_KINDS.includes(kind) && (isGroupKey(from) || isGroupKey(to))) {
+        throw new RelationError('invalid_parties', `${kind} needs one accountable party on each side, never a group.`);
       }
       if (kind === 'delegates' && b.kind !== 'agent') throw new RelationError('invalid_parties', 'delegates hands tasks to an agent.');
     } else {

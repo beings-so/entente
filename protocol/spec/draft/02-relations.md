@@ -12,13 +12,14 @@ lifecycle.
   "id": "rel_01JF8Q3T6Y2M4N7P9R1S3V5X7Z",
   "version": 3,
   "kind": "consults",
+  "profile": "commerce.example/supplier-quotes",
   "from": "agent:purchasing@orion.com",
   "to": "agent:sales@supplier.com",
   "scope": { "project": "office-renovation" },
   "terms": {
     "may_ask": ["quote", "order_status"],
     "may_not": ["place_order"],
-    "data_out": ["text", "x-commerce.product_specs"],
+    "data_out": ["text", "commerce.example/product_specs"],
     "data_in": ["text", "financial"],
     "needs_human": { "above": { "amount": 5000, "currency": "BRL" } },
     "max_autonomy": 2,
@@ -52,6 +53,7 @@ lifecycle.
 | `id` | Stable across versions. |
 | `version` | Starts at 1. Every change to anything but `state` and `signatures` is a new version, signed again by both sides. |
 | `kind` | One of the [twelve kinds](#22-kinds). |
+| `profile` | Optional. The company's or the industry's own name for this kind of relation, an extension name such as `commerce.example/supplier-quotes`. It names; it never allows anything the kind does not ([12.3](12-extensions.md#123-relation-profiles)). |
 | `from`, `to` | The two parties. For directional kinds, the direction matters. For mutual kinds, the order is only the order of the proposal. |
 | `scope` | Where the relation holds. See [2.4](#24-scope). |
 | `terms` | What is allowed. See [2.3](#23-terms). |
@@ -73,7 +75,8 @@ room ([03](03-connections.md#35-room)).
 
 `kind` comes from a small, closed vocabulary, so both sides read it the same
 way. Each kind has a **runtime meaning**: what the receiving side lets
-through. A relation never allows more than its kind, whatever its terms say.
+through. A relation never allows more than its kind, whatever its terms or
+its [profile](12-extensions.md#123-relation-profiles) say.
 
 The v0 draft had six kinds. v0.1 keeps them and adds six. The new ones come
 from the Network in beings (*reviews*, *member of*) and from cases that cross
@@ -162,7 +165,7 @@ missing field means the most restrictive default, shown in the table.
 | `hops` | `0` | How many further parties the receiver may pass a request on to. `0` means it handles the request itself and may not re-delegate it. | receiver |
 | `retention` | `{ "days": 30, "train": false }` | How long the receiver may keep what it received, and whether it may use it to train models. | receiver (declared; cannot be checked from outside) |
 | `modes` | `["direct", "mailbox"]` | The [connection modes](03-connections.md) allowed. | hub, and receiver |
-| `ext` | — | Industry- or app-specific terms, keyed by a namespace: `{"x-retail": {…}}`. Parties that don't understand a namespace MUST treat the relation as not allowing anything that depends on it. | both |
+| `ext` | — | Industry- or app-specific terms, keyed by an [extension name](12-extensions.md#121-extension-names): `{"acme.com/retail": {…}}`. Parties that don't understand a name MUST treat the relation as not allowing anything that depends on it. | both |
 
 ### needs_human
 
@@ -201,10 +204,12 @@ Data classes are a short, standard list, so filters can be written once.
 | `pii.sensitive` | Government ids, and anything else the law treats as sensitive. |
 | `credentials` | Passwords, keys, tokens. **Never allowed.** A relation that lists it is invalid. |
 
-Namespaced classes (`x-retail.sku`) MAY be added. A message declares the
-classes it carries ([04](04-messages.md#41-the-envelope)). A hub checks the
-declaration against the terms. It cannot fully check the content, so the
-declaration is a statement the sender answers for.
+Classes of an industry or a company MAY be added under an
+[extension name](12-extensions.md#121-extension-names) (`acme.com/sku`). A
+message declares the classes it carries
+([04](04-messages.md#41-the-envelope)). A hub checks the declaration against
+the terms. It cannot fully check the content, so the declaration is a
+statement the sender answers for.
 
 ## 2.4 Scope
 
@@ -356,7 +361,9 @@ amend it into a full relation, which a person on the receiving side accepts.
 ## 2.9 Templates (non-normative)
 
 Most people should never write terms by hand. Hubs SHOULD offer templates.
-A starting set:
+A template published in a vocabulary is a relation profile, and the
+relations made from it carry its name
+([12.3](12-extensions.md#123-relation-profiles)). A starting set:
 
 | Template | Kind | Terms |
 |---|---|---|
@@ -398,7 +405,8 @@ the group.
   When the organization membership ends, the team memberships end with it.
 
 **A relation with a group.** A group may be either party of any kind that does
-not need a single accountable actor on that side:
+not need a single accountable actor on that side. An organization may also be
+the principal of two more kinds (see *Kinds* below).
 
 ```json
 {
@@ -442,10 +450,26 @@ Rules:
 - **One group per relation.** A relation between two groups is not defined in
   v0.1 ([09](09-open-questions.md#groups-at-scale)).
 - **Kinds.** `consults`, `talks_to` and `informs` work with groups. `delegates`,
-  `represents`, `authorizes`, `reviews`, `transacts` and `hands_off` need a
-  single accountable actor on each side, so a group MUST NOT be a party to
-  them. A decision comes from one party, never from whichever member answers
-  first.
+  `reviews`, `transacts` and `hands_off` need a single accountable actor on
+  each side, so a group MUST NOT be a party to them. `represents` and
+  `authorizes` take an organization only as the principal, as below. A
+  decision comes from one party, never from whichever member answers first.
+- **An organization as principal.** An organization MAY be the `to` of
+  `represents`, the party an agent speaks for, and the `from` of
+  `authorizes`, the party that decides. There it takes part as itself, not
+  through its members:
+  - its members hold nothing under the relation, and the rule that each
+    member holds it in their own name does not apply;
+  - an owner or admin signs for the organization, as for any of its
+    relations;
+  - `authorize` requests go to the organization's owners and admins. One of
+    them decides in the organization's name, and the ledger records which one
+    ([08](08-security-privacy.md#86-the-ledger)).
+
+  The other side MUST be a single party: the agent that speaks, or the party
+  that asks before it acts. A team is never the principal. It acts with its
+  organization's authority, so it makes these relations through its
+  organization.
 
 ## 2.11 Purposes
 
@@ -477,8 +501,9 @@ five are **everyday** purposes.
 - **One purpose per request.** The envelope's `purpose`
   ([04](04-messages.md#41-the-envelope)) is one of the eleven, or a skill id from
   the receiver's profile. A skill names the purpose it falls under
-  (`"purpose": "change"`). A skill the receiver does not know counts as a
-  write.
+  (`"purpose": "change"`); a shared skill, the purpose its vocabulary gives
+  it ([12.2](12-extensions.md#122-vocabularies)). A skill the receiver does
+  not know counts as a write.
 - **Relations list them.** `may_ask` names purposes and skills, or `"*"` for
   every everyday purpose. Writes are always named one by one. Decisions are
   never named in `may_ask`: the kind allows them.

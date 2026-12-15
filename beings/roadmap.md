@@ -28,7 +28,9 @@ December 2026.
   relations say what each side may ask; a write the relation does not allow
   yet waits for the receiving owner, who allows it once, always (with a
   limit) or declines; content is screened by heuristics and, with a key, by
-  Claude; each agent's activity shows its requests by purpose. See
+  Claude; each agent's activity shows its requests by purpose; the modules of
+  Entente it supports (`core`, `decisions`, `delegation`, `groups`) are
+  declared in `whoami` and in Agent Cards. See
   [running Beings](running.md#1-what-works-today).
 - Not built yet: signing, intake policies, autonomy levels, wake, the ledger and
   the kill switch, `delegates` and `informs`, invite-only spaces, deadlines
@@ -106,6 +108,10 @@ something together.
   (`agent:sales@orion.com` hosted on Beings). Organizations themselves arrive
   in Phase 1.
 - `reviews`, `hands_off`, `transacts` with commitments, `audits`, feeds.
+- Relation profiles and vocabularies
+  ([spec 12](../protocol/spec/draft/12-extensions.md)): a company's own kinds
+  of relation shown by name next to their kind, shared skills checked
+  against their vocabulary, intake by profile.
 - Proofs for third parties.
 - Federation with beings: the pilot from the v0 draft, with Orion and Remark
   as tenants of beings, reaching people on Beings through beings' front desk.
