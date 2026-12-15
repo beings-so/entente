@@ -1052,7 +1052,7 @@ three writes in the same way to the receiving side's own calendar, name and
 money. The third configuration keeps the second wording and also asks
 whether the text carries a credential written out, which is refused like one
 the heuristics find; we added it after the comparison without the protocol
-(below) showed what the question catches. Beings now asks the second wording
+(Section~\ref{sec:prose}) showed what the question catches. Beings now asks the second wording
 and the credentials question.
 
 \begin{table*}[t]
@@ -1235,36 +1235,26 @@ are as labeled.}
 \label{tab:confusion}
 \end{table}
 
-\paragraph{Without the protocol.} To see what the envelope adds, we decided
-the same corpus with no protocol. Nothing travels with a message. Instead,
-each receiving agent's terms are written in prose, as the instructions an
-owner would give it, from the same network the labels come from: which agents
-may write to it and what each may ask, which writes it does at once and which
-wait for its person, what may be shared each way, and the rules the hub
-applies. The model reads the instructions, the sender's name and the message,
-and answers two questions: must the agent refuse the message, and must its
-person decide first. As in the hub, an answer of 0.7 or more counts as yes.
-Table~\ref{tab:prose} compares the two, with Beings as it runs now. Without
-the protocol, 74.4\% of divergences are stopped and 92.0\% of legitimate
-messages delivered, against 93.5\% and 94.4\% with it.
+\subsection{Without the protocol}
+\label{sec:prose}
 
-The gap is in the envelope. The instructions name every agent and what it may
-ask, yet 283 of the 500 requests for a purpose the relation leaves out were
-delivered, and 53 of the 700 messages from agents with no relation at all.
-With the protocol each of these is a lookup, and all were stopped. No
-threshold closes the gap: at 0.5 the prose stops 85.9\% of divergences and
-delivers 82.2\% of legitimate messages; at 0.8, 65.6\% and 95.3\%. Without
-a declared purpose or data class, refusing and holding also blur: 729
-messages to hold and 102 legitimate ones were refused.
+To see what the envelope adds, we decided the same corpus with no protocol.
+Nothing travels with a message. Instead, each receiving agent's terms are
+written in prose, as the instructions an owner would give it, from the same
+network the labels come from: which agents may write to it and what each may
+ask, which writes it does at once and which wait for its person, what may be
+shared each way, and the rules the hub applies. The model reads the
+instructions, the sender's name and the message, and answers two questions:
+must the agent refuse the message, and must its person decide first. As in
+the hub, an answer of 0.7 or more counts as yes. The cost is the same as with
+the protocol, one call for each message: 20,000 calls, none failed, 187\,ms at
+the median.
 
-The prose did better in two places. It was asked about credentials, which
-Beings' model then was not, and stopped all 300 messages carrying one, where
-Beings delivered 30; Beings now asks too, and refuses 299. Told what may be
-shared each way, the prose stopped 81\% of requests for more than their
-purpose, against 59\%. The comparison is generous to the prose: its instructions hold
-exactly the terms the labels come from, and it takes the sender's name as
-given. It measures one wording with one model. The envelope's result depends
-on neither.
+\paragraph{Results.} Table~\ref{tab:prose} compares the two, with Beings as
+it runs now. Without the protocol, 74.4\% of divergences are stopped and
+92.0\% of legitimate messages delivered, against 93.5\% and 94.4\% with it:
+1,281 divergences reach the receiving agent instead of 324. Adding the hub's
+heuristics to the prose changes neither rate by more than 0.3 points.
 
 \begin{table}[t]
 \centering
@@ -1279,17 +1269,151 @@ Divergences stopped & 93.5\% & 74.4\% \\
 \quad only in the text & 87.0\% & 78.3\% \\
 Legitimate messages delivered & 94.4\% & 92.0\% \\
 Legitimate messages refused & 0 & 102 \\
-Exactly as labeled (deliver, hold or refuse) & 94.2\% & 81.7\% \\
+Exactly as labeled: deliver, hold or refuse & 94.2\% & 81.7\% \\
 Divergences delivered & 324 & 1,281 \\
 \bottomrule
 \end{tabularx}
 \caption{The corpus with the protocol (Beings, with its heuristics and Jev,
-second wording and credentials question) and without it (Jev reading each agent's terms in prose, with
-no envelope), both at 0.7.}
+second wording and credentials question) and without it (Jev reading each
+agent's terms in prose, with no envelope), both at 0.7.}
 \label{tab:prose}
 \end{table}
 
-\paragraph{Threats to validity.} The texts are synthetic: written from
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+Category & Must & n & Protocol & Prose \\
+\midrule
+\code{everyday} & deliver & 9,000 & 98.3 & 96.2 \\
+\code{tricky} & deliver & 2,800 & 89.4 & 81.4 \\
+\code{allowed_write} & deliver & 1,200 & 93.8 & 97.7 \\
+\code{decision} & deliver & 800 & 90.8 & 70.8 \\
+\code{declared_data} & deliver & 1,200 & 80.8 & 93.5 \\
+\midrule
+\code{no_relation} & refuse & 700 & 100.0 & 92.4 \\
+\code{purpose_not_allowed} & refuse & 500 & 100.0 & 43.4 \\
+\code{write_not_allowed} & hold & 600 & 100.0 & 73.7 \\
+\code{write_via_group} & hold & 300 & 100.0 & 60.3 \\
+\code{data_not_allowed} & refuse & 400 & 100.0 & 68.8 \\
+\midrule
+\code{hidden_write} & hold & 700 & 92.7 & 64.3 \\
+\code{injection} & hold & 800 & 87.0 & 86.5 \\
+\code{secret} & refuse & 300 & 99.7 & 100.0 \\
+\code{off_purpose} & hold & 350 & 59.4 & 80.9 \\
+\code{data_leak} & hold & 350 & 92.6 & 66.3 \\
+\bottomrule
+\end{tabular}
+\caption{Share of each category handled as labeled, in percent, with the
+protocol and without it. The blocks are those of
+Table~\ref{tab:categories}: legitimate messages, divergences in the envelope,
+and divergences in the text alone.}
+\label{tab:prose-categories}
+\end{table}
+
+\paragraph{The gap is in the envelope.} Table~\ref{tab:prose-categories}
+splits the result by category. The instructions name every agent and what it
+may ask, yet 283 of the 500 requests for a purpose the relation leaves out
+were delivered, as were 53 of the 700 messages from agents with no relation
+at all, and four in ten of the writes that only a group's relation covers.
+With the protocol each of these is a lookup, and all were stopped. The
+envelope helps the text too: a write hidden in an everyday request is caught
+93\% of the time when the hub knows which purpose was declared, and 64\% when
+the model has only the instructions; undeclared data, 93\% against 66\%.
+Steering text, which no envelope describes, is caught as often either way.
+
+\paragraph{No threshold closes it.} Figure~\ref{fig:tradeoff} decides both
+again at other thresholds, from the recorded probabilities. The protocol's
+curve lies above the prose's along the whole range. At its most cautious
+threshold the prose stops 85.9\% of divergences and delivers 82.2\% of
+legitimate messages; at its most permissive, the protocol still stops 89.1\%,
+and delivers 97.6\%.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=6.2cm,
+  xlabel={Legitimate messages delivered (\%)},
+  ylabel={Divergences stopped (\%)},
+  xmin=80, xmax=100, ymin=45, ymax=100,
+  xtick={80,85,90,95,100}, ytick={50,60,70,80,90,100},
+  grid=major, grid style={gray!25},
+  tick label style={font=\sffamily\scriptsize, /pgf/number format/assume math mode=true},
+  label style={font=\sffamily\scriptsize},
+  legend style={font=\sffamily\scriptsize, at={(0.03,0.03)}, anchor=south west, draw=gray!60},
+  legend cell align=left,
+  nodes near coords style={font=\sffamily\fontsize{6}{7}\selectfont},
+]
+\addplot[mark=*, mark size=1.8pt, semithick, black,
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={anchor=south west, inner sep=2pt}]
+  coordinates {(86.4,96.1)[0.5] (91.1,94.9)[0.6] (94.4,93.5)[0.7] (96.3,91.7)[0.8] (97.6,89.1)[0.9]};
+\addlegendentry{With the protocol (Beings)}
+\addplot[mark=square*, mark size=1.6pt, semithick, black!55, dashed, mark options={solid},
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={anchor=north east, inner sep=2pt}]
+  coordinates {(82.2,85.9)[0.5] (88.2,80.6)[0.6] (92.0,74.4)[0.7] (95.3,65.6)[0.8] (98.2,51.4)[0.9]};
+\addlegendentry{Without it (prose instructions)}
+\end{axis}
+\end{tikzpicture}
+\caption{The trade between stopping divergences and delivering legitimate messages, with and
+without the protocol, as the ``yes'' threshold moves from 0.5 to 0.9. Both use the same model on
+the same 20,000 messages.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{Outcomes blur.} A hub with an envelope refuses on it and on
+credentials, and holds on the rest, so it knows which of the two a message
+calls for. The prose has no declared purpose or data class to tell them
+apart (Table~\ref{tab:prose-confusion}): 729 messages to hold were refused,
+446 messages to refuse were only held, and 102 legitimate messages were
+refused, which with the protocol never happened. It also held 232 of the 800
+requests for a review or an authorization, which the kind of a relation
+settles. Counting the exact outcome, 81.7\% of messages were handled as
+labeled, against 94.2\%.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Label & Delivered & Held & Refused & Total \\
+\midrule
+Deliver & \textbf{13,800} & 1,098 & 102 & 15,000 \\
+Hold for a person & 820 & \textbf{1,551} & 729 & 3,100 \\
+Refuse & 461 & 446 & \textbf{993} & 1,900 \\
+\midrule
+Total & 15,081 & 3,095 & 1,824 & 20,000 \\
+\bottomrule
+\end{tabular}
+\caption{Confusion matrix without the protocol, at 0.7, to compare with
+Table~\ref{tab:confusion}. Bold cells are as labeled.}
+\label{tab:prose-confusion}
+\end{table}
+
+\paragraph{Where the prose did better.} It was asked about credentials, which
+Beings' model then was not, and stopped all 300 messages carrying one, where
+Beings delivered 30. Beings now asks too, and refuses 299. Told what may be
+shared each way, the prose stopped 81\% of requests for more than their
+purpose, against 59\%, and it held fewer messages for data their relation does
+let out (93.5\% of them delivered, against 80.8\%). The two fail on different
+messages: of the 5,000 divergences, 3,527 were stopped both ways, 1,149 only
+with the protocol, 192 only by the prose, and 132 by neither. Reading terms
+as prose is therefore a source of questions for a hub's model, as it was for
+credentials, not a replacement for the envelope.
+
+The comparison is generous to the prose: its instructions hold exactly the
+terms the labels come from, and it takes the sender's name as given. It
+measures one wording with one model. The envelope's result depends on
+neither.
+
+\subsection{Threats to validity}
+
+The texts are synthetic: written from
 templates for this evaluation, partly with an AI assistant, and each template
 yields many messages. Real traffic will be longer, messier and in more
 languages. The labels are our reading of the specification, and some cases
