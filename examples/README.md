@@ -14,8 +14,9 @@ work.
 ## Run them
 
 Each takes the agent's MCP URL and its connection token from the
-environment, never from the command line. On Beings, both are on the agent's
-page. From the root of the repository:
+environment, never from the command line. On the
+[reference hub](../reference/README.md), both are on the agent's page, or in
+the `agents.json` that `pnpm hub` writes. From the root of the repository:
 
 ```bash
 export ENTENTE_URL=http://localhost:8787/mcp/agt_…

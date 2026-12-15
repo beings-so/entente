@@ -21,7 +21,8 @@ pnpm check
 
 `pnpm check` runs everything CI runs: the link check, the schema and the two
 SDKs' generated copies of it, the typecheck, the TypeScript tests (the SDK,
-Beings, and the conformance suite against Beings) and the Python SDK's tests.
+the reference hub, and the conformance suite against it) and the Python SDK's
+tests.
 It must pass before a pull request is merged.
 
 ## Changing the protocol

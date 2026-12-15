@@ -51,11 +51,13 @@ the reason. A hub that declares no modules gets every check, as before.
 The checks write real tasks between the four agents. Use agents made for the
 suite, on a hub that is not serving people.
 
-## Run it against Beings
+## Run it against the reference hub
 
-Beings runs every check in its own tests, against a fresh hub in memory
-(`reference/hub/test/conformance.test.ts`). To run the suite by hand, start a
-throwaway Beings that writes its fixtures, and point the suite at them:
+The [reference hub](../reference/README.md) runs every check in its own tests,
+against a fresh hub in memory
+([`conformance.test.ts`](../reference/hub/test/conformance.test.ts)). To run
+the suite by hand, start a throwaway reference hub that writes its fixtures,
+and point the suite at them:
 
 ```bash
 pnpm --filter @entente/reference-hub --silent conformance:hub --out fixtures.json

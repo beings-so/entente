@@ -6,7 +6,7 @@ maintainers decides, in the open, and writes down why.
 ## Maintainers
 
 The maintainers are the owners of the
-[Empreiteiro](https://github.com/Empreiteiro) GitHub organization. They review
+[beings-so](https://github.com/beings-so) GitHub organization. They review
 pull requests, decide on Entente Enhancement Proposals, and cut versions.
 
 ## Entente Enhancement Proposals (EEPs)
@@ -18,7 +18,7 @@ An EEP proposes a change to what an implementation must do. It lives in
 |---|---|
 | `draft` | Open for discussion in its pull request. |
 | `accepted` | The maintainers agreed. It can be built. |
-| `final` | The specification, the schema, both SDKs and the conformance suite carry it, and a hub (Beings) implements it. |
+| `final` | The specification, the schema, both SDKs and the conformance suite carry it, and a hub (the [reference hub](reference/README.md) at least) implements it. |
 | `rejected` or `withdrawn` | Closed, with the reason recorded in the EEP. |
 
 A maintainer accepts or rejects an EEP after at least one week of discussion,
