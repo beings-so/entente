@@ -163,10 +163,10 @@ export function createApp(config: Config, db: Db, options: AppOptions = {}) {
     res.status(ok ? 200 : 401).json(ok ? { ok: true } : { error: 'unauthorized' });
   });
 
-  // ---- Web app -----------------------------------------------------------
+  // ---- Web interface (optional) ------------------------------------------
 
   const webDir = config.webDir ?? path.resolve(import.meta.dirname, '../../web/dist');
-  if (existsSync(webDir)) {
+  if (config.web && existsSync(webDir)) {
     app.use(express.static(webDir, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api\/|oauth\/|mcp$|\.well-known\/).*/, (_req, res) => {
       res.set('Cache-Control', 'no-cache').sendFile(path.join(webDir, 'index.html'));

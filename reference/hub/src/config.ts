@@ -20,6 +20,8 @@ export interface Config {
   /** Directory for the embedded database. When absent, the database lives in memory. */
   dataDir?: string;
   production: boolean;
+  /** Whether to serve the web interface (WEB=0 turns it off: the hub runs without one). */
+  web: boolean;
   /** Directory with the built web app, served as static files. */
   webDir?: string;
   /** Sign-in providers. A provider without credentials is not offered. */
@@ -72,6 +74,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: env.DATABASE_URL || undefined,
     dataDir: env.DATA_DIR || undefined,
     production,
+    web: env.WEB !== '0',
     webDir: env.WEB_DIR || undefined,
     github: oauthApp(env.GITHUB_CLIENT_ID, env.GITHUB_CLIENT_SECRET),
     google: oauthApp(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),

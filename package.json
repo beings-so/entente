@@ -10,6 +10,7 @@
     "dev": "pnpm --parallel --filter @entente/reference-hub --filter @entente/reference-web dev",
     "build": "pnpm --filter @entente/sdk build && pnpm --filter @entente/reference-web build && pnpm --filter @entente/reference-hub build",
     "start": "pnpm --filter @entente/reference-hub start",
+    "hub": "pnpm --filter @entente/reference-hub --silent hub",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "check:links": "node scripts/check-links.mjs",

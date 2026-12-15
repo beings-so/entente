@@ -6,6 +6,7 @@
     "dev": "tsx watch --conditions=entente-source src/main.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
+    "hub": "tsx --conditions=entente-source scripts/hub.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "fake-agent": "tsx scripts/fake-agent.ts",
