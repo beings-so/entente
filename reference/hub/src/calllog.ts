@@ -4,9 +4,10 @@ import { CLIENT_INFO_META_KEY, PROTOCOL_VERSION_META_KEY } from '@modelcontextpr
 
 /**
  * Records every request to the MCP endpoint, the OAuth endpoints and the
- * discovery documents. This log is what Phase 0 is for: it shows, per
- * platform, which discovery it does, how it authenticates, which protocol
- * version it speaks, and whether it calls tools in background runs.
+ * discovery documents. It shows, per platform, which discovery it does, how
+ * it authenticates, which protocol version it speaks, and whether it calls
+ * tools in background runs: what an owner needs to see why an agent does not
+ * connect.
  *
  * Never logged: IP addresses, tokens, codes, secrets, PKCE verifiers.
  */

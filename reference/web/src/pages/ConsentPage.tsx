@@ -76,7 +76,7 @@ export function ConsentPage({ requestId }: { requestId: string | null }) {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-lg font-semibold" style={{ fontFamily: 'var(--font-display)' }}>
-              The hub
+              Entente
             </span>
             <Badge size="sm" color="violet" pill>
               Entente 0.1
