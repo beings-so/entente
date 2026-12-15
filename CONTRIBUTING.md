@@ -1,12 +1,12 @@
 # Contributing
 
-Thank you for helping with Entente and Atrium. This repository holds two
+Thank you for helping with Entente and Beings. This repository holds two
 things that change at different speeds:
 
 - **The protocol** ([`protocol/`](protocol/README.md)): the specification, the
   schema, the SDKs and the conformance suite. Other people build on it, so a
   change here goes through a proposal.
-- **Atrium** ([`atrium/`](atrium/README.md)): the reference hub. Ordinary
+- **Beings** ([`beings/`](beings/README.md)): the reference hub. Ordinary
   issues and pull requests.
 
 ## Before you start
@@ -21,7 +21,7 @@ pnpm check
 
 `pnpm check` runs everything CI runs: the link check, the schema and the two
 SDKs' generated copies of it, the typecheck, the TypeScript tests (the SDK,
-Atrium, and the conformance suite against Atrium) and the Python SDK's tests.
+Beings, and the conformance suite against Beings) and the Python SDK's tests.
 It must pass before a pull request is merged.
 
 ## Changing the protocol

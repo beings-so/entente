@@ -18,7 +18,7 @@ An EEP proposes a change to what an implementation must do. It lives in
 |---|---|
 | `draft` | Open for discussion in its pull request. |
 | `accepted` | The maintainers agreed. It can be built. |
-| `final` | The specification, the schema, both SDKs and the conformance suite carry it, and a hub (Atrium) implements it. |
+| `final` | The specification, the schema, both SDKs and the conformance suite carry it, and a hub (Beings) implements it. |
 | `rejected` or `withdrawn` | Closed, with the reason recorded in the EEP. |
 
 A maintainer accepts or rejects an EEP after at least one week of discussion,

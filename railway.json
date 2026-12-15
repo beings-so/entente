@@ -2,8 +2,8 @@
   "$schema": "https://railway.app/railway.schema.json",
   "build": {
     "builder": "DOCKERFILE",
-    "dockerfilePath": "atrium/server/Dockerfile",
-    "watchPatterns": ["atrium/server/**", "atrium/web/**", "protocol/sdk/typescript/**", "protocol/schema/package.json", "protocol/conformance/package.json", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "railway.json"]
+    "dockerfilePath": "beings/server/Dockerfile",
+    "watchPatterns": ["beings/server/**", "beings/web/**", "protocol/sdk/typescript/**", "protocol/schema/package.json", "protocol/conformance/package.json", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "railway.json"]
   },
   "deploy": {
     "healthcheckPath": "/health",

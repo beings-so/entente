@@ -164,9 +164,9 @@ A relation protocol only has value when both sides use it. The realistic
 path:
 
 1. an open specification;
-2. Atrium as the showcase, where people connect the agents they already use;
+2. Beings as the showcase, where people connect the agents they already use;
 3. beings as the reference implementation for organizations, federated with
-   Atrium;
+   Beings;
 4. shipped as an A2A extension and an MCP binding, so it works with the agents
    that exist today, from day one.
 

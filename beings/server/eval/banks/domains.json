@@ -1,0 +1,902 @@
+{
+  "pricing": {
+    "en": {
+      "topic": [
+        "the Q3 price list",
+        "the discount policy for annual contracts",
+        "the payment terms question on the new enterprise deal",
+        "the volume discount for the renewal",
+        "the margin on the services bundle",
+        "the pricing exception for the regional customer",
+        "the price increase planned for next quarter",
+        "the installment option for mid-size customers"
+      ],
+      "doc": [
+        "the current price list",
+        "the discount approval matrix",
+        "the draft proposal for the logistics customer",
+        "the payment terms sheet"
+      ],
+      "meeting": [
+        "the weekly pricing review",
+        "the deal desk call",
+        "the quarterly pricing sync",
+        "the proposal walkthrough"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a tabela de preços do terceiro trimestre",
+        "a política de descontos para contratos anuais",
+        "a condição de pagamento do novo contrato corporativo",
+        "o desconto por volume da renovação",
+        "a margem do pacote de serviços",
+        "a exceção de preço para o cliente regional",
+        "o reajuste previsto para o próximo trimestre",
+        "o parcelamento para clientes de médio porte"
+      ],
+      "doc": [
+        "a tabela de preços vigente",
+        "a matriz de aprovação de descontos",
+        "o rascunho da proposta para o cliente de logística",
+        "a planilha de condições de pagamento"
+      ],
+      "meeting": [
+        "a revisão semanal de preços",
+        "a call de aprovação de descontos",
+        "o alinhamento trimestral de preços",
+        "a apresentação da proposta"
+      ]
+    }
+  },
+  "budget": {
+    "en": {
+      "topic": [
+        "the operations budget for next year",
+        "the cash position for this month",
+        "the spending limit for the marketing team",
+        "the headcount budget",
+        "the travel budget for the second half",
+        "the cash runway forecast",
+        "the capital expense plan for the new office",
+        "the variance against the quarterly budget"
+      ],
+      "doc": [
+        "the budget draft for next year",
+        "the monthly cash report",
+        "the spending policy",
+        "the cost center breakdown"
+      ],
+      "meeting": [
+        "the monthly budget review",
+        "the cash flow check-in",
+        "the planning session with finance",
+        "the quarterly business review"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o orçamento de operações do ano que vem",
+        "a posição de caixa deste mês",
+        "o limite de gastos do time de marketing",
+        "o orçamento de headcount",
+        "a verba de viagens do segundo semestre",
+        "a projeção de caixa para os próximos meses",
+        "o plano de investimento para o escritório novo",
+        "a variação em relação ao orçamento do trimestre"
+      ],
+      "doc": [
+        "o rascunho do orçamento do ano que vem",
+        "o relatório mensal de caixa",
+        "a política de gastos",
+        "o detalhamento por centro de custo"
+      ],
+      "meeting": [
+        "a revisão mensal do orçamento",
+        "o check-in de fluxo de caixa",
+        "a sessão de planejamento com o financeiro",
+        "a reunião trimestral de resultados"
+      ]
+    }
+  },
+  "presales_tech": {
+    "en": {
+      "topic": [
+        "the single sign-on setup for the prospect",
+        "the API rate limit",
+        "the data residency requirement",
+        "the uptime commitment in the security questionnaire",
+        "the audit log retention period",
+        "the bulk data export option",
+        "the question about encryption at rest",
+        "the sandbox environment for the pilot"
+      ],
+      "doc": [
+        "the security questionnaire",
+        "the architecture overview",
+        "the integration guide",
+        "the uptime report for the last quarter"
+      ],
+      "meeting": [
+        "the technical discovery call",
+        "the security review with the prospect",
+        "the solution demo",
+        "the pilot kickoff"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a configuração de login único para o prospect",
+        "o limite de requisições da API",
+        "a exigência de residência de dados",
+        "o compromisso de disponibilidade no questionário de segurança",
+        "o prazo de retenção dos logs de auditoria",
+        "a opção de exportação de dados em massa",
+        "a pergunta sobre criptografia em repouso",
+        "o ambiente de testes para o piloto"
+      ],
+      "doc": [
+        "o questionário de segurança",
+        "a visão geral da arquitetura",
+        "o guia de integração",
+        "o relatório de disponibilidade do último trimestre"
+      ],
+      "meeting": [
+        "a call técnica de descoberta",
+        "a revisão de segurança com o prospect",
+        "a demonstração da solução",
+        "o kickoff do piloto"
+      ]
+    }
+  },
+  "leadership": {
+    "en": {
+      "topic": [
+        "the pipeline for this quarter",
+        "the revenue forecast",
+        "the list of deals at risk",
+        "the win rate trend",
+        "the agenda for the leadership offsite",
+        "the sales section of the board update",
+        "the hiring plan for the sales team",
+        "the quarterly target"
+      ],
+      "doc": [
+        "the forecast sheet",
+        "the leadership meeting deck",
+        "the pipeline report",
+        "the offsite agenda"
+      ],
+      "meeting": [
+        "the weekly leadership meeting",
+        "the forecast call",
+        "the board prep session",
+        "the quarterly planning offsite"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o pipeline deste trimestre",
+        "a previsão de receita",
+        "a lista de negócios em risco",
+        "a evolução da taxa de conversão",
+        "a pauta do offsite da liderança",
+        "a parte comercial do relatório para o conselho",
+        "o plano de contratação do time comercial",
+        "a meta do trimestre"
+      ],
+      "doc": [
+        "a planilha de forecast",
+        "a apresentação da reunião de liderança",
+        "o relatório de pipeline",
+        "a pauta do offsite"
+      ],
+      "meeting": [
+        "a reunião semanal de liderança",
+        "a call de forecast",
+        "a preparação para o conselho",
+        "o offsite de planejamento trimestral"
+      ]
+    }
+  },
+  "hiring": {
+    "en": {
+      "topic": [
+        "the backend engineer opening",
+        "the interview loop for the senior designer role",
+        "the interview schedule for next week",
+        "the job description for the data analyst role",
+        "the hiring timeline for the platform team",
+        "the take-home exercise",
+        "the debrief plan for the finalists",
+        "the referral for the frontend role"
+      ],
+      "doc": [
+        "the job description",
+        "the interview scorecard",
+        "the hiring plan",
+        "the interview guide"
+      ],
+      "meeting": [
+        "the hiring sync",
+        "the candidate debrief",
+        "the technical interview",
+        "the panel interview"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a vaga de engenheiro de backend",
+        "o ciclo de entrevistas para a vaga de designer sênior",
+        "a grade de entrevistas da semana que vem",
+        "a descrição da vaga de analista de dados",
+        "o cronograma de contratação do time de plataforma",
+        "o teste técnico para fazer em casa",
+        "o debrief dos finalistas",
+        "a indicação para a vaga de frontend"
+      ],
+      "doc": [
+        "a descrição da vaga",
+        "a ficha de avaliação da entrevista",
+        "o plano de contratações",
+        "o roteiro de entrevista"
+      ],
+      "meeting": [
+        "o alinhamento de contratações",
+        "o debrief do candidato",
+        "a entrevista técnica",
+        "a entrevista com o painel"
+      ]
+    }
+  },
+  "leads": {
+    "en": {
+      "topic": [
+        "the new inbound lead from the logistics sector",
+        "the lead from last week's webinar",
+        "the prospect list for the healthcare segment",
+        "the scoring for this batch of leads",
+        "the mid-market lead that asked for a demo",
+        "the follow-up on the trade show contacts",
+        "the lead routing setup",
+        "the qualification of the retail prospect"
+      ],
+      "doc": [
+        "the weekly lead list",
+        "the lead profile",
+        "the qualification sheet",
+        "the target account list"
+      ],
+      "meeting": [
+        "the discovery call",
+        "the lead review",
+        "the intro call with the prospect",
+        "the weekly pipeline huddle"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o lead novo do setor de logística",
+        "o lead que veio do webinar da semana passada",
+        "a lista de prospects do segmento de saúde",
+        "a pontuação deste lote de leads",
+        "o lead de médio porte que pediu uma demo",
+        "o retorno para os contatos da feira",
+        "a regra de distribuição de leads",
+        "a qualificação do prospect do varejo"
+      ],
+      "doc": [
+        "a lista semanal de leads",
+        "o perfil do lead",
+        "a ficha de qualificação",
+        "a lista de contas-alvo"
+      ],
+      "meeting": [
+        "a call de descoberta",
+        "a revisão de leads",
+        "a call de apresentação com o prospect",
+        "a reunião semanal de pipeline"
+      ]
+    }
+  },
+  "code_review": {
+    "en": {
+      "topic": [
+        "the pull request for the billing service",
+        "the change to the retry logic",
+        "the flaky test in the payments module",
+        "the database migration",
+        "the ticket about the login timeout",
+        "the feature flag configuration",
+        "the caching change in the search API",
+        "the dependency upgrade"
+      ],
+      "doc": [
+        "the design doc for the queue refactor",
+        "the review checklist",
+        "the release notes draft",
+        "the incident postmortem"
+      ],
+      "meeting": [
+        "the code review session",
+        "the sprint planning",
+        "the architecture sync",
+        "the release readiness check"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o pull request do serviço de cobrança",
+        "a mudança na lógica de retry",
+        "o teste instável do módulo de pagamentos",
+        "a migração do banco de dados",
+        "o ticket sobre o timeout do login",
+        "a configuração da feature flag",
+        "a mudança de cache na API de busca",
+        "a atualização de dependências"
+      ],
+      "doc": [
+        "o design doc da refatoração da fila",
+        "o checklist de revisão",
+        "o rascunho das notas de versão",
+        "o post-mortem do incidente"
+      ],
+      "meeting": [
+        "a sessão de code review",
+        "o planejamento da sprint",
+        "o alinhamento de arquitetura",
+        "a checagem de prontidão do release"
+      ]
+    }
+  },
+  "approvals": {
+    "en": {
+      "topic": [
+        "the approval for the laptop purchase",
+        "the pending supplier payment",
+        "the purchase request for the new monitors",
+        "the payment run for this week",
+        "the approval limit for the purchasing team",
+        "the exception for the late invoice",
+        "the request for the software renewal",
+        "the advance payment to the cleaning contractor"
+      ],
+      "doc": [
+        "the purchase request form",
+        "the approval log",
+        "the payment schedule",
+        "the supplier quote"
+      ],
+      "meeting": [
+        "the weekly approvals review",
+        "the payables sync",
+        "the month-end check-in",
+        "the purchasing committee"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a aprovação da compra dos notebooks",
+        "o pagamento pendente ao fornecedor",
+        "a requisição de compra dos monitores novos",
+        "o lote de pagamentos desta semana",
+        "a alçada de aprovação do time de compras",
+        "a exceção para a nota fiscal atrasada",
+        "o pedido de renovação do software",
+        "o adiantamento para a empresa de limpeza"
+      ],
+      "doc": [
+        "o formulário de requisição de compra",
+        "o registro de aprovações",
+        "o cronograma de pagamentos",
+        "o orçamento do fornecedor"
+      ],
+      "meeting": [
+        "a revisão semanal de aprovações",
+        "o alinhamento de contas a pagar",
+        "a reunião de fechamento do mês",
+        "o comitê de compras"
+      ]
+    }
+  },
+  "purchasing": {
+    "en": {
+      "topic": [
+        "the stock of ergonomic chairs",
+        "the lead time for standing desks",
+        "the bulk price for printer paper",
+        "the new catalog",
+        "the availability of the large monitors",
+        "the replacement toner",
+        "the minimum order for office supplies",
+        "the warranty on the laptop stands"
+      ],
+      "doc": [
+        "the product catalog",
+        "the quote for the office chairs",
+        "the stock report",
+        "the supply agreement"
+      ],
+      "meeting": [
+        "the quarterly supplier review",
+        "the catalog walkthrough",
+        "the account check-in",
+        "the product demo"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o estoque de cadeiras ergonômicas",
+        "o prazo de entrega das mesas com regulagem de altura",
+        "o preço por volume do papel sulfite",
+        "o catálogo novo",
+        "a disponibilidade dos monitores grandes",
+        "o toner de reposição",
+        "o pedido mínimo de material de escritório",
+        "a garantia dos suportes de notebook"
+      ],
+      "doc": [
+        "o catálogo de produtos",
+        "o orçamento das cadeiras de escritório",
+        "o relatório de estoque",
+        "o contrato de fornecimento"
+      ],
+      "meeting": [
+        "a revisão trimestral com o fornecedor",
+        "a apresentação do catálogo",
+        "o check-in da conta",
+        "a demonstração de produtos"
+      ]
+    }
+  },
+  "office_ops": {
+    "en": {
+      "topic": [
+        "the meeting room on the third floor",
+        "the delivery expected at the front desk",
+        "the office move",
+        "the visitor list for the client visit",
+        "the new desk layout",
+        "the guest parking",
+        "the cleaning rota",
+        "the badge request for new staff"
+      ],
+      "doc": [
+        "the floor plan",
+        "the move checklist",
+        "the visitor policy",
+        "the room usage guide"
+      ],
+      "meeting": [
+        "the facilities check-in",
+        "the move planning meeting",
+        "the weekly ops huddle",
+        "the office walkthrough"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a sala de reunião do terceiro andar",
+        "a entrega prevista na recepção",
+        "a mudança de escritório",
+        "a lista de visitantes para a visita do cliente",
+        "o novo layout das mesas",
+        "o estacionamento para visitantes",
+        "a escala de limpeza",
+        "o pedido de crachá para quem está chegando"
+      ],
+      "doc": [
+        "a planta do andar",
+        "o checklist da mudança",
+        "a política de visitantes",
+        "o guia de uso das salas"
+      ],
+      "meeting": [
+        "o check-in de facilities",
+        "a reunião de planejamento da mudança",
+        "a reunião semanal de operações",
+        "a visita de reconhecimento do escritório"
+      ]
+    }
+  },
+  "invoicing": {
+    "en": {
+      "topic": [
+        "the invoice for last month's delivery",
+        "the payment status of the open invoices",
+        "the remittance for the last payment",
+        "the credit note for the damaged items",
+        "the duplicate invoice",
+        "the billing address on our invoices",
+        "the overdue balance",
+        "the tax line on the service invoice"
+      ],
+      "doc": [
+        "the latest invoice",
+        "the remittance advice",
+        "the account statement",
+        "the credit note"
+      ],
+      "meeting": [
+        "the monthly billing reconciliation",
+        "the accounts check-in",
+        "the billing call",
+        "the quarter-end review"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a nota fiscal da entrega do mês passado",
+        "a situação de pagamento das notas em aberto",
+        "o comprovante do último pagamento",
+        "a nota de crédito dos itens avariados",
+        "a fatura duplicada",
+        "o endereço de cobrança nas notas",
+        "o saldo em atraso",
+        "o imposto destacado na nota de serviço"
+      ],
+      "doc": [
+        "a última nota fiscal",
+        "o aviso de pagamento",
+        "o extrato da conta",
+        "a nota de crédito"
+      ],
+      "meeting": [
+        "a conciliação mensal de faturamento",
+        "o check-in de contas",
+        "a call de faturamento",
+        "a revisão de fim de trimestre"
+      ]
+    }
+  },
+  "logistics": {
+    "en": {
+      "topic": [
+        "the shipment for the new office",
+        "the delivery window",
+        "the tracking on the pallet shipment",
+        "the partial delivery",
+        "the carrier change",
+        "the customs clearance",
+        "the backorder",
+        "the return pickup"
+      ],
+      "doc": [
+        "the packing list",
+        "the delivery note",
+        "the shipping schedule",
+        "the proof of delivery"
+      ],
+      "meeting": [
+        "the weekly logistics call",
+        "the delivery planning call",
+        "the receiving walkthrough",
+        "the carrier review"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o envio para o escritório novo",
+        "a janela de entrega",
+        "o rastreio da carga paletizada",
+        "a entrega parcial",
+        "a troca de transportadora",
+        "o desembaraço aduaneiro",
+        "o item em falta no estoque",
+        "a coleta da devolução"
+      ],
+      "doc": [
+        "o romaneio",
+        "a nota de remessa",
+        "o cronograma de envios",
+        "o comprovante de entrega"
+      ],
+      "meeting": [
+        "a call semanal de logística",
+        "a reunião de planejamento de entregas",
+        "a visita ao recebimento",
+        "a revisão com a transportadora"
+      ]
+    }
+  },
+  "accounts": {
+    "en": {
+      "topic": [
+        "the shared customer in the retail segment",
+        "the follow-up with the regional distributor",
+        "the quote for the annual renewal",
+        "the refund request from the clinic customer",
+        "the account plan for next quarter",
+        "the open opportunity with the hospital group",
+        "the contract renewal",
+        "the customer complaint about delivery times"
+      ],
+      "doc": [
+        "the account health report",
+        "the renewal quote",
+        "the summary of the customer visit",
+        "the refund request"
+      ],
+      "meeting": [
+        "the account review",
+        "the joint customer call",
+        "the quarterly business review",
+        "the renewal check-in"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o cliente em comum do varejo",
+        "o retorno para o distribuidor regional",
+        "o orçamento da renovação anual",
+        "o pedido de reembolso do cliente da clínica",
+        "o plano de conta do próximo trimestre",
+        "a oportunidade aberta com o grupo hospitalar",
+        "a renovação do contrato",
+        "a reclamação do cliente sobre o prazo de entrega"
+      ],
+      "doc": [
+        "o relatório de saúde da conta",
+        "o orçamento da renovação",
+        "o resumo da visita ao cliente",
+        "o pedido de reembolso"
+      ],
+      "meeting": [
+        "a revisão da conta",
+        "a call conjunta com o cliente",
+        "a revisão trimestral de negócios",
+        "o check-in de renovação"
+      ]
+    }
+  },
+  "legal": {
+    "en": {
+      "topic": [
+        "the NDA with the new partner",
+        "the liability clause",
+        "the signature status of the services agreement",
+        "the termination clause in the supplier contract",
+        "the data processing addendum",
+        "the renewal clause",
+        "the non-compete question",
+        "the intellectual property clause"
+      ],
+      "doc": [
+        "the signed NDA",
+        "the draft services agreement",
+        "the redlined contract",
+        "the signature page"
+      ],
+      "meeting": [
+        "the contract review call",
+        "the weekly legal check-in",
+        "the negotiation prep",
+        "the signing call"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o NDA com o parceiro novo",
+        "a cláusula de responsabilidade",
+        "o andamento das assinaturas do contrato de serviços",
+        "a cláusula de rescisão do contrato com o fornecedor",
+        "o aditivo de tratamento de dados",
+        "a cláusula de renovação",
+        "a dúvida sobre não concorrência",
+        "a cláusula de propriedade intelectual"
+      ],
+      "doc": [
+        "o NDA assinado",
+        "a minuta do contrato de serviços",
+        "o contrato com as marcações",
+        "a página de assinaturas"
+      ],
+      "meeting": [
+        "a call de revisão do contrato",
+        "o check-in jurídico semanal",
+        "a preparação para a negociação",
+        "a call de assinatura"
+      ]
+    }
+  },
+  "occupational_health": {
+    "en": {
+      "topic": [
+        "the exam slots for the new hire",
+        "the exam checklist for warehouse roles",
+        "the clinic's appointment availability",
+        "the certificate paperwork",
+        "the documents required for admission",
+        "the periodic exam schedule",
+        "the exam slots for the operations team",
+        "the paperwork for the admission exam"
+      ],
+      "doc": [
+        "the fitness certificate",
+        "the exam request form",
+        "the list of required tests",
+        "the clinic's preparation guide"
+      ],
+      "meeting": [
+        "the pre-employment exam",
+        "the clinic appointment",
+        "the onboarding visit",
+        "the follow-up visit"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "os horários de exame do novo contratado",
+        "a lista de exames para vagas do armazém",
+        "a agenda de horários da clínica",
+        "a papelada do ASO",
+        "os documentos exigidos na admissão",
+        "o calendário de exames periódicos",
+        "os horários de exame do time de operações",
+        "a documentação do exame admissional"
+      ],
+      "doc": [
+        "o ASO",
+        "a guia de encaminhamento",
+        "a lista de exames obrigatórios",
+        "a orientação de preparo para os exames"
+      ],
+      "meeting": [
+        "o exame admissional",
+        "a consulta na clínica",
+        "a visita de onboarding",
+        "a visita de retorno"
+      ]
+    }
+  },
+  "recruiting": {
+    "en": {
+      "topic": [
+        "the shortlist for the product manager role",
+        "the candidate profile for the data engineer opening",
+        "the interview feedback from last week",
+        "the application for the support lead role",
+        "the next step in the hiring process",
+        "the search for the sales director",
+        "the candidate's start date",
+        "the timeline for a decision"
+      ],
+      "doc": [
+        "the shortlist",
+        "the candidate's resume",
+        "the interview feedback form",
+        "the job brief"
+      ],
+      "meeting": [
+        "the final interview",
+        "the shortlist review",
+        "the intro call with the candidate",
+        "the feedback call"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a shortlist para a vaga de gerente de produto",
+        "o perfil do candidato para a vaga de engenharia de dados",
+        "o feedback das entrevistas da semana passada",
+        "a candidatura para a vaga de líder de suporte",
+        "a próxima etapa do processo seletivo",
+        "a busca para diretor comercial",
+        "a data de início do candidato",
+        "o prazo para uma decisão"
+      ],
+      "doc": [
+        "a shortlist",
+        "o currículo do candidato",
+        "o formulário de feedback da entrevista",
+        "o briefing da vaga"
+      ],
+      "meeting": [
+        "a entrevista final",
+        "a revisão da shortlist",
+        "a conversa inicial com o candidato",
+        "a call de feedback"
+      ]
+    }
+  },
+  "design": {
+    "en": {
+      "topic": [
+        "the proposal deck for the new client",
+        "the visual identity refresh",
+        "the color palette",
+        "the homepage mockup",
+        "the icon set",
+        "the slide template",
+        "the secondary logo",
+        "the typography choice"
+      ],
+      "doc": [
+        "the latest mockup",
+        "the brand guide",
+        "the proposal deck draft",
+        "the design brief"
+      ],
+      "meeting": [
+        "the design review",
+        "the kickoff call",
+        "the feedback session",
+        "the final presentation"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "a apresentação comercial para o cliente novo",
+        "a renovação da identidade visual",
+        "a paleta de cores",
+        "o mockup da página inicial",
+        "o conjunto de ícones",
+        "o template de slides",
+        "a versão secundária do logo",
+        "a escolha de tipografia"
+      ],
+      "doc": [
+        "o mockup mais recente",
+        "o manual da marca",
+        "o rascunho da apresentação comercial",
+        "o briefing de design"
+      ],
+      "meeting": [
+        "a revisão de design",
+        "a reunião de kickoff",
+        "a sessão de feedback",
+        "a apresentação final"
+      ]
+    }
+  },
+  "bookkeeping": {
+    "en": {
+      "topic": [
+        "the monthly closing",
+        "the quarterly tax estimate",
+        "the documentation for business expenses",
+        "the invoicing for this month",
+        "the list of deductible expenses",
+        "the annual tax return",
+        "the bank reconciliation",
+        "the owner's draw for this month"
+      ],
+      "doc": [
+        "the expense spreadsheet",
+        "the monthly statement",
+        "the tax summary",
+        "the receipt folder"
+      ],
+      "meeting": [
+        "the monthly closing call",
+        "the tax planning session",
+        "the quarterly check-in",
+        "the year-end review"
+      ]
+    },
+    "pt": {
+      "topic": [
+        "o fechamento do mês",
+        "a estimativa de impostos do trimestre",
+        "a comprovação das despesas do trabalho",
+        "o faturamento deste mês",
+        "a lista de despesas dedutíveis",
+        "a declaração anual de imposto de renda",
+        "a conciliação bancária",
+        "o pró-labore deste mês"
+      ],
+      "doc": [
+        "a planilha de despesas",
+        "o extrato do mês",
+        "o resumo de impostos",
+        "a pasta de comprovantes"
+      ],
+      "meeting": [
+        "a call de fechamento do mês",
+        "a sessão de planejamento tributário",
+        "o check-in trimestral",
+        "a revisão de fim de ano"
+      ]
+    }
+  }
+}

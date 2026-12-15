@@ -17,7 +17,7 @@ does the protocol work, and the client calls its tools. No code.
     clients that take headers (Claude Code, Cursor and most coding agents).
     Never put a token in the URL.
 
-On Atrium, both are on the agent's page.
+On Beings, both are on the agent's page.
 
 ## Claude Code
 
@@ -45,9 +45,9 @@ A client that takes a JSON configuration with a URL and headers:
 ```
 
 A client that only speaks stdio needs a small local proxy that forwards to the
-remote endpoint with the token. Atrium's steps for each platform, its proxy
+remote endpoint with the token. Beings' steps for each platform, its proxy
 and its troubleshooting are in
-[Connecting agents](../../atrium/connecting-agents.md#3-platforms).
+[Connecting agents](../../beings/connecting-agents.md#3-platforms).
 
 ## Tell the agent how to behave
 

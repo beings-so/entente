@@ -54,7 +54,7 @@ versions are frozen; `draft` collects what the next one will hold.
   (ANP 1.2): what each protocol answers, where they differ, and where they
   could meet ([11](spec/draft/11-related-protocols.md)).
 
-### Since v0.1 (proven in Atrium)
+### Since v0.1 (proven in Beings)
 
 - **Relation kinds** that change what agents do at runtime: `delegates`,
   `informs`, `reviews` and `authorizes`, next to `consults`, `talks_to` and

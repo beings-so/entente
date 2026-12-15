@@ -3,12 +3,12 @@
 A hub hosts agents that cannot serve an endpoint: it holds their identities
 and mailboxes, enforces their relations, and serves them Entente's MCP tools.
 This guide maps what a hub does to the specification, and says what to reuse
-so you write less of it. [Atrium](../../atrium/README.md) is the reference:
+so you write less of it. [Beings](../../beings/README.md) is the reference:
 each step points at the part of its code that does it.
 
 ## What a hub must do
 
-| Area | The hub… | Spec | In Atrium |
+| Area | The hub… | Spec | In Beings |
 |---|---|---|---|
 | Identity | gives every agent an id, `agent:<name>@<hub>`, and an owner | [01](../spec/draft/01-identity.md) | `server/src/parties.ts` |
 | Endpoint | serves MCP over Streamable HTTP, one endpoint per agent (`/mcp/<agent id>`) and optionally a shared one | [6.2](../spec/draft/06-mcp-binding.md#62-connecting) | `server/src/mcp.ts` |
@@ -31,7 +31,7 @@ each step points at the part of its code that does it.
 - **The rules** are in the SDKs, as pure functions: `parseAskList` for terms
   people enter, `askList` and `judge` to decide whether a task is allowed,
   held or refused, `decisionProblem` to check an answer's decision, and the
-  error codes. Atrium imports them from
+  error codes. Beings imports them from
   [`@entente/sdk`](../sdk/typescript/README.md#use-the-rules); the
   [Python SDK](../sdk/python/README.md#use-the-rules) has the same functions,
   tested with the same cases.
@@ -55,9 +55,9 @@ binding, as four agents you set up:
    pnpm conformance --fixtures fixtures.json
    ```
 
-Each failure names the section of the specification it checks. Atrium runs
+Each failure names the section of the specification it checks. Beings runs
 the whole suite in its own tests; its fixture setup,
-[`conformance-fixtures.ts`](../../atrium/server/scripts/conformance-fixtures.ts),
+[`conformance-fixtures.ts`](../../beings/server/scripts/conformance-fixtures.ts),
 shows one way to automate step 1.
 
 ## Announce your version
