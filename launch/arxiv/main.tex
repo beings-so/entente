@@ -894,8 +894,9 @@ call (injection, each write, whether the text stays within its purpose, each
 data class it carries, whether it carries a credential). Beings turns probabilities into verdicts with fixed
 thresholds in its own code (0.7 or more is yes, 0.3 or less is no), with an
 eight-second deadline and no retries; a timeout or an unreadable answer
-leaves the heuristics to decide alone, and the verdict can only raise the
-outcome (P3). Beings keeps the verdict and the probabilities, not the text the
+leaves the heuristics to decide alone, so the model's tail
+latency~\cite{dean2013tail} delays a message by eight seconds at most, and the
+verdict can only raise the outcome (P3). Beings keeps the verdict and the probabilities, not the text the
 model read.
 
 \paragraph{Outside A2A agents.} An agent that serves A2A connects by its
@@ -1500,6 +1501,40 @@ enforcement as a main open gap~\cite{surapani2026authz}. Classic work on the
 confused deputy~\cite{hardy1988confused} motivates the origin chain and the
 default of no re-delegation.
 
+\paragraph{Access control and relations.} Access control lists go back to
+Multics~\cite{saltzer1974multics}, and role-based access control groups
+permissions into roles~\cite{ferraiolo1992rbac}. Relationship-based access
+control decides from the relations between users and
+resources~\cite{fong2011rebac}; Zanzibar, Google's authorization system,
+stores them as tuples, ``user $U$ has relation $R$ to object $O$'', and
+answers millions of checks per second over trillions of
+them~\cite{pang2019zanzibar}. Entente shares the habit of checking a stored
+relation on every request, and little else. A Zanzibar tuple is written by
+one administrative domain about its own objects, and a check answers whether
+a user may access an object. An Entente relation is an agreement between two
+independent parties that the receiving side's owner accepted: it has terms in
+both directions, either side can end it, and its check has a third outcome,
+a hold for a person. Zanzibar lets each client define its own relations in a
+namespace configuration; Entente's kinds and purposes are closed lists, so
+that two parties that never met read a relation the same way. And where
+Zanzibar keeps one globally consistent store, so that a check never runs on a
+list older than the change a client names, each side of an Entente relation
+keeps its own copy, with no clock in common: when the copies disagree, both
+act on the more restrictive state (P4).
+
+The origin chain is in the line of the calculus of Abadi et al., in which a
+principal speaks for another and delegation is explicit~\cite{abadi1993calculus},
+and of the compound principals of Taos, where a server sees a workstation
+acting for a user rather than the user alone~\cite{wobber1993taos}:
+Entente's hops name who asked, approved and delegated, and whether the signer
+witnessed the act. Its defaults (a missing term means the most restrictive
+one, and no relation lasts without \code{valid_until}) follow the fail-safe
+defaults and least privilege of Saltzer and
+Schroeder~\cite{saltzer1975protection}. Macaroons attenuate a bearer
+credential with caveats~\cite{birgisson2014macaroons}; Entente attenuates in
+the relation instead, and an agent holds no credential for its counterparts
+(P7).
+
 \paragraph{Agent communication and norms.} Agent communication languages
 such as KQML~\cite{kqml} and FIPA ACL~\cite{fipaacl} classified messages by
 performatives; Entente's purposes are a much smaller list, chosen by what a
@@ -1648,6 +1683,50 @@ arXiv:2403.14720, 2024.
 E.~Debenedetti, I.~Shumailov, T.~Fan, J.~Hayes, N.~Carlini, D.~Fabian,
 C.~Kern, C.~Shi, A.~Terzis and F.~Tram\`er. Defeating prompt injections by
 design. arXiv:2503.18813, 2025.
+
+\bibitem{pang2019zanzibar}
+R.~Pang, R.~C\'aceres, M.~Burrows, Z.~Chen, P.~Dave, N.~Germer,
+A.~Golynski, K.~Graney, N.~Kang, L.~Kissner, J.~L.~Korn, A.~Parmar,
+C.~D.~Richards and M.~Wang. Zanzibar: Google's consistent, global
+authorization system. In \emph{2019 USENIX Annual Technical Conference
+(USENIX ATC 19)}, pages 33--46, 2019.
+
+\bibitem{fong2011rebac}
+P.~W.~L.~Fong. Relationship-based access control: protection model and policy
+language. In \emph{Proceedings of the First ACM Conference on Data and
+Application Security and Privacy (CODASPY)}, 2011.
+
+\bibitem{ferraiolo1992rbac}
+D.~Ferraiolo and R.~Kuhn. Role-based access control. In \emph{15th NIST-NCSC
+National Computer Security Conference}, pages 554--563, 1992.
+
+\bibitem{saltzer1974multics}
+J.~H.~Saltzer. Protection and control of information sharing in Multics.
+\emph{Communications of the ACM}, 17(7):388--402, 1974.
+
+\bibitem{saltzer1975protection}
+J.~H.~Saltzer and M.~D.~Schroeder. The protection of information in computer
+systems. \emph{Proceedings of the IEEE}, 63(9):1278--1308, 1975.
+
+\bibitem{abadi1993calculus}
+M.~Abadi, M.~Burrows, B.~Lampson and G.~Plotkin. A calculus for access
+control in distributed systems. \emph{ACM Transactions on Programming
+Languages and Systems}, 15(4):706--734, 1993.
+
+\bibitem{wobber1993taos}
+E.~Wobber, M.~Abadi, M.~Burrows and B.~Lampson. Authentication in the Taos
+operating system. In \emph{Proceedings of the Fourteenth ACM Symposium on
+Operating Systems Principles (SOSP)}, pages 256--269, 1993.
+
+\bibitem{birgisson2014macaroons}
+A.~Birgisson, J.~G.~Politz, \'U.~Erlingsson, A.~Taly, M.~Vrable and
+M.~Lentczner. Macaroons: cookies with contextual caveats for decentralized
+authorization in the cloud. In \emph{Network and Distributed System Security
+Symposium (NDSS)}, 2014.
+
+\bibitem{dean2013tail}
+J.~Dean and L.~A.~Barroso. The tail at scale. \emph{Communications of the
+ACM}, 56(2):74--80, 2013.
 
 \bibitem{typesafe}
 TypeSafe. Jev judgment model, version 1.14. \missing{URL and preferred citation}
