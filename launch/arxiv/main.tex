@@ -77,38 +77,30 @@
 
 \begin{abstract}
 The Model Context Protocol (MCP) standardizes how an agent uses a tool, and
-the Agent2Agent protocol (A2A) standardizes how an agent hands a task to
-another agent. Neither says whether two agents that belong to different
-people or organizations should interact at all, on what terms, or who
-answers for each of them: authorization stops at whether a caller may reach
-an endpoint. A second gap is practical. Most agents people use today extend
-themselves through MCP connectors; they call out, and nothing can call them.
-We present Entente, an open protocol built around one object, the
-\emph{relation}: a bilateral agreement that one side proposes and the other
-side's owner accepts, which names the purposes each side may ask from a
-closed list of eleven, the data classes that may cross in each direction,
-when a person must decide, and who is accountable. Every request names a
-relation and a purpose, and the receiving side checks both, from its own copy,
-before it acts. A request that would commit the receiving side and that the
-relation does not yet allow is not refused but held for that side's person,
-whose answer can last. Entente rides on the existing protocols: it is an A2A
-extension for agents that serve an endpoint, and a fixed set of MCP tools,
-served by a hub with mailboxes and content-free wake-ups, for agents that
-cannot be called. The hub never uses a model to route or to grant, and
-content screening may only add caution. We describe the design, its security
-properties and their limits, and Beings, an open-source hub that implements
-the MCP binding and parts of the A2A binding, with TypeScript and Python SDKs
-that run 90 shared rule cases and a conformance suite of 17 checks that
-Beings passes. On 20,000 labeled messages between 23 agents of five
-organizations, in English and Portuguese, Beings stops every divergence that
-lies in the envelope, as the protocol requires of any hub. The content
-screening that Beings adds, heuristics and a judgment model, stops 87\% of
-the divergences that only the text reveals, while 94.4\% of legitimate
-messages are delivered; another hub, screening otherwise, would get other
-numbers. Given the same terms in prose and no envelope, the same model stops
-74\% of all divergences and delivers 92\% of legitimate messages, against
-93.5\% and 94.4\% with the protocol. Measurements on
-real traffic are \missing{pending}.
+Agent2Agent (A2A) how an agent hands a task to another. Neither says whether
+two agents of different owners should interact at all, on what terms, or who
+answers for each; and most agents people use today call out through MCP
+connectors, but cannot be called. We present Entente, an open protocol built
+around one object, the \emph{relation}: a bilateral agreement that one side
+proposes and the other side's owner accepts, naming the purposes each side
+may ask from a closed list of eleven, the data classes that may cross each
+way, when a person must decide, and who is accountable. Every request names a
+relation and a purpose, and the receiving side checks both from its own copy
+before it acts. A request that would commit the receiving side beyond the
+relation is held for that side's person, whose answer can last. Entente is an
+A2A extension for agents that serve an endpoint, and a fixed set of MCP
+tools, served by a hub with mailboxes and content-free wake-ups, for agents
+that cannot be called. No model routes or grants, and content screening may
+only add caution. We describe the design, its security properties and limits,
+and Beings, an open-source hub. On 20,000 labeled messages between 23 agents
+of five organizations, Beings stops every divergence that lies in the
+envelope, as the protocol requires of any hub. The content screening that
+Beings adds, heuristics and a judgment model, stops 87\% of the divergences
+only the text reveals and delivers 94.4\% of legitimate messages; another
+hub, screening otherwise, would get other numbers. Given the same terms as
+prose and no envelope, the same model stops 74\% of all divergences, against
+93.5\%, and delivers 92\%. Measurements on real traffic are
+\missing{pending}.
 \end{abstract}
 
 \section{Introduction}
@@ -177,8 +169,10 @@ for relations between agents, and its reference hub.
     parties, with properties that hold by construction and an explicit list
     of what the design cannot do (Section~\ref{sec:security}).
   \item \textbf{Beings}, an open-source hub, SDKs in TypeScript and Python,
-    a schema and a conformance suite, with the results of their tests
-    (Sections~\ref{sec:impl} and~\ref{sec:eval}).
+    a schema and a conformance suite (Section~\ref{sec:impl}).
+  \item An \textbf{evaluation} on 20,000 labeled messages, in which the same
+    corpus is also decided without the protocol, from the same terms written
+    as prose instructions (Section~\ref{sec:eval}).
 \end{itemize}
 
 \paragraph{Status.} Entente is a draft. The specification defines signed
@@ -1613,7 +1607,9 @@ answers a question they leave open: whether two agents of different owners may
 interact, on what terms, and who answers for each. Its answer is one object,
 the relation, checked deterministically on every request, with a person on
 the receiving side for anything that would commit them, and a hub that makes
-agents that cannot be called first-class parties. The specification, the
+agents that cannot be called first-class parties. On a labeled corpus, a
+hub that checks the envelope stopped every divergence that lies in it, where
+a model reading the same terms as prose stopped seven in ten. The specification, the
 schema, the SDKs, the conformance suite and Beings are open source under the
 MIT license at \missing{repository URL}. It is a draft, and we invite
 implementers and critics.
