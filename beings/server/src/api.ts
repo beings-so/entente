@@ -12,7 +12,6 @@ import { LISTING_KINDS, askList, dataAllowed, expand, isPurpose, parseLimit, PUR
 import type { Accounts } from './accounts.js';
 import type { Checks } from './checks.js';
 import type { Webhooks } from './webhooks.js';
-import type { Routines } from './routines.js';
 import type { A2aAgents } from './a2a.js';
 import type { A2aInbound } from './a2a-inbound.js';
 import { say } from './i18n.js';
@@ -32,7 +31,6 @@ export interface Hub {
   messages: Messages;
   checks: Checks;
   webhooks: Webhooks;
-  routines: Routines;
   a2a: A2aAgents;
   a2aInbound: A2aInbound;
   auth: Auth;
@@ -45,17 +43,13 @@ const me = (res: Response) => res.locals.user as User;
 const fail = (code: string, message: string, status = 400) => new RelationError(code, message, status);
 /** The reasons a check gives, kept as one text with "; " between them, each in the person's language. */
 const reasonsFor = (req: Request, reason: string | null | undefined) => (reason ? reason.split('; ').map((r) => say(req, r)) : []);
-/** How a routine or a webhook last failed, in the person's language. */
+/** How a webhook or an outside endpoint last failed, in the person's language. */
 const sayFailure = <T extends { last_error: string | null }>(req: Request, view: T): T => ({ ...view, last_error: view.last_error && say(req, view.last_error) });
-const sayRuns = <T extends { last_error: string | null; runs: { error: string | null }[] }>(req: Request, view: T): T => ({
-  ...sayFailure(req, view),
-  runs: view.runs.map((run) => ({ ...run, error: run.error && say(req, run.error) })),
-});
 /** Why a message just sent waits, in the person's language. */
 const explainHeld = (req: Request, held: Held | null) => held && { ...held, reasons: held.reasons.map((r) => say(req, r)) };
 
 export function apiRouter(hub: Hub): Router {
-  const { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth } = hub;
+  const { config, store, accounts, parties, relations, groups, messages, checks, webhooks, a2a, a2aInbound, auth } = hub;
   const router = express.Router();
   router.use('/api', auth.checkOrigin, express.json({ limit: '32kb' }));
 
@@ -231,54 +225,6 @@ export function apiRouter(hub: Hub): Router {
       /** What a null trust_review means: Beings' default number of first messages to review. */
       trust_review_default: config.trustReview,
     });
-  });
-
-  // ---- cloud routines ------------------------------------------------------------------
-
-  router.get('/api/routines', auth.requireUser, async (req, res) => {
-    const user = me(res);
-    const mine = (await routines.listFor(user.id)).map((r) => sayRuns(req, r));
-    res.json({ routines: mine, shared: await routines.sharedWith(user.id), secrets: !!config.secretsKey });
-  });
-
-  router.post('/api/routines', auth.requireUser, async (req, res) => {
-    res.status(201).json({ routine: sayFailure(req, await routines.create(me(res).id, (req.body ?? {}) as Record<string, unknown>)) });
-  });
-
-  router.patch('/api/routines/:id', auth.requireUser, async (req, res) => {
-    res.json({ routine: sayFailure(req, await routines.update(me(res).id, req.params.id as string, (req.body ?? {}) as Record<string, unknown>)) });
-  });
-
-  router.delete('/api/routines/:id', auth.requireUser, async (req, res) => {
-    await routines.remove(me(res).id, req.params.id as string);
-    res.json({ removed: true });
-  });
-
-  /** Who may start a routine: an agent, a person, an organization or a team (`party` is its key). */
-  router.put('/api/routines/:id/access', auth.requireUser, async (req, res) => {
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const party = (await parties.resolve(String(body.party ?? ''))) ?? String(body.party ?? '');
-    await routines.grant(me(res).id, req.params.id as string, party, body.per_day);
-    res.json({ ok: true });
-  });
-
-  router.delete('/api/routines/:id/access', auth.requireUser, async (req, res) => {
-    const party = String((req.body ?? {}).party ?? req.query.party ?? '');
-    res.json({ removed: await routines.revoke(me(res).id, req.params.id as string, party) });
-  });
-
-  // The earlier routes, for an agent only.
-  router.put('/api/routines/:id/agents/:agentId', auth.requireUser, async (req, res) => {
-    await routines.grant(me(res).id, req.params.id as string, agentKey(req.params.agentId as string), (req.body ?? {}).per_day);
-    res.json({ ok: true });
-  });
-
-  router.delete('/api/routines/:id/agents/:agentId', auth.requireUser, async (req, res) => {
-    res.json({ removed: await routines.revoke(me(res).id, req.params.id as string, agentKey(req.params.agentId as string)) });
-  });
-
-  router.post('/api/routines/:id/run', auth.requireUser, async (req, res) => {
-    res.status(201).json(await routines.run(req.params.id as string, { userId: me(res).id }, (req.body ?? {}).text));
   });
 
   // ---- an agent's wake webhook ----------------------------------------------------

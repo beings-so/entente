@@ -185,38 +185,6 @@ export interface AgentDetail {
   trust_review_default: number;
 }
 
-/** A Claude Code cloud routine the person connected, and the agents that may start it. */
-export interface Routine {
-  id: string;
-  name: string;
-  description: string | null;
-  trigger_id: string;
-  token_hint: string | null;
-  enabled: boolean;
-  created_at: string;
-  updated_at: string;
-  last_fired_at: string | null;
-  last_status: number | null;
-  last_error: string | null;
-  last_session_url: string | null;
-  /** Who besides the owner may start it: agents, people, organizations and teams (each member may). */
-  access: { party: PartyInfo; per_day: number | null; used_today: number }[];
-  runs: { id: string; by: PartyInfo | null; via: PartyInfo | null; status: 'started' | 'failed'; session_url: string | null; error: string | null; created_at: string }[];
-}
-
-/** Someone else's routine the person may start. */
-export interface SharedRoutine {
-  id: string;
-  name: string;
-  description: string | null;
-  enabled: boolean;
-  owner: PartyInfo | null;
-  /** The group it was shared with, when not with the person directly. */
-  via: PartyInfo | null;
-  per_day: number | null;
-  used_today: number;
-}
-
 export type WebhookAuth = 'none' | 'bearer' | 'header';
 
 /** An agent's wake webhook: Beings calls it when something lands in the agent's inbox. */

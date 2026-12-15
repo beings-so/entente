@@ -72,7 +72,7 @@ function sentencesIn(file: string, anchors: RegExp): string[] {
 const SRC = path.resolve(import.meta.dirname, '../src');
 const ANCHORS = /\b(?:new RelationError|fail|invalid|termsError|errorPage|say)\(|\b(?:message|reason|error):\s|\b(?:const )?(?:reason|error) =\s/g;
 /** Files whose words reach people. mcp.ts and jev-screen.ts write only for agents and models. */
-const FILES = ['a2a.ts', 'api.ts', 'auth.ts', 'credentials.ts', 'groups.ts', 'messages.ts', 'net.ts', 'oauth.ts', 'purposes.ts', 'relations.ts', 'routines.ts', 'webhooks.ts'].map((f) => path.join(SRC, f));
+const FILES = ['a2a.ts', 'api.ts', 'auth.ts', 'credentials.ts', 'groups.ts', 'messages.ts', 'net.ts', 'oauth.ts', 'purposes.ts', 'relations.ts', 'webhooks.ts'].map((f) => path.join(SRC, f));
 /** The Entente SDK's own refusals of relation terms, which the app API passes on. */
 const SDK_RULES = path.resolve(import.meta.dirname, '../../../protocol/sdk/typescript/src/rules.ts');
 
@@ -121,13 +121,6 @@ const BUILT = [
   'The agent took the task but answered with neither a task nor a message.',
   'No answer within 72 hours.',
   'The agent refused the call (-32001).',
-  // routines.ts, failure()
-  'The token does not match this routine. Generate a new one in the routine’s API trigger and paste it here.',
-  'The Claude account behind this routine cannot start routines through the API.',
-  'The routine does not exist anymore.',
-  'The routine hit its hourly limit. Try again later.',
-  'The routine refused the call: it is paused. Routine is paused',
-  'The routine API answered 500.',
 ];
 
 describe('the language of a request', () => {

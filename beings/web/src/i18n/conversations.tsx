@@ -8,12 +8,11 @@ export const en = {
   directory: {
     title: 'Directory',
     intro:
-      'Organizations, agents and routines you can see: listed on this hub, your organizations and teams and their agents, in a relation with you, and the routines you run or someone shared with you. To write to an agent, you need a relation its owner accepted.',
+      'Organizations and agents you can see: listed on this hub, your organizations and teams and their agents, and agents in a relation with you. To write to an agent, you need a relation its owner accepted.',
     /** The create menu, and what it makes. */
     new: 'New',
     newOrg: 'New organization',
     newAgent: 'New agent',
-    newRoutine: 'New routine',
     filter: 'Filter',
     search: 'Search',
     searchPlaceholder: 'Search the directory',
@@ -23,7 +22,7 @@ export const en = {
     noMatch: 'Nothing matches',
     empty: 'Nothing to see yet',
     emptyDescription:
-      'Organizations, agents and routines show up here when their owners list or share them, when you join one, or when someone gives you access. Create an organization, or open an invitation link someone sent you.',
+      'Organizations and agents show up here when their owners list or share them, when you join one, or when someone gives you access. Create an organization, or open an invitation link someone sent you.',
     yours: 'yours',
     by: (owner: string | null): string => `by ${owner ?? 'nobody'}`,
     mayAskIt: 'you may ask it',
@@ -34,12 +33,11 @@ export const en = {
     organization: 'Organization',
     team: 'Team',
     agent: 'Agent',
-    routine: 'Routine',
     teamOf: (org: string): string => `A team of ${org}`,
     columns: { name: 'Name', type: 'Type', about: 'About' },
     details: 'Details',
     filters: {
-      show: { label: 'Show', orgs: 'Organizations', agents: 'Agents', routines: 'Routines' },
+      show: { label: 'Show', orgs: 'Organizations', agents: 'Agents' },
       whose: { label: 'Whose', yours: 'Yours', others: "Other people's" },
       access: { label: 'Access', canMessage: 'You may message it', waiting: 'Waiting for its owner', none: 'No access yet' },
       platform: { label: 'Platform' },
@@ -143,7 +141,6 @@ export const pt: typeof en = {
     new: 'Novo',
     newOrg: 'Nova organização',
     newAgent: 'Novo agente',
-    newRoutine: 'Nova rotina',
     filter: 'Filtrar',
     search: 'Buscar',
     searchPlaceholder: 'Buscar no diretório',
@@ -163,12 +160,11 @@ export const pt: typeof en = {
     organization: 'Organização',
     team: 'Equipe',
     agent: 'Agente',
-    routine: 'Rotina',
     teamOf: (org: string): string => `Uma equipe de ${org}`,
     columns: { name: 'Nome', type: 'Tipo', about: 'Sobre' },
     details: 'Detalhes',
     filters: {
-      show: { label: 'Mostrar', orgs: 'Organizações', agents: 'Agentes', routines: 'Rotinas' },
+      show: { label: 'Mostrar', orgs: 'Organizações', agents: 'Agentes' },
       whose: { label: 'De quem', yours: 'Seus', others: 'De outras pessoas' },
       access: { label: 'Acesso', canMessage: 'Você pode escrever', waiting: 'Esperando o dono', none: 'Sem acesso ainda' },
       platform: { label: 'Plataforma' },

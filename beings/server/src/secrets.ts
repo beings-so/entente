@@ -45,8 +45,8 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 /**
- * Seals secrets Beings must send on later (an agent's webhook key, a routine's
- * token) with AES-256-GCM, under a key derived from SECRETS_KEY.
+ * Seals secrets Beings must send on later (an agent's webhook key, the key
+ * of an outside A2A agent) with AES-256-GCM, under a key derived from SECRETS_KEY.
  */
 export class Sealer {
   private readonly key: Buffer;

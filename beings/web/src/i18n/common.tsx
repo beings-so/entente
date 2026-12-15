@@ -27,7 +27,7 @@ export const en = {
     daysAgo: (n: number) => `${n} days ago`,
   },
   /** Kinds of party, capitalized as labels. */
-  kinds: { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team', routine: 'Routine' },
+  kinds: { person: 'Person', agent: 'Agent', org: 'Organization', team: 'Team' },
   roles: { owner: 'owner', admin: 'admin', member: 'member' },
   /** "an admin", "a member": a role inside a sentence. */
   roleWithArticle: (role: Role): string => (role === 'member' ? 'a member' : `an ${role}`),
@@ -107,7 +107,7 @@ export const pt: typeof en = {
     hoursAgo: (n: number) => `há ${n} h`,
     daysAgo: (n: number) => `há ${n} dias`,
   },
-  kinds: { person: 'Pessoa', agent: 'Agente', org: 'Organização', team: 'Equipe', routine: 'Rotina' },
+  kinds: { person: 'Pessoa', agent: 'Agente', org: 'Organização', team: 'Equipe' },
   roles: { owner: 'dono', admin: 'administrador', member: 'membro' },
   roleWithArticle: (role: Role): string => ({ owner: 'dono', admin: 'administrador', member: 'membro' })[role],
   relationStates: {

@@ -13,7 +13,7 @@ export const en = {
     waiting: 'waiting',
   },
   /** The kind of page a detail page is, in the top bar's trail. */
-  crumbs: { agent: 'Agent', organization: 'Organization', routine: 'Routine' },
+  crumbs: { agent: 'Agent', organization: 'Organization' },
   /** The i beside the trail that says what the page is for. */
   about: 'About this page',
   operator: 'Operator',
@@ -63,7 +63,7 @@ export const pt: typeof en = {
     connections: 'Conexões',
     waiting: 'aguardando',
   },
-  crumbs: { agent: 'Agente', organization: 'Organização', routine: 'Rotina' },
+  crumbs: { agent: 'Agente', organization: 'Organização' },
   about: 'Sobre esta página',
   operator: 'Operador',
   language: 'Idioma',

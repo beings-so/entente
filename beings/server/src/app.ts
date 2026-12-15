@@ -20,7 +20,6 @@ import { mcpServerFactory } from './mcp.js';
 import { Checks } from './checks.js';
 import { Webhooks, type WebhookOptions } from './webhooks.js';
 import { Sealer } from './secrets.js';
-import { Routines, type RoutineOptions } from './routines.js';
 import { A2aAgents, type A2aOptions } from './a2a.js';
 import { A2aInbound, a2aInboundRouter, type InboundOptions } from './a2a-inbound.js';
 import type { ContentScreener } from './screen.js';
@@ -35,8 +34,6 @@ export interface AppOptions {
   screener?: ContentScreener;
   /** Timing of webhook calls (tests shorten it). */
   webhooks?: Pick<WebhookOptions, 'gatherMs' | 'cooldownMs' | 'retryMs' | 'timeoutMs'>;
-  /** Where and how routines are started (tests use a stand-in for the routine API). */
-  routines?: Pick<RoutineOptions, 'baseUrl' | 'fetch' | 'timeoutMs'>;
   /** Timing of calls to outside A2A agents (tests shorten it). */
   a2a?: Omit<A2aOptions, 'allowPrivate' | 'sealer' | 'publicUrl'>;
   /** Timing of push notifications to A2A callers (tests shorten it). */
@@ -53,7 +50,6 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
   const messages = new Messages(db, relations, parties, checks, options.screener, config.trustReview);
   const auth = new Auth(config, accounts, parties, options.fetch);
   const sealer = config.secretsKey ? new Sealer(config.secretsKey) : undefined;
-  const routines = new Routines(db, parties, relations, { sealer, ...options.routines });
   const webhooks = new Webhooks(db, parties, config.mcpUrl, { allowPrivate: !config.production, sealer, ...options.webhooks });
   const a2a = new A2aAgents(db, parties, messages, relations, { allowPrivate: !config.production, sealer, publicUrl: config.publicUrl, ...options.a2a });
   const a2aInbound = new A2aInbound(db, store, parties, relations, messages, config.publicUrl, { allowPrivate: !config.production, sealer, ...options.a2aInbound });
@@ -63,7 +59,7 @@ export function createHub(config: Config, db: Db, options: AppOptions = {}): Hub
     a2aInbound.nudge(agentId);
   };
   messages.onCancel = (taskId) => void a2a.cancelled(taskId).catch((err) => console.error('a2a cancel', taskId, err));
-  return { config, store, accounts, parties, relations, groups, messages, checks, webhooks, routines, a2a, a2aInbound, auth };
+  return { config, store, accounts, parties, relations, groups, messages, checks, webhooks, a2a, a2aInbound, auth };
 }
 
 export function createApp(config: Config, db: Db, options: AppOptions = {}) {

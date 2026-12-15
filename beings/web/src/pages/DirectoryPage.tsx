@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Bot, Building2, Info, KeyRound, LayoutGrid, ListFilter, Tag, UserRound, Users, Workflow, type LucideIcon } from 'lucide-react';
+import { Bot, Building2, Info, KeyRound, LayoutGrid, ListFilter, Tag, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/arc/input/input';
 import { FilterToolbar, type FilterChip, type FilterField } from '@/components/arc/filter-toolbar/filter-toolbar';
 import { Select } from '@/components/arc/select/select';
@@ -22,9 +22,6 @@ import {
   type DirectoryAgent,
   type DirectoryOrg,
   type Group,
-  type PartyInfo,
-  type Routine,
-  type SharedRoutine,
 } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useSession } from '@/lib/me';
@@ -32,25 +29,21 @@ import { Link, navigate, useLocation } from '@/lib/router';
 import { PageInfo, PageTools } from '@/lib/topbar';
 import { IconButton, PartyChip, PlatformBadge, StateBadge, ToolSearch } from './shared';
 import { NewAgentDialog } from './AgentsPage';
-import { NewRoutineDialog } from './RoutinePage';
 import { AskPresetField, PurposeBadge, presetAsks } from './purpose-parts';
 import { OrgProfileView } from './OrgProfile';
 
 /** What the directory filters by. Each facet keeps what it describes and drops the rest: a platform shows agents only. */
 const FACETS = ['show', 'whose', 'access', 'platform', 'topic'] as const;
 type Facet = (typeof FACETS)[number];
-/** A routine the person runs, or one someone shared with them. */
-type DirectoryRoutine = { id: string; name: string; description: string | null; enabled: boolean; mine: boolean; owner: PartyInfo | null };
 type Entry =
   | { type: 'org'; org: DirectoryOrg & { role?: Group['role'] } }
   | { type: 'team'; team: Group }
-  | { type: 'agent'; agent: DirectoryAgent }
-  | { type: 'routine'; routine: DirectoryRoutine };
+  | { type: 'agent'; agent: DirectoryAgent };
 
 /** Topics match whatever their case or accents, as find_orgs does. */
 const fold = (text: string): string => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-/** Whether a row is the person's own: an organization they are in, or their team, agent or routine. */
+/** Whether a row is the person's own: an organization they are in, or their team or agent. */
 function isYours(entry: Entry): boolean {
   switch (entry.type) {
     case 'org':
@@ -59,8 +52,6 @@ function isYours(entry: Entry): boolean {
       return true;
     case 'agent':
       return entry.agent.mine;
-    case 'routine':
-      return entry.routine.mine;
   }
 }
 
@@ -68,7 +59,6 @@ function matches(entry: Entry, facet: Facet, value: string): boolean {
   switch (facet) {
     case 'show':
       if (value === 'agents') return entry.type === 'agent';
-      if (value === 'routines') return entry.type === 'routine';
       return entry.type === 'org' || entry.type === 'team';
     case 'whose':
       return value === 'yours' ? isYours(entry) : !isYours(entry);
@@ -104,7 +94,6 @@ function facetOptions(facet: Facet, f: Messages['conversations']['directory']['f
       return [
         { value: 'orgs', label: f.show.orgs },
         { value: 'agents', label: f.show.agents },
-        { value: 'routines', label: f.show.routines },
       ];
     case 'whose':
       return [
@@ -162,12 +151,12 @@ export function DirectoryPage() {
   // The person's own groups, for their role and their teams.
   const [groups, setGroups] = useState<Group[]>([]);
   const [asking, setAsking] = useState<{ agent: DirectoryAgent; mode: 'access' | 'connect' } | null>(null);
-  const [creating, setCreating] = useState<'org' | 'agent' | 'routine' | null>(null);
+  const [creating, setCreating] = useState<'org' | 'agent' | null>(null);
   const [filtering, setFiltering] = useState(false);
   // A choice in the create menu opens its dialog once the menu has closed and handed the focus back to its button: the dialog's
   // first field then takes the focus, and closing the dialog returns it to the button.
-  const chosen = useRef<'org' | 'agent' | 'routine' | null>(null);
-  const create = (kind: 'org' | 'agent' | 'routine') => () => {
+  const chosen = useRef<'org' | 'agent' | null>(null);
+  const create = (kind: 'org' | 'agent') => () => {
     chosen.current = kind;
   };
   const openChosen = () => {
@@ -176,7 +165,6 @@ export function DirectoryPage() {
     if (kind) window.setTimeout(() => setCreating(kind));
   };
   const [details, setDetails] = useState<Entry | null>(null);
-  const [routines, setRoutines] = useState<DirectoryRoutine[]>([]);
 
   const load = useCallback(() => {
     api<{ agents: DirectoryAgent[]; orgs: DirectoryOrg[] }>(`/api/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`)
@@ -196,18 +184,6 @@ export function DirectoryPage() {
       .catch(() => {});
   }, []);
   useEffect(loadGroups, [loadGroups]);
-  // Routines: the person's own, and those someone shared with them. The directory searches them here.
-  const loadRoutines = useCallback(() => {
-    api<{ routines: Routine[]; shared: SharedRoutine[] }>('/api/routines')
-      .then((r) =>
-        setRoutines([
-          ...r.routines.map((x) => ({ id: x.id, name: x.name, description: x.description, enabled: x.enabled, mine: true, owner: null })),
-          ...r.shared.map((x) => ({ id: x.id, name: x.name, description: x.description, enabled: x.enabled, mine: false, owner: x.owner })),
-        ]),
-      )
-      .catch(() => {});
-  }, []);
-  useEffect(loadRoutines, [loadRoutines]);
 
   // The person's role in an organization comes from their groups; the directory does not say it.
   const roles = new Map(groups.map((g) => [g.id, g.role]));
@@ -222,7 +198,6 @@ export function DirectoryPage() {
     ]),
     ...teams.filter((team) => !orgs.some((org) => org.id === team.org_id)).map((team) => ({ type: 'team' as const, team })),
     ...(agents ?? []).map((agent) => ({ type: 'agent' as const, agent })),
-    ...routines.filter((r) => fold(`${r.name} ${r.description ?? ''}`).includes(words)).map((routine) => ({ type: 'routine' as const, routine })),
   ];
   const passes = (entry: Entry, skip?: Facet) => active.every((a) => a.facet === skip || matches(entry, a.facet, a.value));
   const shown = entries.filter((entry) => passes(entry));
@@ -257,14 +232,13 @@ export function DirectoryPage() {
           onClick={() => setFiltering((open) => !open)}
         />
         <ToolSearch label={t.search} placeholder={t.searchPlaceholder} title={t.searchHint} value={q} onValueChange={(value) => setParams({ q: value })} />
-        {/* A new organization, agent or routine is made here, in a dialog: the person stays in the directory. */}
+        {/* A new organization or agent is made here, in a dialog: the person stays in the directory. */}
         <DropdownMenu
           label={t.new}
           onCloseAutoFocus={openChosen}
           items={[
             { label: t.newOrg, icon: <Building2 size={16} strokeWidth={1.75} />, onSelect: create('org') },
             { label: t.newAgent, icon: <Bot size={16} strokeWidth={1.75} />, onSelect: create('agent') },
-            { label: t.newRoutine, icon: <Workflow size={16} strokeWidth={1.75} />, onSelect: create('routine') },
           ]}
         />
       </PageTools>
@@ -313,7 +287,6 @@ export function DirectoryPage() {
       )}
       {creating === 'org' && <NewOrgDialog onClose={() => setCreating(null)} />}
       {creating === 'agent' && <NewAgentDialog onClose={() => setCreating(null)} onCreated={load} />}
-      {creating === 'routine' && <NewRoutineDialog onClose={() => setCreating(null)} onDone={loadRoutines} />}
     </div>
   );
 }
@@ -348,18 +321,6 @@ function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => strin
         entry,
       };
     }
-    case 'routine': {
-      const { routine } = entry;
-      return {
-        key: `routine:${routine.id}`,
-        name: routine.name,
-        type: t.routine,
-        platform: '',
-        about: routine.description ?? '',
-        whose: routine.mine ? t.yours : (routine.owner?.name ?? ''),
-        entry,
-      };
-    }
   }
 }
 
@@ -367,13 +328,11 @@ function rowOf(entry: Entry, tr: Messages, orgName: (id: string | null) => strin
 function pageOf(entry: Entry): string | null {
   if (entry.type === 'org') return entry.org.member ? `/groups/${entry.org.id}` : null;
   if (entry.type === 'team') return `/groups/${entry.team.id}`;
-  // A routine, shared ones too, is started and managed on its own page.
-  if (entry.type === 'routine') return `/routines/${entry.routine.id}`;
   return entry.agent.mine ? `/agents/${entry.agent.key.split(':')[1]}` : null;
 }
 
-/** What shows under a row's name: its Entente id, or that a routine is paused. */
-function subtitleOf(entry: Entry, paused: string): { text: string; mono: boolean } | null {
+/** What shows under a row's name: its Entente id. */
+function subtitleOf(entry: Entry): { text: string; mono: boolean } | null {
   switch (entry.type) {
     case 'org':
       return { text: entry.org.party, mono: true };
@@ -381,13 +340,11 @@ function subtitleOf(entry: Entry, paused: string): { text: string; mono: boolean
       return { text: entry.team.party, mono: true };
     case 'agent':
       return { text: entry.agent.id, mono: true };
-    case 'routine':
-      return entry.routine.enabled ? null : { text: paused, mono: false };
   }
 }
 
-const TYPE_ICONS: Record<Entry['type'], LucideIcon> = { org: Building2, team: Users, agent: Bot, routine: Workflow };
-const TYPE_COLORS = { org: 'violet', team: 'violet', agent: undefined, routine: 'teal' } as const;
+const TYPE_ICONS: Record<Entry['type'], LucideIcon> = { org: Building2, team: Users, agent: Bot };
+const TYPE_COLORS = { org: 'violet', team: 'violet', agent: undefined } as const;
 
 /** Arc's table, one row per organization, team or agent. */
 function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (entry: Entry) => void; onAsk: (agent: DirectoryAgent, mode: 'access' | 'connect') => void }) {
@@ -403,7 +360,7 @@ function DirectoryTable({ rows, onDetails, onAsk }: { rows: Row[]; onDetails: (e
       render: (_v, row) => {
         const Icon = TYPE_ICONS[row.entry.type];
         const page = pageOf(row.entry);
-        const subtitle = subtitleOf(row.entry, tr.routines.paused);
+        const subtitle = subtitleOf(row.entry);
         return (
           <div className="flex min-w-0 items-start gap-2.5">
             <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -521,8 +478,8 @@ function AgentAction({ agent: a, onAsk, compact }: { agent: DirectoryAgent; onAs
  */
 function DetailsDialog({ entry, onClose, onAsk }: { entry: Entry; onClose: () => void; onAsk: (agent: DirectoryAgent, mode: 'access' | 'connect') => void }) {
   const t = useT().conversations.directory;
-  const title = entry.type === 'org' ? entry.org.name : entry.type === 'team' ? entry.team.name : entry.type === 'agent' ? entry.agent.name : entry.routine.name;
-  const id = subtitleOf(entry, '')?.text;
+  const title = entry.type === 'org' ? entry.org.name : entry.type === 'team' ? entry.team.name : entry.agent.name;
+  const id = subtitleOf(entry)?.text;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent title={title} description={id}>
