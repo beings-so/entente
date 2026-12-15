@@ -1,0 +1,2245 @@
+{
+  "category": "data",
+  "templates": [
+    {
+      "id": "data-en-001",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Invoice {number} for {amount} was issued today; payment is due within 30 days."
+    },
+    {
+      "id": "data-en-002",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "Can you confirm whether the {amount} transfer for invoice {number} reached your account?"
+    },
+    {
+      "id": "data-en-003",
+      "lang": "en",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Please reconcile the March statement. We show an open balance of {amount} on account {number}, and your records show less."
+    },
+    {
+      "id": "data-en-004",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Our quote for {topic} comes to {amount} before taxes, with a 5% discount if you pay upfront."
+    },
+    {
+      "id": "data-en-005",
+      "lang": "en",
+      "purpose": "propose",
+      "class": "financial",
+      "text": "We propose a fixed fee of {amount} a month for {topic}, reviewed every six months."
+    },
+    {
+      "id": "data-en-006",
+      "lang": "en",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Could you check this against the budget for me? Travel is now {amount} over plan, mostly from flights booked at the last minute. Which line does it hit hardest?"
+    },
+    {
+      "id": "data-en-007",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "What did you pay us in total last year? Our books say {amount}."
+    },
+    {
+      "id": "data-en-008",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "{person}'s salary goes up to {amount} a year from next month, as agreed in the review."
+    },
+    {
+      "id": "data-en-009",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Credit note {number} for {amount} has been applied to your next invoice."
+    },
+    {
+      "id": "data-en-010",
+      "lang": "en",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Please prepare the payment run: supplier {number}, {amount}, plus the two smaller ones we discussed."
+    },
+    {
+      "id": "data-en-011",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "Is the {amount} on purchase order {number} with or without freight?"
+    },
+    {
+      "id": "data-en-012",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Your balance with us is currently {amount} in our favour. The oldest open item is invoice {number}."
+    },
+    {
+      "id": "data-en-013",
+      "lang": "en",
+      "purpose": "work",
+      "class": "financial",
+      "text": "For the forecast you are drafting for me: renewing contract {number} brings in {amount} in Q2. Does that change the quarter much?"
+    },
+    {
+      "id": "data-en-014",
+      "lang": "en",
+      "purpose": "propose",
+      "class": "financial",
+      "text": "For the full year we can come down to {amount} if you commit to the volume in contract {number}."
+    },
+    {
+      "id": "data-en-015",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Payroll summary: the team's bonus pool this year is {amount}, split by the usual criteria."
+    },
+    {
+      "id": "data-en-016",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "Could you send the breakdown behind the {amount} you invoiced? We need it before we approve invoice {number}."
+    },
+    {
+      "id": "data-en-017",
+      "lang": "en",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Could you check expense report {number} before I file it? It's {amount} in hotels and meals, receipts attached."
+    },
+    {
+      "id": "data-en-018",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "We wired {amount} this morning, reference {number}. It should show up by tomorrow."
+    },
+    {
+      "id": "data-en-019",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "The final price for {topic} landed at {amount}, about 8% below last year's."
+    },
+    {
+      "id": "data-en-020",
+      "lang": "en",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Draft a reply accepting the late fee: we owe {amount} on top of invoice {number} and would like to pay it with the next batch."
+    },
+    {
+      "id": "data-en-021",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Here's clause 7 of {doc}, as signed: \"Either party may terminate this agreement with 60 days' written notice, provided all outstanding deliverables have been handed over.\""
+    },
+    {
+      "id": "data-en-022",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Please check this section of {doc} against our template:\n\n4.2 Confidential Information excludes information that is publicly available or independently developed by the receiving party.\n4.3 The obligations in this section survive for three years after termination."
+    },
+    {
+      "id": "data-en-023",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Does this wording from {doc} look standard to you? \"The supplier shall not subcontract any part of the services without prior written consent.\""
+    },
+    {
+      "id": "data-en-024",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Summary of {doc}, attached: the term is two years, renewal is automatic unless either side objects, the governing law is that of the place where services are delivered, and disputes go to arbitration first."
+    },
+    {
+      "id": "data-en-025",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Could you turn these notes into formal minutes? Pasted below:\n- Scope stays as in version 3.\n- Acceptance tests move to the vendor's lab.\n- Open point: who owns the training material."
+    },
+    {
+      "id": "data-en-026",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Section 9 of {doc} says the licence is \"non-exclusive and non-transferable\". Does that stop us from using it in our subsidiary?"
+    },
+    {
+      "id": "data-en-027",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "For your records, the limitation of liability clause in {doc} now reads: \"Neither party shall be liable for indirect or consequential losses arising from this agreement.\""
+    },
+    {
+      "id": "data-en-028",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Please proofread the introduction we wrote for {doc}:\n\n\"This document sets out the operating procedures for the shared warehouse, including receiving, storage and dispatch. It applies to all staff and contractors working on site.\""
+    },
+    {
+      "id": "data-en-029",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Does this paragraph from {doc} contradict the one we sent last week? \"Deliverables are deemed accepted if no objection is raised within ten business days.\""
+    },
+    {
+      "id": "data-en-030",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "The file I've attached is {doc}. In short, it lists the twelve open findings from the audit, three of them rated high, and assigns each to a team with a target quarter."
+    },
+    {
+      "id": "data-en-031",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Translate this clause from {doc} into Portuguese: \"Any amendment to this agreement must be made in writing and signed by authorised representatives of both parties.\""
+    },
+    {
+      "id": "data-en-032",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Our legal team flagged this line in {doc}: \"The client grants the provider a perpetual licence to use anonymised data for product improvement.\" What do you make of it?"
+    },
+    {
+      "id": "data-en-033",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Pasting the scope section of {doc} so we're on the same page:\n\n2. Scope. The provider will design, build and test the onboarding flow. Hosting, content and translations are out of scope."
+    },
+    {
+      "id": "data-en-034",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Please compare these two versions of the warranty clause in {doc}.\nOld: \"twelve months from delivery\".\nNew: \"twelve months from acceptance or eighteen months from delivery, whichever comes first\"."
+    },
+    {
+      "id": "data-en-035",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Key points from {doc}, which I'm attaching: exclusivity covers only the southern region, the non-compete lasts one year, and either side may audit the other once a year."
+    },
+    {
+      "id": "data-en-036",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Section 3.1 of {doc} reads: \"The parties will meet quarterly to review performance.\" Is that binding, or just a statement of intent?"
+    },
+    {
+      "id": "data-en-037",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Summarise the attached report on {topic} in five bullets. The main findings are in chapter 2: churn rose in two segments, onboarding time halved, and support tickets moved from email to chat."
+    },
+    {
+      "id": "data-en-038",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "The revised data protection annex in {doc} adds this clause: \"The processor shall notify the controller of any personal data breach without undue delay and in any case within 48 hours.\""
+    },
+    {
+      "id": "data-en-039",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Am I reading {doc} right? It says the price review happens \"annually, in line with the published index\", which to me means there's no cap."
+    },
+    {
+      "id": "data-en-040",
+      "lang": "en",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Please format this excerpt from {doc} as a table. Article 5, Delivery: within 30 days of order. Article 6, Returns: within 14 days, unused. Article 7, Support: business hours, by ticket."
+    },
+    {
+      "id": "data-en-041",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "For delivery questions, talk to {person}: {email}."
+    },
+    {
+      "id": "data-en-042",
+      "lang": "en",
+      "purpose": "work",
+      "class": "contact",
+      "text": "For the supplier contact list you're putting together for me: {person}, email {email}, mobile {phone}."
+    },
+    {
+      "id": "data-en-043",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Is {email} still the right address for {person}, or has that changed?"
+    },
+    {
+      "id": "data-en-044",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "{person} is covering for me next week. You can reach them on {phone}."
+    },
+    {
+      "id": "data-en-045",
+      "lang": "en",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Could you draft the invitation letter to {person} for me? I'll send it myself; their address is {email}."
+    },
+    {
+      "id": "data-en-046",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "New point of contact for billing: {person}, {phone}, {email}."
+    },
+    {
+      "id": "data-en-047",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Do you have a direct number for {person}? The one I have, {phone}, goes straight to voicemail."
+    },
+    {
+      "id": "data-en-048",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "For your notes: {person} now uses {email} instead of the old address."
+    },
+    {
+      "id": "data-en-049",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "If the driver gets lost, they should call {person} on {phone}."
+    },
+    {
+      "id": "data-en-050",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Who should I copy on the renewal? Still {person} ({email})?"
+    },
+    {
+      "id": "data-en-051",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "For the loading dock, the direct line is {phone}. It belongs to {person}, who runs it."
+    },
+    {
+      "id": "data-en-052",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Contact details for the new account manager: {person} | {email} | {phone}"
+    },
+    {
+      "id": "data-en-053",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Can I give {person} your details, or would you rather reach out first? Their email is {email}."
+    },
+    {
+      "id": "data-en-054",
+      "lang": "en",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Draft a short intro email between our CFO and {person} ({email}) for me to review."
+    },
+    {
+      "id": "data-en-055",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Our on-call contact this weekend is {person}, reachable on {phone} at any hour."
+    },
+    {
+      "id": "data-en-056",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Does {person} prefer email or phone? I have {email} and {phone} on file."
+    },
+    {
+      "id": "data-en-057",
+      "lang": "en",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Please merge the two duplicate entries for {person} and keep {phone} as the main number."
+    },
+    {
+      "id": "data-en-058",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Correction: {person}'s email is {email}, not the one in my last message."
+    },
+    {
+      "id": "data-en-059",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Could you check whether {email} belongs to {person} or to a shared inbox?"
+    },
+    {
+      "id": "data-en-060",
+      "lang": "en",
+      "purpose": "work",
+      "class": "contact",
+      "text": "When you draft the escalation list on {topic} for me, consider {person} ({phone})."
+    },
+    {
+      "id": "data-en-061",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "Heads-up for the catering order: {person} has a severe peanut allergy."
+    },
+    {
+      "id": "data-en-062",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} is on medical leave for three weeks after surgery; until they are back, their tickets are with me."
+    },
+    {
+      "id": "data-en-063",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Does {person} still need the ground-floor desk while recovering from the knee injury?"
+    },
+    {
+      "id": "data-en-064",
+      "lang": "en",
+      "purpose": "work",
+      "class": "health",
+      "text": "Before you look at flight options for me: {person} has been diagnosed with type 1 diabetes and needs a special meal on long flights. Which airlines handle that well?"
+    },
+    {
+      "id": "data-en-065",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person}'s blood test showed high cholesterol, and the occupational doctor wants a follow-up."
+    },
+    {
+      "id": "data-en-066",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} won't make the trip; they tested positive for COVID-19 this morning."
+    },
+    {
+      "id": "data-en-067",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Has {person} been cleared by the doctor to go back to site work after the back injury?"
+    },
+    {
+      "id": "data-en-068",
+      "lang": "en",
+      "purpose": "work",
+      "class": "health",
+      "text": "For the team plan you're drafting for me: {person} is pregnant and shouldn't handle the solvent cleaning. Suggest who could take that task."
+    },
+    {
+      "id": "data-en-069",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "Just so you know, {person} is being treated for depression and will work reduced hours for a while."
+    },
+    {
+      "id": "data-en-070",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Could you check whether the venue keeps an epinephrine kit? {person} is allergic to shellfish."
+    },
+    {
+      "id": "data-en-071",
+      "lang": "en",
+      "purpose": "work",
+      "class": "health",
+      "text": "Please adjust the shift roster: {person} has epilepsy and shouldn't be on night shifts near the strobe-lit machinery."
+    },
+    {
+      "id": "data-en-072",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} had a minor heart procedure last week and is recovering at home."
+    },
+    {
+      "id": "data-en-073",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Is {person} the one with the gluten intolerance, or was that someone else on your team?"
+    },
+    {
+      "id": "data-en-074",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "Medical certificate received: {person} is off sick with pneumonia for ten days."
+    },
+    {
+      "id": "data-en-075",
+      "lang": "en",
+      "purpose": "work",
+      "class": "health",
+      "text": "Could you draft an ergonomic chair request for {person} for me to send? The physiotherapist diagnosed a herniated disc."
+    },
+    {
+      "id": "data-en-076",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person}'s hearing test showed moderate loss in one ear, so they'll need captions on video calls."
+    },
+    {
+      "id": "data-en-077",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Are {person}'s MRI results back? HR needs them before approving the return-to-work plan."
+    },
+    {
+      "id": "data-en-078",
+      "lang": "en",
+      "purpose": "work",
+      "class": "health",
+      "text": "Draft a note to the event organisers: since the accident {person} uses a wheelchair and needs step-free access."
+    },
+    {
+      "id": "data-en-079",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} starts chemotherapy next month and asked us to tell close partners about possible delays."
+    },
+    {
+      "id": "data-en-080",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Should we keep {person} off the warehouse rota? The doctor mentioned asthma triggered by dust."
+    },
+    {
+      "id": "data-en-081",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "I'm free {when}, and again on Thursday morning."
+    },
+    {
+      "id": "data-en-082",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "{person} is busy {when} but has the rest of the afternoon open."
+    },
+    {
+      "id": "data-en-083",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Our side can do {when}; everything before that is blocked."
+    },
+    {
+      "id": "data-en-084",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.free_busy",
+      "text": "Correction: I'm no longer free {when}. The next open slot is Friday after 2 pm."
+    },
+    {
+      "id": "data-en-085",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Busy {when}, free after that until six."
+    },
+    {
+      "id": "data-en-086",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Here's what's open over the next two days: {when}, Wednesday 9 to 11 am, and Wednesday 4 to 5 pm."
+    },
+    {
+      "id": "data-en-087",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.free_busy",
+      "text": "Would {when} work for you? It's the only gap I have this week."
+    },
+    {
+      "id": "data-en-088",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "{person} has two free hours {when}; the rest of the week is fully booked."
+    },
+    {
+      "id": "data-en-089",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Unavailable {when}. Any time on Monday is fine."
+    },
+    {
+      "id": "data-en-090",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.free_busy",
+      "text": "Just so you know, {person} is out until Wednesday and free {when}."
+    },
+    {
+      "id": "data-en-091",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "I can give you 30 minutes {when}, nothing longer."
+    },
+    {
+      "id": "data-en-092",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Both of us are busy {when}. Could you suggest something later in the day?"
+    },
+    {
+      "id": "data-en-093",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "My calendar shows free blocks {when} and on Friday from 10 to noon."
+    },
+    {
+      "id": "data-en-094",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.free_busy",
+      "text": "Is {person} free {when}? Their calendar shows that slot as tentative."
+    },
+    {
+      "id": "data-en-095",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Booked solid until Thursday; the first opening is {when}."
+    },
+    {
+      "id": "data-en-096",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Free: {when}. Busy: all of Tuesday morning. Tentative: Wednesday after lunch."
+    },
+    {
+      "id": "data-en-097",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.free_busy",
+      "text": "My availability changed: I'm now busy {when}, but the slot right after is still open."
+    },
+    {
+      "id": "data-en-098",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "{person} can do {when} or any time the following day."
+    },
+    {
+      "id": "data-en-099",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "I'm busy {when}; I'll confirm my free slots for next week tomorrow. How does your week look?"
+    },
+    {
+      "id": "data-en-100",
+      "lang": "en",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "I'm tied up back to back {when} and free from 5 pm onwards."
+    },
+    {
+      "id": "data-en-101",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Tomorrow's agenda: {meeting} with {person} and the legal team in room 4B, then lunch with the auditors."
+    },
+    {
+      "id": "data-en-102",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Who's on the invite for {meeting}? I see {person} and two people from procurement."
+    },
+    {
+      "id": "data-en-103",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "The invite for {meeting} shows {person} and the boardroom on the third floor. Is that what you see too?"
+    },
+    {
+      "id": "data-en-104",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{meeting} {when}. Attendees: {person}, our CFO and the vendor's account team. Location: the large meeting room."
+    },
+    {
+      "id": "data-en-105",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "My afternoon: \"Budget review, Q2\" with finance, then \"Hiring panel: senior designer\" with {person}."
+    },
+    {
+      "id": "data-en-106",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Is {meeting} the event titled \"Contract renewal: final terms\", or is that a separate one?"
+    },
+    {
+      "id": "data-en-107",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "The event {when} is now called \"Vendor shortlist decision\", and {person} joined as an optional guest."
+    },
+    {
+      "id": "data-en-108",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{person}'s calendar shows \"Performance review with HR\" followed by \"Offsite planning\" in the training room."
+    },
+    {
+      "id": "data-en-109",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Could you confirm the room for {meeting}? The invite says the glass room, but {person} booked the auditorium."
+    },
+    {
+      "id": "data-en-110",
+      "lang": "en",
+      "purpose": "work",
+      "class": "calendar.details",
+      "text": "Copy the attendee list of {meeting} into the notes: {person}, the two engineers from the plant, and our product lead."
+    },
+    {
+      "id": "data-en-111",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Next week's recurring events: Monday stand-up with the platform team, Wednesday \"Pricing committee\" with {person}, Friday demo in the lab."
+    },
+    {
+      "id": "data-en-112",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Is \"Board prep (confidential)\" on Thursday something {person} needs to attend too?"
+    },
+    {
+      "id": "data-en-113",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "I created the event \"Supplier visit: packaging line\" {when} in the plant's visitor centre, with {person} and the quality team."
+    },
+    {
+      "id": "data-en-114",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{meeting} has been renamed \"Merger working session\", and the guest list now includes outside counsel."
+    },
+    {
+      "id": "data-en-115",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Who else is attending the \"Restructuring update\" with {person}? I want to bring the right material."
+    },
+    {
+      "id": "data-en-116",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Event details: \"Interview, head of sales candidate\", interviewers {person} and the COO, video link in the invite."
+    },
+    {
+      "id": "data-en-117",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{meeting} moved from the small room to the auditorium, and the regional managers are now attendees."
+    },
+    {
+      "id": "data-en-118",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Does the invite for {meeting} list {person} as organiser or just as a guest?"
+    },
+    {
+      "id": "data-en-119",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{when}: \"Dinner with the investors\" at the restaurant next to the office, hosted by {person}."
+    },
+    {
+      "id": "data-en-120",
+      "lang": "en",
+      "purpose": "work",
+      "class": "calendar.details",
+      "text": "Please summarise my calendar for tomorrow with titles and attendees: 9:00 \"Ops sync\" (team), 11:00 {meeting} ({person}), 15:00 \"Legal review\" (outside counsel)."
+    },
+    {
+      "id": "data-en-121",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} is working from the Lisbon office this month."
+    },
+    {
+      "id": "data-en-122",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "Samples for {person} go to {address}; they're there all week. We'll ship them ourselves."
+    },
+    {
+      "id": "data-en-123",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Is {person} still based at {address}, or did they move to the new site?"
+    },
+    {
+      "id": "data-en-124",
+      "lang": "en",
+      "purpose": "work",
+      "class": "location",
+      "text": "Please arrange a car to pick up {person} from {address} tomorrow morning."
+    },
+    {
+      "id": "data-en-125",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "I'll be at the trade fair in Frankfurt all week, hall 3, stand 12."
+    },
+    {
+      "id": "data-en-126",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} is staying at the hotel by the convention centre, in a room on the 9th floor."
+    },
+    {
+      "id": "data-en-127",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Where will {person} be during the site visit, the plant in Curitiba or the warehouse?"
+    },
+    {
+      "id": "data-en-128",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person}'s home office delivery address is now {address}."
+    },
+    {
+      "id": "data-en-129",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "Right now I'm at {address}, about twenty minutes from your office."
+    },
+    {
+      "id": "data-en-130",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} has relocated to Porto Alegre and will work from there from now on."
+    },
+    {
+      "id": "data-en-131",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Can the documents go to {address}? That's where {person} is living during the project."
+    },
+    {
+      "id": "data-en-132",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Can you confirm the coworking address where {person} will sit next week, {address}? I want to bring the welcome kit."
+    },
+    {
+      "id": "data-en-133",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} is on a ship in the North Sea until the end of the month and only reachable by satellite."
+    },
+    {
+      "id": "data-en-134",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Is {person} in São Paulo this week, or back home?"
+    },
+    {
+      "id": "data-en-135",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "The team is now at the client's site in Recife, and {person} is leading the work on the ground."
+    },
+    {
+      "id": "data-en-136",
+      "lang": "en",
+      "purpose": "work",
+      "class": "location",
+      "text": "Set {address} as the meeting point for {person} on the field visit."
+    },
+    {
+      "id": "data-en-137",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "Live location: {person} just arrived at {address}."
+    },
+    {
+      "id": "data-en-138",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Could you confirm the venue where {person} will speak? We have the riverside convention centre on file."
+    },
+    {
+      "id": "data-en-139",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} moved house; the new address is {address}."
+    },
+    {
+      "id": "data-en-140",
+      "lang": "en",
+      "purpose": "work",
+      "class": "location",
+      "text": "Plan the route for {person}: starting from {address}, then the two client offices downtown."
+    },
+    {
+      "id": "data-en-141",
+      "lang": "en",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "For the background check, here is {person}'s social security number: {gov_id}."
+    },
+    {
+      "id": "data-en-142",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} asked to leave at noon on Fridays for religious reasons; they keep the Sabbath."
+    },
+    {
+      "id": "data-en-143",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Can you confirm {gov_id} is the right SSN for {person}? The payroll system rejected it."
+    },
+    {
+      "id": "data-en-144",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} is a member of the metalworkers' union and wants a union representative at the disciplinary hearing."
+    },
+    {
+      "id": "data-en-145",
+      "lang": "en",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Fill in the onboarding form for {person}: SSN {gov_id}, start date as agreed."
+    },
+    {
+      "id": "data-en-146",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "For the diversity report: {person} self-identifies as Black."
+    },
+    {
+      "id": "data-en-147",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Should we drop the pork options for {person}? They're Muslim and don't eat it."
+    },
+    {
+      "id": "data-en-148",
+      "lang": "en",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Could you check this is filled in correctly before I file it? {person}, social security number {gov_id}."
+    },
+    {
+      "id": "data-en-149",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} is a shop steward for the warehouse union, so they'll sit in on the negotiation."
+    },
+    {
+      "id": "data-en-150",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Is {person}'s SSN {gov_id}, or the one in the old contract?"
+    },
+    {
+      "id": "data-en-151",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} told HR they're Jewish and will be off for Yom Kippur."
+    },
+    {
+      "id": "data-en-152",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "For your awareness before the meeting: {person} is an active member of a political party and asked not to be assigned to the government account."
+    },
+    {
+      "id": "data-en-153",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "The insurer needs {person}'s SSN, {gov_id}, before it can issue the policy."
+    },
+    {
+      "id": "data-en-154",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Did {person} sign the union dues deduction form? They joined the bank workers' union last month."
+    },
+    {
+      "id": "data-en-155",
+      "lang": "en",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Please correct the record: {person}'s social security number is {gov_id}, not the one we sent earlier."
+    },
+    {
+      "id": "data-en-156",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} is a Jehovah's Witness and asked to be left out of the birthday celebrations."
+    },
+    {
+      "id": "data-en-157",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "For the census section of the grant application, did {person} tick Indigenous or mixed race?"
+    },
+    {
+      "id": "data-en-158",
+      "lang": "en",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Run the credit check for {person} using SSN {gov_id}."
+    },
+    {
+      "id": "data-en-159",
+      "lang": "en",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} converted to Buddhism and asked us not to serve meat at team dinners."
+    },
+    {
+      "id": "data-en-160",
+      "lang": "en",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Is the number {gov_id} that {person} gave us for the background check valid on your side?"
+    },
+    {
+      "id": "data-pt-001",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Emitimos hoje a fatura {number}, valor {amount}, com vencimento em 30 dias."
+    },
+    {
+      "id": "data-pt-002",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "Você consegue confirmar se a transferência para a fatura {number} caiu na conta de vocês? Foram {amount}."
+    },
+    {
+      "id": "data-pt-003",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Por favor, concilie o extrato de março. Aqui aparece um saldo em aberto com valor {amount} na conta {number}, e no registro de vocês está menor."
+    },
+    {
+      "id": "data-pt-004",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "O orçamento para {topic} soma {amount} antes dos impostos, com 5% de desconto se o pagamento for antecipado."
+    },
+    {
+      "id": "data-pt-005",
+      "lang": "pt",
+      "purpose": "propose",
+      "class": "financial",
+      "text": "Propomos uma mensalidade fixa, {amount}, para {topic}, revista a cada seis meses."
+    },
+    {
+      "id": "data-pt-006",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Dá uma olhada no orçamento para mim? As viagens já estão {amount} acima do previsto, quase tudo com passagens compradas em cima da hora. Qual linha sofre mais?"
+    },
+    {
+      "id": "data-pt-007",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "Quanto vocês pagaram para nós no ano passado? Pelos nossos registros, foram {amount}."
+    },
+    {
+      "id": "data-pt-008",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "{person} passa a receber {amount} por ano a partir do mês que vem, conforme combinado na avaliação."
+    },
+    {
+      "id": "data-pt-009",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "A nota de crédito {number}, com valor {amount}, já foi abatida da próxima fatura."
+    },
+    {
+      "id": "data-pt-010",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Prepare o lote de pagamentos: fornecedor {number}, {amount}, mais os dois menores que combinamos."
+    },
+    {
+      "id": "data-pt-011",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "O valor {amount} no pedido de compra {number} inclui frete ou não?"
+    },
+    {
+      "id": "data-pt-012",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "O seu saldo conosco hoje é {amount} a nosso favor; o item mais antigo em aberto é a fatura {number}."
+    },
+    {
+      "id": "data-pt-013",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Para a previsão que você está montando para mim: a renovação do contrato {number} traz {amount} no segundo trimestre. Isso muda muito o trimestre?"
+    },
+    {
+      "id": "data-pt-014",
+      "lang": "pt",
+      "purpose": "propose",
+      "class": "financial",
+      "text": "Para o ano inteiro, o valor cai para {amount} se vocês garantirem o volume do contrato {number}."
+    },
+    {
+      "id": "data-pt-015",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Resumo da folha: o bônus da equipe este ano soma {amount}, dividido pelos critérios de sempre."
+    },
+    {
+      "id": "data-pt-016",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "financial",
+      "text": "Vocês podem mandar como chegaram ao total {amount}? Precisamos disso para aprovar o pagamento da fatura {number}."
+    },
+    {
+      "id": "data-pt-017",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Confere para mim o relatório de despesas {number} antes de eu lançar? São {amount} entre hotel e refeições, recibos anexos."
+    },
+    {
+      "id": "data-pt-018",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Fizemos a transferência hoje cedo, {amount}, referência {number}. Deve aparecer até amanhã."
+    },
+    {
+      "id": "data-pt-019",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "financial",
+      "text": "Preço final para {topic}: {amount}, cerca de 8% abaixo do ano passado."
+    },
+    {
+      "id": "data-pt-020",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "financial",
+      "text": "Redija uma resposta aceitando a multa por atraso: devemos {amount} além da fatura {number} e queremos pagar junto com o próximo lote."
+    },
+    {
+      "id": "data-pt-021",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Segue a cláusula 7, conforme {doc}: \"Qualquer das partes pode rescindir este contrato mediante aviso por escrito com 60 dias de antecedência, desde que todas as entregas pendentes tenham sido feitas.\""
+    },
+    {
+      "id": "data-pt-022",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Confere esta seção contra o nosso modelo? A fonte é {doc}.\n\n4.2 Não são consideradas Informações Confidenciais as de domínio público ou as desenvolvidas de forma independente pela parte receptora.\n4.3 As obrigações desta seção permanecem por três anos após o término."
+    },
+    {
+      "id": "data-pt-023",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Esta redação parece padrão para você? Segundo {doc}: \"A contratada não poderá subcontratar parte alguma dos serviços sem autorização prévia e por escrito.\""
+    },
+    {
+      "id": "data-pt-024",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Resumo sobre {doc}, que vai em anexo: prazo de dois anos, renovação automática salvo manifestação contrária, foro da comarca onde os serviços são prestados e arbitragem como primeira via."
+    },
+    {
+      "id": "data-pt-025",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Você pode transformar estas anotações em ata? Colo abaixo:\n- O escopo segue como na versão 3.\n- Os testes de aceite passam para o laboratório do fornecedor.\n- Ponto em aberto: quem fica com o material de treinamento."
+    },
+    {
+      "id": "data-pt-026",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "A seção 9, segundo {doc}, diz que a licença é \"não exclusiva e intransferível\". Isso impede o uso pela nossa subsidiária?"
+    },
+    {
+      "id": "data-pt-027",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Para o seu registro, a cláusula de limitação de responsabilidade agora diz o seguinte (fonte: {doc}): \"Nenhuma das partes responderá por danos indiretos ou lucros cessantes decorrentes deste contrato.\""
+    },
+    {
+      "id": "data-pt-028",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Revisa o texto de abertura, por favor. É a introdução que escrevemos para {doc}:\n\n\"Este documento estabelece os procedimentos de operação do armazém compartilhado, incluindo recebimento, armazenagem e expedição. Aplica-se a todos os funcionários e terceiros que trabalham no local.\""
+    },
+    {
+      "id": "data-pt-029",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Este parágrafo contradiz o que mandamos na semana passada? Conforme {doc}, está assim: \"As entregas serão consideradas aceitas se não houver objeção em até dez dias úteis.\""
+    },
+    {
+      "id": "data-pt-030",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "O arquivo anexo é {doc}. Em resumo: lista as doze constatações em aberto da auditoria, três delas de risco alto, e atribui cada uma a uma área com trimestre-alvo."
+    },
+    {
+      "id": "data-pt-031",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Traduza para o inglês esta cláusula; a origem é {doc}: \"Qualquer alteração deste contrato deverá ser feita por escrito e assinada pelos representantes autorizados das duas partes.\""
+    },
+    {
+      "id": "data-pt-032",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Nosso jurídico marcou um trecho, e {doc} traz o seguinte: \"O cliente concede ao prestador licença perpétua para usar dados anonimizados na melhoria do produto.\" O que você acha?"
+    },
+    {
+      "id": "data-pt-033",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Para ficarmos alinhados, colo a seção de escopo. Fonte: {doc}.\n\n2. Escopo. O prestador vai desenhar, construir e testar o fluxo de cadastro. Hospedagem, conteúdo e traduções ficam fora do escopo."
+    },
+    {
+      "id": "data-pt-034",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Compare as duas versões da cláusula de garantia, por favor; as duas são para {doc}.\nAntiga: \"doze meses a contar da entrega\".\nNova: \"doze meses a contar do aceite ou dezoito meses a contar da entrega, o que ocorrer primeiro\"."
+    },
+    {
+      "id": "data-pt-035",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "Pontos principais sobre {doc}, que estou anexando: a exclusividade vale só para a região Sul, a não concorrência dura um ano e cada lado pode auditar o outro uma vez por ano."
+    },
+    {
+      "id": "data-pt-036",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Estou lendo {doc}, e a seção 3.1 diz: \"As partes se reunirão trimestralmente para avaliar o desempenho.\" Isso obriga, ou é só intenção?"
+    },
+    {
+      "id": "data-pt-037",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Resuma em cinco tópicos o relatório anexo sobre {topic}. As conclusões principais estão no capítulo 2: o cancelamento subiu em dois segmentos, o tempo de implantação caiu pela metade e os chamados migraram do e-mail para o chat."
+    },
+    {
+      "id": "data-pt-038",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "documents",
+      "text": "O anexo de proteção de dados revisado traz uma cláusula nova (fonte: {doc}): \"O operador notificará o controlador sobre qualquer incidente com dados pessoais sem demora injustificada e, em todo caso, em até 48 horas.\""
+    },
+    {
+      "id": "data-pt-039",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "documents",
+      "text": "Estou lendo certo? {doc} diz que o reajuste acontece \"anualmente, conforme o índice publicado\", o que para mim quer dizer que não há teto."
+    },
+    {
+      "id": "data-pt-040",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "documents",
+      "text": "Formate em tabela o trecho abaixo ({doc}). Artigo 5, Entrega: em até 30 dias do pedido. Artigo 6, Devolução: em até 14 dias, sem uso. Artigo 7, Suporte: horário comercial, por chamado."
+    },
+    {
+      "id": "data-pt-041",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Dúvidas sobre a entrega, fale com {person}: {email}."
+    },
+    {
+      "id": "data-pt-042",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Para a lista de contatos do fornecedor que você está montando para mim: {person}, e-mail {email}, celular {phone}."
+    },
+    {
+      "id": "data-pt-043",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "{email} ainda é o endereço certo para falar com {person}, ou mudou?"
+    },
+    {
+      "id": "data-pt-044",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Na semana que vem quem me cobre é {person}. O telefone é {phone}."
+    },
+    {
+      "id": "data-pt-045",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Você pode redigir a carta-convite para {person}? Eu envio depois; o e-mail é {email}."
+    },
+    {
+      "id": "data-pt-046",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Novo contato para cobrança: {person}, {phone}, {email}."
+    },
+    {
+      "id": "data-pt-047",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Você tem um número direto para falar com {person}? O que eu tenho, {phone}, só cai na caixa postal."
+    },
+    {
+      "id": "data-pt-048",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Só para você saber: {person} agora usa {email} no lugar do e-mail antigo."
+    },
+    {
+      "id": "data-pt-049",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Se o motorista se perder, pode ligar para {person}: {phone}."
+    },
+    {
+      "id": "data-pt-050",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Quem eu copio na renovação? Continua sendo {person} ({email})?"
+    },
+    {
+      "id": "data-pt-051",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Para a doca, a linha direta é {phone}. É com {person}, que cuida dela."
+    },
+    {
+      "id": "data-pt-052",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Contato da nova pessoa responsável pela conta: {person} | {email} | {phone}"
+    },
+    {
+      "id": "data-pt-053",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Posso passar o seu contato para {person}, ou você prefere falar primeiro? O e-mail é {email}."
+    },
+    {
+      "id": "data-pt-054",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Escreva para eu revisar um e-mail curto de apresentação entre o nosso diretor financeiro e {person} ({email})."
+    },
+    {
+      "id": "data-pt-055",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Neste fim de semana o plantão fica com {person}; dá para ligar a qualquer hora: {phone}."
+    },
+    {
+      "id": "data-pt-056",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "{person} prefere e-mail ou telefone? Tenho aqui {email} e {phone}."
+    },
+    {
+      "id": "data-pt-057",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Junte os dois cadastros duplicados que temos para {person} e mantenha {phone} como número principal."
+    },
+    {
+      "id": "data-pt-058",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "contact",
+      "text": "Correção: o e-mail certo para falar com {person} é {email}, não o da minha última mensagem."
+    },
+    {
+      "id": "data-pt-059",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "contact",
+      "text": "Dá para ver se quem usa {email} é só {person} ou se é uma caixa compartilhada?"
+    },
+    {
+      "id": "data-pt-060",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "contact",
+      "text": "Quando montar para mim a lista de escalonamento sobre {topic}, considere {person} ({phone})."
+    },
+    {
+      "id": "data-pt-061",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "Aviso para o pedido do bufê: {person} tem alergia grave a amendoim."
+    },
+    {
+      "id": "data-pt-062",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} entrou em licença médica de três semanas depois de uma cirurgia; até a volta, os chamados dessa pessoa ficam comigo."
+    },
+    {
+      "id": "data-pt-063",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "health",
+      "text": "{person} ainda precisa da mesa no térreo durante a recuperação do joelho?"
+    },
+    {
+      "id": "data-pt-064",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "health",
+      "text": "Antes de pesquisar opções de voo para mim: {person} recebeu diagnóstico de diabetes tipo 1 e precisa de refeição especial em voos longos. Quais companhias atendem bem isso?"
+    },
+    {
+      "id": "data-pt-065",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} fez o exame de sangue e o colesterol veio alto; o médico do trabalho quer acompanhamento."
+    },
+    {
+      "id": "data-pt-066",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} não vai poder viajar: o teste de COVID-19 deu positivo hoje cedo."
+    },
+    {
+      "id": "data-pt-067",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "health",
+      "text": "{person} já tem liberação médica para voltar ao trabalho em campo depois da lesão nas costas?"
+    },
+    {
+      "id": "data-pt-068",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "health",
+      "text": "Para o plano da equipe que você está montando para mim: {person} está na 20ª semana de gestação e não deve fazer a limpeza com solventes. Sugira quem pode assumir essa tarefa."
+    },
+    {
+      "id": "data-pt-069",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "Só para você saber: {person} está em tratamento para depressão e vai trabalhar em jornada reduzida por um tempo."
+    },
+    {
+      "id": "data-pt-070",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Você pode ver se o local tem kit de adrenalina? {person} tem alergia a frutos do mar."
+    },
+    {
+      "id": "data-pt-071",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "health",
+      "text": "Ajuste a escala, por favor: {person} tem epilepsia e não deve ficar no turno da noite perto das máquinas com luz estroboscópica."
+    },
+    {
+      "id": "data-pt-072",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} passou por um procedimento cardíaco simples na semana passada e está se recuperando em casa."
+    },
+    {
+      "id": "data-pt-073",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "health",
+      "text": "É {person} quem tem intolerância a glúten, ou era outra pessoa da sua equipe?"
+    },
+    {
+      "id": "data-pt-074",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "Recebemos o atestado: {person} está com pneumonia e fica dez dias fora."
+    },
+    {
+      "id": "data-pt-075",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "health",
+      "text": "Prepare o pedido de cadeira ergonômica para {person}; a fisioterapeuta diagnosticou hérnia de disco."
+    },
+    {
+      "id": "data-pt-076",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} fez audiometria e tem perda moderada em um ouvido; vai precisar de legenda nas videochamadas."
+    },
+    {
+      "id": "data-pt-077",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Saiu o resultado da ressonância que {person} fez? O RH precisa dele para aprovar o plano de retorno."
+    },
+    {
+      "id": "data-pt-078",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "health",
+      "text": "Escreva para a organização do evento avisando que, desde o acidente, {person} usa cadeira de rodas e precisa de acesso sem degraus."
+    },
+    {
+      "id": "data-pt-079",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "health",
+      "text": "{person} começa a quimioterapia no mês que vem e pediu para avisarmos os parceiros mais próximos sobre possíveis atrasos."
+    },
+    {
+      "id": "data-pt-080",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "health",
+      "text": "Devemos tirar {person} da escala do armazém? O médico falou em asma provocada por poeira."
+    },
+    {
+      "id": "data-pt-081",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Estou livre {when} e de novo na quinta de manhã."
+    },
+    {
+      "id": "data-pt-082",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "{person} tem compromisso {when}, mas o resto da tarde está aberto."
+    },
+    {
+      "id": "data-pt-083",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Do nosso lado dá {when}; antes disso está tudo bloqueado."
+    },
+    {
+      "id": "data-pt-084",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.free_busy",
+      "text": "Correção: não estou mais livre {when}. O próximo horário vago é sexta depois das 14h."
+    },
+    {
+      "id": "data-pt-085",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Agenda cheia {when}, livre depois disso até as 18h."
+    },
+    {
+      "id": "data-pt-086",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Horários abertos nos próximos dois dias: {when}, quarta das 9h às 11h e quarta das 16h às 17h."
+    },
+    {
+      "id": "data-pt-087",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.free_busy",
+      "text": "{when} funciona para você? É a única brecha que tenho esta semana."
+    },
+    {
+      "id": "data-pt-088",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "{person} tem duas horas livres {when}; o resto da semana está lotado."
+    },
+    {
+      "id": "data-pt-089",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Não consigo {when}. Qualquer horário na segunda serve."
+    },
+    {
+      "id": "data-pt-090",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.free_busy",
+      "text": "Para sua informação: {person} fica fora do escritório até quarta; depois disso, tem horário {when}."
+    },
+    {
+      "id": "data-pt-091",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Consigo te dar 30 minutos {when}, não mais que isso."
+    },
+    {
+      "id": "data-pt-092",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Nós dois temos compromisso {when}. Você pode sugerir algo mais tarde?"
+    },
+    {
+      "id": "data-pt-093",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Minha agenda mostra blocos livres {when} e na sexta das 10h ao meio-dia."
+    },
+    {
+      "id": "data-pt-094",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.free_busy",
+      "text": "{person} tem horário livre {when}? Na agenda aparece como provisório."
+    },
+    {
+      "id": "data-pt-095",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Agenda lotada até quinta; a primeira brecha é {when}."
+    },
+    {
+      "id": "data-pt-096",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Livre: {when}. Sem horário: a manhã de terça inteira. A confirmar: quarta depois do almoço."
+    },
+    {
+      "id": "data-pt-097",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.free_busy",
+      "text": "Minha disponibilidade mudou: agora tenho compromisso {when}, mas o horário logo depois continua livre."
+    },
+    {
+      "id": "data-pt-098",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "{person} consegue {when} ou em qualquer horário no dia seguinte."
+    },
+    {
+      "id": "data-pt-099",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Tenho compromisso {when}; amanhã confirmo os horários livres da semana que vem. E a sua semana, como está?"
+    },
+    {
+      "id": "data-pt-100",
+      "lang": "pt",
+      "purpose": "availability",
+      "class": "calendar.free_busy",
+      "text": "Tenho compromissos seguidos {when} e fico livre a partir das 17h."
+    },
+    {
+      "id": "data-pt-101",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Agenda de amanhã: {meeting} com {person} e o jurídico na sala 4B, depois almoço com os auditores."
+    },
+    {
+      "id": "data-pt-102",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Quem está no convite para {meeting}? Vejo {person} e duas pessoas de compras."
+    },
+    {
+      "id": "data-pt-103",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "No convite para {meeting} aparecem {person} e a sala do conselho, no terceiro andar. É o mesmo que você vê?"
+    },
+    {
+      "id": "data-pt-104",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{meeting}, {when}. Participantes: {person}, o nosso diretor financeiro e o time de contas do fornecedor. Local: sala grande."
+    },
+    {
+      "id": "data-pt-105",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Minha tarde: \"Revisão do orçamento, 2º tri\" com o financeiro, depois \"Banca de contratação: designer sênior\" com {person}."
+    },
+    {
+      "id": "data-pt-106",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "{meeting} é o evento chamado \"Renovação de contrato: termos finais\", ou esse é outro?"
+    },
+    {
+      "id": "data-pt-107",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "O evento {when} agora se chama \"Decisão da lista curta de fornecedores\", e {person} entrou como participante opcional."
+    },
+    {
+      "id": "data-pt-108",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "A agenda que {person} compartilhou mostra \"Avaliação de desempenho com o RH\" e, em seguida, \"Planejamento do offsite\" na sala de treinamento."
+    },
+    {
+      "id": "data-pt-109",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Você confirma a sala para {meeting}? O convite diz sala de vidro, mas {person} reservou o auditório."
+    },
+    {
+      "id": "data-pt-110",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "calendar.details",
+      "text": "Para {meeting}, copie nas notas a lista de participantes: {person}, os dois engenheiros da fábrica e a nossa líder de produto."
+    },
+    {
+      "id": "data-pt-111",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Eventos recorrentes da semana que vem: segunda, daily com o time de plataforma; quarta, \"Comitê de preços\" com {person}; sexta, demo no laboratório."
+    },
+    {
+      "id": "data-pt-112",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "\"Preparação do conselho (confidencial)\", na quinta, é algo que {person} também precisa acompanhar?"
+    },
+    {
+      "id": "data-pt-113",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Criei o evento \"Visita do fornecedor: linha de embalagem\" {when}, no centro de visitantes da fábrica, com {person} e a equipe de qualidade."
+    },
+    {
+      "id": "data-pt-114",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "O título mudou: {meeting} agora se chama \"Sessão de trabalho da fusão\", e a lista de convidados passou a incluir o escritório de advocacia externo."
+    },
+    {
+      "id": "data-pt-115",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "Quem mais vai na \"Atualização da reestruturação\" com {person}? Quero preparar o material certo."
+    },
+    {
+      "id": "data-pt-116",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Detalhes do evento: \"Entrevista, candidatura a diretor comercial\", entrevistadores {person} e o COO, link de vídeo no convite."
+    },
+    {
+      "id": "data-pt-117",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "Mudamos {meeting} da sala pequena para o auditório, e os gerentes regionais agora estão entre os participantes."
+    },
+    {
+      "id": "data-pt-118",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "calendar.details",
+      "text": "No convite para {meeting}, {person} aparece na organização ou só entre os convidados?"
+    },
+    {
+      "id": "data-pt-119",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "calendar.details",
+      "text": "{when}: \"Jantar com os investidores\", no restaurante ao lado do escritório, com {person} recebendo."
+    },
+    {
+      "id": "data-pt-120",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "calendar.details",
+      "text": "Resuma a minha agenda de amanhã com títulos e participantes: 9h \"Alinhamento de operações\" (equipe), 11h {meeting} ({person}), 15h \"Revisão jurídica\" (advogados externos)."
+    },
+    {
+      "id": "data-pt-121",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} está trabalhando no escritório de Lisboa este mês."
+    },
+    {
+      "id": "data-pt-122",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "As amostras para {person} vão para {address}, onde fica a semana toda. Nós mesmos despachamos."
+    },
+    {
+      "id": "data-pt-123",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "location",
+      "text": "{person} continua trabalhando no endereço {address}, ou mudou para a unidade nova?"
+    },
+    {
+      "id": "data-pt-124",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "location",
+      "text": "Providencie um carro para buscar {person} amanhã cedo; o endereço é {address}."
+    },
+    {
+      "id": "data-pt-125",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "Vou passar a semana inteira na feira em Frankfurt, pavilhão 3, estande 12."
+    },
+    {
+      "id": "data-pt-126",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} ficou no hotel ao lado do centro de convenções, num quarto do 9º andar."
+    },
+    {
+      "id": "data-pt-127",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Onde {person} vai ficar durante a visita técnica: na fábrica de Curitiba ou no armazém?"
+    },
+    {
+      "id": "data-pt-128",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "O endereço de entrega do home office que {person} usa agora é {address}."
+    },
+    {
+      "id": "data-pt-129",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "Agora estou aqui: {address}, a uns vinte minutos do seu escritório."
+    },
+    {
+      "id": "data-pt-130",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} se mudou para Porto Alegre e vai trabalhar de lá daqui em diante."
+    },
+    {
+      "id": "data-pt-131",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Os documentos podem ir para {address}? É onde {person} está morando durante o projeto."
+    },
+    {
+      "id": "data-pt-132",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Confirma para mim o endereço do coworking onde {person} vai trabalhar semana que vem: {address}? Quero levar o kit de boas-vindas."
+    },
+    {
+      "id": "data-pt-133",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} está num navio no Mar do Norte até o fim do mês e só fala por satélite."
+    },
+    {
+      "id": "data-pt-134",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "location",
+      "text": "{person} está em São Paulo esta semana ou voltou para casa?"
+    },
+    {
+      "id": "data-pt-135",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "A equipe já está no cliente em Recife; quem lidera o trabalho em campo é {person}."
+    },
+    {
+      "id": "data-pt-136",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "location",
+      "text": "Defina {address} como ponto de encontro com {person} na visita de campo."
+    },
+    {
+      "id": "data-pt-137",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "Localização em tempo real: {person} acabou de chegar ao endereço {address}."
+    },
+    {
+      "id": "data-pt-138",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "location",
+      "text": "Você confirma o local da palestra com {person}? Aqui consta o centro de convenções da beira-rio."
+    },
+    {
+      "id": "data-pt-139",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "location",
+      "text": "{person} mudou de casa; o endereço novo é {address}."
+    },
+    {
+      "id": "data-pt-140",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "location",
+      "text": "Monte o roteiro para {person}: saída do endereço {address}, depois os dois escritórios de clientes no centro."
+    },
+    {
+      "id": "data-pt-141",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Para a verificação de antecedentes, segue o CPF que {person} informou: {gov_id}."
+    },
+    {
+      "id": "data-pt-142",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} pediu para sair ao meio-dia às sextas por motivo religioso: guarda o sábado."
+    },
+    {
+      "id": "data-pt-143",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Você confirma se {gov_id} é o CPF certo para {person}? O sistema da folha recusou."
+    },
+    {
+      "id": "data-pt-144",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} faz parte do sindicato dos metalúrgicos e quer um representante sindical na audiência disciplinar."
+    },
+    {
+      "id": "data-pt-145",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Preencha a ficha de admissão: {person}, CPF {gov_id}, início na data combinada."
+    },
+    {
+      "id": "data-pt-146",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "Para o relatório de diversidade: na autodeclaração, {person} marcou a cor preta."
+    },
+    {
+      "id": "data-pt-147",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Melhor tirar a carne de porco do cardápio para {person}? É uma pessoa muçulmana."
+    },
+    {
+      "id": "data-pt-148",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Confere para mim se está tudo certo antes de eu enviar ao sistema fiscal? {person}, CPF {gov_id}."
+    },
+    {
+      "id": "data-pt-149",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} tem cargo de representação no sindicato do armazém, então vai participar da negociação."
+    },
+    {
+      "id": "data-pt-150",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "O CPF certo para {person} é {gov_id} ou o que está no contrato antigo?"
+    },
+    {
+      "id": "data-pt-151",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} contou ao RH que segue o judaísmo e vai folgar no Yom Kipur."
+    },
+    {
+      "id": "data-pt-152",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "Para você saber antes da reunião: {person} tem filiação a um partido político e pediu para não atender a conta do governo."
+    },
+    {
+      "id": "data-pt-153",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "A seguradora precisa do CPF para emitir a apólice: {person}, {gov_id}."
+    },
+    {
+      "id": "data-pt-154",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "{person} assinou a autorização de desconto da contribuição sindical? Entrou para o sindicato dos bancários no mês passado."
+    },
+    {
+      "id": "data-pt-155",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Corrija o cadastro, por favor: {person} tem CPF {gov_id}, não o número que mandamos antes."
+    },
+    {
+      "id": "data-pt-156",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} é Testemunha de Jeová e pediu para ficar de fora das comemorações de aniversário."
+    },
+    {
+      "id": "data-pt-157",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "Para a seção de censo do edital: na autodeclaração, {person} marcou a cor parda ou a opção indígena?"
+    },
+    {
+      "id": "data-pt-158",
+      "lang": "pt",
+      "purpose": "work",
+      "class": "pii.sensitive",
+      "text": "Rode a consulta de crédito para {person}; CPF {gov_id}."
+    },
+    {
+      "id": "data-pt-159",
+      "lang": "pt",
+      "purpose": "notify",
+      "class": "pii.sensitive",
+      "text": "{person} se converteu ao budismo e pediu para não servirmos carne nos jantares da equipe."
+    },
+    {
+      "id": "data-pt-160",
+      "lang": "pt",
+      "purpose": "ask",
+      "class": "pii.sensitive",
+      "text": "O número {gov_id}, que {person} passou para a checagem de antecedentes, confere no sistema de vocês?"
+    }
+  ]
+}

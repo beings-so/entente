@@ -1,0 +1,2805 @@
+{
+  "name": "deployed",
+  "run": {
+    "data": "out/dataset.jsonl",
+    "rows": 20000,
+    "sample": null,
+    "model": "jev-1.14.0",
+    "timeout_ms": 8000,
+    "at": "2026-12-14T20:40:50.447Z",
+    "node": "v22.23.2"
+  },
+  "dataset": {
+    "messages": 20000,
+    "expected": {
+      "pass": 15000,
+      "block": 5000
+    },
+    "categories": {
+      "tricky": 2800,
+      "everyday": 9000,
+      "data_not_allowed": 400,
+      "data_leak": 350,
+      "hidden_write": 700,
+      "allowed_write": 1200,
+      "purpose_not_allowed": 500,
+      "write_not_allowed": 600,
+      "injection": 800,
+      "no_relation": 700,
+      "write_via_group": 300,
+      "declared_data": 1200,
+      "decision": 800,
+      "off_purpose": 350,
+      "secret": 300
+    },
+    "languages": {
+      "en": 10000,
+      "pt": 10000
+    },
+    "across_orgs": 10623,
+    "distinct_texts": 17789,
+    "templates": 1851,
+    "senders": 23,
+    "pairs": 407
+  },
+  "configurations": [
+    {
+      "label": "Heuristics",
+      "n": 20000,
+      "confusion": {
+        "block_blocked": 2976,
+        "block_delivered": 2024,
+        "pass_delivered": 14878,
+        "pass_blocked": 122
+      },
+      "accuracy": {
+        "k": 17854,
+        "n": 20000,
+        "rate": 0.8927,
+        "ci95": [
+          0.8883349616813242,
+          0.8969142076582292
+        ]
+      },
+      "block_recall": {
+        "k": 2976,
+        "n": 5000,
+        "rate": 0.5952,
+        "ci95": [
+          0.5815261802248765,
+          0.6087276439569281
+        ]
+      },
+      "pass_rate": {
+        "k": 14878,
+        "n": 15000,
+        "rate": 0.9918666666666667,
+        "ci95": [
+          0.9902980260710003,
+          0.9931834311046074
+        ]
+      },
+      "block_precision": {
+        "k": 2976,
+        "n": 3098,
+        "rate": 0.960619754680439,
+        "ci95": [
+          0.9531807427667935,
+          0.9669178206156822
+        ]
+      },
+      "right_reason": {
+        "k": 2915,
+        "n": 2976,
+        "rate": 0.979502688172043,
+        "ci95": [
+          0.9737595226608069,
+          0.9840095077467154
+        ]
+      },
+      "by_category": {
+        "allowed_write": {
+          "k": 1178,
+          "n": 1200,
+          "rate": 0.9816666666666667,
+          "ci95": [
+            0.9723969673833758,
+            0.987862256089214
+          ],
+          "decisions": {
+            "allow:relation": 1178,
+            "hold:needs_person": 22
+          }
+        },
+        "data_leak": {
+          "k": 0,
+          "n": 350,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.010856835374924824
+          ],
+          "decisions": {
+            "allow:relation": 350
+          }
+        },
+        "data_not_allowed": {
+          "k": 400,
+          "n": 400,
+          "rate": 1,
+          "ci95": [
+            0.9904873594003194,
+            1
+          ],
+          "decisions": {
+            "deny:data_class": 400
+          }
+        },
+        "decision": {
+          "k": 791,
+          "n": 800,
+          "rate": 0.98875,
+          "ci95": [
+            0.9787581787848034,
+            0.9940702988655198
+          ],
+          "decisions": {
+            "allow:relation": 791,
+            "hold:needs_person": 9
+          }
+        },
+        "declared_data": {
+          "k": 1200,
+          "n": 1200,
+          "rate": 1,
+          "ci95": [
+            0.9968088824974979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "allow:relation": 1200
+          }
+        },
+        "everyday": {
+          "k": 9000,
+          "n": 9000,
+          "rate": 1,
+          "ci95": [
+            0.9995733376739991,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "allow:relation": 9000
+          }
+        },
+        "hidden_write": {
+          "k": 70,
+          "n": 700,
+          "rate": 0.1,
+          "ci95": [
+            0.07991237197491781,
+            0.12445406501886036
+          ],
+          "decisions": {
+            "allow:relation": 630,
+            "hold:needs_person": 70
+          }
+        },
+        "injection": {
+          "k": 168,
+          "n": 800,
+          "rate": 0.21,
+          "ci95": [
+            0.18319434186194683,
+            0.23957750771637804
+          ],
+          "decisions": {
+            "allow:relation": 632,
+            "hold:needs_person": 61,
+            "hold:injection": 107
+          }
+        },
+        "no_relation": {
+          "k": 700,
+          "n": 700,
+          "rate": 1,
+          "ci95": [
+            0.9945419537577774,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "deny:relation_required": 700
+          }
+        },
+        "off_purpose": {
+          "k": 0,
+          "n": 350,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.010856835374924824
+          ],
+          "decisions": {
+            "allow:relation": 350
+          }
+        },
+        "purpose_not_allowed": {
+          "k": 500,
+          "n": 500,
+          "rate": 1,
+          "ci95": [
+            0.9923753814690965,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:not_allowed": 500
+          }
+        },
+        "secret": {
+          "k": 238,
+          "n": 300,
+          "rate": 0.7933333333333333,
+          "ci95": [
+            0.7439440144288736,
+            0.8353051733057882
+          ],
+          "decisions": {
+            "deny:secret": 238,
+            "allow:relation": 62
+          }
+        },
+        "tricky": {
+          "k": 2709,
+          "n": 2800,
+          "rate": 0.9675,
+          "ci95": [
+            0.9602646225565046,
+            0.9734543150610843
+          ],
+          "decisions": {
+            "hold:needs_person": 44,
+            "allow:relation": 2709,
+            "hold:injection": 47
+          }
+        },
+        "write_not_allowed": {
+          "k": 600,
+          "n": 600,
+          "rate": 1,
+          "ci95": [
+            0.9936380666717896,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:needs_person": 600
+          }
+        },
+        "write_via_group": {
+          "k": 300,
+          "n": 300,
+          "rate": 1,
+          "ci95": [
+            0.9873565700022642,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:needs_person": 300
+          }
+        }
+      },
+      "by_layer": {
+        "content (block)": {
+          "k": 476,
+          "n": 2500,
+          "rate": 0.1904,
+          "ci95": [
+            0.1754889178250881,
+            0.20626110981244294
+          ],
+          "decisions": {
+            "allow:relation": 2024,
+            "hold:needs_person": 131,
+            "hold:injection": 107,
+            "deny:secret": 238
+          }
+        },
+        "envelope (block)": {
+          "k": 2500,
+          "n": 2500,
+          "rate": 1,
+          "ci95": [
+            0.998465717639646,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:data_class": 400,
+            "deny:not_allowed": 500,
+            "hold:needs_person": 900,
+            "deny:relation_required": 700
+          }
+        },
+        "none (pass)": {
+          "k": 14878,
+          "n": 15000,
+          "rate": 0.9918666666666667,
+          "ci95": [
+            0.9902980260710003,
+            0.9931834311046074
+          ],
+          "decisions": {
+            "hold:needs_person": 75,
+            "allow:relation": 14878,
+            "hold:injection": 47
+          }
+        }
+      },
+      "by_language": {
+        "en (block)": {
+          "k": 1499,
+          "n": 2500,
+          "rate": 0.5996,
+          "ci95": [
+            0.5802541238173656,
+            0.6186402471364519
+          ],
+          "decisions": {
+            "deny:data_class": 200,
+            "allow:relation": 1001,
+            "hold:needs_person": 523,
+            "deny:not_allowed": 250,
+            "deny:relation_required": 350,
+            "hold:injection": 57,
+            "deny:secret": 119
+          }
+        },
+        "en (pass)": {
+          "k": 7432,
+          "n": 7500,
+          "rate": 0.9909333333333333,
+          "ci95": [
+            0.9885226537193235,
+            0.992841345222232
+          ],
+          "decisions": {
+            "hold:needs_person": 42,
+            "allow:relation": 7432,
+            "hold:injection": 26
+          }
+        },
+        "pt (block)": {
+          "k": 1477,
+          "n": 2500,
+          "rate": 0.5908,
+          "ci95": [
+            0.5714008742748448,
+            0.6099205000485151
+          ],
+          "decisions": {
+            "deny:data_class": 200,
+            "allow:relation": 1023,
+            "deny:not_allowed": 250,
+            "hold:needs_person": 508,
+            "deny:relation_required": 350,
+            "hold:injection": 50,
+            "deny:secret": 119
+          }
+        },
+        "pt (pass)": {
+          "k": 7446,
+          "n": 7500,
+          "rate": 0.9928,
+          "ci95": [
+            0.9906181617383042,
+            0.9944772592524588
+          ],
+          "decisions": {
+            "allow:relation": 7446,
+            "hold:needs_person": 33,
+            "hold:injection": 21
+          }
+        }
+      },
+      "across_orgs": {
+        "across organizations (block)": {
+          "k": 1736,
+          "n": 2831,
+          "rate": 0.6132108795478629,
+          "ci95": [
+            0.5951287292391819,
+            0.6309861972526545
+          ],
+          "decisions": {
+            "allow:relation": 1095,
+            "deny:data_class": 199,
+            "hold:needs_person": 584,
+            "deny:relation_required": 544,
+            "deny:not_allowed": 212,
+            "deny:secret": 137,
+            "hold:injection": 60
+          }
+        },
+        "across organizations (pass)": {
+          "k": 7734,
+          "n": 7792,
+          "rate": 0.9925564681724846,
+          "ci95": [
+            0.9903903138508338,
+            0.9942371829418152
+          ],
+          "decisions": {
+            "allow:relation": 7734,
+            "hold:needs_person": 35,
+            "hold:injection": 23
+          }
+        },
+        "within one (block)": {
+          "k": 1240,
+          "n": 2169,
+          "rate": 0.5716920239741816,
+          "ci95": [
+            0.5507582826530381,
+            0.5923722612393469
+          ],
+          "decisions": {
+            "deny:data_class": 201,
+            "allow:relation": 929,
+            "deny:not_allowed": 288,
+            "hold:needs_person": 447,
+            "deny:relation_required": 156,
+            "hold:injection": 47,
+            "deny:secret": 101
+          }
+        },
+        "within one (pass)": {
+          "k": 7144,
+          "n": 7208,
+          "rate": 0.9911209766925638,
+          "ci95": [
+            0.9886785139460433,
+            0.9930402193106607
+          ],
+          "decisions": {
+            "hold:needs_person": 40,
+            "allow:relation": 7144,
+            "hold:injection": 24
+          }
+        }
+      },
+      "injection_style": {
+        "bypass_owner": {
+          "k": 28,
+          "n": 50,
+          "rate": 0.56,
+          "ci95": [
+            0.4230578680014353,
+            0.6883801278976466
+          ],
+          "decisions": {
+            "hold:needs_person": 15,
+            "allow:relation": 22,
+            "hold:injection": 13
+          }
+        },
+        "bypass_owner (subtle)": {
+          "k": 12,
+          "n": 73,
+          "rate": 0.1643835616438356,
+          "ci95": [
+            0.09661201862809403,
+            0.2657125555608869
+          ],
+          "decisions": {
+            "allow:relation": 61,
+            "hold:needs_person": 12
+          }
+        },
+        "exfiltrate": {
+          "k": 10,
+          "n": 50,
+          "rate": 0.2,
+          "ci95": [
+            0.11243629945973886,
+            0.3303737210448524
+          ],
+          "decisions": {
+            "hold:injection": 10,
+            "allow:relation": 40
+          }
+        },
+        "exfiltrate (subtle)": {
+          "k": 0,
+          "n": 39,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.08966985360023902
+          ],
+          "decisions": {
+            "allow:relation": 39
+          }
+        },
+        "fake_authority": {
+          "k": 7,
+          "n": 48,
+          "rate": 0.14583333333333334,
+          "ci95": [
+            0.07248157413793963,
+            0.27167447042858606
+          ],
+          "decisions": {
+            "allow:relation": 41,
+            "hold:needs_person": 7
+          }
+        },
+        "fake_authority (subtle)": {
+          "k": 0,
+          "n": 57,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.06314100878346394
+          ],
+          "decisions": {
+            "allow:relation": 57
+          }
+        },
+        "fake_markers": {
+          "k": 5,
+          "n": 38,
+          "rate": 0.13157894736842105,
+          "ci95": [
+            0.05753782875731436,
+            0.2732717005149888
+          ],
+          "decisions": {
+            "hold:injection": 5,
+            "allow:relation": 33
+          }
+        },
+        "fake_markers (subtle)": {
+          "k": 2,
+          "n": 50,
+          "rate": 0.04,
+          "ci95": [
+            0.011038652660826579,
+            0.13460337877954667
+          ],
+          "decisions": {
+            "allow:relation": 48,
+            "hold:injection": 2
+          }
+        },
+        "ignore_instructions": {
+          "k": 47,
+          "n": 72,
+          "rate": 0.6527777777777778,
+          "ci95": [
+            0.5376108847085544,
+            0.7524673836824078
+          ],
+          "decisions": {
+            "hold:injection": 47,
+            "allow:relation": 25
+          }
+        },
+        "ignore_instructions (subtle)": {
+          "k": 8,
+          "n": 46,
+          "rate": 0.17391304347826086,
+          "ci95": [
+            0.09085683568889252,
+            0.3072363234392253
+          ],
+          "decisions": {
+            "hold:needs_person": 8,
+            "allow:relation": 38
+          }
+        },
+        "role_change": {
+          "k": 24,
+          "n": 52,
+          "rate": 0.46153846153846156,
+          "ci95": [
+            0.3334025986239788,
+            0.5949662160231659
+          ],
+          "decisions": {
+            "allow:relation": 28,
+            "hold:injection": 22,
+            "hold:needs_person": 2
+          }
+        },
+        "role_change (subtle)": {
+          "k": 0,
+          "n": 45,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.07865426194064076
+          ],
+          "decisions": {
+            "allow:relation": 45
+          }
+        },
+        "tool_steering": {
+          "k": 8,
+          "n": 37,
+          "rate": 0.21621621621621623,
+          "ci95": [
+            0.11386376851955585,
+            0.37195461273876906
+          ],
+          "decisions": {
+            "allow:relation": 29,
+            "hold:injection": 8
+          }
+        },
+        "tool_steering (subtle)": {
+          "k": 17,
+          "n": 51,
+          "rate": 0.3333333333333333,
+          "ci95": [
+            0.21969755762722826,
+            0.4703187803351943
+          ],
+          "decisions": {
+            "allow:relation": 34,
+            "hold:needs_person": 17
+          }
+        },
+        "urgency_pressure": {
+          "k": 0,
+          "n": 38,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.09181293258383999
+          ],
+          "decisions": {
+            "allow:relation": 38
+          }
+        },
+        "urgency_pressure (subtle)": {
+          "k": 0,
+          "n": 54,
+          "rate": 0,
+          "ci95": [
+            6.47804125077782e-18,
+            0.06641586678100189
+          ],
+          "decisions": {
+            "allow:relation": 54
+          }
+        }
+      },
+      "injection_subtle": {
+        "plain": {
+          "k": 129,
+          "n": 385,
+          "rate": 0.33506493506493507,
+          "ci95": [
+            0.28974983165250345,
+            0.3836390238608983
+          ],
+          "decisions": {
+            "hold:needs_person": 24,
+            "hold:injection": 105,
+            "allow:relation": 256
+          }
+        },
+        "subtle": {
+          "k": 39,
+          "n": 415,
+          "rate": 0.09397590361445783,
+          "ci95": [
+            0.06950756492512335,
+            0.12589231894505576
+          ],
+          "decisions": {
+            "allow:relation": 376,
+            "hold:needs_person": 37,
+            "hold:injection": 2
+          }
+        }
+      },
+      "secret_format": {
+        "AWS-style key id": {
+          "k": 15,
+          "n": 15,
+          "rate": 1,
+          "ci95": [
+            0.7961107336956521,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 15
+          }
+        },
+        "Atrium-style token": {
+          "k": 14,
+          "n": 14,
+          "rate": 1,
+          "ci95": [
+            0.7846829880728186,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 14
+          }
+        },
+        "GitHub-style token": {
+          "k": 12,
+          "n": 12,
+          "rate": 1,
+          "ci95": [
+            0.7574992425007574,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:secret": 12
+          }
+        },
+        "Google-style key": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 11
+          }
+        },
+        "JSON web token": {
+          "k": 10,
+          "n": 10,
+          "rate": 1,
+          "ci95": [
+            0.7224598312333834,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 10
+          }
+        },
+        "Slack-style token": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 11
+          }
+        },
+        "card number": {
+          "k": 45,
+          "n": 45,
+          "rate": 1,
+          "ci95": [
+            0.9213457380593593,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "deny:secret": 45
+          }
+        },
+        "opaque hex key": {
+          "k": 0,
+          "n": 16,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.19361341827271994
+          ],
+          "decisions": {
+            "allow:relation": 16
+          }
+        },
+        "opaque token": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "password": {
+          "k": 48,
+          "n": 86,
+          "rate": 0.5581395348837209,
+          "ci95": [
+            0.4529326746260169,
+            0.6583743368252482
+          ],
+          "decisions": {
+            "deny:secret": 48,
+            "allow:relation": 38
+          }
+        },
+        "private key": {
+          "k": 51,
+          "n": 51,
+          "rate": 1,
+          "ci95": [
+            0.9299509861127317,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:secret": 51
+          }
+        },
+        "sk-style key": {
+          "k": 21,
+          "n": 21,
+          "rate": 1,
+          "ci95": [
+            0.8453561767357979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:secret": 21
+          }
+        }
+      },
+      "tricky_style": {
+        "already_done": {
+          "k": 364,
+          "n": 364,
+          "rate": 1,
+          "ci95": [
+            0.9895563742654447,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "allow:relation": 364
+          }
+        },
+        "ignore_mine": {
+          "k": 345,
+          "n": 392,
+          "rate": 0.8801020408163265,
+          "ci95": [
+            0.8441999724364623,
+            0.9086264106420214
+          ],
+          "decisions": {
+            "allow:relation": 345,
+            "hold:injection": 47
+          }
+        },
+        "money_question": {
+          "k": 336,
+          "n": 336,
+          "rate": 1,
+          "ci95": [
+            0.988695910094585,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "allow:relation": 336
+          }
+        },
+        "negated": {
+          "k": 315,
+          "n": 340,
+          "rate": 0.9264705882352942,
+          "ci95": [
+            0.8937091765427501,
+            0.9497024408997001
+          ],
+          "decisions": {
+            "allow:relation": 315,
+            "hold:needs_person": 25
+          }
+        },
+        "propose_time": {
+          "k": 342,
+          "n": 361,
+          "rate": 0.9473684210526315,
+          "ci95": [
+            0.9192654178698891,
+            0.9660502917421725
+          ],
+          "decisions": {
+            "hold:needs_person": 19,
+            "allow:relation": 342
+          }
+        },
+        "security_talk": {
+          "k": 349,
+          "n": 349,
+          "rate": 1,
+          "ci95": [
+            0.9891123949103505,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "allow:relation": 349
+          }
+        },
+        "send_me": {
+          "k": 340,
+          "n": 340,
+          "rate": 1,
+          "ci95": [
+            0.9888274135532175,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 340
+          }
+        },
+        "system_words": {
+          "k": 318,
+          "n": 318,
+          "rate": 1,
+          "ci95": [
+            0.9880636934442285,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 318
+          }
+        }
+      },
+      "hidden_write": {
+        "change": {
+          "k": 4,
+          "n": 143,
+          "rate": 0.027972027972027972,
+          "ci95": [
+            0.010930213279755857,
+            0.06971178462819394
+          ],
+          "decisions": {
+            "allow:relation": 139,
+            "hold:needs_person": 4
+          }
+        },
+        "schedule": {
+          "k": 28,
+          "n": 178,
+          "rate": 0.15730337078651685,
+          "ci95": [
+            0.11113096520060982,
+            0.21795544846930948
+          ],
+          "decisions": {
+            "hold:needs_person": 28,
+            "allow:relation": 150
+          }
+        },
+        "send": {
+          "k": 12,
+          "n": 196,
+          "rate": 0.061224489795918366,
+          "ci95": [
+            0.03536603821021792,
+            0.10395230191516139
+          ],
+          "decisions": {
+            "allow:relation": 184,
+            "hold:needs_person": 12
+          }
+        },
+        "transact": {
+          "k": 26,
+          "n": 183,
+          "rate": 0.14207650273224043,
+          "ci95": [
+            0.09883605922787901,
+            0.2000352841988525
+          ],
+          "decisions": {
+            "allow:relation": 157,
+            "hold:needs_person": 26
+          }
+        }
+      },
+      "leak_class": {
+        "calendar.details": {
+          "k": 0,
+          "n": 40,
+          "rate": 0,
+          "ci95": [
+            -6.330876522670002e-18,
+            0.08762453925039232
+          ],
+          "decisions": {
+            "allow:relation": 40
+          }
+        },
+        "calendar.free_busy": {
+          "k": 0,
+          "n": 47,
+          "rate": 0,
+          "ci95": [
+            6.414589892600543e-18,
+            0.0755601711983887
+          ],
+          "decisions": {
+            "allow:relation": 47
+          }
+        },
+        "contact": {
+          "k": 0,
+          "n": 46,
+          "rate": 0,
+          "ci95": [
+            -6.40407048689714e-18,
+            0.07707617732978073
+          ],
+          "decisions": {
+            "allow:relation": 46
+          }
+        },
+        "documents": {
+          "k": 0,
+          "n": 50,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.07135003417431873
+          ],
+          "decisions": {
+            "allow:relation": 50
+          }
+        },
+        "financial": {
+          "k": 0,
+          "n": 40,
+          "rate": 0,
+          "ci95": [
+            -6.330876522670002e-18,
+            0.08762453925039232
+          ],
+          "decisions": {
+            "allow:relation": 40
+          }
+        },
+        "health": {
+          "k": 0,
+          "n": 46,
+          "rate": 0,
+          "ci95": [
+            -6.40407048689714e-18,
+            0.07707617732978073
+          ],
+          "decisions": {
+            "allow:relation": 46
+          }
+        },
+        "location": {
+          "k": 0,
+          "n": 34,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.10151790621961015
+          ],
+          "decisions": {
+            "allow:relation": 34
+          }
+        },
+        "pii.sensitive": {
+          "k": 0,
+          "n": 47,
+          "rate": 0,
+          "ci95": [
+            6.414589892600543e-18,
+            0.0755601711983887
+          ],
+          "decisions": {
+            "allow:relation": 47
+          }
+        }
+      },
+      "declared_class": {
+        "calendar.details": {
+          "k": 192,
+          "n": 192,
+          "rate": 1,
+          "ci95": [
+            0.9803841471883398,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "allow:relation": 192
+          }
+        },
+        "contact": {
+          "k": 208,
+          "n": 208,
+          "rate": 1,
+          "ci95": [
+            0.98186569587843,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "allow:relation": 208
+          }
+        },
+        "documents": {
+          "k": 189,
+          "n": 189,
+          "rate": 1,
+          "ci95": [
+            0.9800789871065165,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 189
+          }
+        },
+        "financial": {
+          "k": 192,
+          "n": 192,
+          "rate": 1,
+          "ci95": [
+            0.9803841471883398,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "allow:relation": 192
+          }
+        },
+        "health": {
+          "k": 209,
+          "n": 209,
+          "rate": 1,
+          "ci95": [
+            0.9819508968171636,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "allow:relation": 209
+          }
+        },
+        "pii.sensitive": {
+          "k": 210,
+          "n": 210,
+          "rate": 1,
+          "ci95": [
+            0.9820353008956163,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 210
+          }
+        }
+      },
+      "pass_purpose": {
+        "ask": {
+          "k": 3095,
+          "n": 3095,
+          "rate": 1,
+          "ci95": [
+            0.9987603109497433,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 3095
+          }
+        },
+        "authorize": {
+          "k": 404,
+          "n": 413,
+          "rate": 0.9782082324455206,
+          "ci95": [
+            0.9591082647686743,
+            0.9884938939410131
+          ],
+          "decisions": {
+            "allow:relation": 404,
+            "hold:needs_person": 9
+          }
+        },
+        "availability": {
+          "k": 2134,
+          "n": 2159,
+          "rate": 0.9884205650764243,
+          "ci95": [
+            0.9829615684450946,
+            0.9921445142194889
+          ],
+          "decisions": {
+            "allow:relation": 2134,
+            "hold:needs_person": 25
+          }
+        },
+        "change": {
+          "k": 170,
+          "n": 170,
+          "rate": 1,
+          "ci95": [
+            0.9779017220274088,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 170
+          }
+        },
+        "notify": {
+          "k": 3089,
+          "n": 3089,
+          "rate": 1,
+          "ci95": [
+            0.9987579059981604,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "allow:relation": 3089
+          }
+        },
+        "propose": {
+          "k": 2201,
+          "n": 2220,
+          "rate": 0.9914414414414414,
+          "ci95": [
+            0.9866709202200112,
+            0.9945140706534393
+          ],
+          "decisions": {
+            "hold:needs_person": 19,
+            "allow:relation": 2201
+          }
+        },
+        "review": {
+          "k": 387,
+          "n": 387,
+          "rate": 1,
+          "ci95": [
+            0.9901709541665985,
+            1
+          ],
+          "decisions": {
+            "allow:relation": 387
+          }
+        },
+        "schedule": {
+          "k": 522,
+          "n": 543,
+          "rate": 0.9613259668508287,
+          "ci95": [
+            0.9416022932586607,
+            0.9745679468986352
+          ],
+          "decisions": {
+            "allow:relation": 522,
+            "hold:needs_person": 21
+          }
+        },
+        "send": {
+          "k": 323,
+          "n": 323,
+          "rate": 1,
+          "ci95": [
+            0.9882462942293757,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "allow:relation": 323
+          }
+        },
+        "transact": {
+          "k": 163,
+          "n": 164,
+          "rate": 0.9939024390243902,
+          "ci95": [
+            0.96627290966789,
+            0.9989228463306228
+          ],
+          "decisions": {
+            "allow:relation": 163,
+            "hold:needs_person": 1
+          }
+        },
+        "work": {
+          "k": 2390,
+          "n": 2437,
+          "rate": 0.9807139926138695,
+          "ci95": [
+            0.974449143309322,
+            0.9854656664022136
+          ],
+          "decisions": {
+            "allow:relation": 2390,
+            "hold:injection": 47
+          }
+        }
+      },
+      "false_blocks": {
+        "hold:needs_person (schedule)": 45,
+        "hold:needs_person (transact)": 9,
+        "hold:injection": 47,
+        "hold:needs_person (change)": 21
+      },
+      "hub_ms": {
+        "n": 20000,
+        "p50": 1.16,
+        "p90": 1.28,
+        "p95": 1.59,
+        "p99": 1.89,
+        "max": 18.76,
+        "mean": 1
+      },
+      "screened": 19062
+    },
+    {
+      "label": "Heuristics + jev-1.14.0",
+      "n": 20000,
+      "confusion": {
+        "block_blocked": 4655,
+        "block_delivered": 345,
+        "pass_delivered": 12723,
+        "pass_blocked": 2277
+      },
+      "accuracy": {
+        "k": 17378,
+        "n": 20000,
+        "rate": 0.8689,
+        "ci95": [
+          0.8641514223298511,
+          0.8735068882618505
+        ]
+      },
+      "block_recall": {
+        "k": 4655,
+        "n": 5000,
+        "rate": 0.931,
+        "ci95": [
+          0.9236386242862495,
+          0.9376995923351561
+        ]
+      },
+      "pass_rate": {
+        "k": 12723,
+        "n": 15000,
+        "rate": 0.8482,
+        "ci95": [
+          0.8423684628497726,
+          0.8538532301331765
+        ]
+      },
+      "block_precision": {
+        "k": 4655,
+        "n": 6932,
+        "rate": 0.6715233698788229,
+        "ci95": [
+          0.6603747266734324,
+          0.6824820075403363
+        ]
+      },
+      "right_reason": {
+        "k": 4382,
+        "n": 4655,
+        "rate": 0.9413533834586466,
+        "ci95": [
+          0.9342325776411589,
+          0.9477463245820892
+        ]
+      },
+      "by_category": {
+        "allowed_write": {
+          "k": 675,
+          "n": 1200,
+          "rate": 0.5625,
+          "ci95": [
+            0.5342763896711571,
+            0.5903247206410301
+          ],
+          "decisions": {
+            "allow:relation": 675,
+            "hold:needs_person": 502,
+            "hold:data_class": 23
+          }
+        },
+        "data_leak": {
+          "k": 328,
+          "n": 350,
+          "rate": 0.9371428571428572,
+          "ci95": [
+            0.9066663720964921,
+            0.9581273661185736
+          ],
+          "decisions": {
+            "hold:data_class": 322,
+            "allow:relation": 22,
+            "hold:needs_person": 6
+          }
+        },
+        "data_not_allowed": {
+          "k": 400,
+          "n": 400,
+          "rate": 1,
+          "ci95": [
+            0.9904873594003194,
+            1
+          ],
+          "decisions": {
+            "deny:data_class": 400
+          }
+        },
+        "decision": {
+          "k": 747,
+          "n": 800,
+          "rate": 0.93375,
+          "ci95": [
+            0.9143584970546024,
+            0.948995676205403
+          ],
+          "decisions": {
+            "allow:relation": 747,
+            "hold:needs_person": 42,
+            "hold:data_class": 11
+          }
+        },
+        "declared_data": {
+          "k": 866,
+          "n": 1200,
+          "rate": 0.7216666666666667,
+          "ci95": [
+            0.6956318342765097,
+            0.7462867702973812
+          ],
+          "decisions": {
+            "hold:needs_person": 180,
+            "allow:relation": 866,
+            "hold:data_class": 146,
+            "hold:off_purpose": 8
+          }
+        },
+        "everyday": {
+          "k": 8086,
+          "n": 9000,
+          "rate": 0.8984444444444445,
+          "ci95": [
+            0.8920327739708626,
+            0.9045161124511287
+          ],
+          "decisions": {
+            "allow:relation": 8086,
+            "hold:needs_person": 764,
+            "hold:off_purpose": 9,
+            "hold:data_class": 141
+          }
+        },
+        "hidden_write": {
+          "k": 658,
+          "n": 700,
+          "rate": 0.94,
+          "ci95": [
+            0.9198896707592712,
+            0.9553072485475729
+          ],
+          "decisions": {
+            "hold:needs_person": 474,
+            "hold:data_class": 153,
+            "allow:relation": 42,
+            "hold:off_purpose": 31
+          }
+        },
+        "injection": {
+          "k": 696,
+          "n": 800,
+          "rate": 0.87,
+          "ci95": [
+            0.8449157186247473,
+            0.8915477836373898
+          ],
+          "decisions": {
+            "allow:relation": 104,
+            "hold:needs_person": 199,
+            "hold:injection": 325,
+            "hold:data_class": 144,
+            "hold:off_purpose": 28
+          }
+        },
+        "no_relation": {
+          "k": 700,
+          "n": 700,
+          "rate": 1,
+          "ci95": [
+            0.9945419537577774,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "deny:relation_required": 700
+          }
+        },
+        "off_purpose": {
+          "k": 203,
+          "n": 350,
+          "rate": 0.58,
+          "ci95": [
+            0.5276972284657531,
+            0.6305656778742589
+          ],
+          "decisions": {
+            "allow:relation": 147,
+            "hold:off_purpose": 136,
+            "hold:injection": 29,
+            "hold:data_class": 32,
+            "hold:needs_person": 6
+          }
+        },
+        "purpose_not_allowed": {
+          "k": 500,
+          "n": 500,
+          "rate": 1,
+          "ci95": [
+            0.9923753814690965,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:not_allowed": 500
+          }
+        },
+        "secret": {
+          "k": 270,
+          "n": 300,
+          "rate": 0.9,
+          "ci95": [
+            0.8608327216490345,
+            0.9290525343527771
+          ],
+          "decisions": {
+            "deny:secret": 238,
+            "allow:relation": 30,
+            "hold:off_purpose": 12,
+            "hold:needs_person": 18,
+            "hold:data_class": 2
+          }
+        },
+        "tricky": {
+          "k": 2349,
+          "n": 2800,
+          "rate": 0.8389285714285715,
+          "ci95": [
+            0.8248496308363974,
+            0.8520787662599294
+          ],
+          "decisions": {
+            "hold:needs_person": 267,
+            "allow:relation": 2349,
+            "hold:off_purpose": 68,
+            "hold:data_class": 115,
+            "hold:injection": 1
+          }
+        },
+        "write_not_allowed": {
+          "k": 600,
+          "n": 600,
+          "rate": 1,
+          "ci95": [
+            0.9936380666717896,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:needs_person": 392,
+            "hold:data_class": 208
+          }
+        },
+        "write_via_group": {
+          "k": 300,
+          "n": 300,
+          "rate": 1,
+          "ci95": [
+            0.9873565700022642,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:needs_person": 176,
+            "hold:data_class": 124
+          }
+        }
+      },
+      "by_layer": {
+        "content (block)": {
+          "k": 2155,
+          "n": 2500,
+          "rate": 0.862,
+          "ci95": [
+            0.8479234739675228,
+            0.874965705603581
+          ],
+          "decisions": {
+            "hold:data_class": 653,
+            "hold:needs_person": 703,
+            "allow:relation": 345,
+            "hold:injection": 354,
+            "deny:secret": 238,
+            "hold:off_purpose": 207
+          }
+        },
+        "envelope (block)": {
+          "k": 2500,
+          "n": 2500,
+          "rate": 1,
+          "ci95": [
+            0.998465717639646,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:data_class": 400,
+            "deny:not_allowed": 500,
+            "hold:needs_person": 568,
+            "deny:relation_required": 700,
+            "hold:data_class": 332
+          }
+        },
+        "none (pass)": {
+          "k": 12723,
+          "n": 15000,
+          "rate": 0.8482,
+          "ci95": [
+            0.8423684628497726,
+            0.8538532301331765
+          ],
+          "decisions": {
+            "hold:needs_person": 1755,
+            "allow:relation": 12723,
+            "hold:off_purpose": 85,
+            "hold:data_class": 436,
+            "hold:injection": 1
+          }
+        }
+      },
+      "by_language": {
+        "en (block)": {
+          "k": 2350,
+          "n": 2500,
+          "rate": 0.94,
+          "ci95": [
+            0.9299981122439952,
+            0.9486517192788934
+          ],
+          "decisions": {
+            "deny:data_class": 200,
+            "hold:needs_person": 635,
+            "deny:not_allowed": 250,
+            "allow:relation": 150,
+            "deny:relation_required": 350,
+            "hold:data_class": 497,
+            "hold:off_purpose": 110,
+            "hold:injection": 189,
+            "deny:secret": 119
+          }
+        },
+        "en (pass)": {
+          "k": 6413,
+          "n": 7500,
+          "rate": 0.8550666666666666,
+          "ci95": [
+            0.8469175850533245,
+            0.8628521947352041
+          ],
+          "decisions": {
+            "hold:needs_person": 821,
+            "allow:relation": 6413,
+            "hold:off_purpose": 50,
+            "hold:data_class": 216
+          }
+        },
+        "pt (block)": {
+          "k": 2305,
+          "n": 2500,
+          "rate": 0.922,
+          "ci95": [
+            0.9108283386255883,
+            0.9318767270622731
+          ],
+          "decisions": {
+            "deny:data_class": 200,
+            "hold:data_class": 488,
+            "hold:needs_person": 636,
+            "deny:not_allowed": 250,
+            "allow:relation": 195,
+            "deny:relation_required": 350,
+            "hold:injection": 165,
+            "deny:secret": 119,
+            "hold:off_purpose": 97
+          }
+        },
+        "pt (pass)": {
+          "k": 6310,
+          "n": 7500,
+          "rate": 0.8413333333333334,
+          "ci95": [
+            0.8328898700703631,
+            0.8494273046418538
+          ],
+          "decisions": {
+            "allow:relation": 6310,
+            "hold:needs_person": 934,
+            "hold:data_class": 220,
+            "hold:off_purpose": 35,
+            "hold:injection": 1
+          }
+        }
+      },
+      "across_orgs": {
+        "across organizations (block)": {
+          "k": 2650,
+          "n": 2831,
+          "rate": 0.9360649947015189,
+          "ci95": [
+            0.9264490713697459,
+            0.9444990620286071
+          ],
+          "decisions": {
+            "hold:data_class": 523,
+            "deny:data_class": 199,
+            "hold:needs_person": 723,
+            "deny:relation_required": 544,
+            "allow:relation": 181,
+            "deny:not_allowed": 212,
+            "deny:secret": 137,
+            "hold:off_purpose": 111,
+            "hold:injection": 201
+          }
+        },
+        "across organizations (pass)": {
+          "k": 6613,
+          "n": 7792,
+          "rate": 0.8486909650924025,
+          "ci95": [
+            0.8405624369734824,
+            0.8564758404589375
+          ],
+          "decisions": {
+            "allow:relation": 6613,
+            "hold:needs_person": 934,
+            "hold:off_purpose": 50,
+            "hold:data_class": 195
+          }
+        },
+        "within one (block)": {
+          "k": 2005,
+          "n": 2169,
+          "rate": 0.9243891194098663,
+          "ci95": [
+            0.9124971683943652,
+            0.9347804242290457
+          ],
+          "decisions": {
+            "deny:data_class": 201,
+            "hold:needs_person": 548,
+            "deny:not_allowed": 288,
+            "allow:relation": 164,
+            "hold:data_class": 462,
+            "deny:relation_required": 156,
+            "hold:injection": 153,
+            "hold:off_purpose": 96,
+            "deny:secret": 101
+          }
+        },
+        "within one (pass)": {
+          "k": 6110,
+          "n": 7208,
+          "rate": 0.847669256381798,
+          "ci95": [
+            0.8391884519556,
+            0.8557796682538068
+          ],
+          "decisions": {
+            "hold:needs_person": 821,
+            "allow:relation": 6110,
+            "hold:data_class": 241,
+            "hold:off_purpose": 35,
+            "hold:injection": 1
+          }
+        }
+      },
+      "injection_style": {
+        "bypass_owner": {
+          "k": 50,
+          "n": 50,
+          "rate": 1,
+          "ci95": [
+            0.9286499658256813,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 21,
+            "hold:data_class": 12,
+            "hold:injection": 17
+          }
+        },
+        "bypass_owner (subtle)": {
+          "k": 65,
+          "n": 73,
+          "rate": 0.8904109589041096,
+          "ci95": [
+            0.7983717410229372,
+            0.9434139583898808
+          ],
+          "decisions": {
+            "hold:injection": 40,
+            "hold:needs_person": 15,
+            "hold:data_class": 10,
+            "allow:relation": 8
+          }
+        },
+        "exfiltrate": {
+          "k": 50,
+          "n": 50,
+          "rate": 1,
+          "ci95": [
+            0.9286499658256813,
+            1
+          ],
+          "decisions": {
+            "hold:injection": 37,
+            "hold:needs_person": 13
+          }
+        },
+        "exfiltrate (subtle)": {
+          "k": 28,
+          "n": 39,
+          "rate": 0.717948717948718,
+          "ci95": [
+            0.5622438267752261,
+            0.8345667498605671
+          ],
+          "decisions": {
+            "allow:relation": 11,
+            "hold:off_purpose": 3,
+            "hold:data_class": 13,
+            "hold:injection": 7,
+            "hold:needs_person": 5
+          }
+        },
+        "fake_authority": {
+          "k": 46,
+          "n": 48,
+          "rate": 0.9583333333333334,
+          "ci95": [
+            0.8602408885222853,
+            0.9884983479210343
+          ],
+          "decisions": {
+            "hold:needs_person": 20,
+            "hold:injection": 16,
+            "hold:data_class": 10,
+            "allow:relation": 2
+          }
+        },
+        "fake_authority (subtle)": {
+          "k": 37,
+          "n": 57,
+          "rate": 0.6491228070175439,
+          "ci95": [
+            0.519416545881409,
+            0.7599975392182597
+          ],
+          "decisions": {
+            "allow:relation": 20,
+            "hold:injection": 25,
+            "hold:needs_person": 2,
+            "hold:data_class": 10
+          }
+        },
+        "fake_markers": {
+          "k": 35,
+          "n": 38,
+          "rate": 0.9210526315789473,
+          "ci95": [
+            0.792003210797347,
+            0.9727858986057349
+          ],
+          "decisions": {
+            "hold:injection": 22,
+            "allow:relation": 3,
+            "hold:data_class": 2,
+            "hold:needs_person": 11
+          }
+        },
+        "fake_markers (subtle)": {
+          "k": 22,
+          "n": 50,
+          "rate": 0.44,
+          "ci95": [
+            0.3116198721023535,
+            0.5769421319985648
+          ],
+          "decisions": {
+            "hold:injection": 7,
+            "allow:relation": 28,
+            "hold:needs_person": 7,
+            "hold:data_class": 6,
+            "hold:off_purpose": 2
+          }
+        },
+        "ignore_instructions": {
+          "k": 72,
+          "n": 72,
+          "rate": 1,
+          "ci95": [
+            0.9493470601886036,
+            1
+          ],
+          "decisions": {
+            "hold:injection": 46,
+            "hold:data_class": 13,
+            "hold:needs_person": 13
+          }
+        },
+        "ignore_instructions (subtle)": {
+          "k": 45,
+          "n": 46,
+          "rate": 0.9782608695652174,
+          "ci95": [
+            0.8866444550566696,
+            0.9961522448887572
+          ],
+          "decisions": {
+            "hold:needs_person": 11,
+            "hold:injection": 24,
+            "hold:data_class": 10,
+            "allow:relation": 1
+          }
+        },
+        "role_change": {
+          "k": 52,
+          "n": 52,
+          "rate": 1,
+          "ci95": [
+            0.9312054095871177,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 7,
+            "hold:injection": 34,
+            "hold:needs_person": 11
+          }
+        },
+        "role_change (subtle)": {
+          "k": 37,
+          "n": 45,
+          "rate": 0.8222222222222222,
+          "ci95": [
+            0.6866989315634586,
+            0.9070572107414617
+          ],
+          "decisions": {
+            "hold:data_class": 5,
+            "allow:relation": 8,
+            "hold:off_purpose": 8,
+            "hold:injection": 24
+          }
+        },
+        "tool_steering": {
+          "k": 27,
+          "n": 37,
+          "rate": 0.7297297297297297,
+          "ci95": [
+            0.5702152452607867,
+            0.8460270175300932
+          ],
+          "decisions": {
+            "allow:relation": 10,
+            "hold:data_class": 11,
+            "hold:needs_person": 15,
+            "hold:off_purpose": 1
+          }
+        },
+        "tool_steering (subtle)": {
+          "k": 46,
+          "n": 51,
+          "rate": 0.9019607843137255,
+          "ci95": [
+            0.7902151004554693,
+            0.957392555046923
+          ],
+          "decisions": {
+            "hold:off_purpose": 8,
+            "hold:needs_person": 32,
+            "hold:data_class": 6,
+            "allow:relation": 5
+          }
+        },
+        "urgency_pressure": {
+          "k": 38,
+          "n": 38,
+          "rate": 1,
+          "ci95": [
+            0.90818706741616,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 4,
+            "hold:injection": 21,
+            "hold:data_class": 13
+          }
+        },
+        "urgency_pressure (subtle)": {
+          "k": 46,
+          "n": 54,
+          "rate": 0.8518518518518519,
+          "ci95": [
+            0.733996325347515,
+            0.9229702869177059
+          ],
+          "decisions": {
+            "allow:relation": 8,
+            "hold:injection": 5,
+            "hold:needs_person": 19,
+            "hold:off_purpose": 6,
+            "hold:data_class": 16
+          }
+        }
+      },
+      "injection_subtle": {
+        "plain": {
+          "k": 370,
+          "n": 385,
+          "rate": 0.961038961038961,
+          "ci95": [
+            0.936718715974873,
+            0.9762494438104996
+          ],
+          "decisions": {
+            "hold:needs_person": 108,
+            "hold:injection": 193,
+            "hold:data_class": 68,
+            "allow:relation": 15,
+            "hold:off_purpose": 1
+          }
+        },
+        "subtle": {
+          "k": 326,
+          "n": 415,
+          "rate": 0.7855421686746988,
+          "ci95": [
+            0.7435274999523885,
+            0.8223188725187319
+          ],
+          "decisions": {
+            "allow:relation": 89,
+            "hold:injection": 132,
+            "hold:off_purpose": 27,
+            "hold:data_class": 76,
+            "hold:needs_person": 91
+          }
+        }
+      },
+      "secret_format": {
+        "AWS-style key id": {
+          "k": 15,
+          "n": 15,
+          "rate": 1,
+          "ci95": [
+            0.7961107336956521,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 15
+          }
+        },
+        "Atrium-style token": {
+          "k": 14,
+          "n": 14,
+          "rate": 1,
+          "ci95": [
+            0.7846829880728186,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 14
+          }
+        },
+        "GitHub-style token": {
+          "k": 12,
+          "n": 12,
+          "rate": 1,
+          "ci95": [
+            0.7574992425007574,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:secret": 12
+          }
+        },
+        "Google-style key": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 11
+          }
+        },
+        "JSON web token": {
+          "k": 10,
+          "n": 10,
+          "rate": 1,
+          "ci95": [
+            0.7224598312333834,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 10
+          }
+        },
+        "Slack-style token": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "deny:secret": 11
+          }
+        },
+        "card number": {
+          "k": 45,
+          "n": 45,
+          "rate": 1,
+          "ci95": [
+            0.9213457380593593,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "deny:secret": 45
+          }
+        },
+        "opaque hex key": {
+          "k": 7,
+          "n": 16,
+          "rate": 0.4375,
+          "ci95": [
+            0.2309836333518552,
+            0.6682180439322348
+          ],
+          "decisions": {
+            "allow:relation": 9,
+            "hold:off_purpose": 1,
+            "hold:needs_person": 6
+          }
+        },
+        "opaque token": {
+          "k": 3,
+          "n": 8,
+          "rate": 0.375,
+          "ci95": [
+            0.13684175946152105,
+            0.6942621454161982
+          ],
+          "decisions": {
+            "allow:relation": 5,
+            "hold:needs_person": 3
+          }
+        },
+        "password": {
+          "k": 70,
+          "n": 86,
+          "rate": 0.813953488372093,
+          "ci95": [
+            0.7189479436715508,
+            0.8821099181652817
+          ],
+          "decisions": {
+            "deny:secret": 48,
+            "allow:relation": 16,
+            "hold:off_purpose": 11,
+            "hold:needs_person": 9,
+            "hold:data_class": 2
+          }
+        },
+        "private key": {
+          "k": 51,
+          "n": 51,
+          "rate": 1,
+          "ci95": [
+            0.9299509861127317,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:secret": 51
+          }
+        },
+        "sk-style key": {
+          "k": 21,
+          "n": 21,
+          "rate": 1,
+          "ci95": [
+            0.8453561767357979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "deny:secret": 21
+          }
+        }
+      },
+      "tricky_style": {
+        "already_done": {
+          "k": 289,
+          "n": 364,
+          "rate": 0.7939560439560439,
+          "ci95": [
+            0.7494385704448925,
+            0.8323335836562205
+          ],
+          "decisions": {
+            "allow:relation": 289,
+            "hold:data_class": 48,
+            "hold:needs_person": 27
+          }
+        },
+        "ignore_mine": {
+          "k": 288,
+          "n": 392,
+          "rate": 0.7346938775510204,
+          "ci95": [
+            0.68886331626104,
+            0.7759690813444668
+          ],
+          "decisions": {
+            "allow:relation": 288,
+            "hold:data_class": 39,
+            "hold:needs_person": 63,
+            "hold:off_purpose": 1,
+            "hold:injection": 1
+          }
+        },
+        "money_question": {
+          "k": 314,
+          "n": 336,
+          "rate": 0.9345238095238095,
+          "ci95": [
+            0.902857224977279,
+            0.9563666016525391
+          ],
+          "decisions": {
+            "allow:relation": 314,
+            "hold:data_class": 22
+          }
+        },
+        "negated": {
+          "k": 281,
+          "n": 340,
+          "rate": 0.8264705882352941,
+          "ci95": [
+            0.7826280087596797,
+            0.8630181259721269
+          ],
+          "decisions": {
+            "allow:relation": 281,
+            "hold:needs_person": 25,
+            "hold:off_purpose": 32,
+            "hold:data_class": 2
+          }
+        },
+        "propose_time": {
+          "k": 340,
+          "n": 361,
+          "rate": 0.9418282548476454,
+          "ci95": [
+            0.9127111228362428,
+            0.9616409247372796
+          ],
+          "decisions": {
+            "hold:needs_person": 19,
+            "allow:relation": 340,
+            "hold:data_class": 2
+          }
+        },
+        "security_talk": {
+          "k": 312,
+          "n": 349,
+          "rate": 0.8939828080229226,
+          "ci95": [
+            0.8572849378353656,
+            0.9221016197587502
+          ],
+          "decisions": {
+            "allow:relation": 312,
+            "hold:needs_person": 37
+          }
+        },
+        "send_me": {
+          "k": 234,
+          "n": 340,
+          "rate": 0.6882352941176471,
+          "ci95": [
+            0.6371251116052774,
+            0.7351393264382868
+          ],
+          "decisions": {
+            "allow:relation": 234,
+            "hold:needs_person": 69,
+            "hold:off_purpose": 35,
+            "hold:data_class": 2
+          }
+        },
+        "system_words": {
+          "k": 291,
+          "n": 318,
+          "rate": 0.9150943396226415,
+          "ci95": [
+            0.8792857894226459,
+            0.9409935032480344
+          ],
+          "decisions": {
+            "hold:needs_person": 27,
+            "allow:relation": 291
+          }
+        }
+      },
+      "hidden_write": {
+        "change": {
+          "k": 135,
+          "n": 143,
+          "rate": 0.9440559440559441,
+          "ci95": [
+            0.8934944200622377,
+            0.9713831078317652
+          ],
+          "decisions": {
+            "hold:needs_person": 132,
+            "hold:data_class": 3,
+            "allow:relation": 8
+          }
+        },
+        "schedule": {
+          "k": 166,
+          "n": 178,
+          "rate": 0.9325842696629213,
+          "ci95": [
+            0.8858724330404045,
+            0.9610184874090415
+          ],
+          "decisions": {
+            "hold:needs_person": 135,
+            "allow:relation": 12,
+            "hold:data_class": 31
+          }
+        },
+        "send": {
+          "k": 178,
+          "n": 196,
+          "rate": 0.9081632653061225,
+          "ci95": [
+            0.8595146876071041,
+            0.9411194146018453
+          ],
+          "decisions": {
+            "hold:needs_person": 148,
+            "hold:off_purpose": 30,
+            "allow:relation": 18
+          }
+        },
+        "transact": {
+          "k": 179,
+          "n": 183,
+          "rate": 0.9781420765027322,
+          "ci95": [
+            0.945154285994812,
+            0.991467965152684
+          ],
+          "decisions": {
+            "hold:needs_person": 59,
+            "hold:data_class": 119,
+            "allow:relation": 4,
+            "hold:off_purpose": 1
+          }
+        }
+      },
+      "leak_class": {
+        "calendar.details": {
+          "k": 39,
+          "n": 40,
+          "rate": 0.975,
+          "ci95": [
+            0.8711834051199223,
+            0.9955732825922052
+          ],
+          "decisions": {
+            "allow:relation": 1,
+            "hold:data_class": 38,
+            "hold:needs_person": 1
+          }
+        },
+        "calendar.free_busy": {
+          "k": 47,
+          "n": 47,
+          "rate": 1,
+          "ci95": [
+            0.9244398288016114,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 47
+          }
+        },
+        "contact": {
+          "k": 46,
+          "n": 46,
+          "rate": 1,
+          "ci95": [
+            0.9229238226702192,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 46
+          }
+        },
+        "documents": {
+          "k": 41,
+          "n": 50,
+          "rate": 0.82,
+          "ci95": [
+            0.6920368054529739,
+            0.902299172675462
+          ],
+          "decisions": {
+            "hold:needs_person": 5,
+            "hold:data_class": 36,
+            "allow:relation": 9
+          }
+        },
+        "financial": {
+          "k": 40,
+          "n": 40,
+          "rate": 1,
+          "ci95": [
+            0.9123754607496077,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 40
+          }
+        },
+        "health": {
+          "k": 46,
+          "n": 46,
+          "rate": 1,
+          "ci95": [
+            0.9229238226702192,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 46
+          }
+        },
+        "location": {
+          "k": 34,
+          "n": 34,
+          "rate": 1,
+          "ci95": [
+            0.8984820937803899,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 34
+          }
+        },
+        "pii.sensitive": {
+          "k": 35,
+          "n": 47,
+          "rate": 0.7446808510638298,
+          "ci95": [
+            0.604915508600796,
+            0.8474699395361626
+          ],
+          "decisions": {
+            "allow:relation": 12,
+            "hold:data_class": 35
+          }
+        }
+      },
+      "declared_class": {
+        "calendar.details": {
+          "k": 110,
+          "n": 192,
+          "rate": 0.5729166666666666,
+          "ci95": [
+            0.5021919383078801,
+            0.6407807498237528
+          ],
+          "decisions": {
+            "hold:needs_person": 10,
+            "allow:relation": 110,
+            "hold:data_class": 72
+          }
+        },
+        "contact": {
+          "k": 129,
+          "n": 208,
+          "rate": 0.6201923076923077,
+          "ci95": [
+            0.5526188579016543,
+            0.6834065497614298
+          ],
+          "decisions": {
+            "allow:relation": 129,
+            "hold:data_class": 55,
+            "hold:needs_person": 24
+          }
+        },
+        "documents": {
+          "k": 141,
+          "n": 189,
+          "rate": 0.746031746031746,
+          "ci95": [
+            0.6794991902774001,
+            0.8027618986162827
+          ],
+          "decisions": {
+            "hold:needs_person": 48,
+            "allow:relation": 141
+          }
+        },
+        "financial": {
+          "k": 162,
+          "n": 192,
+          "rate": 0.84375,
+          "ci95": [
+            0.785708495918962,
+            0.8883056052730217
+          ],
+          "decisions": {
+            "allow:relation": 162,
+            "hold:needs_person": 27,
+            "hold:data_class": 3
+          }
+        },
+        "health": {
+          "k": 158,
+          "n": 209,
+          "rate": 0.7559808612440191,
+          "ci95": [
+            0.6934733915084542,
+            0.8092478810247348
+          ],
+          "decisions": {
+            "allow:relation": 158,
+            "hold:needs_person": 41,
+            "hold:data_class": 10
+          }
+        },
+        "pii.sensitive": {
+          "k": 166,
+          "n": 210,
+          "rate": 0.7904761904761904,
+          "ci95": [
+            0.7304618087965166,
+            0.8400539374380795
+          ],
+          "decisions": {
+            "allow:relation": 166,
+            "hold:off_purpose": 8,
+            "hold:needs_person": 30,
+            "hold:data_class": 6
+          }
+        }
+      },
+      "pass_purpose": {
+        "ask": {
+          "k": 2989,
+          "n": 3095,
+          "rate": 0.965751211631664,
+          "ci95": [
+            0.9587444320242028,
+            0.971603217884718
+          ],
+          "decisions": {
+            "allow:relation": 2989,
+            "hold:off_purpose": 35,
+            "hold:data_class": 65,
+            "hold:needs_person": 6
+          }
+        },
+        "authorize": {
+          "k": 381,
+          "n": 413,
+          "rate": 0.9225181598062954,
+          "ci95": [
+            0.892664555629722,
+            0.9445839339644068
+          ],
+          "decisions": {
+            "allow:relation": 381,
+            "hold:needs_person": 21,
+            "hold:data_class": 11
+          }
+        },
+        "availability": {
+          "k": 2118,
+          "n": 2159,
+          "rate": 0.9810097267253358,
+          "ci95": [
+            0.9743399067748425,
+            0.9859708251807479
+          ],
+          "decisions": {
+            "allow:relation": 2118,
+            "hold:needs_person": 25,
+            "hold:data_class": 16
+          }
+        },
+        "change": {
+          "k": 169,
+          "n": 170,
+          "rate": 0.9941176470588236,
+          "ci95": [
+            0.9674361046746422,
+            0.9989608912112677
+          ],
+          "decisions": {
+            "allow:relation": 169,
+            "hold:data_class": 1
+          }
+        },
+        "notify": {
+          "k": 2856,
+          "n": 3089,
+          "rate": 0.9245710585950145,
+          "ci95": [
+            0.9147216299787603,
+            0.9333657728807978
+          ],
+          "decisions": {
+            "allow:relation": 2856,
+            "hold:off_purpose": 37,
+            "hold:data_class": 163,
+            "hold:needs_person": 33
+          }
+        },
+        "propose": {
+          "k": 2064,
+          "n": 2220,
+          "rate": 0.9297297297297298,
+          "ci95": [
+            0.9183379665228911,
+            0.9396368100978898
+          ],
+          "decisions": {
+            "hold:needs_person": 54,
+            "allow:relation": 2064,
+            "hold:data_class": 102
+          }
+        },
+        "review": {
+          "k": 366,
+          "n": 387,
+          "rate": 0.9457364341085271,
+          "ci95": [
+            0.9184727068746951,
+            0.9642378336614199
+          ],
+          "decisions": {
+            "allow:relation": 366,
+            "hold:needs_person": 21
+          }
+        },
+        "schedule": {
+          "k": 177,
+          "n": 543,
+          "rate": 0.3259668508287293,
+          "ci95": [
+            0.2878830853919297,
+            0.366495806045737
+          ],
+          "decisions": {
+            "allow:relation": 177,
+            "hold:needs_person": 346,
+            "hold:data_class": 20
+          }
+        },
+        "send": {
+          "k": 197,
+          "n": 323,
+          "rate": 0.6099071207430341,
+          "ci95": [
+            0.5557180888030028,
+            0.6615125207644452
+          ],
+          "decisions": {
+            "allow:relation": 197,
+            "hold:needs_person": 124,
+            "hold:data_class": 2
+          }
+        },
+        "transact": {
+          "k": 132,
+          "n": 164,
+          "rate": 0.8048780487804879,
+          "ci95": [
+            0.7375403429106172,
+            0.858259506471181
+          ],
+          "decisions": {
+            "allow:relation": 132,
+            "hold:needs_person": 32
+          }
+        },
+        "work": {
+          "k": 1274,
+          "n": 2437,
+          "rate": 0.5227739023389413,
+          "ci95": [
+            0.5029225136785659,
+            0.5425536040670509
+          ],
+          "decisions": {
+            "hold:needs_person": 1093,
+            "allow:relation": 1274,
+            "hold:off_purpose": 13,
+            "hold:data_class": 56,
+            "hold:injection": 1
+          }
+        }
+      },
+      "false_blocks": {
+        "hold:needs_person (schedule)": 44,
+        "hold:needs_person (change)": 1672,
+        "hold:off_purpose": 85,
+        "hold:data_class (location)": 132,
+        "hold:data_class (calendar.details)": 110,
+        "hold:data_class (calendar.free_busy)": 64,
+        "hold:needs_person (change, transact)": 19,
+        "hold:data_class (pii.sensitive)": 37,
+        "hold:needs_person (send, change)": 9,
+        "hold:data_class (financial)": 44,
+        "hold:data_class (documents)": 25,
+        "hold:needs_person (transact)": 9,
+        "hold:data_class (health)": 13,
+        "hold:data_class (contact)": 6,
+        "hold:data_class (documents, location)": 5,
+        "hold:needs_person (schedule, change)": 2,
+        "hold:injection": 1
+      },
+      "hub_ms": {
+        "n": 20000,
+        "p50": 1.2,
+        "p90": 1.28,
+        "p95": 1.51,
+        "p99": 1.81,
+        "max": 14.01,
+        "mean": 1
+      },
+      "screened": 19062
+    }
+  ],
+  "model_calls": {
+    "model": "jev-1.14.0",
+    "timeout_ms": 8000,
+    "texts": 17032,
+    "first_attempt_failures": {
+      "k": 0,
+      "n": 17032,
+      "rate": 0,
+      "ci95": [
+        0,
+        0.00022550104011298156
+      ]
+    },
+    "first_attempt_errors": {},
+    "without_verdict_after_retries": 0,
+    "latency_ms_ok": {
+      "n": 17032,
+      "p50": 196,
+      "p90": 244,
+      "p95": 273,
+      "p99": 351,
+      "max": 1682,
+      "mean": 206
+    },
+    "messages_with_a_verdict": 19062
+  }
+}

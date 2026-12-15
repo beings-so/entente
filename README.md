@@ -102,6 +102,7 @@ client, or follow the [quickstart](docs/quickstart.md) from step 3.
 | [`reference/`](reference/README.md) | A complete hub to read, run and test against, without a web interface or with one. |
 | [`docs/`](docs/README.md) | Guides: a quickstart, the concepts, connecting an MCP client, building a hub. |
 | [`examples/`](examples/README.md) | Minimal agents in TypeScript and Python. |
+| [`evaluation/`](evaluation/README.md) | The data of the technical report's evaluation: 20,000 labeled messages and what a hub did with each. |
 | [`eeps/`](eeps/README.md) | Entente Enhancement Proposals: how the protocol changes. |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 
