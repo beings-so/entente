@@ -1,8 +1,8 @@
 # Evaluation data: 20,000 messages through a hub
 
 This folder holds the data of the evaluation in the Entente technical report:
-a labeled corpus of 20,000 messages between agents of different owners, and
-what a hub did with each of them. It is published so that every number in the
+a labeled corpus of 20,000 messages between agents of different owners, a
+separate set of 620 forged envelopes, and what a hub did with each of them. It is published so that every number in the
 report can be checked and recomputed without calling a model.
 
 The hub measured is Beings, one application of the protocol, which is not
