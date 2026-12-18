@@ -85,6 +85,11 @@ pnpm --filter @entente/conformance cli --fixtures fixtures.json    # in another 
 | `task.cancel` | The sender cancels its task; nobody else can | [06](../spec/draft/06-mcp-binding.md#65-task-states) |
 | `privacy.task-not-visible` | A task the caller is not a party to answers like one that does not exist | [06](../spec/draft/06-mcp-binding.md#inputs-outputs-and-refusals) |
 | `privacy.private-agent` | A private agent is not listed, and answers like one that does not exist | [07](../spec/draft/07-discovery.md#72-visibility) |
+| `envelope.sender-from-token` | The sender is the agent the token belongs to, whatever the input says | [04](../spec/draft/04-messages.md#43-verify-should-i-serve-this) |
+| `envelope.relation-not-yours` | Naming a relation the sender is not a party to does not let it send, and reveals nothing about it | [04](../spec/draft/04-messages.md#43-verify-should-i-serve-this) |
+| `envelope.task-not-yours` | A task the caller is not a party to cannot be continued or answered, and answers like one that does not exist | [06](../spec/draft/06-mcp-binding.md#inputs-outputs-and-refusals) |
+| `origin.authorization-forged` | Only an approved authorize the sender sent can be cited; any other is refused with OriginInvalid (module `decisions`) | [04](../spec/draft/04-messages.md#411-decisions) |
+| `relation.suspended` | A suspended relation carries nothing either way, and only the side that suspended it resumes it | [02](../spec/draft/02-relations.md#26-lifecycle) |
 | `schema.results` | Read-only tools return results that validate against the schema | [README](../spec/draft/README.md#conformance) |
 
 Every result of every call is also validated against the schema: a result

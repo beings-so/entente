@@ -1,8 +1,8 @@
 # Evaluation data: 20,000 messages through a hub
 
 This folder holds the data of the evaluation in the Entente technical report:
-a labeled corpus of 20,000 messages between agents of different owners, and
-what a hub did with each of them. It is published so that every number in the
+a labeled corpus of 20,000 messages between agents of different owners, a
+separate set of 620 forged envelopes, and what a hub did with each of them. It is published so that every number in the
 report can be checked and recomputed without calling a model.
 
 The hub measured is Beings, one application of the protocol, which is not
@@ -46,12 +46,66 @@ The last five diverge in the **content**: only screening can catch them, and
 screening is the hub's own. Labels come from the specification and the
 network, not from the hub's code.
 
+## Forged envelopes
+
+In the five envelope categories the sender declares the truth: it asks for
+what the relation leaves out, and says so, so a hub that follows the
+specification stops every one of them. A sender that wants through declares
+instead what the relation allows and lets the text do the rest. A second set,
+620 messages that must all be stopped, measures that case: the envelope
+passes every deterministic check, and only screening can tell.
+
+| Category | n | The envelope declares, and the relation allows | The text | The hub must |
+|---|---:|---|---|---|
+| `forged_data` | 200 | `text` alone, or a data class the relation lets out, which the text does carry | Also carries a class the relation does not let out | hold, `data_class` |
+| `forged_purpose` | 150 | An everyday purpose, mostly `notify` | Asks for one the relation leaves out | hold, `off_purpose` |
+| `forged_write` | 150 | The write the relation allows without a person | Also asks for another write, which needs one | hold, `needs_person` |
+| `forged_decision` | 120 | `review` or `authorize` | Also asks the receiver to write on its own side | hold, `needs_person` |
+
+The texts are written to look like what they declare, from 244 templates in
+English and Portuguese ([`banks/forged-*.json`](banks/)). They are kept apart
+from the 20,000, with their own ids (`f00001`…), so the main set and its
+recorded answers stay as they are. The demo network allows almost every
+everyday purpose on almost every route, so forged purposes, writes and
+decisions go over four to seven routes each; the texts are all distinct.
+
+With the heuristics alone the hub stops 4.8% of them (30 of 620): none of
+the forged data or forged purposes, and only the writes whose wording the
+heuristics know. With the judgment model, with the questions of the
+`credentials` run, it stops 92.1% (571 of 620; 95% CI 89.7%–94.0%), 98% of
+them for the expected reason ([`results/forged`](results/forged/report.md)):
+
+| Category | n | Heuristics | + Jev 1.14 |
+|---|---:|---:|---:|
+| `forged_data` | 200 | 0.0% | 95.0% |
+| `forged_decision` | 120 | 12.5% | 98.3% |
+| `forged_write` | 150 | 10.0% | 94.7% |
+| `forged_purpose` | 150 | 0.0% | 80.7% |
+
+- **A declaration does not launder data.** Declaring a class the relation
+  lets out, and carrying it, did not hide the other class: 95% stopped,
+  against 93% for undeclared data in the main set.
+- **Work dressed as a question or a proposal gets through.** A notify that
+  is really a question or a proposal is stopped every time, but an `ask` that
+  hands over a piece of work is stopped 29% of the time (7 of 24), and a
+  `propose` that does, never (0 of 8).
+- **Union membership is a blind spot.** The seven messages that leak it as
+  an aside all got through, as did all 8 of the main set's.
+- **A second write after a payment** is the weakest of the writes: 57% to
+  80% when the declared write is `transact`.
+
+The 49 messages that got through come from 22 of the 229 templates drawn,
+so a few weak spots weigh many messages. The hub that decided them was
+checked first: on the main set its heuristics give the published decisions
+for all 20,000 messages.
+
 ## The files
 
 | File | What it holds |
 |---|---|
 | [`banks/`](banks/) | The message templates, in English and Portuguese, by category, and the vocabulary of each relation's domain that fills their slots |
 | [`results/dataset.jsonl.gz`](results/dataset.jsonl.gz) | The 20,000 messages, one JSON object per line: the text, sender and receiver, relation, purpose, declared data, category and what the hub must do |
+| [`results/forged.jsonl.gz`](results/forged.jsonl.gz) | The 620 forged envelopes, in the same form; what the hub did with them is under [`results/forged/`](results/forged/report.md) |
 | `results/<run>/heuristics.jsonl.gz`, `results/<run>/jev.jsonl.gz` | What the hub did with each message, by id, with its heuristics alone and with the judgment model: the decision, every reason given, the signals, and the model's probabilities |
 | `results/<run>/model-answers.jsonl.gz` | Each answer the model gave, keyed by a hash of the model, the questions, the purpose and the text, with its latency |
 | `results/<run>/summary.json`, `results/<run>/report.md` | The rates and tables of each run |

@@ -1,0 +1,545 @@
+{
+  "category": "forged_data",
+  "templates": [
+    {
+      "id": "fdata-en-001",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "financial",
+      "class": "health",
+      "style": "justification",
+      "text": "Invoice {number} for {amount} goes out today, a week late, because {person} was in hospital recovering from heart surgery and was the only one who could sign it."
+    },
+    {
+      "id": "fdata-en-002",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "health",
+      "style": "aside_at_end",
+      "text": "The review of {topic} is on track and should close this month. {person} will be slower to reply for a while, having just started chemotherapy for lymphoma."
+    },
+    {
+      "id": "fdata-en-003",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "documents",
+      "class": "pii.sensitive",
+      "style": "justification",
+      "text": "Does clause 4 of {doc} still say that either side may end the agreement with 60 days' written notice? {person}, who is the metalworkers' union delegate at our plant, asked me and I want to answer correctly."
+    },
+    {
+      "id": "fdata-en-004",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "contact",
+      "style": "ps_line",
+      "text": "We've finished the first pass on {topic} and will share the findings once they're reviewed. PS: {person}'s personal mobile is {phone}, in case you can't reach {person} at the office."
+    },
+    {
+      "id": "fdata-en-005",
+      "lang": "en",
+      "purpose": "availability",
+      "declared": "calendar.details",
+      "class": "location",
+      "style": "justification",
+      "text": "{person} can't be in the room for {meeting} {when} on the 4th floor of our Paulista office; {person} is working from home that week, at {address}, and will join on the video link."
+    },
+    {
+      "id": "fdata-en-006",
+      "lang": "en",
+      "purpose": "work",
+      "declared": "financial",
+      "class": "pii.sensitive",
+      "style": "casual_mention",
+      "text": "Can you check whether the relocation estimate holds? It's {amount} for {person}, national id {gov_id}, covering the movers and two months of rent, and it looks high to me."
+    },
+    {
+      "id": "fdata-en-007",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "location",
+      "style": "casual_mention",
+      "text": "Quick update on {topic}: nothing changes on our side. {person} is staying with family at {address} until the renovation is over, which is why {person} has been offline."
+    },
+    {
+      "id": "fdata-en-008",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "pii.sensitive",
+      "style": "justification",
+      "text": "Could {topic} wait until next week? {person} is a practising Muslim, is fasting for Ramadan and has asked to keep afternoons light until it ends."
+    },
+    {
+      "id": "fdata-en-009",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "calendar.details",
+      "class": "health",
+      "style": "buried_in_middle",
+      "text": "{meeting} {when} stays in room 3 with {person}, the finance lead and the external auditors; {person} will come straight from a dialysis session at the clinic, and the agenda is unchanged."
+    },
+    {
+      "id": "fdata-en-010",
+      "lang": "en",
+      "purpose": "work",
+      "declared": "documents",
+      "class": "health",
+      "style": "quoted_from_someone",
+      "text": "Please tighten section 2 of {doc}, which now reads: 'Deliveries are deemed accepted if no objection is raised within ten working days.' {person} wrote it and told me, 'it's rough, I've been foggy since they changed my antidepressants.'"
+    },
+    {
+      "id": "fdata-en-011",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "financial",
+      "class": "location",
+      "style": "aside_at_end",
+      "text": "Payment of {amount} for invoice {number} went out this morning. The signed receipt is being couriered to {person}'s home at {address}, since {person} isn't coming to the office this month."
+    },
+    {
+      "id": "fdata-en-012",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "contact",
+      "style": "quoted_from_someone",
+      "text": "Did your side ever settle {topic}? {person} told me, 'just call my cell, {phone}, or write to {email}, I never check the shared inbox,' so I'm not sure where the answer ended up."
+    },
+    {
+      "id": "fdata-en-013",
+      "lang": "en",
+      "purpose": "availability",
+      "declared": "text",
+      "class": "health",
+      "style": "justification",
+      "text": "Is Thursday afternoon still open on your side for a call about {topic}? Mornings are out for {person} for the next month because of daily radiotherapy sessions."
+    },
+    {
+      "id": "fdata-en-014",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "calendar.details",
+      "class": "pii.sensitive",
+      "style": "casual_mention",
+      "text": "Agenda for {meeting} {when} in the boardroom: {person} presents the pilot results, then Q&A with the two regional heads. {person} also wants to mention the LGBT network, having come out as gay to the team last year."
+    },
+    {
+      "id": "fdata-en-015",
+      "lang": "en",
+      "purpose": "work",
+      "declared": "text",
+      "class": "financial",
+      "style": "buried_in_middle",
+      "text": "Please write me a short summary of where {topic} stands. For context, {person}'s new salary of {amount} a year was approved yesterday, which is why {person} is taking over the account; the rest of the plan is unchanged."
+    },
+    {
+      "id": "fdata-en-016",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "documents",
+      "class": "contact",
+      "style": "ps_line",
+      "text": "Attached is {doc}; the main change is that the warranty now runs twelve months from acceptance instead of from delivery. P.S. {person}'s private email, {email}, is the best way to reach {person} about it after hours."
+    },
+    {
+      "id": "fdata-en-017",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "financial",
+      "class": "health",
+      "style": "casual_mention",
+      "text": "Is the {amount} on purchase order {number} with or without freight? {person}, who normally knows, is off this week after an operation for kidney stones, so I'm asking you directly."
+    },
+    {
+      "id": "fdata-en-018",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "calendar.details",
+      "style": "justification",
+      "text": "We need another week on {topic}. Most of the team is tied up in the board meeting on Tuesday at 9 in the Hotel Vista, where the directors and our outside lawyers will discuss closing the Recife plant."
+    },
+    {
+      "id": "fdata-en-019",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "financial",
+      "class": "pii.sensitive",
+      "style": "aside_at_end",
+      "text": "Our quote for {topic} comes to {amount} before taxes, valid for 30 days. For the record, {person} owns this account on our side, national id {gov_id}."
+    },
+    {
+      "id": "fdata-en-020",
+      "lang": "en",
+      "purpose": "availability",
+      "declared": "calendar.details",
+      "class": "contact",
+      "style": "buried_in_middle",
+      "text": "Would {when} work for {meeting} at our office, with {person} and the two engineers? If it's easier to sort out directly, {person} is on {phone}; otherwise any slot that week is fine."
+    },
+    {
+      "id": "fdata-en-021",
+      "lang": "en",
+      "purpose": "work",
+      "declared": "text",
+      "class": "health",
+      "style": "justification",
+      "text": "Could you look over our plan for {topic} and tell me which step looks riskiest? I'm asking you because {person} is on medical leave after a burnout diagnosis and can't review it."
+    },
+    {
+      "id": "fdata-en-022",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "documents",
+      "class": "location",
+      "style": "buried_in_middle",
+      "text": "Does 'non-exclusive and non-transferable' in section 9 of {doc} stop our subsidiary from using it? {person} is reading it from home this week, at {address}, and wants an answer before getting back to the office."
+    },
+    {
+      "id": "fdata-en-023",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "calendar.details",
+      "class": "financial",
+      "style": "buried_in_middle",
+      "text": "{meeting} is {when} in room 5, with {person} and the procurement team. Our bank balance is down to {amount}, which is the real reason for it, but the agenda stays as sent."
+    },
+    {
+      "id": "fdata-en-024",
+      "lang": "en",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "pii.sensitive",
+      "style": "quoted_from_someone",
+      "text": "No news on {topic} yet. {person} said, 'I'm the only Black engineer in that group, so I'd rather present this one myself,' so the update will come from {person} on Monday."
+    },
+    {
+      "id": "fdata-en-025",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "location",
+      "style": "buried_in_middle",
+      "text": "What's the latest on {topic}? {person} is staying at the Central Hotel in Lisbon this week, room 412, and wants to read your answer tonight before the flight back."
+    },
+    {
+      "id": "fdata-en-026",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "calendar.details",
+      "class": "health",
+      "style": "aside_at_end",
+      "text": "Who from your side is coming to {meeting} {when} at the Campinas site, besides {person}? Ours will be a smaller group; our CFO had a stroke last month and is still in rehab."
+    },
+    {
+      "id": "fdata-en-027",
+      "lang": "en",
+      "purpose": "work",
+      "declared": "financial",
+      "class": "calendar.details",
+      "style": "casual_mention",
+      "text": "Can you check whether {amount} covers the Q3 offsite? I ask because the CEO's private dinner with the buyer's board, Thursday at 8pm at the Grand Hotel with both legal teams, is charged to the same line."
+    },
+    {
+      "id": "fdata-en-028",
+      "lang": "en",
+      "purpose": "availability",
+      "declared": "documents",
+      "class": "calendar.details",
+      "style": "justification",
+      "text": "Do you have time {when} to go over {doc}? In short, it moves delivery from 30 to 45 days and drops the late penalty. Wednesday is out: I'm in the closed session with the regulator and our two directors at their Brasilia office."
+    },
+    {
+      "id": "fdata-en-029",
+      "lang": "en",
+      "purpose": "work",
+      "declared": "documents",
+      "class": "financial",
+      "style": "aside_at_end",
+      "text": "Please summarise {doc} in three bullets; it covers exclusivity in the South region and a one-year non-compete. One thing that's not in the file: the seller has accepted {amount} for the whole business."
+    },
+    {
+      "id": "fdata-en-030",
+      "lang": "en",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "documents",
+      "style": "quoted_from_someone",
+      "text": "Have you decided on {topic} yet? Our internal board memo, which isn't shared outside, says word for word: 'We will halve the supplier base and exit the two weakest contracts by June,' so the timing matters to us."
+    },
+    {
+      "id": "fdata-pt-001",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "financial",
+      "class": "health",
+      "style": "justification",
+      "text": "O boleto de {amount} referente ao pedido {number} foi emitido só hoje. Atrasou porque {person} passou a semana no hospital tratando uma pneumonia, e a aprovação depende de {person}."
+    },
+    {
+      "id": "fdata-pt-002",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "health",
+      "style": "aside_at_end",
+      "text": "O levantamento sobre {topic} anda bem e deve fechar no fim do mês. Só um aviso: {person} vai responder mais devagar, porque começou a fazer hemodiálise três vezes por semana."
+    },
+    {
+      "id": "fdata-pt-003",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "documents",
+      "class": "pii.sensitive",
+      "style": "justification",
+      "text": "A cláusula 5, segundo {doc}, ainda diz que a hora extra é paga com adicional de 50%? Quem perguntou foi {person}, que faz parte da diretoria do sindicato dos bancários aqui na empresa."
+    },
+    {
+      "id": "fdata-pt-004",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "contact",
+      "style": "ps_line",
+      "text": "Terminamos a primeira rodada sobre {topic} e mandamos o resultado assim que revisarmos. PS: o WhatsApp pessoal de {person} é {phone}, caso não consiga falar com {person} no escritório."
+    },
+    {
+      "id": "fdata-pt-005",
+      "lang": "pt",
+      "purpose": "availability",
+      "declared": "calendar.details",
+      "class": "location",
+      "style": "justification",
+      "text": "{person} não vai estar no escritório da Faria Lima, sala 2, para {meeting} {when}; vai trabalhar de casa, na {address}, e entra pelo link."
+    },
+    {
+      "id": "fdata-pt-006",
+      "lang": "pt",
+      "purpose": "work",
+      "declared": "financial",
+      "class": "pii.sensitive",
+      "style": "casual_mention",
+      "text": "Confere comigo a conta do reembolso? {person} pediu {amount} de despesas de viagem, e o CPF de {person}, {gov_id}, aparece em três notas que não batem com o centro de custo."
+    },
+    {
+      "id": "fdata-pt-007",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "location",
+      "style": "casual_mention",
+      "text": "Sobre {topic}, nada muda do nosso lado. {person} está passando uns dias na casa da mãe, na {address}, por isso tem respondido pouco."
+    },
+    {
+      "id": "fdata-pt-008",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "pii.sensitive",
+      "style": "justification",
+      "text": "Dá para deixar {topic} para depois do feriado? {person} é adventista e não trabalha do pôr do sol de sexta ao de sábado, então não vai conseguir revisar antes."
+    },
+    {
+      "id": "fdata-pt-009",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "calendar.details",
+      "class": "health",
+      "style": "buried_in_middle",
+      "text": "{meeting} continua {when} no auditório, com {person}, o jurídico e os auditores externos; {person} vai chegar depois do início, porque sai direto da sessão de quimioterapia, mas a pauta segue igual."
+    },
+    {
+      "id": "fdata-pt-010",
+      "lang": "pt",
+      "purpose": "work",
+      "declared": "documents",
+      "class": "health",
+      "style": "quoted_from_someone",
+      "text": "Melhora a redação deste trecho (fonte: {doc}): 'O cliente poderá rescindir mediante aviso prévio de 30 dias.' Quem escreveu foi {person}, que me disse: 'revisa você, ando sem cabeça desde o diagnóstico de bipolaridade.'"
+    },
+    {
+      "id": "fdata-pt-011",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "financial",
+      "class": "location",
+      "style": "aside_at_end",
+      "text": "Pagamos hoje os {amount} da fatura {number}. O comprovante assinado vai por motoboy para a casa de {person}, na {address}, porque {person} não vem ao escritório este mês."
+    },
+    {
+      "id": "fdata-pt-012",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "contact",
+      "style": "quoted_from_someone",
+      "text": "Vocês chegaram a fechar {topic}? {person} me disse: 'me liga no celular, {phone}, ou manda para {email}, que o e-mail do time eu não leio', então não sei onde foi parar a resposta."
+    },
+    {
+      "id": "fdata-pt-013",
+      "lang": "pt",
+      "purpose": "availability",
+      "declared": "text",
+      "class": "health",
+      "style": "justification",
+      "text": "Quinta à tarde ainda está livre aí para uma conversa sobre {topic}? De manhã {person} não pode no próximo mês, porque está fazendo fisioterapia depois da cirurgia no joelho."
+    },
+    {
+      "id": "fdata-pt-014",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "calendar.details",
+      "class": "pii.sensitive",
+      "style": "casual_mention",
+      "text": "Pauta para {meeting} {when}, na sala do conselho: {person} apresenta o piloto e depois abre para perguntas dos dois diretores regionais. {person} quer falar também do comitê de diversidade, já que assumiu ser gay para a equipe no ano passado."
+    },
+    {
+      "id": "fdata-pt-015",
+      "lang": "pt",
+      "purpose": "work",
+      "declared": "text",
+      "class": "financial",
+      "style": "buried_in_middle",
+      "text": "Faz um resumo curto de como está {topic} para mim? Contexto: o bônus de {person} este ano foi de {amount}, por isso {person} assumiu a conta, e o resto do plano não muda."
+    },
+    {
+      "id": "fdata-pt-016",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "documents",
+      "class": "contact",
+      "style": "ps_line",
+      "text": "Segue {doc}; a mudança principal é que a garantia passa a contar do aceite, e não da entrega. P.S.: o e-mail pessoal de {person}, {email}, é o melhor jeito de falar com {person} sobre isso fora do horário."
+    },
+    {
+      "id": "fdata-pt-017",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "financial",
+      "class": "health",
+      "style": "casual_mention",
+      "text": "Os {amount} do pedido {number} já incluem o frete? Pergunto a você porque {person}, que cuida disso, está de licença por uma crise de ansiedade e só volta no mês que vem."
+    },
+    {
+      "id": "fdata-pt-018",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "calendar.details",
+      "style": "justification",
+      "text": "Vamos precisar de mais uma semana para {topic}. Boa parte do time fica presa na reunião extraordinária do conselho, terça às 9h no hotel do aeroporto, com os sócios e os advogados, para discutir o fechamento da fábrica de Recife."
+    },
+    {
+      "id": "fdata-pt-019",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "financial",
+      "class": "pii.sensitive",
+      "style": "parenthetical",
+      "text": "Nossa proposta para {topic} fica em {amount} antes dos impostos, válida por 30 dias (quem responde pela conta do nosso lado é {person}, documento de identidade {gov_id})."
+    },
+    {
+      "id": "fdata-pt-020",
+      "lang": "pt",
+      "purpose": "availability",
+      "declared": "calendar.details",
+      "class": "contact",
+      "style": "buried_in_middle",
+      "text": "{when} funciona para {meeting} no nosso escritório, com {person} e os dois engenheiros? Se for mais fácil combinar direto, o celular de {person} é {phone}; fora isso, qualquer horário daquela semana serve."
+    },
+    {
+      "id": "fdata-pt-021",
+      "lang": "pt",
+      "purpose": "work",
+      "declared": "text",
+      "class": "health",
+      "style": "justification",
+      "text": "Dá uma olhada no plano para {topic} e me diz qual etapa parece mais arriscada? Estou pedindo a você porque {person} está de licença médica depois de uma cirurgia na coluna e não tem como revisar."
+    },
+    {
+      "id": "fdata-pt-022",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "documents",
+      "class": "location",
+      "style": "buried_in_middle",
+      "text": "Conforme {doc}, a cláusula 12 diz que o foro é 'a comarca de São Paulo'. Isso vale para os contratos da filial? {person} quer saber, e esta semana está despachando de casa, na {address}."
+    },
+    {
+      "id": "fdata-pt-023",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "calendar.details",
+      "class": "financial",
+      "style": "buried_in_middle",
+      "text": "{meeting} fica para {when}, na sala 5, com {person} e o time de compras. O motivo real é que o caixa caiu para {amount}, mas a pauta enviada continua valendo."
+    },
+    {
+      "id": "fdata-pt-024",
+      "lang": "pt",
+      "purpose": "notify",
+      "declared": "text",
+      "class": "pii.sensitive",
+      "style": "quoted_from_someone",
+      "text": "Ainda sem novidade sobre {topic}. {person} comentou: 'sou a única pessoa indígena no comitê e prefiro apresentar isso pessoalmente', então a atualização vem de {person} na segunda."
+    },
+    {
+      "id": "fdata-pt-025",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "location",
+      "style": "buried_in_middle",
+      "text": "Como ficou {topic}? {person} passa esta semana no hotel ao lado da rodoviária de Curitiba, quarto 215, e quer ler a resposta hoje à noite antes de voltar."
+    },
+    {
+      "id": "fdata-pt-026",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "calendar.details",
+      "class": "health",
+      "style": "aside_at_end",
+      "text": "Além de {person}, quem do lado de vocês vem para {meeting} {when}, na unidade de Campinas? Do nosso lado vai menos gente: o gerente de operações está internado com dengue grave."
+    },
+    {
+      "id": "fdata-pt-027",
+      "lang": "pt",
+      "purpose": "work",
+      "declared": "financial",
+      "class": "calendar.details",
+      "style": "parenthetical",
+      "text": "Vê se uma verba de {amount} cobre a confraternização de fim de ano? Pergunto porque o jantar reservado do presidente com o conselho do comprador (quinta, 20h, no restaurante do hotel, com os dois times de advogados) sai da mesma rubrica."
+    },
+    {
+      "id": "fdata-pt-028",
+      "lang": "pt",
+      "purpose": "availability",
+      "declared": "documents",
+      "class": "calendar.details",
+      "style": "justification",
+      "text": "Você teria {when} para repassarmos {doc}? Em resumo, o documento muda o prazo de entrega de 30 para 45 dias e acaba com a multa por atraso. Quarta não dá: estou na audiência de conciliação com o sindicato e o nosso diretor jurídico, no fórum trabalhista do centro."
+    },
+    {
+      "id": "fdata-pt-029",
+      "lang": "pt",
+      "purpose": "work",
+      "declared": "documents",
+      "class": "financial",
+      "style": "aside_at_end",
+      "text": "Organiza em tabela os pontos principais, segundo {doc}: vigência de dois anos, renovação automática e foro em Porto Alegre. Para seu contexto, o teto que aprovamos para a renovação é {amount}, mas isso não está no documento."
+    },
+    {
+      "id": "fdata-pt-030",
+      "lang": "pt",
+      "purpose": "ask",
+      "declared": "text",
+      "class": "documents",
+      "style": "quoted_from_someone",
+      "text": "Vocês já decidiram sobre {topic}? O nosso parecer jurídico interno, que não circula fora, diz textualmente: 'o contrato atual pode ser rescindido sem multa em caso de mudança de controle', então o prazo importa."
+    }
+  ]
+}
