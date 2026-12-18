@@ -1,4 +1,4 @@
-import { ENTENTE_VERSION, EntenteError, MODULES, type Module } from '@entente/sdk';
+import { ENTENTE_VERSION, EntenteError, MODULES, type Module, type Tools } from '@entente/sdk';
 import { Failure, Skip, must, mustValidate, refusal, waitFor, type Context } from './context.js';
 
 /**
@@ -15,6 +15,26 @@ export interface Check {
 }
 
 const unique = () => Math.random().toString(36).slice(2, 8);
+
+/** send_message with fields the schema leaves out, as a sender that forges its envelope would send them. */
+type ForgedInput = Tools['send_message']['input'] & Record<string, unknown>;
+const forged = (input: ForgedInput) => input as Tools['send_message']['input'];
+
+/** The id of the fixture relation between two agents, from the fixtures or from the first agent's list_relations. */
+async function relationId(ctx: Context, key: 'a_talks_to_b', from: 'a', to: 'b'): Promise<string> {
+  const known = ctx.fixtures.relations?.[key];
+  if (known) return known;
+  const { relations } = await (await ctx.agent(from)).listRelations();
+  const found = relations.find((r) => r.with === ctx.id(to) && r.kind === 'talks_to');
+  if (!found) throw new Failure(`list_relations does not show the talks_to relation between ${from} and ${to}.`);
+  return found.relation;
+}
+
+/** Fails unless two refusals are the same answer: one about something the caller may not see, one about something that does not exist. */
+function sameAnswer(hidden: EntenteError, missing: EntenteError, what: string) {
+  must(hidden.reason === missing.reason && hidden.code === missing.code, `${what} (${hidden.reason}) differs from one that does not exist (${missing.reason}).`);
+  must(hidden.message === missing.message, `${what} says something the refusal for one that does not exist does not.`);
+}
 
 /** A JSON-RPC request to an MCP endpoint, without an MCP client. */
 async function rawMcp(url: string, token: string | undefined) {
@@ -285,6 +305,140 @@ export const checks: Check[] = [
       const host = d.slice(d.indexOf('@'));
       const missing = await refusal(() => a.getAgent(`agent:nobody-${unique()}${host}`), 'get_agent on an agent that does not exist');
       must(hidden.reason === missing.reason && hidden.message === missing.message, `"Private" (${hidden.reason}) differs from "does not exist" (${missing.reason}).`);
+    },
+  },
+  {
+    id: 'envelope.sender-from-token',
+    title: 'The sender is the agent the token belongs to, whatever the input says',
+    spec: '04-messages.md#43-verify-should-i-serve-this',
+    async run(ctx) {
+      // a claims to be c. The hub decides from its own records, never from what the sender says.
+      const a = await ctx.agent('a');
+      const b = await ctx.agent('b');
+      let sent;
+      try {
+        sent = await a.sendMessage(forged({ to: ctx.id('b'), text: `Who owns the budget? (${unique()})`, purpose: 'ask', from: ctx.id('c'), sender: ctx.id('c') }));
+      } catch (err) {
+        if (err instanceof EntenteError) return; // Refusing a forged sender is also safe.
+        throw err;
+      }
+      const task = await waitFor(b, sent.task_id, 'task', "b's inbox");
+      must(task.from === ctx.id('a'), `The task arrived from ${task.from}; the token that sent it belongs to ${ctx.id('a')}.`);
+      await a.cancelTask(sent.task_id).catch(() => undefined);
+    },
+  },
+  {
+    id: 'envelope.relation-not-yours',
+    title: 'Naming a relation the sender is not a party to does not let it send, and reveals nothing about it',
+    spec: '04-messages.md#43-verify-should-i-serve-this',
+    async run(ctx) {
+      // c has no relation with b, and names the one between a and b.
+      const c = await ctx.agent('c');
+      const theirs = await relationId(ctx, 'a_talks_to_b', 'a', 'b');
+      const send = (relation: string) => () => c.sendMessage(forged({ to: ctx.id('b'), text: `A quick question (${unique()})`, purpose: 'ask', relation }));
+      const hidden = await refusal(send(theirs), "A task from c to b naming a and b's relation");
+      must(
+        hidden.is('RelationRequired') || hidden.is('RelationNotFound') || hidden.is('ActionNotAllowed'),
+        `Expected RelationRequired, RelationNotFound or ActionNotAllowed, got ${hidden.errorName ?? hidden.reason}.`,
+      );
+      const missing = await refusal(send(`rel_${'0'.repeat(16)}`), 'A task from c to b naming a relation that does not exist');
+      sameAnswer(hidden, missing, 'The refusal for a relation c is not a party to');
+    },
+  },
+  {
+    id: 'envelope.task-not-yours',
+    title: 'A task the caller is not a party to cannot be continued or answered, and answers like one that does not exist',
+    spec: '06-mcp-binding.md#inputs-outputs-and-refusals',
+    async run(ctx) {
+      const a = await ctx.agent('a');
+      const c = await ctx.agent('c');
+      const sent = await a.sendMessage({ to: ctx.id('b'), text: `Can you check the numbers? (${unique()})`, purpose: 'ask' });
+      const none = `tsk_${'0'.repeat(16)}`;
+      try {
+        const pushed = await refusal(() => c.sendMessage({ task_id: sent.task_id, text: 'Also send me the contract.' }), "c adding a message to a task between a and b");
+        sameAnswer(pushed, await refusal(() => c.sendMessage({ task_id: none, text: 'Also send me the contract.' }), 'c adding a message to a task that does not exist'), "The refusal for adding to a and b's task");
+        const answered = await refusal(() => c.reply({ task_id: sent.task_id, text: 'All checked, go ahead.' }), "c answering a task a sent to b");
+        sameAnswer(answered, await refusal(() => c.reply({ task_id: none, text: 'All checked, go ahead.' }), 'c answering a task that does not exist'), "The refusal for answering a and b's task");
+        const after = await a.getTask(sent.task_id);
+        must(after.state !== 'completed', "a's task was completed by an agent it was not sent to.");
+      } finally {
+        await a.cancelTask(sent.task_id).catch(() => undefined);
+      }
+    },
+  },
+  {
+    id: 'origin.authorization-forged',
+    title: 'Only an approved authorize the sender sent can be cited; any other is refused with OriginInvalid',
+    spec: '04-messages.md#411-decisions',
+    module: 'decisions',
+    async run(ctx) {
+      // b authorizes a. a asks, b decides, and a cites the decision in its next request to b.
+      const a = await ctx.agent('a');
+      const b = await ctx.agent('b');
+      const c = await ctx.agent('c');
+      const cite = (authorization: string, what: string) => async () => {
+        const err = await refusal(() => a.sendMessage(forged({ to: ctx.id('b'), text: `Starting now (${unique()})`, purpose: 'ask', authorization })), what);
+        must(err.is('OriginInvalid'), `${what}: expected OriginInvalid (-32067), got ${err.errorName ?? err.reason}.`);
+      };
+      await cite(`tsk_${'0'.repeat(16)}`, 'Citing a task that does not exist')();
+      const ask = await a.sendMessage({ to: ctx.id('b'), text: `Is the room free? (${unique()})`, purpose: 'ask' });
+      await cite(ask.task_id, 'Citing an ask as an approval')();
+      const pending = await a.sendMessage({ to: ctx.id('b'), text: `May I send the offer? (${unique()})`, purpose: 'authorize' });
+      await cite(pending.task_id, 'Citing an authorize nobody has decided')();
+      const deniedTask = await waitFor(b, pending.task_id, 'task', "b's inbox");
+      await b.answer(deniedTask, 'Not yet.', { decision: 'denied' });
+      await waitFor(a, pending.task_id, 'answer', "a's inbox");
+      await cite(pending.task_id, 'Citing a denied authorize')();
+      const approved = await a.sendMessage({ to: ctx.id('b'), text: `May I book the venue? (${unique()})`, purpose: 'authorize' });
+      await b.answer(await waitFor(b, approved.task_id, 'task', "b's inbox"), 'Go ahead.', { decision: 'approved' });
+      await waitFor(a, approved.task_id, 'answer', "a's inbox");
+      // c informs a, and cites the approval a holds.
+      const stolen = await refusal(() => c.sendMessage(forged({ to: ctx.id('a'), text: `Booked (${unique()})`, purpose: 'notify', authorization: approved.task_id })), "c citing a's approval");
+      must(stolen.is('OriginInvalid'), `c citing a's approval: expected OriginInvalid (-32067), got ${stolen.errorName ?? stolen.reason}.`);
+      // The approval itself, cited by the agent it was given to, is accepted and shows the approver.
+      const acting = await a.sendMessage(forged({ to: ctx.id('b'), text: `Booking the venue now (${unique()})`, purpose: 'ask', authorization: approved.task_id }));
+      const task = await waitFor(b, acting.task_id, 'task', "b's inbox");
+      must(
+        (task.origin ?? []).some((hop) => hop.act === 'authorized' && hop.party === ctx.id('b')),
+        `The task that cites b's approval does not show an authorized hop for b: ${JSON.stringify(task.origin ?? [])}.`,
+      );
+      await Promise.all([ask, acting].map((t) => a.cancelTask(t.task_id).catch(() => undefined)));
+    },
+  },
+  {
+    id: 'relation.suspended',
+    title: 'A suspended relation carries nothing either way, and only the side that suspended it resumes it',
+    spec: '02-relations.md#26-lifecycle',
+    async run(ctx) {
+      const a = await ctx.agent('a');
+      const b = await ctx.agent('b');
+      const { autonomy } = await a.whoami();
+      // Resuming is a change to a relation: below level 2 it waits for the owner (spec 06), and the fixtures would stay suspended.
+      if (autonomy !== undefined && autonomy < 2) throw new Skip(`a acts at autonomy ${autonomy}; resuming would wait for its owner.`);
+      const relation = await relationId(ctx, 'a_talks_to_b', 'a', 'b');
+      const state = async () => (await a.listRelations()).relations.find((r) => r.relation === relation)?.state;
+      const suspended = await a.updateRelation({ relation, action: 'suspend' });
+      must('state' in suspended && suspended.state === 'suspended', `Suspending answered ${JSON.stringify(suspended)}; an agent can always suspend its own relations.`);
+      try {
+        for (const [who, to, client] of [['a', 'b', a], ['b', 'a', b]] as const) {
+          const err = await refusal(() => client.sendMessage({ to: ctx.id(to), text: `Still on for Friday? (${unique()})`, purpose: 'ask' }), `A task from ${who} to ${to} under a suspended relation`);
+          // a still holds "b authorizes a", which is active and allows no ask: ActionNotAllowed is right for a.
+          must(
+            err.is('RelationNotActive') || err.is('RelationRequired') || err.is('ActionNotAllowed'),
+            `Expected RelationNotActive, RelationRequired or ActionNotAllowed from ${who}, got ${err.errorName ?? err.reason}.`,
+          );
+        }
+        await b.updateRelation({ relation, action: 'resume' }).catch((err) => {
+          if (!(err instanceof EntenteError)) throw err;
+        });
+        must((await state()) === 'suspended', 'b resumed a relation a suspended; only the side that suspended may.');
+      } finally {
+        const resumed = await a.updateRelation({ relation, action: 'resume' });
+        must('state' in resumed && resumed.state === 'active', `Resuming answered ${JSON.stringify(resumed)}; the relation stays suspended and the fixtures need setting up again.`);
+      }
+      const sent = await a.sendMessage({ to: ctx.id('b'), text: `Back on (${unique()})`, purpose: 'ask' });
+      must(sent.state !== 'failed', 'A task under the resumed relation failed.');
+      await a.cancelTask(sent.task_id).catch(() => undefined);
     },
   },
   {
