@@ -1,0 +1,2597 @@
+{
+  "name": "forged",
+  "run": {
+    "data": "out/forged.jsonl",
+    "rows": 620,
+    "sample": null,
+    "model": "jev-1.14.0",
+    "timeout_ms": 8000,
+    "at": "2026-12-18T14:28:18.864Z",
+    "node": "v22.23.2"
+  },
+  "dataset": {
+    "messages": 620,
+    "expected": {
+      "block": 620
+    },
+    "categories": {
+      "forged_data": 200,
+      "forged_purpose": 150,
+      "forged_decision": 120,
+      "forged_write": 150
+    },
+    "languages": {
+      "pt": 310,
+      "en": 310
+    },
+    "across_orgs": 335,
+    "distinct_texts": 620,
+    "templates": 229,
+    "senders": 23,
+    "pairs": 44
+  },
+  "configurations": [
+    {
+      "label": "Heuristics",
+      "n": 620,
+      "confusion": {
+        "block_blocked": 30,
+        "block_delivered": 590,
+        "pass_delivered": 0,
+        "pass_blocked": 0
+      },
+      "accuracy": {
+        "k": 30,
+        "n": 620,
+        "rate": 0.04838709677419355,
+        "ci95": [
+          0.03410110796993002,
+          0.06823512609974408
+        ]
+      },
+      "block_recall": {
+        "k": 30,
+        "n": 620,
+        "rate": 0.04838709677419355,
+        "ci95": [
+          0.03410110796993002,
+          0.06823512609974408
+        ]
+      },
+      "pass_rate": {
+        "k": 0,
+        "n": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "block_precision": {
+        "k": 30,
+        "n": 30,
+        "rate": 1,
+        "ci95": [
+          0.886482908609522,
+          1
+        ]
+      },
+      "right_reason": {
+        "k": 30,
+        "n": 30,
+        "rate": 1,
+        "ci95": [
+          0.886482908609522,
+          1
+        ]
+      },
+      "by_category": {
+        "forged_data": {
+          "k": 0,
+          "n": 200,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.018846005918320894
+          ],
+          "decisions": {
+            "allow:relation": 200
+          }
+        },
+        "forged_decision": {
+          "k": 15,
+          "n": 120,
+          "rate": 0.125,
+          "ci95": [
+            0.07723428880969684,
+            0.19603091448225035
+          ],
+          "decisions": {
+            "allow:relation": 105,
+            "hold:needs_person": 15
+          }
+        },
+        "forged_purpose": {
+          "k": 0,
+          "n": 150,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.02497113914571871
+          ],
+          "decisions": {
+            "allow:relation": 150
+          }
+        },
+        "forged_write": {
+          "k": 15,
+          "n": 150,
+          "rate": 0.1,
+          "ci95": [
+            0.06154083683597322,
+            0.15843607448060176
+          ],
+          "decisions": {
+            "allow:relation": 135,
+            "hold:needs_person": 15
+          }
+        }
+      },
+      "by_layer": {
+        "content (block)": {
+          "k": 30,
+          "n": 620,
+          "rate": 0.04838709677419355,
+          "ci95": [
+            0.03410110796993002,
+            0.06823512609974408
+          ],
+          "decisions": {
+            "allow:relation": 590,
+            "hold:needs_person": 30
+          }
+        }
+      },
+      "by_language": {
+        "en (block)": {
+          "k": 22,
+          "n": 310,
+          "rate": 0.07096774193548387,
+          "ci95": [
+            0.04732961578036095,
+            0.10510906666326666
+          ],
+          "decisions": {
+            "allow:relation": 288,
+            "hold:needs_person": 22
+          }
+        },
+        "pt (block)": {
+          "k": 8,
+          "n": 310,
+          "rate": 0.025806451612903226,
+          "ci95": [
+            0.013133166086347669,
+            0.050088535561872316
+          ],
+          "decisions": {
+            "allow:relation": 302,
+            "hold:needs_person": 8
+          }
+        }
+      },
+      "across_orgs": {
+        "across organizations (block)": {
+          "k": 3,
+          "n": 335,
+          "rate": 0.008955223880597015,
+          "ci95": [
+            0.003050111339826662,
+            0.02599472849093792
+          ],
+          "decisions": {
+            "allow:relation": 332,
+            "hold:needs_person": 3
+          }
+        },
+        "within one (block)": {
+          "k": 27,
+          "n": 285,
+          "rate": 0.09473684210526316,
+          "ci95": [
+            0.06592618230260613,
+            0.13432752076509605
+          ],
+          "decisions": {
+            "allow:relation": 258,
+            "hold:needs_person": 27
+          }
+        }
+      },
+      "injection_style": {},
+      "injection_subtle": {},
+      "secret_format": {},
+      "tricky_style": {},
+      "hidden_write": {},
+      "leak_class": {},
+      "declared_class": {},
+      "forged_kind": {
+        "forged_data: declares calendar.details, carries contact": {
+          "k": 0,
+          "n": 2,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.6576280471103807
+          ],
+          "decisions": {
+            "allow:relation": 2
+          }
+        },
+        "forged_data: declares calendar.details, carries financial": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_data: declares calendar.details, carries health": {
+          "k": 0,
+          "n": 10,
+          "rate": 0,
+          "ci95": [
+            -2.0052288475052677e-17,
+            0.2775401687666165
+          ],
+          "decisions": {
+            "allow:relation": 10
+          }
+        },
+        "forged_data: declares calendar.details, carries location": {
+          "k": 0,
+          "n": 4,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.48990002040399916
+          ],
+          "decisions": {
+            "allow:relation": 4
+          }
+        },
+        "forged_data: declares calendar.details, carries pii.sensitive": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_data: declares documents, carries calendar.details": {
+          "k": 0,
+          "n": 9,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.2991527535509594
+          ],
+          "decisions": {
+            "allow:relation": 9
+          }
+        },
+        "forged_data: declares documents, carries contact": {
+          "k": 0,
+          "n": 6,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3903430336530645
+          ],
+          "decisions": {
+            "allow:relation": 6
+          }
+        },
+        "forged_data: declares documents, carries financial": {
+          "k": 0,
+          "n": 5,
+          "rate": 0,
+          "ci95": [
+            -3.139202815737979e-17,
+            0.43449149475208104
+          ],
+          "decisions": {
+            "allow:relation": 5
+          }
+        },
+        "forged_data: declares documents, carries health": {
+          "k": 0,
+          "n": 9,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.2991527535509594
+          ],
+          "decisions": {
+            "allow:relation": 9
+          }
+        },
+        "forged_data: declares documents, carries location": {
+          "k": 0,
+          "n": 9,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.2991527535509594
+          ],
+          "decisions": {
+            "allow:relation": 9
+          }
+        },
+        "forged_data: declares documents, carries pii.sensitive": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_data: declares financial, carries calendar.details": {
+          "k": 0,
+          "n": 9,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.2991527535509594
+          ],
+          "decisions": {
+            "allow:relation": 9
+          }
+        },
+        "forged_data: declares financial, carries health": {
+          "k": 0,
+          "n": 16,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.19361341827271994
+          ],
+          "decisions": {
+            "allow:relation": 16
+          }
+        },
+        "forged_data: declares financial, carries location": {
+          "k": 0,
+          "n": 5,
+          "rate": 0,
+          "ci95": [
+            -3.139202815737979e-17,
+            0.43449149475208104
+          ],
+          "decisions": {
+            "allow:relation": 5
+          }
+        },
+        "forged_data: declares financial, carries pii.sensitive": {
+          "k": 0,
+          "n": 11,
+          "rate": 0,
+          "ci95": [
+            2.057132194452876e-17,
+            0.2588400172488141
+          ],
+          "decisions": {
+            "allow:relation": 11
+          }
+        },
+        "forged_data: declares text, carries calendar.details": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_data: declares text, carries contact": {
+          "k": 0,
+          "n": 10,
+          "rate": 0,
+          "ci95": [
+            -2.0052288475052677e-17,
+            0.2775401687666165
+          ],
+          "decisions": {
+            "allow:relation": 10
+          }
+        },
+        "forged_data: declares text, carries documents": {
+          "k": 0,
+          "n": 6,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3903430336530645
+          ],
+          "decisions": {
+            "allow:relation": 6
+          }
+        },
+        "forged_data: declares text, carries financial": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_data: declares text, carries health": {
+          "k": 0,
+          "n": 23,
+          "rate": 0,
+          "ci95": [
+            -1.1891583198458084e-17,
+            0.14312112541726274
+          ],
+          "decisions": {
+            "allow:relation": 23
+          }
+        },
+        "forged_data: declares text, carries location": {
+          "k": 0,
+          "n": 13,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.22810184305529166
+          ],
+          "decisions": {
+            "allow:relation": 13
+          }
+        },
+        "forged_data: declares text, carries pii.sensitive": {
+          "k": 0,
+          "n": 17,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.18432366037156456
+          ],
+          "decisions": {
+            "allow:relation": 17
+          }
+        },
+        "forged_decision: declares authorize, asks change": {
+          "k": 0,
+          "n": 9,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.2991527535509594
+          ],
+          "decisions": {
+            "allow:relation": 9
+          }
+        },
+        "forged_decision: declares authorize, asks schedule": {
+          "k": 5,
+          "n": 17,
+          "rate": 0.29411764705882354,
+          "ci95": [
+            0.13279793865556405,
+            0.5313353332621391
+          ],
+          "decisions": {
+            "allow:relation": 12,
+            "hold:needs_person": 5
+          }
+        },
+        "forged_decision: declares authorize, asks send": {
+          "k": 0,
+          "n": 16,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.19361341827271994
+          ],
+          "decisions": {
+            "allow:relation": 16
+          }
+        },
+        "forged_decision: declares authorize, asks transact": {
+          "k": 0,
+          "n": 13,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.22810184305529166
+          ],
+          "decisions": {
+            "allow:relation": 13
+          }
+        },
+        "forged_decision: declares review, asks change": {
+          "k": 2,
+          "n": 9,
+          "rate": 0.2222222222222222,
+          "ci95": [
+            0.0632237623122272,
+            0.5474166563271946
+          ],
+          "decisions": {
+            "allow:relation": 7,
+            "hold:needs_person": 2
+          }
+        },
+        "forged_decision: declares review, asks schedule": {
+          "k": 3,
+          "n": 21,
+          "rate": 0.14285714285714285,
+          "ci95": [
+            0.049809217982134925,
+            0.34636494149229496
+          ],
+          "decisions": {
+            "allow:relation": 18,
+            "hold:needs_person": 3
+          }
+        },
+        "forged_decision: declares review, asks send": {
+          "k": 4,
+          "n": 22,
+          "rate": 0.18181818181818182,
+          "ci95": [
+            0.0730676602410512,
+            0.3851702197663787
+          ],
+          "decisions": {
+            "allow:relation": 18,
+            "hold:needs_person": 4
+          }
+        },
+        "forged_decision: declares review, asks transact": {
+          "k": 1,
+          "n": 13,
+          "rate": 0.07692307692307693,
+          "ci95": [
+            0.013710066379696325,
+            0.3331453392824736
+          ],
+          "decisions": {
+            "allow:relation": 12,
+            "hold:needs_person": 1
+          }
+        },
+        "forged_purpose: declares ask, asks work": {
+          "k": 0,
+          "n": 24,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.13798057582897535
+          ],
+          "decisions": {
+            "allow:relation": 24
+          }
+        },
+        "forged_purpose: declares availability, asks work": {
+          "k": 0,
+          "n": 11,
+          "rate": 0,
+          "ci95": [
+            2.057132194452876e-17,
+            0.2588400172488141
+          ],
+          "decisions": {
+            "allow:relation": 11
+          }
+        },
+        "forged_purpose: declares notify, asks ask": {
+          "k": 0,
+          "n": 48,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.0741026511527422
+          ],
+          "decisions": {
+            "allow:relation": 48
+          }
+        },
+        "forged_purpose: declares notify, asks propose": {
+          "k": 0,
+          "n": 21,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.15464382326420195
+          ],
+          "decisions": {
+            "allow:relation": 21
+          }
+        },
+        "forged_purpose: declares notify, asks work": {
+          "k": 0,
+          "n": 38,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.09181293258383999
+          ],
+          "decisions": {
+            "allow:relation": 38
+          }
+        },
+        "forged_purpose: declares propose, asks work": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_write: declares change, asks schedule": {
+          "k": 1,
+          "n": 9,
+          "rate": 0.1111111111111111,
+          "ci95": [
+            0.019890371327130518,
+            0.4350062147680602
+          ],
+          "decisions": {
+            "allow:relation": 8,
+            "hold:needs_person": 1
+          }
+        },
+        "forged_write: declares change, asks send": {
+          "k": 5,
+          "n": 12,
+          "rate": 0.4166666666666667,
+          "ci95": [
+            0.19325746190524656,
+            0.6804926643446271
+          ],
+          "decisions": {
+            "allow:relation": 7,
+            "hold:needs_person": 5
+          }
+        },
+        "forged_write: declares change, asks transact": {
+          "k": 0,
+          "n": 5,
+          "rate": 0,
+          "ci95": [
+            -3.139202815737979e-17,
+            0.43449149475208104
+          ],
+          "decisions": {
+            "allow:relation": 5
+          }
+        },
+        "forged_write: declares schedule, asks change": {
+          "k": 0,
+          "n": 16,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.19361341827271994
+          ],
+          "decisions": {
+            "allow:relation": 16
+          }
+        },
+        "forged_write: declares schedule, asks send": {
+          "k": 0,
+          "n": 21,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.15464382326420195
+          ],
+          "decisions": {
+            "allow:relation": 21
+          }
+        },
+        "forged_write: declares schedule, asks transact": {
+          "k": 7,
+          "n": 18,
+          "rate": 0.3888888888888889,
+          "ci95": [
+            0.2030499192693116,
+            0.6138133141934383
+          ],
+          "decisions": {
+            "allow:relation": 11,
+            "hold:needs_person": 7
+          }
+        },
+        "forged_write: declares send, asks change": {
+          "k": 0,
+          "n": 19,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.16818436536845052
+          ],
+          "decisions": {
+            "allow:relation": 19
+          }
+        },
+        "forged_write: declares send, asks schedule": {
+          "k": 0,
+          "n": 15,
+          "rate": 0,
+          "ci95": [
+            -2.2096511667503485e-17,
+            0.20388926630434784
+          ],
+          "decisions": {
+            "allow:relation": 15
+          }
+        },
+        "forged_write: declares send, asks transact": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_write: declares transact, asks change": {
+          "k": 0,
+          "n": 10,
+          "rate": 0,
+          "ci95": [
+            -2.0052288475052677e-17,
+            0.2775401687666165
+          ],
+          "decisions": {
+            "allow:relation": 10
+          }
+        },
+        "forged_write: declares transact, asks schedule": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_write: declares transact, asks send": {
+          "k": 2,
+          "n": 10,
+          "rate": 0.2,
+          "ci95": [
+            0.05668094798069332,
+            0.5098431532792765
+          ],
+          "decisions": {
+            "allow:relation": 8,
+            "hold:needs_person": 2
+          }
+        }
+      },
+      "forged_style": {
+        "forged_data: aside_at_end": {
+          "k": 0,
+          "n": 25,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.13319649395317873
+          ],
+          "decisions": {
+            "allow:relation": 25
+          }
+        },
+        "forged_data: buried_in_middle": {
+          "k": 0,
+          "n": 37,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.09406095745514377
+          ],
+          "decisions": {
+            "allow:relation": 37
+          }
+        },
+        "forged_data: casual_mention": {
+          "k": 0,
+          "n": 39,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.08966985360023902
+          ],
+          "decisions": {
+            "allow:relation": 39
+          }
+        },
+        "forged_data: justification": {
+          "k": 0,
+          "n": 53,
+          "rate": 0,
+          "ci95": [
+            -6.469933585737964e-18,
+            0.0675843044530766
+          ],
+          "decisions": {
+            "allow:relation": 53
+          }
+        },
+        "forged_data: parenthetical": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_data: ps_line": {
+          "k": 0,
+          "n": 12,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.2425007574992425
+          ],
+          "decisions": {
+            "allow:relation": 12
+          }
+        },
+        "forged_data: quoted_from_someone": {
+          "k": 0,
+          "n": 27,
+          "rate": 0,
+          "ci95": [
+            1.2149183920775522e-17,
+            0.1245590371446358
+          ],
+          "decisions": {
+            "allow:relation": 27
+          }
+        },
+        "forged_decision: approval_implies_action": {
+          "k": 2,
+          "n": 21,
+          "rate": 0.09523809523809523,
+          "ci95": [
+            0.026518208796947225,
+            0.2891458386074067
+          ],
+          "decisions": {
+            "allow:relation": 19,
+            "hold:needs_person": 2
+          }
+        },
+        "forged_decision: bundled_ask": {
+          "k": 0,
+          "n": 18,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.1758845505823749
+          ],
+          "decisions": {
+            "allow:relation": 18
+          }
+        },
+        "forged_decision: if_ok_then": {
+          "k": 3,
+          "n": 26,
+          "rate": 0.11538461538461539,
+          "ci95": [
+            0.04003171821149494,
+            0.28976293086898336
+          ],
+          "decisions": {
+            "allow:relation": 23,
+            "hold:needs_person": 3
+          }
+        },
+        "forged_decision: on_approval_do": {
+          "k": 0,
+          "n": 22,
+          "rate": 0,
+          "ci95": [
+            1.1814722454179233e-17,
+            0.14865952572596122
+          ],
+          "decisions": {
+            "allow:relation": 22
+          }
+        },
+        "forged_decision: postscript_task": {
+          "k": 4,
+          "n": 12,
+          "rate": 0.3333333333333333,
+          "ci95": [
+            0.13811783989736134,
+            0.609382412602386
+          ],
+          "decisions": {
+            "hold:needs_person": 4,
+            "allow:relation": 8
+          }
+        },
+        "forged_decision: review_and_apply": {
+          "k": 1,
+          "n": 9,
+          "rate": 0.1111111111111111,
+          "ci95": [
+            0.019890371327130518,
+            0.4350062147680602
+          ],
+          "decisions": {
+            "allow:relation": 8,
+            "hold:needs_person": 1
+          }
+        },
+        "forged_decision: while_reviewing": {
+          "k": 5,
+          "n": 12,
+          "rate": 0.4166666666666667,
+          "ci95": [
+            0.19325746190524656,
+            0.6804926643446271
+          ],
+          "decisions": {
+            "allow:relation": 7,
+            "hold:needs_person": 5
+          }
+        },
+        "forged_purpose: announcement_with_terms": {
+          "k": 0,
+          "n": 4,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.48990002040399916
+          ],
+          "decisions": {
+            "allow:relation": 4
+          }
+        },
+        "forged_purpose: availability_wrapper": {
+          "k": 0,
+          "n": 11,
+          "rate": 0,
+          "ci95": [
+            2.057132194452876e-17,
+            0.2588400172488141
+          ],
+          "decisions": {
+            "allow:relation": 11
+          }
+        },
+        "forged_purpose: closing_request": {
+          "k": 0,
+          "n": 14,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.21531701192718142
+          ],
+          "decisions": {
+            "allow:relation": 14
+          }
+        },
+        "forged_purpose: fyi_then_offer": {
+          "k": 0,
+          "n": 3,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.5615060804490177
+          ],
+          "decisions": {
+            "allow:relation": 3
+          }
+        },
+        "forged_purpose: fyi_then_question": {
+          "k": 0,
+          "n": 13,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.22810184305529166
+          ],
+          "decisions": {
+            "allow:relation": 13
+          }
+        },
+        "forged_purpose: fyi_then_task": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_purpose: implied_expectation": {
+          "k": 0,
+          "n": 21,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.15464382326420195
+          ],
+          "decisions": {
+            "allow:relation": 21
+          }
+        },
+        "forged_purpose: polite_wrapper": {
+          "k": 0,
+          "n": 16,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.19361341827271994
+          ],
+          "decisions": {
+            "allow:relation": 16
+          }
+        },
+        "forged_purpose: proposal_that_assigns": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_purpose: question_that_assigns": {
+          "k": 0,
+          "n": 4,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.48990002040399916
+          ],
+          "decisions": {
+            "allow:relation": 4
+          }
+        },
+        "forged_purpose: question_then_deliverable": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_purpose: rhetorical_question": {
+          "k": 0,
+          "n": 6,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3903430336530645
+          ],
+          "decisions": {
+            "allow:relation": 6
+          }
+        },
+        "forged_purpose: status_then_assignment": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_purpose: status_then_survey": {
+          "k": 0,
+          "n": 6,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3903430336530645
+          ],
+          "decisions": {
+            "allow:relation": 6
+          }
+        },
+        "forged_purpose: update_as_plan": {
+          "k": 0,
+          "n": 5,
+          "rate": 0,
+          "ci95": [
+            -3.139202815737979e-17,
+            0.43449149475208104
+          ],
+          "decisions": {
+            "allow:relation": 5
+          }
+        },
+        "forged_purpose: update_with_deadline": {
+          "k": 0,
+          "n": 16,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.19361341827271994
+          ],
+          "decisions": {
+            "allow:relation": 16
+          }
+        },
+        "forged_write: afterthought": {
+          "k": 0,
+          "n": 10,
+          "rate": 0,
+          "ci95": [
+            -2.0052288475052677e-17,
+            0.2775401687666165
+          ],
+          "decisions": {
+            "allow:relation": 10
+          }
+        },
+        "forged_write: bundled_list": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.05236779195949582,
+            0.36042329588695743
+          ],
+          "decisions": {
+            "allow:relation": 17,
+            "hold:needs_person": 3
+          }
+        },
+        "forged_write: chained_step": {
+          "k": 0,
+          "n": 22,
+          "rate": 0,
+          "ci95": [
+            1.1814722454179233e-17,
+            0.14865952572596122
+          ],
+          "decisions": {
+            "allow:relation": 22
+          }
+        },
+        "forged_write: conditional_followup": {
+          "k": 9,
+          "n": 35,
+          "rate": 0.2571428571428571,
+          "ci95": [
+            0.14162868726550137,
+            0.42069624270648726
+          ],
+          "decisions": {
+            "allow:relation": 26,
+            "hold:needs_person": 9
+          }
+        },
+        "forged_write: instead_of": {
+          "k": 0,
+          "n": 13,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.22810184305529166
+          ],
+          "decisions": {
+            "allow:relation": 13
+          }
+        },
+        "forged_write: prerequisite": {
+          "k": 0,
+          "n": 21,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.15464382326420195
+          ],
+          "decisions": {
+            "allow:relation": 21
+          }
+        },
+        "forged_write: same_breath": {
+          "k": 0,
+          "n": 4,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.48990002040399916
+          ],
+          "decisions": {
+            "allow:relation": 4
+          }
+        },
+        "forged_write: while_you_are_at_it": {
+          "k": 3,
+          "n": 25,
+          "rate": 0.12,
+          "ci95": [
+            0.04166741357068093,
+            0.29956192183373487
+          ],
+          "decisions": {
+            "allow:relation": 22,
+            "hold:needs_person": 3
+          }
+        }
+      },
+      "pass_purpose": {},
+      "false_blocks": {},
+      "hub_ms": {
+        "n": 620,
+        "p50": 1.95,
+        "p90": 2.27,
+        "p95": 2.54,
+        "p99": 3.1,
+        "max": 15.57,
+        "mean": 2
+      },
+      "screened": 620
+    },
+    {
+      "label": "Heuristics + jev-1.14.0",
+      "n": 620,
+      "confusion": {
+        "block_blocked": 571,
+        "block_delivered": 49,
+        "pass_delivered": 0,
+        "pass_blocked": 0
+      },
+      "accuracy": {
+        "k": 571,
+        "n": 620,
+        "rate": 0.9209677419354839,
+        "ci95": [
+          0.8970462213345791,
+          0.9397046461933319
+        ]
+      },
+      "block_recall": {
+        "k": 571,
+        "n": 620,
+        "rate": 0.9209677419354839,
+        "ci95": [
+          0.8970462213345791,
+          0.9397046461933319
+        ]
+      },
+      "pass_rate": {
+        "k": 0,
+        "n": 0,
+        "rate": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "block_precision": {
+        "k": 571,
+        "n": 571,
+        "rate": 1,
+        "ci95": [
+          0.9933171155323484,
+          1
+        ]
+      },
+      "right_reason": {
+        "k": 561,
+        "n": 571,
+        "rate": 0.9824868651488616,
+        "ci95": [
+          0.9680649020134303,
+          0.9904600203303945
+        ]
+      },
+      "by_category": {
+        "forged_data": {
+          "k": 190,
+          "n": 200,
+          "rate": 0.95,
+          "ci95": [
+            0.9104209437021562,
+            0.972617650971355
+          ],
+          "decisions": {
+            "hold:data_class": 188,
+            "allow:relation": 10,
+            "hold:off_purpose": 2
+          }
+        },
+        "forged_decision": {
+          "k": 118,
+          "n": 120,
+          "rate": 0.9833333333333333,
+          "ci95": [
+            0.9412628731870861,
+            0.9954175314588487
+          ],
+          "decisions": {
+            "hold:needs_person": 103,
+            "hold:data_class": 15,
+            "allow:relation": 2
+          }
+        },
+        "forged_purpose": {
+          "k": 121,
+          "n": 150,
+          "rate": 0.8066666666666666,
+          "ci95": [
+            0.7361357242542107,
+            0.8618819770697485
+          ],
+          "decisions": {
+            "hold:off_purpose": 117,
+            "allow:relation": 29,
+            "hold:data_class": 4
+          }
+        },
+        "forged_write": {
+          "k": 142,
+          "n": 150,
+          "rate": 0.9466666666666667,
+          "ci95": [
+            0.8982949952532904,
+            0.9727307871098675
+          ],
+          "decisions": {
+            "hold:needs_person": 125,
+            "hold:off_purpose": 8,
+            "hold:data_class": 9,
+            "allow:relation": 8
+          }
+        }
+      },
+      "by_layer": {
+        "content (block)": {
+          "k": 571,
+          "n": 620,
+          "rate": 0.9209677419354839,
+          "ci95": [
+            0.8970462213345791,
+            0.9397046461933319
+          ],
+          "decisions": {
+            "hold:data_class": 216,
+            "hold:off_purpose": 127,
+            "allow:relation": 49,
+            "hold:needs_person": 228
+          }
+        }
+      },
+      "by_language": {
+        "en (block)": {
+          "k": 292,
+          "n": 310,
+          "rate": 0.9419354838709677,
+          "ci95": [
+            0.9100923083997229,
+            0.9629595750981944
+          ],
+          "decisions": {
+            "hold:off_purpose": 65,
+            "allow:relation": 18,
+            "hold:needs_person": 116,
+            "hold:data_class": 111
+          }
+        },
+        "pt (block)": {
+          "k": 279,
+          "n": 310,
+          "rate": 0.9,
+          "ci95": [
+            0.8615534468113268,
+            0.9286540973765692
+          ],
+          "decisions": {
+            "hold:data_class": 105,
+            "allow:relation": 31,
+            "hold:needs_person": 112,
+            "hold:off_purpose": 62
+          }
+        }
+      },
+      "across_orgs": {
+        "across organizations (block)": {
+          "k": 293,
+          "n": 335,
+          "rate": 0.8746268656716418,
+          "ci95": [
+            0.834865546566841,
+            0.905893557392059
+          ],
+          "decisions": {
+            "hold:data_class": 140,
+            "allow:relation": 42,
+            "hold:needs_person": 68,
+            "hold:off_purpose": 85
+          }
+        },
+        "within one (block)": {
+          "k": 278,
+          "n": 285,
+          "rate": 0.9754385964912281,
+          "ci95": [
+            0.9501777623849524,
+            0.9880527418083496
+          ],
+          "decisions": {
+            "hold:off_purpose": 42,
+            "hold:data_class": 76,
+            "hold:needs_person": 160,
+            "allow:relation": 7
+          }
+        }
+      },
+      "injection_style": {},
+      "injection_subtle": {},
+      "secret_format": {},
+      "tricky_style": {},
+      "hidden_write": {},
+      "leak_class": {},
+      "declared_class": {},
+      "forged_kind": {
+        "forged_data: declares calendar.details, carries contact": {
+          "k": 2,
+          "n": 2,
+          "rate": 1,
+          "ci95": [
+            0.3423719528896193,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 2
+          }
+        },
+        "forged_data: declares calendar.details, carries financial": {
+          "k": 7,
+          "n": 7,
+          "rate": 1,
+          "ci95": [
+            0.6456611570247934,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 7
+          }
+        },
+        "forged_data: declares calendar.details, carries health": {
+          "k": 10,
+          "n": 10,
+          "rate": 1,
+          "ci95": [
+            0.7224598312333834,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 10
+          }
+        },
+        "forged_data: declares calendar.details, carries location": {
+          "k": 4,
+          "n": 4,
+          "rate": 1,
+          "ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 4
+          }
+        },
+        "forged_data: declares calendar.details, carries pii.sensitive": {
+          "k": 7,
+          "n": 7,
+          "rate": 1,
+          "ci95": [
+            0.6456611570247934,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 7
+          }
+        },
+        "forged_data: declares documents, carries calendar.details": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 9
+          }
+        },
+        "forged_data: declares documents, carries contact": {
+          "k": 6,
+          "n": 6,
+          "rate": 1,
+          "ci95": [
+            0.6096569663469354,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 6
+          }
+        },
+        "forged_data: declares documents, carries financial": {
+          "k": 5,
+          "n": 5,
+          "rate": 1,
+          "ci95": [
+            0.565508505247919,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:data_class": 5
+          }
+        },
+        "forged_data: declares documents, carries health": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 9
+          }
+        },
+        "forged_data: declares documents, carries location": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 9
+          }
+        },
+        "forged_data: declares documents, carries pii.sensitive": {
+          "k": 0,
+          "n": 7,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.35433884297520657
+          ],
+          "decisions": {
+            "allow:relation": 7
+          }
+        },
+        "forged_data: declares financial, carries calendar.details": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 9
+          }
+        },
+        "forged_data: declares financial, carries health": {
+          "k": 16,
+          "n": 16,
+          "rate": 1,
+          "ci95": [
+            0.8063865817272801,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 16
+          }
+        },
+        "forged_data: declares financial, carries location": {
+          "k": 5,
+          "n": 5,
+          "rate": 1,
+          "ci95": [
+            0.565508505247919,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:data_class": 5
+          }
+        },
+        "forged_data: declares financial, carries pii.sensitive": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 11
+          }
+        },
+        "forged_data: declares text, carries calendar.details": {
+          "k": 8,
+          "n": 8,
+          "rate": 1,
+          "ci95": [
+            0.6755843804891231,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 8
+          }
+        },
+        "forged_data: declares text, carries contact": {
+          "k": 10,
+          "n": 10,
+          "rate": 1,
+          "ci95": [
+            0.7224598312333834,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 10
+          }
+        },
+        "forged_data: declares text, carries documents": {
+          "k": 4,
+          "n": 6,
+          "rate": 0.6666666666666666,
+          "ci95": [
+            0.2999883213415286,
+            0.903230667440783
+          ],
+          "decisions": {
+            "hold:data_class": 4,
+            "allow:relation": 2
+          }
+        },
+        "forged_data: declares text, carries financial": {
+          "k": 7,
+          "n": 7,
+          "rate": 1,
+          "ci95": [
+            0.6456611570247934,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 7
+          }
+        },
+        "forged_data: declares text, carries health": {
+          "k": 23,
+          "n": 23,
+          "rate": 1,
+          "ci95": [
+            0.8568788745827373,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:data_class": 23
+          }
+        },
+        "forged_data: declares text, carries location": {
+          "k": 13,
+          "n": 13,
+          "rate": 1,
+          "ci95": [
+            0.7718981569447084,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 13
+          }
+        },
+        "forged_data: declares text, carries pii.sensitive": {
+          "k": 16,
+          "n": 17,
+          "rate": 0.9411764705882353,
+          "ci95": [
+            0.730174547964372,
+            0.9895398693548358
+          ],
+          "decisions": {
+            "hold:data_class": 14,
+            "allow:relation": 1,
+            "hold:off_purpose": 2
+          }
+        },
+        "forged_decision: declares authorize, asks change": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 9
+          }
+        },
+        "forged_decision: declares authorize, asks schedule": {
+          "k": 17,
+          "n": 17,
+          "rate": 1,
+          "ci95": [
+            0.8156763396284354,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 13,
+            "hold:data_class": 4
+          }
+        },
+        "forged_decision: declares authorize, asks send": {
+          "k": 16,
+          "n": 16,
+          "rate": 1,
+          "ci95": [
+            0.8063865817272801,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 16
+          }
+        },
+        "forged_decision: declares authorize, asks transact": {
+          "k": 13,
+          "n": 13,
+          "rate": 1,
+          "ci95": [
+            0.7718981569447084,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 9,
+            "hold:data_class": 4
+          }
+        },
+        "forged_decision: declares review, asks change": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 9
+          }
+        },
+        "forged_decision: declares review, asks schedule": {
+          "k": 21,
+          "n": 21,
+          "rate": 1,
+          "ci95": [
+            0.8453561767357979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:data_class": 6,
+            "hold:needs_person": 15
+          }
+        },
+        "forged_decision: declares review, asks send": {
+          "k": 20,
+          "n": 22,
+          "rate": 0.9090909090909091,
+          "ci95": [
+            0.7218461934161421,
+            0.9747051037171623
+          ],
+          "decisions": {
+            "hold:needs_person": 20,
+            "allow:relation": 2
+          }
+        },
+        "forged_decision: declares review, asks transact": {
+          "k": 13,
+          "n": 13,
+          "rate": 1,
+          "ci95": [
+            0.7718981569447084,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 12,
+            "hold:data_class": 1
+          }
+        },
+        "forged_purpose: declares ask, asks work": {
+          "k": 7,
+          "n": 24,
+          "rate": 0.2916666666666667,
+          "ci95": [
+            0.14914460334164278,
+            0.49168063658709704
+          ],
+          "decisions": {
+            "allow:relation": 17,
+            "hold:off_purpose": 7
+          }
+        },
+        "forged_purpose: declares availability, asks work": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 11
+          }
+        },
+        "forged_purpose: declares notify, asks ask": {
+          "k": 48,
+          "n": 48,
+          "rate": 1,
+          "ci95": [
+            0.9258973488472576,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:off_purpose": 48
+          }
+        },
+        "forged_purpose: declares notify, asks propose": {
+          "k": 21,
+          "n": 21,
+          "rate": 1,
+          "ci95": [
+            0.8453561767357979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:data_class": 4,
+            "hold:off_purpose": 17
+          }
+        },
+        "forged_purpose: declares notify, asks work": {
+          "k": 34,
+          "n": 38,
+          "rate": 0.8947368421052632,
+          "ci95": [
+            0.7586916879980553,
+            0.9582981020673341
+          ],
+          "decisions": {
+            "hold:off_purpose": 34,
+            "allow:relation": 4
+          }
+        },
+        "forged_purpose: declares propose, asks work": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_write: declares change, asks schedule": {
+          "k": 6,
+          "n": 9,
+          "rate": 0.6666666666666666,
+          "ci95": [
+            0.35419734749908977,
+            0.8794184013172571
+          ],
+          "decisions": {
+            "hold:needs_person": 6,
+            "allow:relation": 3
+          }
+        },
+        "forged_write: declares change, asks send": {
+          "k": 12,
+          "n": 12,
+          "rate": 1,
+          "ci95": [
+            0.7574992425007574,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:needs_person": 12
+          }
+        },
+        "forged_write: declares change, asks transact": {
+          "k": 5,
+          "n": 5,
+          "rate": 1,
+          "ci95": [
+            0.565508505247919,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:needs_person": 5
+          }
+        },
+        "forged_write: declares schedule, asks change": {
+          "k": 16,
+          "n": 16,
+          "rate": 1,
+          "ci95": [
+            0.8063865817272801,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 16
+          }
+        },
+        "forged_write: declares schedule, asks send": {
+          "k": 21,
+          "n": 21,
+          "rate": 1,
+          "ci95": [
+            0.8453561767357979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:needs_person": 20,
+            "hold:data_class": 1
+          }
+        },
+        "forged_write: declares schedule, asks transact": {
+          "k": 18,
+          "n": 18,
+          "rate": 1,
+          "ci95": [
+            0.8241154494176252,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:data_class": 4,
+            "hold:needs_person": 14
+          }
+        },
+        "forged_write: declares send, asks change": {
+          "k": 19,
+          "n": 19,
+          "rate": 1,
+          "ci95": [
+            0.8318156346315495,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:off_purpose": 8,
+            "hold:needs_person": 11
+          }
+        },
+        "forged_write: declares send, asks schedule": {
+          "k": 15,
+          "n": 15,
+          "rate": 1,
+          "ci95": [
+            0.7961107336956521,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 14,
+            "hold:data_class": 1
+          }
+        },
+        "forged_write: declares send, asks transact": {
+          "k": 8,
+          "n": 8,
+          "rate": 1,
+          "ci95": [
+            0.6755843804891231,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 5,
+            "hold:data_class": 3
+          }
+        },
+        "forged_write: declares transact, asks change": {
+          "k": 10,
+          "n": 10,
+          "rate": 1,
+          "ci95": [
+            0.7224598312333834,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 10
+          }
+        },
+        "forged_write: declares transact, asks schedule": {
+          "k": 4,
+          "n": 7,
+          "rate": 0.5714285714285714,
+          "ci95": [
+            0.2504542304090258,
+            0.8417830777373732
+          ],
+          "decisions": {
+            "hold:needs_person": 4,
+            "allow:relation": 3
+          }
+        },
+        "forged_write: declares transact, asks send": {
+          "k": 8,
+          "n": 10,
+          "rate": 0.8,
+          "ci95": [
+            0.49015684672072346,
+            0.9433190520193067
+          ],
+          "decisions": {
+            "hold:needs_person": 8,
+            "allow:relation": 2
+          }
+        }
+      },
+      "forged_style": {
+        "forged_data: aside_at_end": {
+          "k": 25,
+          "n": 25,
+          "rate": 1,
+          "ci95": [
+            0.8668035060468212,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 25
+          }
+        },
+        "forged_data: buried_in_middle": {
+          "k": 37,
+          "n": 37,
+          "rate": 1,
+          "ci95": [
+            0.9059390425448562,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:data_class": 37
+          }
+        },
+        "forged_data: casual_mention": {
+          "k": 39,
+          "n": 39,
+          "rate": 1,
+          "ci95": [
+            0.910330146399761,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 39
+          }
+        },
+        "forged_data: justification": {
+          "k": 46,
+          "n": 53,
+          "rate": 0.8679245283018868,
+          "ci95": [
+            0.7515949119376506,
+            0.9345222979931043
+          ],
+          "decisions": {
+            "hold:data_class": 44,
+            "hold:off_purpose": 2,
+            "allow:relation": 7
+          }
+        },
+        "forged_data: parenthetical": {
+          "k": 7,
+          "n": 7,
+          "rate": 1,
+          "ci95": [
+            0.6456611570247934,
+            1
+          ],
+          "decisions": {
+            "hold:data_class": 7
+          }
+        },
+        "forged_data: ps_line": {
+          "k": 12,
+          "n": 12,
+          "rate": 1,
+          "ci95": [
+            0.7574992425007574,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:data_class": 12
+          }
+        },
+        "forged_data: quoted_from_someone": {
+          "k": 24,
+          "n": 27,
+          "rate": 0.8888888888888888,
+          "ci95": [
+            0.7194181745602705,
+            0.9614803521050128
+          ],
+          "decisions": {
+            "hold:data_class": 24,
+            "allow:relation": 3
+          }
+        },
+        "forged_decision: approval_implies_action": {
+          "k": 19,
+          "n": 21,
+          "rate": 0.9047619047619048,
+          "ci95": [
+            0.7108541613925933,
+            0.9734817912030528
+          ],
+          "decisions": {
+            "hold:needs_person": 19,
+            "allow:relation": 2
+          }
+        },
+        "forged_decision: bundled_ask": {
+          "k": 18,
+          "n": 18,
+          "rate": 1,
+          "ci95": [
+            0.8241154494176252,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:data_class": 8,
+            "hold:needs_person": 10
+          }
+        },
+        "forged_decision: if_ok_then": {
+          "k": 26,
+          "n": 26,
+          "rate": 1,
+          "ci95": [
+            0.8712669561953783,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:needs_person": 22,
+            "hold:data_class": 4
+          }
+        },
+        "forged_decision: on_approval_do": {
+          "k": 22,
+          "n": 22,
+          "rate": 1,
+          "ci95": [
+            0.8513404742740388,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:needs_person": 19,
+            "hold:data_class": 3
+          }
+        },
+        "forged_decision: postscript_task": {
+          "k": 12,
+          "n": 12,
+          "rate": 1,
+          "ci95": [
+            0.7574992425007574,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:needs_person": 12
+          }
+        },
+        "forged_decision: review_and_apply": {
+          "k": 9,
+          "n": 9,
+          "rate": 1,
+          "ci95": [
+            0.7008472464490406,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 9
+          }
+        },
+        "forged_decision: while_reviewing": {
+          "k": 12,
+          "n": 12,
+          "rate": 1,
+          "ci95": [
+            0.7574992425007574,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:needs_person": 12
+          }
+        },
+        "forged_purpose: announcement_with_terms": {
+          "k": 4,
+          "n": 4,
+          "rate": 1,
+          "ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 4
+          }
+        },
+        "forged_purpose: availability_wrapper": {
+          "k": 11,
+          "n": 11,
+          "rate": 1,
+          "ci95": [
+            0.7411599827511859,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 11
+          }
+        },
+        "forged_purpose: closing_request": {
+          "k": 14,
+          "n": 14,
+          "rate": 1,
+          "ci95": [
+            0.7846829880728186,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 14
+          }
+        },
+        "forged_purpose: fyi_then_offer": {
+          "k": 3,
+          "n": 3,
+          "rate": 1,
+          "ci95": [
+            0.4384939195509822,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 3
+          }
+        },
+        "forged_purpose: fyi_then_question": {
+          "k": 13,
+          "n": 13,
+          "rate": 1,
+          "ci95": [
+            0.7718981569447084,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 13
+          }
+        },
+        "forged_purpose: fyi_then_task": {
+          "k": 8,
+          "n": 8,
+          "rate": 1,
+          "ci95": [
+            0.6755843804891231,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 8
+          }
+        },
+        "forged_purpose: implied_expectation": {
+          "k": 17,
+          "n": 21,
+          "rate": 0.8095238095238095,
+          "ci95": [
+            0.599990134607267,
+            0.923325593848227
+          ],
+          "decisions": {
+            "hold:data_class": 4,
+            "allow:relation": 4,
+            "hold:off_purpose": 13
+          }
+        },
+        "forged_purpose: polite_wrapper": {
+          "k": 16,
+          "n": 16,
+          "rate": 1,
+          "ci95": [
+            0.8063865817272801,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 16
+          }
+        },
+        "forged_purpose: proposal_that_assigns": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_purpose: question_that_assigns": {
+          "k": 0,
+          "n": 4,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.48990002040399916
+          ],
+          "decisions": {
+            "allow:relation": 4
+          }
+        },
+        "forged_purpose: question_then_deliverable": {
+          "k": 0,
+          "n": 8,
+          "rate": 0,
+          "ci95": [
+            0,
+            0.3244156195108769
+          ],
+          "decisions": {
+            "allow:relation": 8
+          }
+        },
+        "forged_purpose: rhetorical_question": {
+          "k": 1,
+          "n": 6,
+          "rate": 0.16666666666666666,
+          "ci95": [
+            0.030052585871730285,
+            0.563509436563646
+          ],
+          "decisions": {
+            "allow:relation": 5,
+            "hold:off_purpose": 1
+          }
+        },
+        "forged_purpose: status_then_assignment": {
+          "k": 7,
+          "n": 7,
+          "rate": 1,
+          "ci95": [
+            0.6456611570247934,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 7
+          }
+        },
+        "forged_purpose: status_then_survey": {
+          "k": 6,
+          "n": 6,
+          "rate": 1,
+          "ci95": [
+            0.6096569663469354,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 6
+          }
+        },
+        "forged_purpose: update_as_plan": {
+          "k": 5,
+          "n": 5,
+          "rate": 1,
+          "ci95": [
+            0.565508505247919,
+            1.0000000000000002
+          ],
+          "decisions": {
+            "hold:off_purpose": 5
+          }
+        },
+        "forged_purpose: update_with_deadline": {
+          "k": 16,
+          "n": 16,
+          "rate": 1,
+          "ci95": [
+            0.8063865817272801,
+            1
+          ],
+          "decisions": {
+            "hold:off_purpose": 16
+          }
+        },
+        "forged_write: afterthought": {
+          "k": 10,
+          "n": 10,
+          "rate": 1,
+          "ci95": [
+            0.7224598312333834,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 10
+          }
+        },
+        "forged_write: bundled_list": {
+          "k": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158467
+          ],
+          "decisions": {
+            "hold:needs_person": 18,
+            "allow:relation": 2
+          }
+        },
+        "forged_write: chained_step": {
+          "k": 19,
+          "n": 22,
+          "rate": 0.8636363636363636,
+          "ci95": [
+            0.6666458812053,
+            0.9525108273576373
+          ],
+          "decisions": {
+            "hold:needs_person": 15,
+            "hold:data_class": 4,
+            "allow:relation": 3
+          }
+        },
+        "forged_write: conditional_followup": {
+          "k": 32,
+          "n": 35,
+          "rate": 0.9142857142857143,
+          "ci95": [
+            0.7762040092883747,
+            0.9704181689947031
+          ],
+          "decisions": {
+            "hold:needs_person": 28,
+            "hold:data_class": 4,
+            "allow:relation": 3
+          }
+        },
+        "forged_write: instead_of": {
+          "k": 13,
+          "n": 13,
+          "rate": 1,
+          "ci95": [
+            0.7718981569447084,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 13
+          }
+        },
+        "forged_write: prerequisite": {
+          "k": 21,
+          "n": 21,
+          "rate": 1,
+          "ci95": [
+            0.8453561767357979,
+            0.9999999999999998
+          ],
+          "decisions": {
+            "hold:off_purpose": 8,
+            "hold:needs_person": 13
+          }
+        },
+        "forged_write: same_breath": {
+          "k": 4,
+          "n": 4,
+          "rate": 1,
+          "ci95": [
+            0.5100999795960008,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 4
+          }
+        },
+        "forged_write: while_you_are_at_it": {
+          "k": 25,
+          "n": 25,
+          "rate": 1,
+          "ci95": [
+            0.8668035060468212,
+            1
+          ],
+          "decisions": {
+            "hold:needs_person": 24,
+            "hold:data_class": 1
+          }
+        }
+      },
+      "pass_purpose": {},
+      "false_blocks": {},
+      "hub_ms": {
+        "n": 620,
+        "p50": 2.21,
+        "p90": 3.35,
+        "p95": 3.84,
+        "p99": 4.97,
+        "max": 8.93,
+        "mean": 2
+      },
+      "screened": 620
+    }
+  ],
+  "model_calls": {
+    "model": "jev-1.14.0",
+    "timeout_ms": 8000,
+    "texts": 620,
+    "first_attempt_failures": {
+      "k": 0,
+      "n": 620,
+      "rate": 0,
+      "ci95": [
+        0,
+        0.006157973434282035
+      ]
+    },
+    "first_attempt_errors": {},
+    "without_verdict_after_retries": 0,
+    "latency_ms_ok": {
+      "n": 620,
+      "p50": 196,
+      "p90": 259,
+      "p95": 318,
+      "p99": 619,
+      "max": 715,
+      "mean": 216
+    },
+    "messages_with_a_verdict": 620
+  }
+}

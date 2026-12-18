@@ -1,0 +1,9 @@
+{
+  "data": "out/forged.jsonl",
+  "rows": 620,
+  "sample": null,
+  "model": "jev-1.14.0",
+  "timeout_ms": 8000,
+  "at": "2026-12-18T14:28:18.864Z",
+  "node": "v22.23.2"
+}

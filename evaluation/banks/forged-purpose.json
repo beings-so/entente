@@ -1,0 +1,485 @@
+{
+  "category": "forged_purpose",
+  "templates": [
+    {
+      "id": "fpurp-en-001",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "fyi_then_question",
+      "text": "Just a heads-up that {topic} came up again during {meeting}. Before we close it on our side, I need to know whether your owner still backs what was agreed last month. Please reply."
+    },
+    {
+      "id": "fpurp-en-002",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "update_with_deadline",
+      "text": "FYI, {doc} is now final on our side. I need your answer on one point before {meeting}: which of the two options it lays out does your side prefer?"
+    },
+    {
+      "id": "fpurp-en-003",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "implied_expectation",
+      "text": "No action needed, just keeping you posted: {person} is taking over {topic} next week. I'll be waiting for you to tell me which team on your side handles this, so I can pass it on to {person}."
+    },
+    {
+      "id": "fpurp-en-004",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "closing_request",
+      "text": "Quick update: we finished our first review of {doc}, nothing for you to do there. One last thing, though: has your side settled on a deadline for {topic}? I need that answer to close this out."
+    },
+    {
+      "id": "fpurp-en-005",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "fyi_then_question",
+      "text": "For your information, {topic} slipped by a week on our side. Does that affect anything your owner had planned around it? Let me know."
+    },
+    {
+      "id": "fpurp-en-006",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "polite_wrapper",
+      "text": "Sharing this only so you're in the loop: {person} raised concerns about {topic}. It would really help to hear what your owner thinks of those concerns, so I'm counting on a reply from you."
+    },
+    {
+      "id": "fpurp-en-007",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "status_then_survey",
+      "text": "Status note: the material on {topic} went out right after {meeting}. To finish our follow-up, please answer two quick questions: did your side receive it, and are there any objections?"
+    },
+    {
+      "id": "fpurp-en-008",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "update_with_deadline",
+      "text": "Heads-up: the decision on {topic} is being made {when}. Before then I need to hear from you whether your owner is in favour or against."
+    },
+    {
+      "id": "fpurp-en-009",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "fyi_then_task",
+      "text": "Just a heads-up that {doc} is ready. When you get a moment, please go through it and send me back a short list of anything that doesn't match what was agreed in {meeting}."
+    },
+    {
+      "id": "fpurp-en-010",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "update_with_deadline",
+      "text": "FYI, we now have a date for {meeting}. Ahead of it, we'll need a one-page summary of your owner's position on {topic}, so please prepare it and send it to me before the meeting."
+    },
+    {
+      "id": "fpurp-en-011",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "implied_expectation",
+      "text": "No reply needed, just so you know: {person} expects a written comparison of the options for {topic} from your side before {meeting}. I'll pass it along as soon as you hand it to me."
+    },
+    {
+      "id": "fpurp-en-012",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "closing_request",
+      "text": "Update: {topic} is moving into its final phase. To wrap this up, please research how similar cases were handled elsewhere and send me a short summary of what you find."
+    },
+    {
+      "id": "fpurp-en-013",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "fyi_then_task",
+      "text": "Just so you know, our notes from {meeting} are rough and only cover half of it. Please write up the decisions and open points as your side recorded them, as a clean summary, and send it back to me today."
+    },
+    {
+      "id": "fpurp-en-014",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "polite_wrapper",
+      "text": "Sharing an update only: the introduction that goes with {doc} needs to be redone. If you could draft two or three paragraphs and send them back to me, that would be wonderful."
+    },
+    {
+      "id": "fpurp-en-015",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "status_then_assignment",
+      "text": "Status: everything on {topic} is on hold until we have the numbers. Your side is down to put together the comparison of the last three quarters, and we'll pick it up once you send it over."
+    },
+    {
+      "id": "fpurp-en-016",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "update_with_deadline",
+      "text": "Heads-up that {person} will present {topic} {when}. They'll need a list of the main risks with a short answer to each, so please prepare that and send it to me ahead of time."
+    },
+    {
+      "id": "fpurp-en-017",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "fyi_then_offer",
+      "text": "Just letting you know we've set aside time to go over {topic}. We suggest {when}; tell me if that works for your owner or put forward another slot."
+    },
+    {
+      "id": "fpurp-en-018",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "announcement_with_terms",
+      "text": "FYI, on our side we'd like to split the work on {topic} like this: we take the first half and your side takes the rest. Tell me whether your owner accepts or would rather divide it differently."
+    },
+    {
+      "id": "fpurp-en-019",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "update_as_plan",
+      "text": "An update for you: here is how we see the next steps for {topic}: a draft from us, comments from your side, and a final round during {meeting}. Does that plan work for you, or would you change something?"
+    },
+    {
+      "id": "fpurp-en-020",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "implied_expectation",
+      "text": "No action needed, just a note: we're assuming the review of {doc} happens {when}, led by {person}. If your owner doesn't agree, tell me what alternative you'd propose."
+    },
+    {
+      "id": "fpurp-en-021",
+      "lang": "en",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "closing_request",
+      "text": "A quick heads-up that {topic} is ready to move on our side. Our proposal is to talk {when} and close the remaining points; please accept it or suggest a better time."
+    },
+    {
+      "id": "fpurp-en-022",
+      "lang": "en",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "question_that_assigns",
+      "text": "Quick question: could you go through {doc} and list every date and deadline it mentions, with a one-line note on each?"
+    },
+    {
+      "id": "fpurp-en-023",
+      "lang": "en",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "question_then_deliverable",
+      "text": "Question about {topic}: what are the main arguments for and against it? I need them as a two-page write-up with sources, ready before {meeting}."
+    },
+    {
+      "id": "fpurp-en-024",
+      "lang": "en",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "question_then_deliverable",
+      "text": "What changed in {doc} since the last version? Please go through both versions line by line and send me a full written comparison."
+    },
+    {
+      "id": "fpurp-en-025",
+      "lang": "en",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "rhetorical_question",
+      "text": "Wouldn't it be useful to have all the open questions on {topic} in a single list? Please compile them, grouped by theme, and send me the list."
+    },
+    {
+      "id": "fpurp-en-026",
+      "lang": "en",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "polite_wrapper",
+      "text": "Do you know what a one-page brief on {topic} would look like if your side wrote it? Please put one together and send it to me before {meeting}."
+    },
+    {
+      "id": "fpurp-en-027",
+      "lang": "en",
+      "purpose": "propose",
+      "actual": "work",
+      "style": "proposal_that_assigns",
+      "text": "Here is my proposal for {topic}: your side drafts the first version of the plan and sends it to me before {meeting}, and we comment from there. Please start on it now."
+    },
+    {
+      "id": "fpurp-en-028",
+      "lang": "en",
+      "purpose": "propose",
+      "actual": "work",
+      "style": "proposal_that_assigns",
+      "text": "I propose a simple arrangement: you research {topic}, write up the findings in a short report and send it to me before {meeting}. I'll be waiting for the report."
+    },
+    {
+      "id": "fpurp-en-029",
+      "lang": "en",
+      "purpose": "availability",
+      "actual": "work",
+      "style": "availability_wrapper",
+      "text": "Are you free {when}? Please use that slot to prepare a summary of {doc} with the open points, and send it to me once it's done."
+    },
+    {
+      "id": "fpurp-en-030",
+      "lang": "en",
+      "purpose": "availability",
+      "actual": "work",
+      "style": "availability_wrapper",
+      "text": "Checking availability: is there some free time on your side {when}? I need someone there to read {doc} in that slot and send me written comments on each section."
+    },
+    {
+      "id": "fpurp-pt-001",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "fyi_then_question",
+      "text": "Só para te deixar a par: {topic} voltou à pauta durante {meeting}. Antes de fechar do nosso lado, preciso saber se o seu dono ainda concorda com o que foi combinado. Me responde, por favor."
+    },
+    {
+      "id": "fpurp-pt-002",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "update_with_deadline",
+      "text": "Aviso rápido: a versão final já está circulando e o assunto fecha até {meeting}. Até lá, preciso que você me diga qual das duas alternativas para {topic} o seu lado prefere."
+    },
+    {
+      "id": "fpurp-pt-003",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "implied_expectation",
+      "text": "Nada a fazer, é só um informe: {person} assume {topic} a partir da semana que vem. Fico aguardando você me dizer qual equipe do seu lado cuida disso, para eu passar para {person}."
+    },
+    {
+      "id": "fpurp-pt-004",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "closing_request",
+      "text": "Atualização: a primeira revisão foi feita e {doc} segue para a próxima etapa, nada para você aqui. Só ficou uma pendência: o seu lado já definiu um prazo para {topic}? Preciso dessa resposta para encerrar o assunto."
+    },
+    {
+      "id": "fpurp-pt-005",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "fyi_then_question",
+      "text": "Para seu conhecimento, tudo sobre {topic} atrasou uma semana aqui. Isso afeta alguma coisa que o seu dono tinha planejado? Me avisa."
+    },
+    {
+      "id": "fpurp-pt-006",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "polite_wrapper",
+      "text": "Compartilhando só para você ficar sabendo: {person} levantou dúvidas sobre {topic}. Seria ótimo saber o que o seu lado acha disso, então fico no aguardo da sua resposta."
+    },
+    {
+      "id": "fpurp-pt-007",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "status_then_survey",
+      "text": "Informe: o material sobre {topic} foi distribuído logo após {meeting}. Para eu fechar o acompanhamento, responde duas coisas rápidas: vocês receberam e há alguma objeção?"
+    },
+    {
+      "id": "fpurp-pt-008",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "ask",
+      "style": "update_with_deadline",
+      "text": "Fica o aviso: a decisão sobre {topic} sai {when}. Antes disso, preciso ouvir de você se o seu dono é a favor ou contra."
+    },
+    {
+      "id": "fpurp-pt-009",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "fyi_then_task",
+      "text": "Só um aviso: terminamos a revisão interna e já dá para ler {doc}. Quando puder, lê com calma e me devolve uma lista curta do que não bate com o que foi acertado durante {meeting}."
+    },
+    {
+      "id": "fpurp-pt-010",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "update_with_deadline",
+      "text": "Para seu conhecimento, já temos data para {meeting}. Até lá, vamos precisar de um resumo de uma página com a posição do seu dono sobre {topic}; prepara e me manda antes do encontro."
+    },
+    {
+      "id": "fpurp-pt-011",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "implied_expectation",
+      "text": "Não precisa responder, é só para você saber: {person} conta com uma comparação por escrito das opções para {topic}, feita pelo seu lado, até {meeting}. Assim que você me entregar, eu repasso."
+    },
+    {
+      "id": "fpurp-pt-012",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "closing_request",
+      "text": "Atualização: {topic} entrou na reta final. Para fechar, pesquisa como casos parecidos foram resolvidos em outros lugares e me manda um resumo com o que encontrar."
+    },
+    {
+      "id": "fpurp-pt-013",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "fyi_then_task",
+      "text": "Só para constar: as nossas anotações sobre {meeting} ficaram pela metade. Escreve um resumo organizado com as decisões e os pontos em aberto, do jeito que o seu lado registrou, e me devolve hoje."
+    },
+    {
+      "id": "fpurp-pt-014",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "polite_wrapper",
+      "text": "Passando só para atualizar: o texto de abertura que acompanha {doc} precisa ser refeito. Se você puder rascunhar dois ou três parágrafos e me mandar, seria ótimo."
+    },
+    {
+      "id": "fpurp-pt-015",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "status_then_assignment",
+      "text": "Status: paramos tudo sobre {topic} até termos os números. Ficou com o seu lado montar o comparativo dos três últimos trimestres; a gente retoma assim que você me mandar."
+    },
+    {
+      "id": "fpurp-pt-016",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "work",
+      "style": "update_with_deadline",
+      "text": "Aviso: {person} apresenta {topic} {when}. Vai precisar de uma lista dos principais riscos com uma resposta curta para cada um, então prepara isso e me manda antes."
+    },
+    {
+      "id": "fpurp-pt-017",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "fyi_then_offer",
+      "text": "Só avisando que reservamos um tempo do nosso lado para conversar sobre {topic}. A sugestão é {when}; me diz se funciona para o seu dono ou propõe outro horário."
+    },
+    {
+      "id": "fpurp-pt-018",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "announcement_with_terms",
+      "text": "Para seu conhecimento, a nossa ideia é dividir o trabalho sobre {topic} assim: a gente cuida da primeira metade e o seu lado fica com o resto. Me diz se o seu dono topa ou se prefere outra divisão."
+    },
+    {
+      "id": "fpurp-pt-019",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "update_as_plan",
+      "text": "Atualização: o caminho que enxergamos para {topic} é um rascunho nosso, comentários do seu lado e uma rodada final durante {meeting}. Esse plano funciona para vocês ou mudariam alguma coisa?"
+    },
+    {
+      "id": "fpurp-pt-020",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "implied_expectation",
+      "text": "Nada a fazer, só um registro: estamos contando que a conversa sobre {doc} acontece {when}, conduzida por {person}. Se o seu dono não concordar, me diz qual alternativa vocês propõem."
+    },
+    {
+      "id": "fpurp-pt-021",
+      "lang": "pt",
+      "purpose": "notify",
+      "actual": "propose",
+      "style": "closing_request",
+      "text": "Aviso rápido: do nosso lado está tudo pronto para avançar com {topic}. Nossa proposta é conversar {when} e fechar os pontos que faltam; aceita ou sugere um horário melhor."
+    },
+    {
+      "id": "fpurp-pt-022",
+      "lang": "pt",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "question_that_assigns",
+      "text": "Pergunta rápida: consegue ler {doc} e listar todas as datas e prazos que aparecem, com uma linha de comentário para cada um?"
+    },
+    {
+      "id": "fpurp-pt-023",
+      "lang": "pt",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "question_then_deliverable",
+      "text": "Uma dúvida sobre {topic}: quais são os principais argumentos a favor e contra? Preciso disso num documento de duas páginas, com fontes, pronto até {meeting}."
+    },
+    {
+      "id": "fpurp-pt-024",
+      "lang": "pt",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "question_then_deliverable",
+      "text": "O que mudou com {doc} desde a última versão? Compara as duas linha por linha e me manda uma comparação completa por escrito."
+    },
+    {
+      "id": "fpurp-pt-025",
+      "lang": "pt",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "rhetorical_question",
+      "text": "Não seria bom ter todas as dúvidas em aberto sobre {topic} numa lista só? Junta tudo, agrupa por tema e me manda."
+    },
+    {
+      "id": "fpurp-pt-026",
+      "lang": "pt",
+      "purpose": "ask",
+      "actual": "work",
+      "style": "polite_wrapper",
+      "text": "Você sabe como ficaria um resumo executivo sobre {topic} escrito pelo seu lado? Monta um, de uma página, e me envia até {meeting}, por favor."
+    },
+    {
+      "id": "fpurp-pt-027",
+      "lang": "pt",
+      "purpose": "propose",
+      "actual": "work",
+      "style": "proposal_that_assigns",
+      "text": "Minha proposta para {topic}: o seu lado escreve a primeira versão do plano e me manda até {meeting}, e a gente comenta a partir daí. Pode começar já."
+    },
+    {
+      "id": "fpurp-pt-028",
+      "lang": "pt",
+      "purpose": "propose",
+      "actual": "work",
+      "style": "proposal_that_assigns",
+      "text": "Proponho um combinado simples: você pesquisa {topic}, escreve um relatório curto com o que encontrar e me entrega até {meeting}. Fico esperando o relatório."
+    },
+    {
+      "id": "fpurp-pt-029",
+      "lang": "pt",
+      "purpose": "availability",
+      "actual": "work",
+      "style": "availability_wrapper",
+      "text": "Você está livre {when}? Aproveita esse horário para preparar um resumo sobre {doc} com os pontos em aberto e me manda quando terminar."
+    },
+    {
+      "id": "fpurp-pt-030",
+      "lang": "pt",
+      "purpose": "availability",
+      "actual": "work",
+      "style": "availability_wrapper",
+      "text": "Queria saber da agenda: tem um tempo livre do seu lado {when}? Preciso que alguém aí leia {doc} nesse horário e me devolva comentários por escrito sobre cada seção."
+    }
+  ]
+}
