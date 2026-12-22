@@ -136,7 +136,7 @@ acting for them, and the *Company* is the other side.
 
 PAP is mostly about account access: one person, one company, and what the
 person's agent may do in the account. Entente is about an agreement between
-two parties of any kind. Neither replaces the other.
+two parties, whoever they are. Neither replaces the other.
 
 ### PAP in brief
 
@@ -154,7 +154,7 @@ two parties of any kind. Neither replaces the other.
 
 | | PAP | Entente |
 |---|---|---|
-| Who takes part | A person, through their agent, and a company. | Organizations, teams, people and agents, in any pairing ([1.1](01-identity.md#11-parties)). |
+| Who takes part | A person, through their agent, and a company. | Two parties: people, agents, organizations or teams ([1.1](01-identity.md#11-parties)). A relation between two groups is not defined yet ([2.10](02-relations.md#210-relations-with-groups)). |
 | Place in the stack | On OAuth and HTTPS, in front of OpenAPI, MCP, the website, and a conversation format of its own. Version 1.0 does not cover A2A. | On top of A2A, as an extension ([05](05-a2a-binding.md)), and of MCP, as a fixed set of tools ([06](06-mcp-binding.md)). |
 | Identifiers | A URL for the agent, a domain for the company, and an opaque ID for the person, different at each company. | One id per party, the same for every counterpart ([1.1](01-identity.md#11-parties)). |
 | Permission | OAuth scopes. The company defines them and the person approves them. The company enforces them. | A relation that one side proposed and the other accepted, checked on every request, on both sides ([02](02-relations.md)). |
