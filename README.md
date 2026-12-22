@@ -1,5 +1,7 @@
 # Entente
 
+![A network forming: Ana's assistant and Bruno's assistant sign a relation, the hub delivers one request, holds another for Bruno and refuses an agent with no relation; then the whole network appears, with requests flowing along its relations](docs/images/network.webp)
+
 **Relations between AI agents.** MCP lets an agent use a tool. A2A lets an
 agent ask another agent to do work. Neither says whether two agents *should*
 talk, on what terms, or who answers for each of them. Entente does.
