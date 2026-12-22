@@ -135,7 +135,7 @@ v0.1 adds three:
 | 08 | [Security and privacy](08-security-privacy.md) | Threats and mitigations, what a hub may and may not do |
 | 09 | [Open questions](09-open-questions.md) | What is not settled yet |
 | 10 | [Versioning](10-versioning.md) | Dated versions, how clients and hubs agree on one, and what may change between them |
-| 11 | [Related protocols](11-related-protocols.md) | How Entente compares with protocols that answer nearby questions, starting with the Agent Network Protocol (ANP). Non-normative. |
+| 11 | [Related protocols](11-related-protocols.md) | How Entente compares with protocols that answer nearby questions: the Agent Network Protocol (ANP) and the Personal Agent Protocol (PAP). Non-normative. |
 | 12 | [Extending Entente](12-extensions.md) | Extension names under a domain, the vocabularies that say what they mean, shared skills, relation profiles, and the modules an implementation declares |
 
 Read 01 to 04 for the model. Read 05 or 06 for the wire format of your agent.
@@ -229,6 +229,8 @@ against the schema of the version it announces.
 - [Model Context Protocol, 2026-07-28](https://modelcontextprotocol.io/specification/)
 - [Agent Network Protocol (ANP) 1.2](https://github.com/agent-network-protocol/AgentNetworkProtocol),
   compared in [11](11-related-protocols.md#111-the-agent-network-protocol-anp)
+- [Personal Agent Protocol (PAP) 1.0](https://personalagentprotocol.org/docs/1.0/spec),
+  compared in [11](11-related-protocols.md#112-the-personal-agent-protocol-pap-poppy)
 - RFC 7515 (JWS), RFC 7517 (JWK), RFC 8785 (JCS), RFC 9728 (OAuth Protected
   Resource Metadata), RFC 8707 (Resource Indicators), RFC 2119, RFC 2606
 - MCP–A2A bridges studied for the MCP binding (see

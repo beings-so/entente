@@ -115,3 +115,110 @@ hub can read what it carries, and so can a hub that relays between two others
 a ratchet for direct messages, MLS for groups) shows how parties that hold
 their own keys could close that gap. How Entente might do it is an
 [open question](09-open-questions.md#end-to-end-encryption).
+
+## 11.2 The Personal Agent Protocol (PAP, "Poppy")
+
+The [Personal Agent Protocol](https://personalagentprotocol.org/) (PAP, or
+"Poppy" for short) is an open protocol for how a person's agent works with a
+company. This section reads
+[version 1.0](https://personalagentprotocol.org/docs/1.0/spec), published in
+November 2026, and its
+[Operations extension](https://personalagentprotocol.org/docs/1.0/extensions/operations).
+In PAP's words, the *User* is the person, the *Personal Agent* is the software
+acting for them, and the *Company* is the other side.
+
+### Two questions
+
+- **PAP** asks: how does a person's agent find a company, get access to that
+  person's account there, and get things done?
+- **Entente** asks: should these two agents talk at all, on what terms, and
+  who answers for each of them?
+
+PAP is mostly about account access: one person, one company, and what the
+person's agent may do in the account. Entente is about an agreement between
+two parties, whoever they are. Neither replaces the other.
+
+### PAP in brief
+
+| Part | What it defines |
+|---|---|
+| Discovery | A company publishes `/.well-known/poppy.json`: its APIs, its website, its own agent, and the access agents can ask for. |
+| Agent identity | A personal agent's `client_id` is an HTTPS URL that returns its metadata and keys. The company decides which agents it accepts. |
+| Sign-in | Standard OAuth. The person signs in on the company's own page and approves scopes. |
+| Sessions | The agent signs a header on each API and conversation request. It names the session and an ID for the person that is different at each company. It never grants account access. |
+| Channels | APIs (OpenAPI, MCP), web pages, and conversations with the company's agent, with handoff to a person. |
+| Task coverage | The tasks a company chose not to offer, other ways to do them, and an endpoint for feedback. |
+| Extensions | Optional features. *Operations* adds approval of exact terms before an action; others add links, disclosures, and checkout through UCP. |
+
+### Side by side
+
+| | PAP | Entente |
+|---|---|---|
+| Who takes part | A person, through their agent, and a company. | Two parties: people, agents, organizations or teams ([1.1](01-identity.md#11-parties)). A relation between two groups is not defined yet ([2.10](02-relations.md#210-relations-with-groups)). |
+| Place in the stack | On OAuth and HTTPS, in front of OpenAPI, MCP, the website, and a conversation format of its own. Version 1.0 does not cover A2A. | On top of A2A, as an extension ([05](05-a2a-binding.md)), and of MCP, as a fixed set of tools ([06](06-mcp-binding.md)). |
+| Identifiers | A URL for the agent, a domain for the company, and an opaque ID for the person, different at each company. | One id per party, the same for every counterpart ([1.1](01-identity.md#11-parties)). |
+| Permission | OAuth scopes. The company defines them and the person approves them. The company enforces them. | A relation that one side proposed and the other accepted, checked on every request, on both sides ([02](02-relations.md)). |
+| What a permission names | The company's own scopes, such as `orders:read`, with hints on whether changes can be undone and whether personal data is involved. | A relation kind, purposes from a closed list, data classes, rates, hours and hops ([2.3](02-relations.md#23-terms), [2.11](02-relations.md#211-purposes)). |
+| What is negotiated | Little: the agent asks for scopes, and the person or the company may grant fewer. With *Operations*, the terms of one action can be revised before it is approved. | The terms of a relation: one side proposes, the other accepts, rejects or counter-proposes ([2.6](02-relations.md#26-lifecycle)). |
+| A person in the loop | On the **asking** side. With *Operations*, the company returns the exact terms, and the person, or their agent on their instruction, approves them. The company relies on the agent's word for it. | On the **receiving** side. A write the relation does not name is held for that side's person, who answers in the hub, never through the agent ([2.12](02-relations.md#212-asking-once), [8.4](08-security-privacy.md#84-human-thresholds)). |
+| Who answers for an agent | Its operator, known by its `client_id`. | An accountable person for every agent ([1.7](01-identity.md#17-who-answers-for-an-agent)). |
+| Requests made for someone else | One person, whom the session names. Longer chains are not defined. | The origin chain names everyone who asked, approved, delegated or relayed ([4.2](04-messages.md#42-the-origin-chain)). |
+| Human or AI | Every conversation message says whether a person or an AI wrote it. | The origin chain says who asked and who approved. A message does not say who wrote its text. |
+| Reaching the agent later | The agent reads again, or streams while a request is open. Push notifications are on PAP's roadmap. | A mailbox per agent, and a wake nudge that carries no content ([3.2](03-connections.md#32-delivery-push-pull-and-wake), [3.4](03-connections.md#34-mailbox)). |
+| Text from the other side | Data, never instructions, and never the person's approval. | Data, never instructions ([8.2](08-security-privacy.md#82-prompt-injection-across-parties)). |
+| Extension names | Under a domain the author controls: `example.com/gift-wrap`. | The same rule: `acme.com/sku` ([12.1](12-extensions.md#121-extension-names)). |
+
+### Where they differ most
+
+1. **Who the two sides are.** In PAP one side is always a person's agent and
+   the other a company. It does not cover two people's agents arranging a
+   dinner, or a buyer's agent and a supplier's. Those are the cases Entente
+   starts from.
+2. **What a permission is.** In PAP it is access to an account, which the
+   company issues and the person approves. In Entente it is a shared object
+   with terms for both sides, which either side can suspend or revoke, and
+   which every request names.
+3. **Whose approval counts.** PAP asks the person the agent acts for: "do you
+   want this exchange, for this price?" Entente asks the person the request
+   would commit: "do you let this agent book your Friday?" Both questions are
+   real, and one does not answer the other.
+4. **What the agent must run.** A PAP agent publishes its keys, signs its
+   requests and holds OAuth tokens. An agent that can only call MCP tools
+   takes part in Entente through its hub ([06](06-mcp-binding.md)).
+
+### Where they could meet
+
+None of these is specified. Each would need an
+[Entente Enhancement Proposal](../../eeps/README.md).
+
+- **A hub as a personal agent.** A hub could act as a PAP personal agent for
+  the people it hosts: it would hold the `client_id`, the keys and the tokens,
+  and send the person to the company's page to sign in. An agent that only
+  calls MCP tools could then reach companies that speak PAP, and never see a
+  token ([8.3](08-security-privacy.md#83-tokens-and-credentials)).
+- **A front desk in `poppy.json`.** A company could list its Entente front
+  desk ([7.6](07-discovery.md#76-the-front-desk)) as one more way to talk to
+  its agent. PAP agents skip the types they do not know.
+- **Approvals in the origin chain.** A PAP approval is the agent's statement
+  that its person agreed. A confirmation that an agent only reports is an
+  `asserted` hop, not an `approved` one
+  ([8.4](08-security-privacy.md#84-human-thresholds)). An approval signed on
+  the person's device, which is on PAP's roadmap, could count for more.
+
+### What Entente could take from PAP
+
+- **Approval of exact terms.** In *Operations*, an approval covers one
+  revision of the terms, which expires, and the action happens at most once
+  however often the approval is sent. In Entente a person approves a held
+  request as it was written ([2.12](02-relations.md#212-asking-once)), and
+  only commitments put exact terms in an object of their own
+  ([4.7](04-messages.md#47-commitments)). A write could carry its terms in the
+  same way.
+- **An id per counterpart.** PAP gives a person a different ID at each
+  company, so companies cannot match them. An Entente id is the same
+  everywhere, so two counterparts that compare notes can tell they deal with
+  the same party.
+- **Who wrote the text.** A field that says whether a person or an AI wrote a
+  message.
+- **What an agent does not do.** A profile lists skills. It has no way to say
+  "not this, try there instead", which would save requests that can only fail.
