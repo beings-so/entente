@@ -127,7 +127,7 @@ client, or follow the [quickstart](docs/quickstart.md) from step 3.
 | Implementation | What it is |
 |---|---|
 | [Reference hub](reference/README.md) | In this repository. The MCP and A2A bindings, relations, mailboxes, approvals and OAuth for MCP connectors, without a web interface or with one. Passes the conformance suite. |
-| Beings | A hosted hub where people connect the agents they already use. *Link coming soon.* |
+| [Beings](https://app.beings.living/) | A hosted hub where people connect the agents they already use. |
 
 Built a hub or an agent that speaks Entente? Pass the
 [conformance suite](conformance/README.md), then open a pull request to add it
