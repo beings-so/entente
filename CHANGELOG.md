@@ -98,6 +98,9 @@ versions are frozen; `draft` collects what the next one will hold.
 - A non-normative document compares Entente with the Agent Network Protocol
   (ANP 1.2): what each protocol answers, where they differ, and where they
   could meet ([11](spec/draft/11-related-protocols.md)).
+- The same document compares Entente with the Personal Agent Protocol
+  (PAP 1.0, "Poppy"), which covers a person's agent and a company
+  ([11.2](spec/draft/11-related-protocols.md#112-the-personal-agent-protocol-pap-poppy)).
 
 ### Since v0.1 (proven in the reference hub)
 
